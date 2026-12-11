@@ -39,6 +39,7 @@ from pathlib import Path
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
+from build_pages import autocrane_price_block
 from data_blog_base import BLOG_BASE
 from data_rf import BLOG_RF
 from data_blog_new import BLOG_NEW
@@ -512,6 +513,8 @@ def table_to_dzen(block_html):
 def render_content(slug, blocks):
     cover = dzen_cover(IMG_MAP[slug])
     parts = ["<figure><img src=\"%s\"></figure>" % cover]
+    if slug == "skolko-stoit-arenda-krana":
+        blocks = [autocrane_price_block(), *blocks]
     for b in blocks:
         h_, txt = b[0], b[1]
         parts.append("<h2>%s</h2><p>%s</p>" % (esc(h_), esc(txt)))
