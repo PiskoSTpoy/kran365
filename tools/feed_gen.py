@@ -516,7 +516,9 @@ def render_content(slug, blocks):
         h_, txt = b[0], b[1]
         parts.append("<h2>%s</h2><p>%s</p>" % (esc(h_), esc(txt)))
         if len(b) > 2 and b[2]:
-            parts.append(table_to_dzen(b[2]))
+            markup = table_to_dzen(b[2])
+            # Ссылки в RSS должны работать и на площадке, которая показывает статью вне kran365.ru.
+            parts.append(re.sub(r'href="/(?!/)', f'href="{SITE}/', markup))
     return "".join(parts), cover
 
 

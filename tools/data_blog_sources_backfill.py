@@ -32,6 +32,12 @@ U_GOST_34017 = "https://docs.cntd.ru/document/1200144610"
 U_GOST_7473  = "https://docs.cntd.ru/document/1200085075"
 
 BLOG_SOURCES_BACKFILL = {
+    "bashennyy-kran-arenda-montazh-demontazh": {
+        "checked": "2026-12-12",
+        "sources": [
+            ("КранАвто, ориентировочная смета и почасовая ставка машиниста для Liebherr 40 K", "https://www.kranauto.ru/price/"),
+        ],
+    },
     "dogovor-arendy-spectehniki-s-ekipazhem": {
         "checked": CHECKED,
         "sources": [

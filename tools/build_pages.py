@@ -515,6 +515,8 @@ def robots_txt():
 BLOG_TITLE_SHORT = {
     "arenda-manipulyatora-gruzopodemnost-borta-i-strely": "Грузоподъёмность манипулятора: борт, стрела и вылет",
     "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве",
+    "arenda-gusenichnogo-krana": "Аренда гусеничного крана: цена и перебазировка",
+    "bashennyy-kran-arenda-montazh-demontazh": "Башенный кран: смета на аренду и монтаж",
     "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
         "Автовышка в аренду: высота, телескоп или коленчатая",
     "perevozka-negabarita-tralom":
