@@ -7,14 +7,10 @@ RSS-лента блога для Дзена (дзен.ru/help/ru/website/rss-mod
 или data_rf.py, прогоняешь build_pages.py (сайт) и этот скрипт (лента),
 оба берут один и тот же текст.
 
-ДАТЫ — не выдуманы и не хардкожены. Для каждой статьи дата берётся
-автоматически: `git log -S"'<slug>'"` находит коммит, которым строка-слаг
-впервые попала в data_blog_base.py/data_rf.py — то есть момент, когда
-именно ЭТА статья реально появилась на сайте. Не дата сборки (она сегодня
-у всех одна и та же и ничего не говорит о свежести) и не единая дата на
-всю группу файлов — у каждого слага своя, выведенная из истории, а не
-проставленная вручную по батчам. Добавишь новую статью в один из data_*.py
-— её дата в ленте посчитается сама при следующем запуске скрипта.
+ДАТА И ОПИСАНИЕ — из разметки Article на сгенерированной странице.
+Перенос статьи в другой файл данных не меняет её дату публикации.
+Для новой статьи без HTML дата берётся из git-истории исходника,
+а описание — из текстовых данных.
 
 КАРТИНКИ. Требование Дзена — минимум 700 px по ширине. У части фото сайта
 (crane-25/100/500, manip-7, excloader, lift-28, tral, samosval, obj-5/6) —
@@ -32,11 +28,13 @@ h1-h4/blockquote/ul/li/ol/figure/img/video — тегов table в списке 
 набор цифр в поддерживаемой Дзеном разметке.
 """
 import html
+import json
 import os
 import re
 import subprocess
 import sys
 from datetime import datetime
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -135,9 +133,23 @@ def _first_commit_date(slug):
     )
 
 
-# Дата = дата коммита, которым КОНКРЕТНО эта статья реально попала на сайт
-# (см. докстринг наверху) — не единая дата на группу, посчитана автоматически.
-PUB_DATE = {slug: _first_commit_date(slug) for slug, *_ in BLOG}
+def _article_metadata(slug):
+    path = Path(ROOT, "blog", slug, "index.html")
+    if not path.is_file():
+        return {}
+    page = path.read_text(encoding="utf-8")
+    for block in re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', page, re.S):
+        metadata = json.loads(block)
+        if isinstance(metadata, dict) and metadata.get("@type") == "Article":
+            return metadata
+    return {}
+
+
+ARTICLE_METADATA = {slug: _article_metadata(slug) for slug, *_ in BLOG}
+PUB_DATE = {
+    slug: (metadata.get("datePublished") or "")[:10] or _first_commit_date(slug)
+    for slug, metadata in ARTICLE_METADATA.items()
+}
 
 # Тематическая картинка на статью — все файлы реально существуют в assets/img,
 # ничего не сгенерировано и не взято со стороны.
@@ -513,6 +525,7 @@ def rss():
     for slug, title, lead, blocks in BLOG:
         url = "%s/blog/%s/" % (SITE, slug)
         content, cover = render_content(slug, blocks)
+        description = ARTICLE_METADATA[slug].get("description") or lead
         items.append(
             "  <item>\n"
             "    <title>%s</title>\n"
@@ -526,7 +539,7 @@ def rss():
             "    <description>%s</description>\n"
             "    <content:encoded><![CDATA[%s]]></content:encoded>\n"
             "  </item>\n"
-            % (esc(title), url, url, rfc822(PUB_DATE[slug]), cover, esc(lead), content)
+            % (esc(title), url, url, rfc822(PUB_DATE[slug]), cover, esc(description), content)
         )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'

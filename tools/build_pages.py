@@ -423,11 +423,15 @@ def pricing_md():
     lines.append("- Подробнее: %s/traly/\n" % SITE)
 
     lines.append("## Гусеничные краны\n")
-    lines.append("- 50–750 тонн, тяжёлый монтаж — от %s/смена (ориентир по открытым прайсам арендодателей Москвы на октябрь 2026, класс 55–75 т; тяжёлые модели, монтаж/демонтаж и перебазировка — по расчёту под объект)" % rub(TYPE_BY_SLUG["gusenichnye-krany"]["price"]))
+    model, source = TYPE_BY_SLUG["gusenichnye-krany"]["reference"]
+    lines.append("- Рыночный пример: от %s за смену %s по открытому прайсу %s. Перебазировка, сборка и разборка рассчитываются по объекту."
+                 % (rub(TYPE_BY_SLUG["gusenichnye-krany"]["price"]), model, source))
     lines.append("- Подробнее: %s/gusenichnye-krany/\n" % SITE)
 
     lines.append("## Башенные краны\n")
-    lines.append("- Аренда на объект, подбор по вылету и высоте — от %s/месяц (ориентир по открытым прайсам арендодателей Москвы на октябрь 2026; монтаж, демонтаж и перебазировка считаются отдельно)" % rub(TYPE_BY_SLUG["bashennye-krany"]["price"]))
+    model, source = TYPE_BY_SLUG["bashennye-krany"]["reference"]
+    lines.append("- Рыночный пример: от %s в месяц для %s по открытому прайсу %s. Доставка, монтаж, демонтаж и работа машиниста уточняются отдельно."
+                 % (rub(TYPE_BY_SLUG["bashennye-krany"]["price"]), model, source))
     lines.append("- Подробнее: %s/bashennye-krany/\n" % SITE)
 
     lines.append("## МТЗ и коммунальная техника\n")
@@ -578,11 +582,15 @@ TYPES = [
 # unit="месяц": цена за месяц аренды, монтаж/демонтаж/перебазировка считаются отдельно.
 TYPES += [
   dict(slug="gusenichnye-krany", name="Гусеничные краны", one="гусеничного крана", price=36000, market=True,
-       meta="50 – 750 тонн, тяжёлый монтаж",
-       lead="Гусеничные краны грузоподъёмностью от 50 до 750 тонн для тяжёлого монтажа на объектах с ограниченным доступом. Работают на слабых грунтах, перемещаются с грузом, монтаж и демонтаж — под ключ."),
+       meta="тяжёлый монтаж и перебазировка",
+       reference=("XCMG XGC55", "https://mtarenda.ru/catalog/gusenichnye-krany/gusenichnyy-kran-xcmg-xgc55/"),
+       lead="КРАН365 организует аренду гусеничных кранов для тяжёлого монтажа в Москве и Московской области. "
+            "Подбираем кран по грузу, высоте и рабочему вылету. Перебазировку, сборку и разборку согласуем в смете."),
   dict(slug="bashennye-krany", name="Башенные краны", one="башенного крана", price=240000, unit="месяц", market=True,
-       meta="монтаж и аренда на объект",
-       lead="Башенные краны в аренду на объект: подбор по вылету и высоте, доставка, монтаж, пусконаладка и обслуживание на весь срок стройки. Оформляем документы для ввода в эксплуатацию."),
+       meta="аренда на объект и монтаж",
+       reference=("Liebherr 40 K", "https://www.kranauto.ru/price/"),
+       lead="КРАН365 организует аренду башенных кранов на строительные объекты в Москве и Московской области. "
+            "По плану площадки подбираем высоту и вылет. Стоимость аренды, доставки, монтажа и демонтажа согласуем отдельными строками."),
 ]
 TYPE_BY_SLUG = {t["slug"]: t for t in TYPES}
 
@@ -1038,9 +1046,14 @@ def price_table_types(active=None, *, show_hour=True):
     for t in TYPES:
         cls = ' style="background:rgba(255,106,0,.06)"' if active==t["slug"] else ""
         month = t.get("unit") == "месяц"
-        rows += '<tr%s><td><a href="/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td><b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ %s</span>%s</td></tr>' % (
-            cls, t["slug"], esc(t["name"]), esc(t["meta"]), money(t["price"]), "месяц" if month else "смена",
-            price_hour_html(t["price"]) if show_hour and not month else "")
+        if t.get("market"):
+            amount = "<b>По смете</b>"
+        else:
+            amount = '<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ %s</span>%s' % (
+                money(t["price"]), "месяц" if month else "смена",
+                price_hour_html(t["price"]) if show_hour and not month else "")
+        rows += '<tr%s><td><a href="/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td>%s</td></tr>' % (
+            cls, t["slug"], esc(t["name"]), esc(t["meta"]), amount)
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Техника</th><th>Параметры</th><th>Цена</th></tr></thead><tbody>%s</tbody></table></div>' % rows
 
 def tonnage_table(active=None):
@@ -1467,40 +1480,35 @@ def geo_rf_prose(slug, prep, neigh):
 def hub_prose(slug, lead):
     """Уникальный текст хаба техники, у которого нет собственной ветки с таблицей моделей."""
     d = HUBS_DATA[slug]
-    out = ""
-    for p in d["intro"]:
-        out += "<p>%s</p>" % esc(p)
+    t = TYPE_BY_SLUG[slug]
+    market = t.get("market")
+    out = "".join("<p>%s</p>" % esc(p) for p in d["intro"])
+
+    if market:
+        model, url = t["reference"]
+        period = "в месяц" if t.get("unit") == "месяц" else "за смену"
+        prefix = money(t["price"])
+        cost_heading = "Сколько стоит аренда башенного крана в месяц" if period == "в месяц" else "От чего зависит цена смены гусеничного крана"
+        out += ('<h2>%s</h2>'
+                '<div class="price-terms"><p class="price-terms__note">КРАН365 рассчитывает смету для выбранной модели и объекта. '
+                'Состав аренды, подачу, монтаж или сборку и демонтаж или разборку согласуем отдельными строками.</p>'
+                '<p>Для сравнения в <a href="%s">открытом прайсе другого арендодателя</a> указано %s %s для %s. '
+                'Это рыночный пример для конкретной модели. Ставку КРАН365 уточняем по заявке.</p></div>'
+                '<p><a href="#order">Запросить смету</a></p>' % (cost_heading, esc(url), prefix, period, esc(model)))
 
     out += "<h2>%s</h2>" % esc(d["table_title"])
-    out += "<p>Ниже перечислены ключевые параметры выбора для этого класса техники, всего их %d:</p>" % len(d["table_rows"])
     out += spec_table(d["table_rows"], d["table_head"])
-
+    if d.get("example"):
+        out += "<p>%s</p>" % d["example"]
     out += "<h2>%s</h2><p>%s</p>" % (esc(d["key_title"]), esc(d["key_text"]))
 
-    out += "<h2>Типовые задачи</h2><p>Ниже — типовые задачи для этого класса техники, их %d:</p><ul>%s</ul>" % (
-           len(d["points"]), "".join("<li>%s</li>" % esc(x) for x in d["points"]))
-
+    out += "<h2>Типовые задачи</h2><ul>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in d["points"])
     out += "<h2>Что советуем перед заказом</h2><p>%s</p>" % d["advice"]
 
-    out += "<h2>Сколько это стоит</h2>"
-    _mt = TYPE_BY_SLUG.get(slug) or {}
-    if _mt.get("market"):
-        # Цена рыночная (своего прайса на этот класс нет) — так и сказано в тексте.
-        if _mt.get("unit") == "месяц":
-            out += ("<p>Ориентир по открытым прайсам арендодателей Москвы на октябрь 2026 — %s в месяц "
-                    "за кран небольшого класса. Монтаж, демонтаж, перебазировка и подготовка основания "
-                    "считаются отдельно и составляют заметную часть сметы. Пришлите объект — КРАН365 "
-                    "посчитает аренду и монтаж целиком и назовёт сумму до подачи техники.</p>" % money(_mt["price"]))
-        else:
-            out += ("<p>Ориентир по открытым прайсам арендодателей Москвы на октябрь 2026 — %s за смену "
-                    "для крана 55–75 т; тяжёлые классы и длинные стрелы стоят дороже. К смене добавляются "
-                    "доставка тралами, сборка и разборка стрелы и подготовка площадки — на разных объектах "
-                    "они отличаются кратно. Пришлите задачу — КРАН365 посчитает сумму целиком и назовёт её "
-                    "до подачи техники.</p>" % money(_mt["price"]))
-    else:
-        out += ("<p>Технику этого класса не считают по прайсу: стоимость складывается из 3 частей — срок работ, "
-                "доставка и подготовка площадки — и на разных объектах отличается кратно. "
-                "Пришлите задачу — посчитаем и назовём сумму целиком, без сюрпризов в счёте. "
+    if not market:
+        out += ("<h2>Сколько это стоит</h2>"
+                "<p>Стоимость зависит от срока работ, схемы доставки и подготовки площадки. "
+                "Пришлите адреса и параметры груза для расчёта. "
                 "Цены на технику с посменной ставкой смотрите в разделах "
                 '<a href="/avtokrany/">автокранов</a>, <a href="/avtovyshki/">автовышек</a> '
                 'и <a href="/manipulyatory/">манипуляторов</a>.</p>')
@@ -1694,13 +1702,12 @@ CAT_CROSSLINK = {
         '<p>Для складов и производственных площадок рельсовый кран меньшего масштаба — это '
         '<a href="/kozlovye-krany/">аренда козлового крана</a> на 5–50 тонн с пролётом до 32 метров.</p>'),
     "samomontiruyushchiesya-bashennye-krany": (
-        '<p>Если нужны большая высота и грузовой момент, чем у самомонтирующегося, смотрите '
-        '<a href="/bystromontiruemye-bashennye-krany/">аренду быстромонтируемого башенного крана</a> '
-        'на 5–12 тонн: его монтируют автокраном за 1–2 дня.</p>'),
+        '<p>Сравните обозначения и способы монтажа в разделе '
+        '<a href="/bystromontiruemye-bashennye-krany/">быстромонтируемых башенных кранов</a>.</p>'),
     "bashennye-krany": (
-        '<p>Для среднеэтажного строительства, где важен быстрый монтаж, есть '
-        '<a href="/bystromontiruemye-bashennye-krany/">аренда быстромонтируемого башенного крана</a> '
-        'на 5–12 тонн: его собирают автокраном за 1–2 дня.</p>'),
+        '<p>Если проекту подходит компактная установка, посмотрите примеры '
+        '<a href="/samomontiruyushchiesya-bashennye-krany/">самомонтирующихся башенных кранов</a> '
+        'и <a href="/bystromontiruemye-bashennye-krany/">сравнение способов монтажа</a>.</p>'),
 }
 
 
@@ -1989,19 +1996,31 @@ def build():
             rel = related_types(t["slug"]) + related_geo()
         rel += related_cats(limit=8)
         h1 = "Аренда %s в Москве и области" % t["one"]
-        title = seo_title(h1, None, title_price(t["price"]))
         _month = t.get("unit") == "месяц"
-        desc = seo_desc("Аренда %s в Москве и области: %s" % (t["one"], t["meta"]),
-                        ("Цена %s/месяц, монтаж и демонтаж отдельно" if _month else "Цена %s/смена, оператор и топливо включены") % money(t["price"]).lower(),
-                        ("Уточните подачу и наличие на дату" if t["slug"] in ("avtokrany", "manipulyatory") else "Подача от 1 дня, договор и ЭДО"))
+        market = t.get("market", False)
+        if market:
+            displayed_price = None
+            extra_title = "цена за месяц" if _month else "цена смены"
+            desc = seo_desc(h1, "Подбор модели и расчёт доставки, аренды, монтажа и демонтажа по адресу объекта")
+        else:
+            displayed_price = t["price"]
+            extra_title = title_price(displayed_price)
+            desc = seo_desc("Аренда %s в Москве и области: %s" % (t["one"], t["meta"]),
+                            ("Цена %s/месяц, монтаж и демонтаж отдельно" if _month else "Цена %s/смена, оператор и топливо включены") % money(t["price"]).lower(),
+                            ("Уточните подачу и наличие на дату" if t["slug"] in ("avtokrany", "manipulyatory") else "Подача от 1 дня, договор и ЭДО"))
+        title = (seo_title("Аренда " + t["one"], "в Москве", extra_title) if market else
+                 seo_title(h1, None, extra_title))
         crane_estimates = t["slug"] in ("avtokrany", "manipulyatory")
-        ld = [breadcrumb_ld(crumbs), service_ld("Аренда "+t["one"], t["lead"], t["price"],
-                                               unit_code="MON" if _month else None, estimate=crane_estimates),
-              faq_ld(faqs), local_business_ld()]
+        service = service_ld("Аренда "+t["one"], t["lead"], displayed_price, unit_code="MON" if _month else None,
+                             estimate=crane_estimates or market)
+        if market:
+            service.pop("offers")
+        trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market else TRUST
+        ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         page("%s/index.html" % t["slug"], title, desc, crumbs,
-             hero("Аренда спецтехники", h1, t["lead"], t["price"], "/ месяц" if _month else "/ смена",
+             hero("Аренда спецтехники", h1, t["lead"], displayed_price, "/ месяц" if _month else "/ смена",
                   show_hour=not crane_estimates),
-             body(prose, rel) + TRUST, ld)
+             body(prose, rel) + trust, ld)
         pages += 1
 
         # --- страницы автокранов по тоннажу
@@ -2335,26 +2354,36 @@ def build():
     # «оператор и топливо в смене» там, где кран поставляется и монтируется.
     CAT_TABLE_FIRST = {
         "kozlovye-krany": "Классы козловых кранов и параметры",
-        "bystromontiruemye-bashennye-krany": "Модели быстромонтируемых кранов и параметры",
+        "bystromontiruemye-bashennye-krany": "Примеры моделей и способов монтажа",
     }
+    tower_specializations = {"samomontiruyushchiesya-bashennye-krany", "bystromontiruemye-bashennye-krany"}
     CAT_DESC = {
         "kozlovye-krany": ("Аренда козлового крана 5–50 тонн в Москве и области: пролёт до 32 м, поставка, монтаж "
                            "и пусконаладка. Цену называем по расчёту."),
-        "bystromontiruemye-bashennye-krany": ("Аренда быстромонтируемого башенного крана 5–12 тонн: вылет до 65 м, "
-                                              "монтаж автокраном за 1–2 дня. Подберём модель под объект, цену назовём по расчёту."),
+        "bystromontiruemye-bashennye-krany": ("Быстромонтируемые башенные краны в Москве и области. Сравнение конструкций, "
+                                              "условия доставки и монтажа, расчёт под объект."),
+        "samomontiruyushchiesya-bashennye-krany": ("Самомонтирующиеся башенные краны в Москве и области. Сравните паспортные параметры, "
+                                                   "уточните требования к площадке и смету."),
     }
     for c in CATS:
         crumbs = [home, (c["name_nom"], "/%s/" % c["slug"])]
         faqs = [(f[0], f[1]) for f in c["faqs"]]
         rows = ""
-        for it in c["items"]:
-            specs = " · ".join(esc(s) for s in it["specs"])
-            rows += '<tr><td>%s</td><td>%s</td><td><b>%s</b>%s</td></tr>' % (esc(it["name"]), specs, money(it.get("price")), price_hour_html(it.get("price")))
-        table = ('<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Модель</th><th>Характеристики</th>'
-                 '<th>Цена</th></tr></thead><tbody>%s</tbody></table></div>') % rows
+        tower = c["slug"] in tower_specializations
+        if tower:
+            table = spec_table([(it["name"], " · ".join(it["specs"])) for it in c["items"]],
+                               ["Модель для сравнения", "Паспортные характеристики"])
+        else:
+            for it in c["items"]:
+                specs = " · ".join(esc(s) for s in it["specs"])
+                rows += '<tr><td>%s</td><td>%s</td><td><b>%s</b>%s</td></tr>' % (esc(it["name"]), specs, money(it.get("price")), price_hour_html(it.get("price")))
+            table = ('<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Модель</th><th>Характеристики</th>'
+                     '<th>Цена</th></tr></thead><tbody>%s</tbody></table></div>') % rows
         # intro (>=25 слов) выносим в hero-lead (intro-ответ); в теле не повторяем.
         _price = c.get("price_from")
-        if _price:
+        if tower:
+            _mp = "Модели приведены для сравнения. Комплектацию, доступность и стоимость работ уточняем по заявке."
+        elif _price:
             _mp = ("Аренда — от %s за смену: оператор и топливо включены, подача считается отдельно "
                    "по адресу объекта." % money(_price).lower())
         else:
@@ -2368,27 +2397,37 @@ def build():
             _models_h2 = ""
         else:
             _head, _tail_deep = _deep, ""
-            _models_h2 = '<h2>Модели и цены</h2><p>%s</p>%s' % (_mp, table)
+            table_heading = "Примеры самомонтирующихся моделей" if tower else "Модели и цены"
+            _models_h2 = '<h2>%s</h2><p>%s</p>%s' % (table_heading, _mp, table)
+        delivery_step = ("Уточняем аренду, доставку и монтаж по проекту и адресу объекта" if tower else
+                         "Находим и подаём технику из проверенной сети — с оператором и ответственностью за сроки по договору")
+        selection_step = ("Подбираем конструкцию по плану площадки, вылету и высоте" if tower else
+                          "Подбираем класс машины под ваш объём, грунт и задачу")
         prose = ('%s'
                  '%s'
                  '%s'
                  '<h2>Как мы работаем</h2>'
                  '<p>Технику этого класса подаём по отработанной схеме из 4 шагов:</p><ul>'
-                 '<li>Находим и подаём технику из проверенной сети — с оператором и ответственностью за сроки по договору</li>'
-                 '<li>Подбираем класс машины под ваш объём, грунт и задачу</li>'
+                 '<li>%s</li>'
+                 '<li>%s</li>'
                  '<li>Договор, счёт, закрывающие документы, ЭДО для юрлиц</li>'
                  '<li>Работаем по Москве, области и регионам России</li></ul>'
-                 '<h2>Частые вопросы</h2>%s') % (_head, _models_h2, _tail_deep, faq_html(faqs))
+                 '<h2>Частые вопросы</h2>%s') % (_head, _models_h2, _tail_deep,
+                                                 delivery_step, selection_step, faq_html(faqs))
         prose += cat_sources_html(c["slug"])
         rel = related_cats(c["slug"]) + related_types() + related_tasks()
-        ld = [breadcrumb_ld(crumbs), service_ld(c["h1"], c["lead"], c.get("price_from")), faq_ld(faqs), local_business_ld()]
+        service = service_ld(c["h1"], c["lead"], c.get("price_from"), estimate=tower)
+        if tower:
+            service.pop("offers")
+        trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if tower else TRUST
+        ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         title = seo_title(c["h1"], "в Москве", title_price(c.get("price_from")))
         desc = (seo_desc(CAT_DESC[c["slug"]]) if c["slug"] in CAT_DESC else
                 seo_desc("%s: подберём и подадим технику из проверенной сети" % c["h1"],
                          "Оператор и топливо в стоимости смены",
                          "Договор, счёт и закрывающие документы"))
         page("%s/index.html" % c["slug"], title, desc, crumbs,
-             hero("Спецтехника", c["h1"], c["intro"], c.get("price_from")), body(prose, rel) + TRUST, ld)
+             hero("Спецтехника", c["h1"], c["intro"], c.get("price_from")), body(prose, rel) + trust, ld)
         pages += 1
 
     # --- страница о редакции и методологии (пункт DoD скилла seo-2026-playbook:
