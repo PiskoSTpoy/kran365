@@ -24,6 +24,7 @@ PHONE_TEL = "+79055535869"
 PHONE_DISP = "+7 (905) 553-58-69"
 TG = "https://t.me/usdctrc2o"
 WA = "https://wa.me/79055535869"
+MAP_CARD = "https://yandex.ru/maps/org/kran365/70687106645/"
 
 # Яндекс.Метрика (счётчик 111188532) — на всех страницах
 # 08.09.2026 — отложенная загрузка до window.load (фоллбэк 4с), тот же
@@ -166,11 +167,19 @@ def local_business_ld():
         "priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт",
         "address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","addressCountry":"RU"},
         "geo":{"@type":"GeoCoordinates","latitude":55.6767,"longitude":37.6654},
-        "openingHours":"Mo-Su 00:00-24:00","areaServed":"Москва и Московская область","sameAs":[TG,WA]}
+        "openingHours":"Mo-Su 00:00-24:00","areaServed":"Москва и Московская область","sameAs":[TG,WA,MAP_CARD]}
 
-def service_ld(name, desc, price, area="Москва и Московская область", unit_code=None):
+def service_ld(name, desc, price, area="Москва и Московская область", unit_code=None, *, estimate=False):
     offer = {"@type":"Offer","priceCurrency":"RUB","availability":"https://schema.org/InStock"}
-    if price: offer["price"] = str(price)
+    if estimate:
+        offer.pop("availability")
+        if price:
+            offer["priceSpecification"] = {
+                "@type": "UnitPriceSpecification", "minPrice": price,
+                "priceCurrency": "RUB", "unitText": "смена",
+            }
+    elif price:
+        offer["price"] = str(price)
     if price and unit_code:
         # цена за период (MON — месяц аренды), а не за смену
         offer["priceSpecification"] = {"@type":"UnitPriceSpecification","price":str(price),
@@ -215,7 +224,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
     # таблице, и там, где только в плашке под заголовком (страницы услуг).
     # Место выбираем по странице: сразу под первой таблицей цен, а если таблицы
     # нет — перед FAQ, то есть всё равно до того, как читатель уйдёт со страницы.
-    if "₽" in (hero_html or "") + body_html:
+    if "₽" in (hero_html or "") + body_html and 'class="price-terms"' not in body_html:
         end = body_html.find("</table></div>") if 'class="ptable"' in body_html else -1
         if end != -1:
             end += len("</table></div>")
@@ -968,7 +977,19 @@ def linkify_geo_neighbors(neigh, active_slug):
 PRICE_UPDATED = "2026-10-26"
 PRICE_UPDATED_HUMAN = "26 октября 2026"
 
-def price_terms(monthly=False):
+def price_terms(monthly=False, *, estimate=False):
+    if estimate:
+        return (
+          '<div class="price-terms"><div class="price-terms__cols">'
+            '<div><p class="price-terms__label">Входит в стандартную смену</p>'
+              '<ul><li>работа оператора</li><li>топливо</li></ul></div>'
+            '<div><p class="price-terms__label">Считается отдельно</p>'
+              '<ul><li>подача до объекта</li><li>переработка и дополнительные расходы по смете</li></ul></div>'
+          '</div><p class="price-terms__note">Ориентиры опубликованы '
+            '<time datetime="%s">%s</time>. Действующую ставку, продолжительность смены '
+            'и стоимость подачи подтверждаем по адресу, дате и задаче.</p>'
+          '</div>' % (PRICE_UPDATED, PRICE_UPDATED_HUMAN))
+
     if monthly:
         # Страница с ценой за месяц аренды (башенные краны) — смена и оператор тут не при чём.
         return (
@@ -1013,7 +1034,7 @@ def tonnage_table(active=None):
     for t,p in AVTOKRAN:
         cls = ' style="background:rgba(255,106,0,.06)"' if active==t else ""
         rows += '<tr%s><td><a href="/avtokrany/%d-tonn/" style="color:var(--ink)">Автокран %d т</a></td><td>%s</td></tr>' % (
-            cls, t, t, ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>%s' % (money(p), price_hour_html(p))) if p else '<b>под запрос</b>')
+            cls, t, t, ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>' % money(p)) if p else '<b>под запрос</b>')
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Грузоподъёмность</th><th>Цена</th></tr></thead><tbody>%s</tbody></table></div>' % rows
 
 def related_tonnages(active):
@@ -1024,13 +1045,13 @@ def related_geo(active_slug=None):
     links = "".join('<a href="/geo/%s/">%s</a>' % (g[0], esc(g[2])) for g in GEO if g[0]!=active_slug)
     return '<div class="related"><h3>Аренда в других районах и городах</h3><div class="related-grid">%s</div></div>' % links
 
-def param_table(items, base, unit, active=None):
+def param_table(items, base, unit, active=None, *, show_hour=True):
     """Таблица по параметру: [(значение, цена)] → строки со ссылками."""
     rows = ""
     for it in items:
         v, p = it[0], it[1]
         cls = ' style="background:rgba(255,106,0,.06)"' if active == v else ""
-        price = ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>%s' % (money(p), price_hour_html(p))) if p else '<b>под запрос</b>'
+        price = ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>%s' % (money(p), price_hour_html(p) if show_hour else "")) if p else '<b>под запрос</b>'
         rows += '<tr%s><td><a href="%s%d-%s/" style="color:var(--ink)">%d %s</a></td><td>%s</td></tr>' % (
             cls, base, v, unit[1], v, unit[0], price)
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Параметр</th><th>Цена</th></tr></thead><tbody>%s</tbody></table></div>' % rows
@@ -1101,11 +1122,11 @@ def related_geo_rf(active_slug=None, limit=10):
     links = "".join('<a href="/geo/%s/">%s</a>' % (g[0], esc(g[2])) for g in items)
     return '<div class="related"><h3>Другие города России</h3><div class="related-grid">%s</div></div>' % links
 
-def hero(kicker, h1, lead, price, price_unit="/ смена"):
+def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True):
     badge = ""
     if price:
         badge = '  <div class="price-badge"><b>%s</b><span>%s</span>%s</div>' % (
-            money(price), price_unit, price_hour_html(price) if price_unit == "/ смена" else "")
+            money(price), price_unit, price_hour_html(price) if show_hour and price_unit == "/ смена" else "")
     return '''<section class="page-hero"><div class="wrap">
   <span class="eyebrow">%s</span><h1>%s</h1><p class="lead">%s</p>
 %s
@@ -1130,49 +1151,44 @@ def spec_table(rows, headers):
 
 
 def tonnage_prose(tn, pr):
-    """Уникальный текст страницы автокрана по грузоподъёмности."""
+    """Условия аренды и параметры выбора автокрана по грузоподъёмности."""
     d = TONNAGE[tn]
-    h = ""
-    # intro[0] вынесен в hero-lead страницы (это intro-ответ). В теле — со второго абзаца,
-    # чтобы не дублировать. Абзац с готовой ссылкой не экранируем.
+    h = "<h2>Стоимость аренды за смену</h2>"
+    if pr:
+        h += "<p>По опубликованному прайсу аренда автокрана %d т начинается %s за смену.</p>" % (tn, money(pr))
+        h += price_terms(estimate=True)
+    else:
+        h += "<p>Ставку за смену и стоимость подачи рассчитываем по модели, адресу и задаче.</p>"
+    h += '<p><a href="/avtokrany/">Сравнить цены по грузоподъёмности</a></p>'
+
+    if d.get("quote_note"):
+        h += '<h2>Что сообщить для расчёта</h2><p>%s</p>' % esc(d["quote_note"])
+        h += ('<p><a href="#order">Запросить стоимость и наличие на дату</a> · '
+              '<a href="%s" target="_blank" rel="noopener">Отправить фото и план в Telegram</a></p>') % TG
     for p in d["intro"][1:]:
         h += "<p>%s</p>" % (p if "<a " in p else esc(p))
 
-    h += "<h2>Какие машины выезжают на объект</h2>"
-    h += "<p>Под заявку «автокран %d тонн» выходит одна из этих машин — конкретную назовём при подтверждении заказа, " \
-         "исходя из вашей площадки и графика.</p>" % tn
-    h += spec_table([(m[0], m[1], m[2], m[3]) for m in d["models"]],
-                    ["Модель", "Шасси", "Стрела", "Особенности"])
-
-    h += "<h2>Сколько реально поднимет автокран %d тонн</h2>" % tn
-    h += "<p>%s Грузоподъёмность падает по мере того, как груз отдаляется от машины — " \
-         "именно вылет, а не паспортный тоннаж, определяет, справится кран или нет.</p>" % esc(d["boom_note"])
-    h += spec_table(d["reach"], ["Вылет стрелы", "Грузоподъёмность"])
-    h += "<p><small>Значения ориентировочные: усреднены по типовым машинам класса при полном выносе опор " \
-         "и полном противовесе. Точные цифры — по грузовысотной характеристике конкретного крана, " \
-         "пришлём вместе с расчётом.</small></p>"
+    if "reach" in d:
+        h += "<h2>Примеры моделей этого класса</h2>"
+        h += "<p>Конкретную машину назовём при подтверждении заказа.</p>"
+        h += spec_table(d["models"], ["Модель", "Шасси", "Стрела", "Особенности"])
+        h += "<h2>Грузоподъёмность на вылете</h2><p>%s</p>" % esc(d["boom_note"])
+        h += spec_table(d["reach"], ["Вылет стрелы", "Грузоподъёмность"])
+        h += ("<p><small>Значения ориентировочные. Для работ используют грузовую характеристику "
+              "конкретного крана и фактическую конфигурацию.</small></p>")
+    else:
+        h += "<h2>Паспортные характеристики моделей</h2>"
+        h += ("<p>В таблице приведены примеры из каталогов производителей. "
+              "Комплектацию и доступность машины подтверждаем на дату заказа.</p>")
+        h += spec_table(d["models"], ["Модель и источник", "Макс. грузоподъёмность", "Основная стрела", "Особенности"])
+        h += "<h2>Как проверить грузоподъёмность на вылете</h2><p>%s</p>" % esc(d["boom_note"])
+        if d.get("load_chart"):
+            h += '<p><a href="%s">Заводская таблица грузоподъёмности</a></p>' % esc(d["load_chart"])
 
     h += "<h2>Что нужно на площадке</h2>"
-    h += spec_table(d["site"], ["Параметр", "Требование"])
-
-    h += "<h2>Стоимость аренды автокрана %d тонн</h2>" % tn
-    h += "<p>%s</p>" % (
-        ("Смена до 10 часов — %s, оператор и топливо включены. Подача считается отдельно, по адресу объекта."
-         % money(pr).lower()) if pr else
-        "Техника этого класса считается под объект: в смету входят смена, доставка крана и противовеса, "
-        "спецразрешения и подготовка основания. Пришлите задачу — посчитаем в течение дня.")
-    # Раньше здесь стояла ПОЛНАЯ таблица цен по всем 10 классам техники — она
-    # уже есть на /avtokrany/ и дублировалась слово в слово на каждой из 10
-    # тоннажных страниц (аудит: ~54% текста страницы — идентичный блок).
-    # Цена этого класса названа абзацем выше; здесь — только ссылка на полное
-    # сравнение, чтобы не разбавлять уникальный контент страницы шаблоном.
-    h += '<p><a href="/avtokrany/">Сравнить цены по всем грузоподъёмностям →</a></p>'
-
-    h += "<h2>Типовые задачи</h2><p>Автокран %d тонн чаще всего берут под такие задачи:</p><ul>%s</ul>" % (
-         tn, "".join("<li>%s</li>" % esc(t) for t in d["tasks"]))
-
+    h += spec_table(d["site"], ["Параметр", "Что уточнить"])
+    h += "<h2>Типовые задачи</h2><ul>%s</ul>" % "".join("<li>%s</li>" % esc(t) for t in d["tasks"])
     h += "<h2>Когда нужен другой тоннаж</h2><p>%s</p>" % d["compare"]
-
     h += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return h
 
@@ -1859,12 +1875,19 @@ def build():
         if t["slug"]=="avtokrany":
             # Лид уже показан в hero() как .lead — здесь не повторяем его вторым <p>.
             prose = ('<h2>Аренда автокрана по грузоподъёмности</h2>'
-                     '<p>Чтобы подобрать автокран, сообщите массу и габариты груза, высоту подъёма и вылет — расстояние по горизонтали от оси вращения крана до груза. В таблице указаны стартовые ориентиры за смену по десяти классам. Срок и стоимость подачи уточняются по адресу объекта.</p>%s'
+                     '<p>Чтобы подобрать автокран, сообщите массу и габариты груза, высоту подъёма и вылет — расстояние по горизонтали от оси вращения крана до груза. В таблице указаны стартовые ориентиры за смену по десяти классам. Срок и стоимость подачи уточняются по адресу объекта.</p>%s%s'
+                     '<h2>Как получить смету и подтвердить наличие</h2>'
+                     '<p>Сообщите адрес и дату, массу и габариты груза, высоту подъёма и вылет. '
+                     'Если у объекта узкий въезд, ограниченное место для опор или пропускной режим, пригодятся план и фото. '
+                     'Для тяжёлой машины в расчёте отдельно уточним перебазировку и доставку противовеса.</p>'
+                     '<p><a href="#order">Отправить параметры для расчёта</a> · '
+                     '<a href="%s" target="_blank" rel="noopener">Отправить фото и план в Telegram</a> · '
+                     '<a href="/blog/skolko-stoit-arenda-krana/">Из чего складывается стоимость аренды</a></p>'
                      '<h2>Аренда автокрана по длине стрелы</h2>'
                      '<p>В каталоге — варианты со стрелой от 21 до 70 метров. Допустимую нагрузку на нужном вылете проверяют по грузовой характеристике конкретной модели.</p>%s'
                      '<h2>Для каких задач</h2><ul><li>Монтаж металлоконструкций и оборудования</li><li>Разгрузка фур и подача материалов на высоту</li><li>Установка модульных зданий и бытовок</li><li>Подъём ЖБИ, плит, ферм, вентиляции на кровлю</li></ul>'
-                     '<h2>Частые вопросы</h2>%s') % (tonnage_table(),
-                     param_table(STRELA,"/avtokrany/strela-",("метров","metrov")), faq_html(faqs))
+                     '<h2>Частые вопросы</h2>%s') % (tonnage_table(), price_terms(estimate=True), TG,
+                     param_table(STRELA,"/avtokrany/strela-",("метров","metrov"), show_hour=False), faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
                    + related_marki() + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
                    + related_geo() + related_types(t["slug"]))
@@ -1910,9 +1933,13 @@ def build():
         desc = seo_desc("Аренда %s в Москве и области: %s" % (t["one"], t["meta"]),
                         ("Цена %s/месяц, монтаж и демонтаж отдельно" if _month else "Цена %s/смена, оператор и топливо включены") % money(t["price"]).lower(),
                         ("Уточните подачу и наличие на дату" if t["slug"] == "avtokrany" else "Подача от 1 дня, договор и ЭДО"))
-        ld = [breadcrumb_ld(crumbs), service_ld("Аренда "+t["one"], t["lead"], t["price"], unit_code="MON" if _month else None), faq_ld(faqs), local_business_ld()]
+        autocranes = t["slug"] == "avtokrany"
+        ld = [breadcrumb_ld(crumbs), service_ld("Аренда "+t["one"], t["lead"], t["price"],
+                                               unit_code="MON" if _month else None, estimate=autocranes),
+              faq_ld(faqs), local_business_ld()]
         page("%s/index.html" % t["slug"], title, desc, crumbs,
-             hero("Аренда спецтехники", h1, t["lead"], t["price"], "/ месяц" if _month else "/ смена"),
+             hero("Аренда спецтехники", h1, t["lead"], t["price"], "/ месяц" if _month else "/ смена",
+                  show_hour=not autocranes),
              body(prose, rel) + TRUST, ld)
         pages += 1
 
@@ -1920,18 +1947,19 @@ def build():
         if t["slug"]=="avtokrany":
             for tn, pr in AVTOKRAN:
                 d = TONNAGE[tn]
-                crumbs2 = [home, ("Автокраны","/avtokrany/"), ("%d тонн" % tn, "/avtokrany/%d-tonn/" % tn)]
-                h1b = "Аренда автокрана %d тонн" % tn
+                weight = "%d %s" % (tn, "тонны" if tn == 32 else "тонн")
+                crumbs2 = [home, ("Автокраны","/avtokrany/"), (weight, "/avtokrany/%d-tonn/" % tn)]
+                h1b = "Аренда автокрана " + weight
                 title2 = seo_title(h1b, "в Москве", title_price(pr))
-                desc2 = seo_desc("Автокран %d тонн в Москве и области: %s" % (tn, lc_first(d["klass"])),
-                                 ("Цена %s/смена" % money(pr).lower()) if pr else "Стоимость по расчёту",
-                                 "Грузоподъёмность по вылету, требования к площадке")
+                desc2 = seo_desc("Автокран %s с оператором в Москве и области" % weight,
+                                 ("Ориентир %s за смену" % money(pr)) if pr else "Стоимость по расчёту",
+                                 "Подача по адресу и подбор по вылету", lc_first(d["klass"]))
                 leadb = d["intro"][0]
                 prose2 = tonnage_prose(tn, pr)
                 rel2 = related_tonnages(tn) + related_geo()
-                ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, pr), faq_ld(d["faqs"]), local_business_ld()]
+                ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, pr, estimate=True), faq_ld(d["faqs"]), local_business_ld()]
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
-                     hero("Автокраны · %d тонн" % tn, h1b, leadb, pr),
+                     hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, show_hour=False),
                      body(prose2, rel2), ld2)
                 pages += 1
 
