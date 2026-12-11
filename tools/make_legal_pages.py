@@ -18,6 +18,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 
@@ -33,6 +34,7 @@ PHONE_DISP = "+7 (905) 553-58-69"
 EMAIL = "info@kran365.ru"
 TG = "https://t.me/usdctrc2o"
 WA = "https://wa.me/79055535869"
+MAP_CARD = "https://yandex.ru/maps/org/kran365/70687106645/"
 ADDRESS = "Москва, проспект Андропова, 10"
 METRIKA_ID = "111188532"
 
@@ -478,15 +480,30 @@ kran365.ru. Флажок не проставлен заранее — его с�
 # ═════════════════════════════════════════════════════════════════════════════
 CONTACTS_URL = "/kontakty/"
 
-CONTACT_LD = (
-    '<script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage",'
-    '"name":"Контакты КРАН365","url":"%s%s","mainEntity":{"@type":"LocalBusiness",'
-    '"@id":"%s/#business","name":"КРАН365","telephone":"%s","email":"%s",'
-    '"address":{"@type":"PostalAddress","addressLocality":"Москва",'
-    '"streetAddress":"проспект Андропова, 10","addressCountry":"RU"},'
-    '"openingHours":"Mo-Su 00:00-24:00","areaServed":"Москва и Московская область"}}</script>'
-    % (SITE, CONTACTS_URL, SITE, PHONE_TEL, EMAIL)
-)
+CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Контакты КРАН365",
+    "url": SITE + CONTACTS_URL,
+    "mainEntity": {
+        "@type": "LocalBusiness",
+        "@id": SITE + "/#business",
+        "name": "КРАН365",
+        "legalName": OPERATOR_NAME,
+        "taxID": OPERATOR_INN,
+        "telephone": PHONE_TEL,
+        "email": EMAIL,
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Москва",
+            "streetAddress": "проспект Андропова, 10",
+            "addressCountry": "RU",
+        },
+        "openingHours": "Mo-Su 00:00-24:00",
+        "areaServed": "Москва и Московская область",
+        "sameAs": [TG, WA, MAP_CARD],
+    },
+},ensure_ascii=False,separators=(",", ":"))
 
 CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-cols">
 <div class="prose">
@@ -523,7 +540,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 
 <h2>Адрес</h2>
 <p>{ADDRESS}</p>
-<p>Клиентов в офисе принимаем.</p>
+<p><a href="{MAP_CARD}">КРАН365 на Яндекс Картах</a>. Если планируете визит в офис, уточните время по телефону.</p>
 <p>Договор, счёт и закрывающие документы отправляем по электронной почте и через ЭДО —
 приезжать за ними не нужно.</p>
 
@@ -616,14 +633,14 @@ PAGES = [
     dict(
         url=CONTACTS_URL,
         title="Контакты КРАН365 — аренда спецтехники в Москве",
-        desc="Телефон, почта и мессенджеры КРАН365: приём заявок круглосуточно, "
-             "Москва и область, работа по России. Что подготовить к звонку, чтобы узнать цену сразу.",
+        desc="Телефон, почта и мессенджеры КРАН365. Приём заявок круглосуточно. "
+             "Адрес в Москве, карточка на Яндекс Картах, реквизиты и данные для расчёта аренды.",
         crumb="Контакты",
         eyebrow="Контакты",
         h1="Контакты КРАН365",
-        lead=f"Телефон {PHONE_DISP} — приём заявок круглосуточно, 7 дней в неделю. "
-             f"Работаем по Москве, Московской области и по России; расчёт по телефону "
-             f"занимает около 15 минут.",
+        lead=f"Телефон {PHONE_DISP}. Заявки принимаем круглосуточно. "
+             "По Москве и Московской области рассчитываем подачу по адресу, дате и типу техники. "
+             "Выезд в другие регионы согласуем отдельно.",
         body=CONTACTS_BODY,
         extra_ld=CONTACT_LD,
     ),

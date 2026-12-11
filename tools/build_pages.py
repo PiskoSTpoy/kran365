@@ -167,7 +167,7 @@ def local_business_ld():
         "image":SITE+"/assets/img/crane-100.jpg","telephone":PHONE_TEL,"email":"info@kran365.ru","url":SITE,
         "priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт",
         "address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","addressCountry":"RU"},
-        "geo":{"@type":"GeoCoordinates","latitude":55.6767,"longitude":37.6654},
+        "geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},
         "openingHours":"Mo-Su 00:00-24:00","areaServed":"Москва и Московская область","sameAs":[TG,WA,MAP_CARD]}
 
 def service_ld(name, desc, price, area="Москва и Московская область", unit_code=None, *, estimate=False):
@@ -1151,7 +1151,7 @@ def related_geo_rf(active_slug=None, limit=10):
     links = "".join('<a href="/geo/%s/">%s</a>' % (g[0], esc(g[2])) for g in items)
     return '<div class="related"><h3>Другие города России</h3><div class="related-grid">%s</div></div>' % links
 
-def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True):
+def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, cta_label="Заказать"):
     badge = ""
     if price:
         badge = '  <div class="price-badge"><b>%s</b><span>%s</span>%s</div>' % (
@@ -1159,9 +1159,9 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True):
     return '''<section class="page-hero"><div class="wrap">
   <span class="eyebrow">%s</span><h1>%s</h1><p class="lead">%s</p>
 %s
-  <div class="actions"><a class="btn btn--primary btn--lg" href="#order">Заказать <span class="arr">→</span></a>
+  <div class="actions"><a class="btn btn--primary btn--lg" href="#order">%s <span class="arr">→</span></a>
   <a class="btn btn--ghost btn--lg" href="tel:%s">%s</a></div>
-</div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, PHONE_TEL, PHONE_DISP)
+</div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), PHONE_TEL, PHONE_DISP)
 
 def body(prose_html, related_html):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
@@ -1273,8 +1273,8 @@ def marka_prose(slug, name):
     for p in d["intro"][1:]:
         h += "<p>%s</p>" % esc(p)
 
-    h += "<h2>Какие модели %s встречаются в аренде</h2>" % esc(name)
-    h += "<p>У марки %s в аренде встречается %d ходовых моделей — от лёгких до тяжёлых:</p>" % (esc(name), len(d["lineup"]))
+    h += "<h2>Примеры моделей %s</h2>" % esc(name)
+    h += "<p>Характеристики помогают сравнить модели. Доступность и комплектацию проверяем на дату заказа.</p>"
     h += spec_table([(m[0], m[1], m[2], m[3]) for m in d["lineup"]],
                     ["Модель", "Грузоподъёмность", "Стрела", "Где применяется"])
 
@@ -1286,16 +1286,13 @@ def marka_prose(slug, name):
 
     h += "<h2>Кому подходит</h2><p>Кран %s чаще всего берут под такие задачи. %s</p>" % (esc(name), esc(d["who"]))
 
-    h += "<h2>Цены на аренду</h2>"
-    h += ("<p>Ставка зависит от грузоподъёмности, а не от марки: смена крана %s стоит столько же, "
-          "сколько смена любой другой машины того же класса. Разница возникает только на импортной технике "
-          "на спецшасси — её мы озвучиваем отдельно при подтверждении.</p>" % esc(name))
-    h += tonnage_table()
+    h += "<h2>Ориентиры по грузоподъёмности</h2>"
+    h += "<p>Таблица показывает опубликованные ориентиры по классам автокранов. Итоговая смета зависит от модели, комплектации и адреса объекта.</p>"
+    h += tonnage_table() + price_terms(estimate=True)
 
-    h += "<h2>Как заказать именно эту марку</h2>"
-    h += ("<p>Скажите при заявке, что нужна именно %s — проверим наличие на дату по своему парку и партнёрской сети. "
-          "Если свободной машины не окажется, честно скажем об этом и предложим равноценную замену по тоннажу "
-          "и длине стрелы, а не подставим что попало по факту приезда.</p>" % esc(name))
+    h += "<h2>Как заказать эту марку</h2>"
+    h += ('<p>Укажите нужную марку и модель в <a href="#order">заявке на расчёт</a>. Добавьте дату, адрес, '
+          'массу груза и рабочий вылет. По этим данным КРАН365 проверит доступность и подготовит расчёт.</p>')
 
     h += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return h
@@ -2040,8 +2037,9 @@ def build():
                 prose2 = tonnage_prose(tn, pr)
                 rel2 = related_tonnages(tn) + related_geo()
                 ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, pr, estimate=True), faq_ld(d["faqs"]), local_business_ld()]
+                cta_label = "Рассчитать стоимость и подачу" if tn == 25 else "Заказать"
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
-                     hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, show_hour=False),
+                     hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, show_hour=False, cta_label=cta_label),
                      body(prose2, rel2), ld2)
                 pages += 1
 
@@ -2091,14 +2089,15 @@ def build():
         lead = d["intro"][0]
         prose = marka_prose(slug, name)
         rel = related_marki(slug) + related_tonnages(-1) + related_geo()
-        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, 24000), faq_ld(d["faqs"]), local_business_ld()]
+        service = service_ld(h1, lead, None, estimate=True)
+        service.pop("offers")
+        ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         page("avtokrany/marki/%s/index.html" % slug,
              # запасной «цены» — только для override-H1, где «модели и цены» не помещается
              seo_title(h1, "в Москве", ("модели и цены", "цены") if slug in MARKA_H1_OVERRIDE else "модели и цены"),
-             seo_desc("Автокраны %s в аренду: какие модели доступны, сильные и слабые стороны" % name,
-                      "Запчасти и сервис, цены по тоннажу",
-                      "Оператор в стоимости смены"),
-             crumbs, hero("Автокраны · %s" % name, h1, lead, 24000), body(prose, rel), ld)
+             seo_desc("Аренда автокранов %s в Москве и области: модели, характеристики и ориентиры по тоннажу" % name,
+                      "Расчёт техники и подачи по адресу"),
+             crumbs, hero("Автокраны · %s" % name, h1, lead, None), body(prose, rel), ld)
         pages += 1
 
     # --- страницы под задачи клиента
