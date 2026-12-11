@@ -183,12 +183,7 @@
         consent.focus();
         return;
       }
-      // У формы нет бэкенда/CRM — раньше здесь был демо-стаб, который сразу
-      // показывал "Заявка принята", ничего никуда не отправляя (реальные
-      // заявки терялись молча). Честная замена: открываем черновик письма на
-      // info@kran365.ru с данными формы и одновременно показываем работающие
-      // каналы (звонок/WhatsApp/Telegram) — так человек не остаётся один на
-      // один с непонятно кем "принятой" заявкой, если писем клиент не настроен.
+      // Посетитель отправляет письмо в своём почтовом приложении.
       var subject = encodeURIComponent('Заявка с сайта kran365.ru');
       var bodyLines = ['Телефон: ' + phone.value];
       if (fName && fName.value) bodyLines.push('Имя: ' + fName.value);
@@ -196,14 +191,11 @@
       if (fComment && fComment.value) bodyLines.push('Задача: ' + fComment.value);
       var mailtoUrl = 'mailto:info@kran365.ru?subject=' + subject +
         '&body=' + encodeURIComponent(bodyLines.join('\n'));
-      window.location.href = mailtoUrl;
-
-      form.querySelectorAll('.field, .btn, small, .consent').forEach(function (el) { el.style.display = 'none'; });
-      ok.innerHTML = '✓ Открываем письмо с вашей заявкой на info@kran365.ru — отправьте его. ' +
-        'Не открылось само (нет почтового клиента)? Звоните: ' +
-        '<a href="tel:+79055535869">+7 (905) 553-58-69</a> или пишите в ' +
-        '<a href="https://wa.me/79055535869" target="_blank" rel="noopener">WhatsApp</a>.';
+      ok.innerHTML = 'Отправьте письмо из почтового приложения. Если оно не открылось, ' +
+        'позвоните по номеру <a href="tel:+79055535869">+7 (905) 553-58-69</a> ' +
+        'или напишите в <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.';
       ok.style.display = 'block';
+      window.location.href = mailtoUrl;
     });
   }
 
@@ -246,60 +238,76 @@
     }, { passive: true });
   }
 
-  /* ---------- Интерактивный подбор техники ---------- */
-  var pkLoad = document.getElementById('pk-load');
-  if (pkLoad) {
-    var pkHeight = document.getElementById('pk-height'),
-        pkTerm = document.getElementById('pk-term'),
-        pkResult = document.getElementById('pk-result'),
-        pkHint = document.getElementById('pk-hint'),
-        pkName = document.getElementById('pk-name'),
-        pkPrice = document.getElementById('pk-price');
-    var pkRecommend = function () {
-      var l = parseInt(pkLoad.value, 10) || 0,
-          h = parseInt(pkHeight.value, 10) || 0,
-          t = pkTerm.value;
-      if (!l || !h || !t) { pkResult.hidden = true; if (pkHint) pkHint.hidden = false; return; }
-      var lvl = Math.max(l, h), name, from;
-      if (l <= 1 && h <= 1) { name = 'Автокран 25 тонн'; from = 16300; }
-      else if (lvl <= 2) { name = 'Автокран 32–40 тонн'; from = 19900; }
-      else if (lvl <= 3) { name = 'Автокран 50–70 тонн'; from = 34900; }
-      else { name = 'Автокран 90+ тонн или гусеничный кран'; from = 0; }
-      var price = from === 0 ? 'цена под запрос' : 'ориентир от ' + from.toLocaleString('ru-RU') + ' ₽ / смена';
-      if (t === 'month' && from !== 0) price += ' · помесячно выгоднее';
-      pkName.textContent = name;
-      pkPrice.textContent = price;
-      pkResult.hidden = false;
-      if (pkHint) pkHint.hidden = true;
-    };
-    [pkLoad, pkHeight, pkTerm].forEach(function (el) { el.addEventListener('change', pkRecommend); });
+  /* ---------- Параметры подбора крана ---------- */
+  if (document.getElementById('pk-radius')) {
+    var pickerFields = ['pk-load', 'pk-height', 'pk-radius'].map(function (id) {
+      return document.getElementById(id);
+    });
+    var pickerHint = document.getElementById('pk-hint');
+    var pickerResult = document.getElementById('pk-result');
+    var pickerDetails = document.getElementById('pk-details');
+    var pickerRequest = document.getElementById('pk-request');
+    var previousDetails = '';
+
+    function updatePicker() {
+      var values = pickerFields.map(function (field) { return field.value; });
+      var complete = values.every(Boolean);
+      pickerResult.hidden = !complete;
+      pickerHint.hidden = complete;
+      pickerDetails.textContent = complete
+        ? 'Масса: ' + values[0] + ' · высота: ' + values[1] + ' · вылет: ' + values[2]
+        : '';
+    }
+
+    pickerFields.forEach(function (field) { field.addEventListener('change', updatePicker); });
+    pickerRequest.addEventListener('click', function () {
+      var comment = document.getElementById('f-comment');
+      var details = pickerDetails.textContent;
+      if (!comment || !details || comment.value.includes(details)) return;
+      if (previousDetails && comment.value.includes(previousDetails)) {
+        comment.value = comment.value.replace(previousDetails, details);
+      } else {
+        comment.value = [comment.value.trim(), details].filter(Boolean).join(' · ');
+      }
+      previousDetails = details;
+    });
+    updatePicker();
   }
 
   /* ---------- Год в футере при необходимости ---------- */
 })();
 
-/* ---------- Калькулятор аренды (ориентир) ---------- */
-(function(){
-  var t=document.getElementById('kk-type');
-  if(!t) return;
-  var sh=document.getElementById('kk-shifts'), km=document.getElementById('kk-km'),
-      price=document.getElementById('kk-price'), note=document.getElementById('kk-note');
-  function ru(n){ return n.toLocaleString('ru-RU'); }
-  function calc(){
-    var opt=t.options[t.selectedIndex];
-    if(t.value===''){ price.textContent='—'; note.textContent='Выберите технику и параметры'; return; }
-    var rate=parseFloat(opt.getAttribute('data-rate'));
-    if(!rate){ price.textContent='под запрос'; note.textContent='Крупная техника — цену назовём индивидуально по телефону'; return; }
-    var shifts=Math.min(60,Math.max(1,parseInt(sh.value,10)||1));
-    var dist=Math.min(1000,Math.max(0,parseInt(km.value,10)||0));
-    var discount=shifts>=20?0.8:(shifts>=10?0.9:1);
-    var total=rate*shifts*discount + dist*100;
-    var low=Math.round(total*0.9/500)*500, high=Math.round(total*1.15/500)*500;
-    price.textContent=ru(low)+' – '+ru(high)+' ₽';
-    var p=[shifts>1?(shifts+' смен'+(discount<1?' · скидка за срок':'')):'1 смена'];
-    if(dist>0) p.push('подача ~'+dist+' км');
-    p.push('оператор в цене');
-    note.textContent='за '+p.join(' · ');
+/* ---------- Ориентир аренды по сменам ---------- */
+(function () {
+  var type = document.getElementById('kk-type');
+  var details = document.getElementById('kk-details');
+  if (!type || !details) return;
+  var shiftsInput = document.getElementById('kk-shifts');
+  var price = document.getElementById('kk-price');
+  var note = document.getElementById('kk-note');
+
+  function updateEstimate() {
+    var selected = type.options[type.selectedIndex];
+    var rate = Number(selected.dataset.rate);
+    var shifts = shiftsInput.valueAsNumber;
+    details.href = selected.value || '/avtokrany/';
+
+    if (!selected.value) {
+      price.textContent = '—';
+      note.textContent = 'Выберите технику';
+    } else if (!rate) {
+      price.textContent = 'По запросу';
+      note.textContent = 'Стоимость уточним по адресу и задаче.';
+    } else if (!shiftsInput.validity.valid || !Number.isInteger(shifts)) {
+      price.textContent = '—';
+      note.textContent = 'Укажите целое число смен от 1 до 60.';
+    } else {
+      price.textContent = 'от ' + (rate * shifts).toLocaleString('ru-RU') + ' ₽';
+      note.textContent = rate.toLocaleString('ru-RU') + ' ₽ за смену × ' + shifts;
+    }
   }
-  [t,sh,km].forEach(function(e){ e.addEventListener('input',calc); e.addEventListener('change',calc); });
+
+  type.addEventListener('change', updateEstimate);
+  shiftsInput.addEventListener('input', updateEstimate);
+  updateEstimate();
 })();

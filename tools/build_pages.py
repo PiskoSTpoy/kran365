@@ -116,8 +116,8 @@ def cta_section():
     return '''<section class="cta" id="order">
   <div class="wrap"><div class="cta__grid">
     <div class="reveal"><span class="eyebrow">Заявка на технику</span>
-      <h2 style="margin-top:14px">Оставьте заявку — перезвоним за 15 минут</h2>
-      <p>Подберём технику под задачу, назовём точную цену и подадим на объект в день обращения. Консультация и расчёт бесплатны.</p>
+      <h2 style="margin-top:14px">Запросить стоимость аренды</h2>
+      <p>Опишите задачу, адрес и дату. Уточним наличие, стоимость и срок подачи.</p>
       <a class="cta__phone" href="tel:%s"><b>%s</b><span>Ежедневно, приём заявок 24/7</span></a></div>
     <form class="form reveal" id="orderForm" novalidate>
       <div class="form__row">
@@ -127,8 +127,9 @@ def cta_section():
       <div class="field"><label for="f-comment">Задача, объект, сроки</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Напр.: монтаж на 30 июля, ЮАО, груз 8 тонн"></div>
       %s
       %s
-      <button class="btn btn--primary btn--block btn--lg" type="submit">Отправить заявку <span class="arr">→</span></button>
-      <div class="form__ok" id="formOk">✓ Заявка принята! Мы перезвоним в ближайшее время.</div>
+      <button class="btn btn--primary btn--block btn--lg" type="submit" aria-describedby="order-help">Открыть письмо <span class="arr">→</span></button>
+      <small id="order-help" style="display:block;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
+      <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
     </form>
   </div></div>
 </section>''' % (PHONE_TEL, PHONE_DISP, HONEYPOT, CONSENT)
@@ -205,15 +206,16 @@ def faq_html(faqs):
 
 def aside_form():
     return '''<aside class="aside reveal" id="order">
-  <h3>Быстрый расчёт</h3><p>Оставьте номер — перезвоним за 15 минут, назовём цену и сроки подачи.</p>
+  <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
   <form class="form" id="orderForm" novalidate style="background:none;border:0;padding:0">
     <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
-    <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Что нужно / объект"></div>
+    <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
     %s
     <div class="field" style="margin-top:12px">%s</div>
-    <button class="btn btn--primary btn--block" type="submit" style="margin-top:12px">Получить расчёт <span class="arr">→</span></button>
+    <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Открыть письмо <span class="arr">→</span></button>
+    <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
     <small style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Или звоните: <a href="tel:%s" style="color:var(--orange)">%s</a></small>
-    <div class="form__ok" id="formOk">✓ Заявка принята!</div>
+    <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
 </aside>''' % (HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP)
 
@@ -315,7 +317,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
 </main>
 %s
 %s
-<script src="/assets/app.js"></script>
+<script src="/assets/app.js?v=4"></script>
 </body>
 </html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc),
               canonical, esc(title), esc(desc),
@@ -514,6 +516,7 @@ def robots_txt():
 # оборванная мысль. Для таких статей <title> задан вручную и собран из тех же
 # слов, что и заголовок, без новых утверждений. <h1> остаётся полным.
 BLOG_TITLE_SHORT = {
+    "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве",
     "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
         "Автовышка в аренду: высота, телескоп или коленчатая",
     "perevozka-negabarita-tralom":
@@ -1019,14 +1022,14 @@ def price_terms(monthly=False, *, estimate=False):
       '</div>' % (PRICE_UPDATED, PRICE_UPDATED_HUMAN))
 
 
-def price_table_types(active=None):
+def price_table_types(active=None, *, show_hour=True):
     rows = ""
     for t in TYPES:
         cls = ' style="background:rgba(255,106,0,.06)"' if active==t["slug"] else ""
         month = t.get("unit") == "месяц"
         rows += '<tr%s><td><a href="/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td><b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ %s</span>%s</td></tr>' % (
             cls, t["slug"], esc(t["name"]), esc(t["meta"]), money(t["price"]), "месяц" if month else "смена",
-            "" if month else price_hour_html(t["price"]))
+            price_hour_html(t["price"]) if show_hour and not month else "")
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Техника</th><th>Параметры</th><th>Цена</th></tr></thead><tbody>%s</tbody></table></div>' % rows
 
 def tonnage_table(active=None):
@@ -1378,6 +1381,12 @@ def geo_mo_prose(slug, prep, neigh):
     out += "<h2>Подача техники в %s</h2>" % esc(prep)
     out += "<p>Подача техники в %s зависит от направления, расстояния от МКАД и трафика:</p>" % esc(prep)
     out += spec_table(d["logistics"], ["Параметр", "Как обстоит"])
+    if d.get("quote"):
+        out += '<h2>Что указать при заказе</h2><p>%s</p>' % esc(d["quote"])
+        out += '<p><a href="#order">Перейти к заявке</a></p>'
+    if d.get("guides"):
+        out += "<h2>Техника для этих задач</h2><ul>%s</ul>" % "".join(
+            '<li><a href="%s">%s</a></li>' % (esc(url), esc(label)) for url, label in d["guides"])
 
     out += "<h2>Что чаще всего заказывают</h2><p>В %s под кран, манипулятор и другую технику берут несколько типовых задач:</p><ul>%s</ul>" % (
            esc(prep), "".join("<li>%s</li>" % esc(x) for x in d["objects"]))
@@ -1389,12 +1398,14 @@ def geo_mo_prose(slug, prep, neigh):
     out += "<h2>Техника и цены</h2>"
     out += ("<p>В таблице указаны стартовые ориентиры по видам техники. "
             "Подачу и итоговую цену рассчитываем по адресу, технике и условиям работы.</p>")
-    out += price_table_types()
+    out += price_table_types(show_hour=False)
+    out += ('<div class="price-terms"><p class="price-terms__note">Итоговая стоимость и состав оплаты '
+            'зависят от модели, даты и задачи. Срок и цену подачи подтвердим по адресу.</p></div>')
 
     out += "<h2>Куда ещё выезжаем с этого направления</h2>"
-    out += "<p>Кроме работ в %s обслуживаем ближние точки: %s. "\
-           "Если объектов несколько, выгоднее объединить их в один выезд — подача оплачивается один раз.</p>" % (
-           esc(prep), linkify_geo_neighbors(neigh, slug))
+    out += ("<p>Кроме работ в %s обслуживаем ближние точки: %s. "
+            "Если объектов несколько, пришлите все адреса и порядок работ для расчёта маршрута.</p>"
+            % (esc(prep), linkify_geo_neighbors(neigh, slug)))
 
     out += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return out
@@ -1873,6 +1884,10 @@ def build():
         crumbs = [home, (t["name"], "/%s/" % t["slug"])]
         faqs = HUB_FAQS.get(t["slug"], GENERIC_HUB_FAQ)
         if t["slug"]=="avtokrany":
+            mo_links = "".join(
+                '<a href="/geo/%s/">%s</a>' % (slug, esc(name))
+                for slug, _, name, _, _, _ in GEO if slug != "moskva"
+            )
             # Лид уже показан в hero() как .lead — здесь не повторяем его вторым <p>.
             prose = ('<h2>Аренда автокрана по грузоподъёмности</h2>'
                      '<p>Чтобы подобрать автокран, сообщите массу и габариты груза, высоту подъёма и вылет — расстояние по горизонтали от оси вращения крана до груза. В таблице указаны стартовые ориентиры за смену по десяти классам. Срок и стоимость подачи уточняются по адресу объекта.</p>%s%s'
@@ -1885,12 +1900,17 @@ def build():
                      '<a href="/blog/skolko-stoit-arenda-krana/">Из чего складывается стоимость аренды</a></p>'
                      '<h2>Аренда автокрана по длине стрелы</h2>'
                      '<p>В каталоге — варианты со стрелой от 21 до 70 метров. Допустимую нагрузку на нужном вылете проверяют по грузовой характеристике конкретной модели.</p>%s'
+                     '<h2>Аренда автокрана в Московской области</h2>'
+                     '<p>Стоимость подачи рассчитываем по адресу объекта и маршруту машины. '
+                     'Для работ на территории столицы проверьте <a href="/geo/moskva/">условия подачи в Москве</a>. '
+                     'Для заказа за МКАД выберите удобное направление и сообщите точный адрес.</p>'
+                     '<div class="related-grid">%s</div>'
                      '<h2>Для каких задач</h2><ul><li>Монтаж металлоконструкций и оборудования</li><li>Разгрузка фур и подача материалов на высоту</li><li>Установка модульных зданий и бытовок</li><li>Подъём ЖБИ, плит, ферм, вентиляции на кровлю</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (tonnage_table(), price_terms(estimate=True), TG,
-                     param_table(STRELA,"/avtokrany/strela-",("метров","metrov"), show_hour=False), faq_html(faqs))
+                     param_table(STRELA,"/avtokrany/strela-",("метров","metrov"), show_hour=False), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
                    + related_marki() + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
-                   + related_geo() + related_types(t["slug"]))
+                   + related_types(t["slug"]))
         elif t["slug"] == "avtovyshki":
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p>Подберём автовышку по рабочей высоте от 18 до 40 метров и боковому вылету. Цены «от» за смену, оператор и топливо включены.</p>%s'
@@ -2068,26 +2088,25 @@ def build():
         'и примет груз. Без него крановщик ждёт.</li>'
         '</ul>'
         '<h2>Как считается стоимость</h2>'
-        '<p>Минимальная единица — смена до 10 часов, в неё входят работа оператора и топливо. '
-        'Отдельно считается подача по километражу до объекта. Для тяжёлой техники добавляются '
-        'доставка противовеса и спецразрешения. От двух смен подряд ставка снижается: '
-        'переезд и развёртывание оплачиваются один раз, а не каждый день.</p>')
-    faqs_u = [("Как понять, какая техника нужна?","Опишите задачу — массу груза, высоту подъёма и откуда встанет машина. Инженер подберёт технику и назовёт цену за 5 минут, бесплатно. Если сомневаетесь в цифрах, пришлите фото площадки."),
+        '<div class="price-terms"><p class="price-terms__note">В таблице показаны ориентиры по разным услугам. '
+        'Ставку, продолжительность работ, подачу и доплаты согласуем по адресу и дате. '
+        'При тяжёлом монтаже отдельно уточняем потребность в доставке противовеса и подготовке маршрута.</p></div>')
+    faqs_u = [("Как понять, какая техника нужна?","Опишите задачу, массу груза, высоту и расстояние до точки работ. Приложите фото площадки или чертёж. По этим данным подберём модель и рассчитаем стоимость."),
               ("Что делать, если я не знаю точную массу груза?","Назовите, что это за груз и его габариты — по типовым конструкциям масса известна. Для нестандартного оборудования подойдёт паспорт или чертёж."),
               ("Работаете с частными лицами?","Да, работаем и с организациями, и с частными заказчиками. Для юрлиц — договор, счёт, закрывающие документы и ЭДО."),
-              ("Есть ли работа в выходные и ночью?","Да, приём заявок круглосуточно. Ночные смены в городе — обычная практика: меньше трафика и проще перекрыть зону работ, ставка при этом не меняется."),
-              ("Можно ли объединить несколько работ в один выезд?","Можно и нужно, особенно на дальних направлениях: подача оплачивается один раз. Скажите обо всех задачах сразу — соберём их в одну смену.")]
+              ("Есть ли работа в выходные и ночью?","Запросы принимаем круглосуточно. Возможность работы, условия доступа и стоимость согласуем по объекту и дате."),
+              ("Можно ли объединить несколько работ в один выезд?","Пришлите список задач, все адреса и порядок работ. Уточним, подходит ли одна машина и сколько времени и выездов нужно.")]
     prose += "<h2>Частые вопросы</h2>" + faq_html(faqs_u)
-    ld = [breadcrumb_ld(crumbs), service_ld("Услуги спецтехники","Аренда спецтехники под конкретные задачи в Москве и области",24000), faq_ld(faqs_u), local_business_ld()]
+    services = service_ld("Услуги спецтехники", "Аренда спецтехники под конкретные задачи в Москве и области", None)
+    services.pop("offers")
+    ld = [breadcrumb_ld(crumbs), services, faq_ld(faqs_u), local_business_ld()]
     page("uslugi/index.html", seo_title("Услуги спецтехники", "в Москве",
                                         ["монтаж, подъём, вывоз", "монтаж и подъём"]),
          seo_desc("Монтаж ангаров и металлоконструкций, установка бытовок, подъём на крышу, разгрузка фур, вывоз грунта",
                   "Техника с оператором, подача по согласованию"),
          crumbs, hero("Услуги", "Услуги спецтехники под вашу задачу",
-                      # Числа — из таблицы услуг ниже на этой же странице:
-                      # монтаж ангара идёт автокраном 25–50 т, установка бытовки —
-                      # манипулятором 7–8 т.
-                      "Не нужно разбираться, какой кран заказать — опишите задачу, подберём технику и назовём точную цену. Автокраны 25–50 тонн и манипуляторы 7–8 тонн, работаем по Москве и всей области круглосуточно.", 24000),
+                      "Подбираем технику под монтаж, разгрузку, подъём оборудования и земляные работы в Москве "
+                      "и Московской области. Для расчёта сообщите адрес, дату и параметры задачи.", None),
          body(prose, related_tasks() + related_types()) + TRUST, ld)
     pages += 1
 
@@ -2136,6 +2155,12 @@ def build():
     # --- блог
     blog_links = "".join('<a href="/blog/%s/">%s</a>' % (s, esc(t)) for s, t, _, _ in BLOG)
     for s, t, lead, blocks in BLOG:
+        if s == "skolko-stoit-arenda-krana":
+            lead = (
+                "В прайсе КРАН365 от %s года аренда автокрана 25 т в Москве начинается %s за смену. "
+                "Подачу, текущую ставку и доплаты рассчитываем по адресу, дате и задаче."
+                % (PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25]))
+            )
         crumbs = [home, ("Блог","/blog/"), (t, "/blog/%s/" % s)]
         parts = []
         for b in blocks:

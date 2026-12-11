@@ -11,9 +11,8 @@
   /soglasie-na-obrabotku-personalnyh-dannyh/index.html
   /kontakty/index.html
 
-Форму на странице контактов и правовые ссылки в подвале сюда НЕ зашиваем —
-их ставит tools/patch_forms_legal.py, который проходит по всем страницам разом.
-Порядок запуска: сначала этот скрипт, потом patch_forms_legal.py.
+Форма контактов использует общие поля согласия и защиты от спама. Правовые
+ссылки подвала берём из шаблона, их проверяет tools/patch_forms_legal.py.
 
 Запуск из корня сайта:  python tools/make_legal_pages.py
 """
@@ -21,6 +20,8 @@ from __future__ import annotations
 
 import re
 import sys
+
+from patch_forms_legal import CONSENT, HONEYPOT
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -161,7 +162,7 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 </main>
 {p['footer']}
 {fab}
-<script src="/assets/app.js"></script>
+<script src="/assets/app.js?v=4"></script>
 </body>
 </html>
 """
@@ -513,7 +514,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
   <thead><tr><th>Канал</th><th>Когда работает</th></tr></thead>
   <tbody>
     <tr><td>Телефон, Telegram, WhatsApp</td><td><b>круглосуточно, без выходных</b></td></tr>
-    <tr><td>Форма заявки на сайте</td><td>принимается круглосуточно, ответ — в течение 15 минут в рабочее время</td></tr>
+    <tr><td>Заявка по электронной почте</td><td>письмо можно отправить круглосуточно</td></tr>
     <tr><td>Документы, счета, договоры</td><td>по будням в рабочее время</td></tr>
   </tbody>
 </table></div>
@@ -528,7 +529,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 
 <h2>Зона обслуживания</h2>
 <ul>
-  <li><b>Москва и Московская область</b> — основная зона, подача обычно от одного дня.</li>
+  <li><b>Москва и Московская область</b> — основная зона. Срок подачи уточняем по технике, адресу и дате.</li>
   <li><b>Другие регионы России</b> — подаём технику из ближайшей точки сети партнёров; срок
       и стоимость перебазировки считаем отдельно под конкретный объект.</li>
 </ul>
@@ -570,13 +571,16 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 
 </div>
 <aside class="aside" id="order">
-  <h3>Быстрый расчёт</h3><p>Оставьте номер — перезвоним за 15 минут, назовём цену и сроки подачи.</p>
+  <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
   <form class="form" id="orderForm" novalidate style="background:none;border:0;padding:0">
-    <div class="field"><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
-    <div class="field" style="margin-top:12px"><input class="input" id="f-comment" name="comment" type="text" placeholder="Что нужно / объект"></div>
-    <button class="btn btn--primary btn--block" type="submit" style="margin-top:12px">Получить расчёт <span class="arr">→</span></button>
+    <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
+    <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
+    {HONEYPOT}
+    <div class="field" style="margin-top:12px">{CONSENT}</div>
+    <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Открыть письмо <span class="arr">→</span></button>
+    <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
     <small style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Или звоните: <a href="tel:{PHONE_TEL}" style="color:var(--orange)">{PHONE_DISP}</a></small>
-    <div class="form__ok" id="formOk">✓ Заявка принята!</div>
+    <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
 </aside>
 </div></div></section>"""

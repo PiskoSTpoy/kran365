@@ -144,25 +144,24 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <section class="picker" id="podbor">
   <div class="wrap picker__grid">
     <div class="picker__intro reveal">
-      <span class="eyebrow">Подбор за 15 секунд</span>
-      <h2>Не знаете, какая техника нужна?</h2>
-      <p>Ответьте на три вопроса — сразу покажем подходящую машину и ориентир цены. Точный расчёт под вашу задачу — бесплатно по телефону.</p>
+      <h2>Что сообщить для подбора крана</h2>
+      <p>Укажите массу груза, высоту подъёма и рабочий вылет — расстояние по горизонтали от оси вращения крана до груза. В заявке также укажите адрес, дату и ограничения площадки.</p>
     </div>
     <div class="picker__card reveal">
-      <label class="picker__field"><span>Что поднять · масса груза</span>
-        <select id="pk-load"><option value="">Выберите…</option><option value="1">До 3 тонн</option><option value="2">3–8 тонн</option><option value="3">8–16 тонн</option><option value="4">16–32 тонны</option><option value="5">Больше 32 тонн</option></select>
+      <label class="picker__field"><span>Масса груза</span>
+        <select id="pk-load"><option value="">Выберите…</option><option>До 3 т</option><option>3–8 т</option><option>8–16 т</option><option>16–32 т</option><option>Больше 32 т</option><option>Пока неизвестна</option></select>
       </label>
       <label class="picker__field"><span>Высота подъёма</span>
-        <select id="pk-height"><option value="">Выберите…</option><option value="1">До 12 м</option><option value="2">12–25 м</option><option value="3">25–50 м</option><option value="4">Больше 50 м</option></select>
+        <select id="pk-height"><option value="">Выберите…</option><option>До 12 м</option><option>12–25 м</option><option>25–50 м</option><option>Больше 50 м</option><option>Пока неизвестна</option></select>
       </label>
-      <label class="picker__field"><span>На какой срок</span>
-        <select id="pk-term"><option value="">Выберите…</option><option value="shift">Смена</option><option value="week">Неделя</option><option value="month">Месяц</option></select>
+      <label class="picker__field"><span>Рабочий вылет</span>
+        <select id="pk-radius"><option value="">Выберите…</option><option>До 5 м</option><option>5–10 м</option><option>10–20 м</option><option>Больше 20 м</option><option>Пока неизвестен</option></select>
       </label>
-      <p class="picker__hint" id="pk-hint">Заполните три поля — подберём машину и назовём ориентир цены.</p>
+      <p class="picker__hint" id="pk-hint">Выберите параметры, чтобы перенести их в заявку.</p>
       <div class="picker__result" id="pk-result" hidden>
-        <div class="picker__rec"><span>Вам подойдёт:</span><b id="pk-name">—</b><em id="pk-price">—</em></div>
+        <div class="picker__rec"><span>Параметры для заявки</span><em id="pk-details" aria-live="polite"></em></div>
         <div class="picker__cta">
-          <a class="btn btn--primary" href="#order">Оставить заявку <span class="arr">→</span></a>
+          <a class="btn btn--primary" href="#order" id="pk-request">Перенести в заявку <span class="arr">→</span></a>
           <a class="btn btn--ghost" href="tel:+79055535869">Позвонить</a>
         </div>
       </div>
@@ -196,7 +195,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-crane"/></svg>
         <h3>Автокраны</h3>
         <span class="cat__meta">25–250 тонн в прайсе</span>
-        <span class="cat__price"><b>от 23 880 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 980 ₽/час</span></span>
+        <span class="cat__price"><b>от 23 880 ₽</b> <span>/ смена</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/gusenichnye-krany/">
@@ -204,7 +203,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-crane"/></svg>
         <h3>Гусеничные краны</h3>
         <span class="cat__meta">50 – 750 тонн · тяжёлый монтаж</span>
-        <span class="cat__price"><b>от 36 000 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 4 500 ₽/час</span></span>
+        <span class="cat__price"><b>от 36 000 ₽</b> <span>/ смена</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/bashennye-krany/">
@@ -220,7 +219,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-manip"/></svg>
         <h3>Манипуляторы</h3>
         <span class="cat__meta">стрела 7 – 8 т · с люлькой, вездеход</span>
-        <span class="cat__price"><b>от 20 200 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 520 ₽/час</span></span>
+        <span class="cat__price"><b>от 20 200 ₽</b> <span>/ смена</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/avtovyshki/">
@@ -228,7 +227,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-lift"/></svg>
         <h3>Автовышки</h3>
         <span class="cat__meta">высота подъёма 18 – 56 м</span>
-        <span class="cat__price"><b>от 19 110 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 390 ₽/час</span></span>
+        <span class="cat__price"><b>от 19 110 ₽</b> <span>/ смена</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/ekskavatory/">
@@ -236,7 +235,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-exc"/></svg>
         <h3>Экскаваторы</h3>
         <span class="cat__meta">мини, колёсные, гусеничные, погрузчики</span>
-        <span class="cat__price"><b>от 19 510 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 440 ₽/час</span></span>
+        <span class="cat__price"><b>от 19 510 ₽</b> <span>/ смена</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/samosvaly/">
@@ -244,7 +243,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-truck"/></svg>
         <h3>Самосвалы</h3>
         <span class="cat__meta">10 – 20 м³ · вывоз грунта и мусора</span>
-        <span class="cat__price"><b>от 19 900 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 490 ₽/час</span></span>
+        <span class="cat__price"><b>от 19 900 ₽</b> <span>/ смена</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/traly/">
@@ -252,7 +251,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-tral"/></svg>
         <h3>Тралы и негабарит</h3>
         <span class="cat__meta">перевозка 20 – 40 тонн</span>
-        <span class="cat__price"><b>от 47 770 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 5 970 ₽/час</span></span>
+        <span class="cat__price"><b>от 47 770 ₽</b> <span>/ смена</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
     </div>
@@ -263,7 +262,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
          что в tools/build_pages.py (PRICE_UPDATED) и в pricing.md. -->
     <p class="cat__terms reveal">Цены указаны «от», за смену: работа оператора и топливо включены,
       подача до объекта и переработка сверх смены оплачиваются отдельно. Итог зависит от адреса,
-      срока и задачи, поэтому прайс не является публичной офертой. Цены актуальны на
+      срока и задачи, поэтому прайс не является публичной офертой. Ориентиры опубликованы
       <time datetime="2026-10-26">26 октября 2026</time>.</p>
 
     <div class="chips reveal"><a class="chip" href="/avtokrany/">Автокраны</a><a class="chip" href="/avtovyshki/">Автовышки</a><a class="chip" href="/manipulyatory/">Манипуляторы</a><a class="chip" href="/ekskavatory/">Экскаваторы</a><a class="chip" href="/samosvaly/">Самосвалы</a><a class="chip" href="/traly/">Тралы</a><a class="chip" href="/gusenichnye-krany/">Гусеничные краны</a><a class="chip" href="/bashennye-krany/">Башенные краны</a><a class="chip" href="/buldozery/">Бульдозеры</a><a class="chip" href="/avtogreidery/">Автогрейдеры</a><a class="chip" href="/dorozhnye-katki/">Дорожные катки</a><a class="chip" href="/frontalnye-pogruzchiki/">Фронтальные погрузчики</a><a class="chip" href="/teleskopicheskie-pogruzchiki/">Телескопические погрузчики</a><a class="chip" href="/mini-pogruzchiki/">Мини-погрузчики</a><a class="chip" href="/avtobetononasosy/">Автобетононасосы</a><a class="chip" href="/avtobetonosmesiteli/">Автобетоносмесители (миксеры)</a><a class="chip" href="/yamobury/">Ямобуры и буровые</a><a class="chip" href="/vilochnye-pogruzchiki/">Вилочные погрузчики</a><a class="chip" href="/gusenichnye-ekskavatory/">Гусеничные экскаваторы</a><a class="chip" href="/bortovye-dlinnomery/">Бортовые длинномеры</a><a class="chip" href="/pnevmokolesnye-krany/">Пневмоколёсные краны</a><a class="chip" href="/vezdehodnye-krany/">Вездеходные краны (Rough Terrain)</a><a class="chip" href="/korotkobaznye-gorodskie-krany/">Короткобазные городские краны</a><a class="chip" href="/krany-na-spetsshassi-all-terrain/">Краны на спецшасси (All Terrain)</a><a class="chip" href="/mini-krany-paukoobraznye/">Мини-краны (паукообразные)</a><a class="chip" href="/samomontiruyushchiesya-bashennye-krany/">Самомонтирующиеся башенные краны</a><a class="chip" href="/bystromontiruemye-bashennye-krany/">Быстромонтируемые башенные краны</a><a class="chip" href="/kozlovye-krany/">Козловые краны</a><a class="chip" href="/mostovye-krany/">Мостовые краны</a><a class="chip" href="/portalnye-krany/">Портальные краны</a><a class="chip" href="/kran-balki-konsolnye-krany/">Кран-балки и консольные краны</a><a class="chip" href="/zheleznodorozhnye-krany/">Железнодорожные краны</a></div>
@@ -307,60 +306,63 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <p>Мы подберём технику сами и назовём точную цену. Вот работы, которые выполняем чаще всего.</p>
     </div>
     <div class="cat-grid">
-      <a class="cat reveal" href="/uslugi/montazh-angara/"><svg class="cat__ico"><use href="#i-crane"/></svg><h3>Монтаж ангара</h3><span class="cat__meta">фермы, прогоны, сэндвич-панели</span><span class="cat__price"><b>от 23 880 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 980 ₽/час</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
-      <a class="cat reveal" href="/uslugi/ustanovka-bytovki/"><svg class="cat__ico"><use href="#i-manip"/></svg><h3>Установка бытовки</h3><span class="cat__meta">привезём и поставим за рейс</span><span class="cat__price"><b>от 20 200 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 520 ₽/час</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
-      <a class="cat reveal" href="/uslugi/podem-na-kryshu/"><svg class="cat__ico"><use href="#i-lift"/></svg><h3>Подъём на крышу</h3><span class="cat__meta">кондиционеры, вентиляция, чиллеры</span><span class="cat__price"><b>от 19 110 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 390 ₽/час</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
-      <a class="cat reveal" href="/uslugi/razgruzka-fur/"><svg class="cat__ico"><use href="#i-truck"/></svg><h3>Разгрузка фур</h3><span class="cat__meta">без простоя транспорта, 24/7</span><span class="cat__price"><b>от 20 200 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 520 ₽/час</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
-      <a class="cat reveal" href="/uslugi/montazh-metallokonstrukciy/"><svg class="cat__ico"><use href="#i-crane"/></svg><h3>Металлоконструкции</h3><span class="cat__meta">колонны, балки, фермы</span><span class="cat__price"><b>от 23 880 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 980 ₽/час</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
-      <a class="cat reveal" href="/uslugi/ustanovka-stolbov/"><svg class="cat__ico"><use href="#i-exc"/></svg><h3>Установка столбов</h3><span class="cat__meta">ямобур: бурим и ставим</span><span class="cat__price"><b>от 45 180 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 5 650 ₽/час</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
-      <a class="cat reveal" href="/uslugi/vyvoz-grunta/"><svg class="cat__ico"><use href="#i-truck"/></svg><h3>Вывоз грунта</h3><span class="cat__meta">с документами на полигон</span><span class="cat__price"><b>от 23 090 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 2 890 ₽/час</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
-      <a class="cat reveal" href="/uslugi/"><svg class="cat__ico"><use href="#i-gear"/></svg><h3>Все услуги</h3><span class="cat__meta">такелаж, демонтаж, септики и др.</span><span class="cat__price"><b>от 24 000 ₽</b> <span>/ смена</span><span class="cat__price-hour">≈ 3 000 ₽/час</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
+      <a class="cat reveal" href="/uslugi/montazh-angara/"><svg class="cat__ico"><use href="#i-crane"/></svg><h3>Монтаж ангара</h3><span class="cat__meta">фермы, прогоны, сэндвич-панели</span><span class="cat__price"><b>от 23 880 ₽</b> <span>/ смена</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
+      <a class="cat reveal" href="/uslugi/ustanovka-bytovki/"><svg class="cat__ico"><use href="#i-manip"/></svg><h3>Установка бытовки</h3><span class="cat__meta">привезём и поставим за рейс</span><span class="cat__price"><b>от 20 200 ₽</b> <span>/ смена</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
+      <a class="cat reveal" href="/uslugi/podem-na-kryshu/"><svg class="cat__ico"><use href="#i-lift"/></svg><h3>Подъём на крышу</h3><span class="cat__meta">кондиционеры, вентиляция, чиллеры</span><span class="cat__price"><b>от 19 110 ₽</b> <span>/ смена</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
+      <a class="cat reveal" href="/uslugi/razgruzka-fur/"><svg class="cat__ico"><use href="#i-truck"/></svg><h3>Разгрузка фур</h3><span class="cat__meta">без простоя транспорта, 24/7</span><span class="cat__price"><b>от 20 200 ₽</b> <span>/ смена</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
+      <a class="cat reveal" href="/uslugi/montazh-metallokonstrukciy/"><svg class="cat__ico"><use href="#i-crane"/></svg><h3>Металлоконструкции</h3><span class="cat__meta">колонны, балки, фермы</span><span class="cat__price"><b>от 23 880 ₽</b> <span>/ смена</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
+      <a class="cat reveal" href="/uslugi/ustanovka-stolbov/"><svg class="cat__ico"><use href="#i-exc"/></svg><h3>Установка столбов</h3><span class="cat__meta">ямобур: бурим и ставим</span><span class="cat__price"><b>от 45 180 ₽</b> <span>/ смена</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
+      <a class="cat reveal" href="/uslugi/vyvoz-grunta/"><svg class="cat__ico"><use href="#i-truck"/></svg><h3>Вывоз грунта</h3><span class="cat__meta">с документами на полигон</span><span class="cat__price"><b>от 23 090 ₽</b> <span>/ смена</span></span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
+      <a class="cat reveal" href="/uslugi/"><svg class="cat__ico"><use href="#i-gear"/></svg><h3>Все услуги</h3><span class="cat__meta">такелаж, демонтаж, септики и др.</span><span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span></a>
     </div>
   </div>
 </section>
 
 
 <!-- ======================= КАЛЬКУЛЯТОР ======================= -->
+
 <section id="calc">
   <div class="wrap">
     <div class="calc reveal">
       <div class="calc__text">
-        <span class="eyebrow">Калькулятор аренды</span>
-        <h2 style="margin-top:12px">Прикиньте стоимость за 20 секунд</h2>
-        <p>Выберите технику, число смен и расстояние подачи — покажем ориентир цены. Точную стоимость под вашу задачу назовём бесплатно по телефону.</p>
+        <h2 style="margin-top:12px">Рассчитайте аренду по сменам</h2>
+        <p>Выберите технику и число смен. Калькулятор умножит опубликованный ориентир за смену на их количество. Подачу и доплаты рассчитаем по адресу и задаче.</p>
         <div class="calc__grid">
           <label class="calc__field calc__field--wide"><span>Техника</span>
             <select id="kk-type">
-              <option value="" data-rate="">Выберите технику…</option>
-              <option value="Автокран до 40 т" data-rate="20000">Автокран до 40 т</option>
-              <option value="Автокран 50–90 т" data-rate="40000">Автокран 50–90 т</option>
-              <option value="Автокран 100+ т" data-rate="0">Автокран 100+ т</option>
-              <option value="Гусеничный / башенный кран" data-rate="0">Гусеничный / башенный кран</option>
-              <option value="Автовышка" data-rate="12000">Автовышка</option>
-              <option value="Манипулятор" data-rate="12000">Манипулятор</option>
-              <option value="Экскаватор / погрузчик" data-rate="12000">Экскаватор / погрузчик</option>
-              <option value="Самосвал" data-rate="11000">Самосвал</option>
-              <option value="Бульдозер / грейдер / каток" data-rate="22000">Бульдозер / грейдер / каток</option>
-              <option value="Трал / длинномер" data-rate="15000">Трал / длинномер</option>
+              <option value="">Выберите технику…</option>
+              <option value="/avtokrany/25-tonn/" data-rate="23880">Автокран 25 т</option>
+              <option value="/avtokrany/32-tonn/" data-rate="27870">Автокран 32 т</option>
+              <option value="/avtokrany/40-tonn/" data-rate="45180">Автокран 40 т</option>
+              <option value="/avtokrany/50-tonn/" data-rate="51950">Автокран 50 т</option>
+              <option value="/avtokrany/60-tonn/" data-rate="67870">Автокран 60 т</option>
+              <option value="/avtokrany/70-tonn/" data-rate="81210">Автокран 70 т</option>
+              <option value="/avtokrany/90-tonn/" data-rate="108280">Автокран 90 т</option>
+              <option value="/avtokrany/100-tonn/" data-rate="133360">Автокран 100 т</option>
+              <option value="/avtokrany/150-tonn/" data-rate="173360">Автокран 150 т</option>
+              <option value="/avtokrany/250-tonn/" data-rate="262330">Автокран 250 т</option>
+              <option value="/gusenichnye-krany/" data-rate="36000">Гусеничный кран</option>
+              <option value="/avtovyshki/" data-rate="19110">Автовышка</option>
+              <option value="/manipulyatory/" data-rate="20200">Манипулятор</option>
+              <option value="/ekskavatory/" data-rate="19510">Экскаватор</option>
+              <option value="/samosvaly/" data-rate="19900">Самосвал</option>
+              <option value="/traly/" data-rate="47770">Трал</option>
             </select>
           </label>
-          <label class="calc__field"><span>Смен</span>
-            <input id="kk-shifts" type="number" min="1" max="60" value="1" inputmode="numeric">
-          </label>
-          <label class="calc__field"><span>Подача, км от МКАД</span>
-            <input id="kk-km" type="number" min="0" max="1000" value="0" inputmode="numeric">
+          <label class="calc__field calc__field--wide"><span>Количество смен</span>
+            <input id="kk-shifts" type="number" min="1" max="60" step="1" value="1" inputmode="numeric">
           </label>
         </div>
       </div>
       <div class="calc__result">
-        <span class="calc__result-label">Ориентир стоимости</span>
-        <b id="kk-price">—</b>
-        <em id="kk-note">Выберите технику и параметры</em>
+        <span class="calc__result-label">Ориентир за смены</span>
+        <b id="kk-price" aria-live="polite">—</b>
+        <em id="kk-note">Выберите технику</em>
         <div class="calc__cta">
-          <a class="btn btn--primary btn--block" href="#order">Оставить заявку <span class="arr">→</span></a>
-          <a class="btn btn--ghost btn--block" href="tel:+79055535869">+7 (905) 553-58-69</a>
+          <a class="btn btn--primary btn--block" href="#order">Уточнить стоимость и подачу <span class="arr">→</span></a>
+          <a class="btn btn--ghost btn--block" id="kk-details" href="/avtokrany/">Смотреть условия аренды</a>
         </div>
-        <small>Это ориентир. Точную цену под задачу назовём бесплатно — оператор и топливо уже учтены.</small>
+        <small>Действующую ставку, длительность смены и наличие техники подтвердим при расчёте заявки.</small>
       </div>
     </div>
   </div>
@@ -371,7 +373,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow">Как работаем</span>
-      <h2>От заявки до техники на объекте — за один день</h2>
+      <h2>Как заказать технику и согласовать подачу</h2>
     </div>
     <div class="steps">
       <div class="step reveal"><div class="step__n">01</div><h3>Заявка и расчёт</h3><p>Оставляете заявку или звоните. Инженер подбирает технику и называет точную стоимость смены — без скрытых платежей.</p></div>
@@ -483,7 +485,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <div class="cta__grid">
       <div class="reveal">
         <span class="eyebrow">Заявка на технику</span>
-        <h2 style="margin-top:14px">Оставьте заявку — перезвоним за 15 минут</h2>
+        <h2 style="margin-top:14px">Запросить стоимость аренды</h2>
         <p>Подберём технику, рассчитаем стоимость и предложим время подачи. Консультация и расчёт бесплатны.</p>
         <a class="cta__phone" href="tel:+79055535869">
           <b>+7 (905) 553-58-69</b><span>Ежедневно, приём заявок 24/7</span>
@@ -522,8 +524,9 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         </div>
         <div class="hp" aria-hidden="true"><input class="hp__f" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
         <div class="consent"><input class="consent__box" id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err"><label class="consent__label" for="f-consent">Я даю согласие на обработку моих персональных данных</label><span class="consent__docs"><a href="/politika-obrabotki-personalnyh-dannyh/">Политика обработки данных</a><a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Текст согласия</a></span><p class="consent__err" id="f-consent-err" role="alert" hidden>Чтобы отправить заявку, отметьте согласие на обработку персональных данных.</p></div>
-        <button class="btn btn--primary btn--block btn--lg" type="submit">Отправить заявку <span class="arr">→</span></button>
-        <div class="form__ok" id="formOk">✓ Заявка принята! Мы перезвоним в ближайшее время.</div>
+        <button class="btn btn--primary btn--block btn--lg" type="submit" aria-describedby="order-help">Открыть письмо <span class="arr">→</span></button>
+        <small id="order-help" style="display:block;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
+        <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
       </form>
     </div>
   </div>
@@ -590,6 +593,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   </a>
 </div>
 
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 </body>
 </html>

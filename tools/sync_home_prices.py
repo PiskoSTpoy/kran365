@@ -8,9 +8,10 @@ index.html — статичный файл, его не генерирует bui
 
   1. блок цены (<span class="cat__price">) в карточках каталога и плитках услуг
      (<a class="cat">) — по плашке героя страницы, на которую ведёт карточка:
-     «от N ₽ / смена ≈ M ₽/час» или «от N ₽ / месяц» (башенные краны);
+     «от N ₽ / смена» или «от N ₽ / месяц» (башенные краны);
   2. цены в мини-блоке героя (<a class="hero__price">);
-  3. дату «Цены актуальны на …» — по PRICE_UPDATED из build_pages.py.
+  3. сменные ориентиры в калькуляторе;
+  4. дату «Ориентиры опубликованы …» — по PRICE_UPDATED из build_pages.py.
 
 Карточки со ссылкой на страницу без плашки («смотреть →») не трогаются.
 Идемпотентен; код выхода 1, если не найдено ни одной карточки (разметка главной
@@ -63,11 +64,9 @@ def main():
         badge = page_badge(href)
         if badge is None or 'class="cat__price"' not in body:
             return m.group(0)
-        price, unit, hour = badge
+        price, unit, _ = badge
         seen += 1
-        block = '<span class="cat__price"><b>от %s ₽</b> <span>%s</span>%s</span>' % (
-            money(price), unit,
-            ('<span class="cat__price-hour">≈ %s ₽/час</span>' % money(hour)) if hour else "")
+        block = '<span class="cat__price"><b>от %s ₽</b> <span>%s</span></span>' % (money(price), unit)
         new = re.sub(r'<span class="cat__price">.*?</span>(?:</span>)?(?=\s*<span class="cat__go">)', block,
                      body, count=1, flags=re.S)
         if new != body:
@@ -91,13 +90,30 @@ def main():
     html = re.sub(r'(<a class="hero__price" href="(/[^"]+)"><span>[^<]*</span>)<b>[^<]*</b><i>[^<]*</i></a>',
                   hero, html)
 
+    # Ориентиры калькулятора — по сменным плашкам тех же страниц.
+    def calculator(match):
+        def update_rate(option):
+            href = option.group(2)
+            badge = page_badge(href)
+            rate = str(badge[0]) if badge and badge[1] == "/ смена" else ""
+            if rate != option.group(3):
+                changed.append((href, rate))
+            return option.group(1) + rate + '"'
+
+        return re.sub(
+            r'(<option value="(/[^"]+/)" data-rate=")([^"]*)"',
+            update_rate, match.group(0)
+        )
+
+    html = re.sub(r'<select id="kk-type">.*?</select>', calculator, html, count=1, flags=re.S)
+
     # дата прайса — из build_pages.py
     src = io.open(BUILD, encoding="utf-8").read()
     iso = re.search(r'^PRICE_UPDATED = "(\d{4}-\d{2}-\d{2})"', src, re.M)
     if iso:
         y, mo, d = (int(x) for x in iso.group(1).split("-"))
         human = "%d %s %d" % (d, MONTHS[mo - 1], y)
-        html, n = re.subn(r'(Цены актуальны на\s+<time datetime=")[\d-]+(">)[^<]+(</time>)',
+        html, n = re.subn(r'(Ориентиры опубликованы\s+<time datetime=")[\d-]+(">)[^<]+(</time>)',
                           r"\g<1>%s\g<2>%s\g<3>" % (iso.group(1), human), html)
         if n and ('datetime="%s"' % iso.group(1)) not in html0:
             changed.append(("дата прайса", human))
