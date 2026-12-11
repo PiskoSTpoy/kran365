@@ -125,6 +125,10 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
                h1: str, lead: str, body: str, extra_ld: str = "") -> str:
     p = donor_parts()
     canonical = SITE + url
+    header, fab = p["header"], p["fab"]
+    if 'id="order"' not in body:
+        header = header.replace('href="#order"', 'href="/#order"')
+        fab = fab.replace('href="#order"', 'href="/#order"')
     return f"""<!doctype html>
 <html lang="ru">
 <head>
@@ -147,7 +151,7 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 </head>
 <body>
 {p['sprite']}
-{p['header']}
+{header}
 <main>
 {crumbs(crumb)}
 <section class="page-hero"><div class="wrap">
@@ -156,7 +160,7 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 {body}
 </main>
 {p['footer']}
-{p['fab']}
+{fab}
 <script src="/assets/app.js"></script>
 </body>
 </html>
