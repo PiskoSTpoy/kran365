@@ -51,8 +51,10 @@ ym(111188532, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 }
 if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventListener('load', __ymBoot); setTimeout(__ymBoot, 4000); }
 </script>
-<noscript><div><img src="https://mc.yandex.ru/watch/111188532" width="1" height="1" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->'''
+# The image fallback belongs in body so parsers without JavaScript can read head.
+METRIKA_NOSCRIPT = ('<noscript><div><img src="https://mc.yandex.ru/watch/111188532" '
+                   'width="1" height="1" style="position:absolute; left:-9999px;" alt="" /></div></noscript>')
 
 # ---------------------------------------------------------------- общие блоки
 SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -361,7 +363,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
 </body>
 </html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc), page_type,
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
-              METRIKA + "\n" + jsonld(ld_objs), SPRITE, NAV, crumbs_html, hero_html, body_html,
+              METRIKA + "\n" + jsonld(ld_objs), METRIKA_NOSCRIPT + "\n" + SPRITE,
+              NAV, crumbs_html, hero_html, body_html,
               cta_band(), FOOTER, FAB, app_version)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
     # правит уже лежащие на диске страницы. Генератор не знает, аренда на этой
