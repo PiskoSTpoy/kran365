@@ -198,10 +198,11 @@ def apply(check: bool = False, quiet: bool = False, *,
         date = by_url.get(url)
         if not date:
             missing.append(url)
-            return "<url><loc>%s</loc></url>" % loc
-        return "<url><loc>%s</loc><lastmod>%s</lastmod></url>" % (loc, date)
+        lastmod = "<lastmod>%s</lastmod>" % date if date else ""
+        return "<url><loc>%s</loc>%s%s</url>" % (loc, lastmod, m.group("priority") or "")
 
-    out = re.sub(r"<url><loc>(?P<loc>[^<]+)</loc>(?:<lastmod>[^<]*</lastmod>)?</url>",
+    out = re.sub(r"<url><loc>(?P<loc>[^<]+)</loc>(?:<lastmod>[^<]*</lastmod>)?"
+                 r"(?P<priority><priority>[^<]*</priority>)?</url>",
                  repl, raw)
 
     spread: dict[str, int] = {}

@@ -2095,10 +2095,10 @@ def geo_rf_prose(slug, prep, neigh):
     out += "<h2>Местная особенность</h2><p>У работы в %s есть местная специфика, которую стоит учесть до заказа техники.</p>%s" % (esc(prep), local_html)
 
     out += "<h2>Как мы работаем в %s</h2>" % esc(prep)
-    out += ("<p>Своего парка в %s у нас нет, и мы говорим об этом прямо: технику подбираем " % esc(prep) +
-            "через партнёрскую сеть в регионе, фиксируем условия договором и называем реальный срок. "
-            "Работаем по направлениям: %s — логистика считается от базы партнёра, а не от Москвы. "
-            "Набор доступных машин подтверждаем по фактическому наличию на дату.</p>" % esc(neigh))
+    out += ("<p>Заявку оформляет КРАН365, технику подбираем через партнёров. "
+            "Проверяем возможность выезда по направлениям %s. "
+            "В смете согласуем место отправления машины, маршрут и время подачи. "
+            "Укажите рабочий въезд, дату и задачу.</p>" % esc(neigh))
 
     out += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return out
@@ -3462,10 +3462,9 @@ def build():
                         "Подача через партнёрскую сеть в регионе",
                         "Договор и закрывающие документы")
         lead = d["intro"][0]
-        # Hero-lead = честный тезис-ответ про партнёрскую модель и реальный срок (первый <p> = intro-ответ).
-        hero_lead = ("Аренду автокрана, манипулятора и другой спецтехники в %s КРАН365 организует через "
-                     "проверенную партнёрскую сеть в регионе: наличие и срок подтверждаем по факту, обычно за "
-                     "1–2 дня, а условия и цену фиксируем договором." % prep)
+        hero_lead = ("КРАН365 принимает заявки на аренду автокранов, манипуляторов и другой спецтехники в %s. "
+                     "Проверяем варианты у партнёров по адресу и дате. Наличие машины, срок и стоимость подачи "
+                     "подтверждаем для конкретного заказа." % prep)
         prose = geo_rf_prose(slug, prep, neigh)
         rel = related_geo_rf(slug) + related_tasks() + related_types()
         ld = [breadcrumb_ld(crumbs), service_ld("Аренда спецтехники в %s" % prep, lead, None, area=nom), faq_ld(d["faqs"]), local_business_ld()]
@@ -3805,8 +3804,22 @@ def build():
     # Её подставляет fix_sitemap_lastmod по git-истории, отдельно для каждого
     # адреса. Страница, которой в истории ещё нет, останется без lastmod —
     # это честнее, чем поставить ей сегодняшнее число.
+    priorities = {"/geo/%s/" % city[0]: "0.8" for city in GEO}
+    priorities.update({
+        "/": "1.0",
+        "/avtokrany/": "1.0",
+        "/geo/moskva/": "0.9",
+        MO_DELIVERY_PATH: "0.9",
+        "/avtokrany/25-tonn/": "0.8",
+        "/avtokrany/32-tonn/": "0.8",
+        "/avtokrany/50-tonn/": "0.8",
+    })
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sm += "".join('<url><loc>%s%s</loc></url>\n' % (SITE, u) for u in urls) + "</urlset>\n"
+    for url in urls:
+        priority = priorities.get(url)
+        priority_tag = "<priority>%s</priority>" % priority if priority else ""
+        sm += "<url><loc>%s%s</loc>%s</url>\n" % (SITE, url, priority_tag)
+    sm += "</urlset>\n"
     sitemap_path = Path(ROOT) / "sitemap.xml"
     sitemap_path.write_text(sm, encoding="utf-8")
     fix_sitemap_lastmod.apply(quiet=True, sitemap_path=sitemap_path)

@@ -1,9 +1,12 @@
-"""Generate the Atom feed for tracked commercial pages from local HTML and sitemap.xml."""
+"""Syndicate tracked commercial pages and their latest committed content updates."""
 
-from datetime import date
+from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+import subprocess
 import xml.etree.ElementTree as ET
+
+from fix_sitemap_lastmod import visible_hash
 
 
 SITE = "https://kran365.ru"
@@ -54,48 +57,81 @@ class PageMetadata(HTMLParser):
             self.title_parts = None
 
 
+def _git(root: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=root, check=True, capture_output=True, encoding="utf-8"
+    ).stdout
+
+
+def _last_content_update(root: Path, path: Path, page_html: str) -> str:
+    relative_path = path.as_posix()
+    revisions = _git(root, "log", "--first-parent", "--format=%H%x09%cI", "HEAD", "--", relative_path)
+    fingerprint = visible_hash(page_html)
+    updated = None
+    for revision in revisions.splitlines():
+        commit, timestamp = revision.split("\t", 1)
+        tree_entry = _git(root, "ls-tree", commit, "--", relative_path)
+        if not tree_entry:
+            break
+        _, _, blob = tree_entry.split("\t", 1)[0].split()
+        if visible_hash(_git(root, "cat-file", "blob", blob)) != fingerprint:
+            break
+        # Keep walking through administrative edits with the same visible content.
+        updated = timestamp
+
+    if updated is None:
+        raise ValueError(f"Commit the current visible content of {relative_path} before generating the Atom feed")
+    return datetime.fromisoformat(updated).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def build_feed(root: Path) -> bytes:
     """Return a complete Atom document without modifying any files."""
     sitemap = ET.parse(root / "sitemap.xml").getroot()
     tracked = {SITE + path for path in COMMERCIAL_PATHS}
-    dates = {}
+    sitemap_urls = set()
     for entry in sitemap.findall(SITEMAP_NS + "url"):
         url = entry.findtext(SITEMAP_NS + "loc")
         if url in tracked:
-            if url in dates:
+            if url in sitemap_urls:
                 raise ValueError(f"Duplicate commercial URL in sitemap.xml: {url}")
             lastmod = entry.findtext(SITEMAP_NS + "lastmod")
             if not lastmod:
                 raise ValueError(f"Missing sitemap lastmod for {url}")
-            dates[url] = date.fromisoformat(lastmod).isoformat() + "T00:00:00Z"
+            date.fromisoformat(lastmod)
+            sitemap_urls.add(url)
 
-    missing = tracked.difference(dates)
+    missing = tracked.difference(sitemap_urls)
     if missing:
         raise ValueError(f"Commercial URLs missing from sitemap.xml: {', '.join(sorted(missing))}")
 
-    feed_url = f"{SITE}/{FEED_NAME}"
-    feed = ET.Element("feed", {"xmlns": "http://www.w3.org/2005/Atom", "xml:lang": "ru"})
-    ET.SubElement(feed, "id").text = feed_url
-    ET.SubElement(feed, "title").text = "Обновления коммерческих страниц КРАН365"
-    ET.SubElement(feed, "updated").text = max(dates.values())
-    ET.SubElement(feed, "link", rel="self", href=feed_url, type="application/atom+xml")
-    ET.SubElement(feed, "link", rel="hub", href=HUB)
-    ET.SubElement(ET.SubElement(feed, "author"), "name").text = "КРАН365"
-
+    pages = []
     for path in COMMERCIAL_PATHS:
         url = SITE + path
+        relative_path = Path(path.strip("/")) / "index.html"
+        page_html = (root / relative_path).read_text(encoding="utf-8")
         page = PageMetadata()
-        page.feed((root / path.strip("/") / "index.html").read_text(encoding="utf-8"))
+        page.feed(page_html)
         page.close()
         if page.canonicals != [(True, url)]:
             raise ValueError(f"Expected one self-canonical link in the HTML head for {url}")
         if len(page.titles) != 1 or not page.titles[0]:
             raise ValueError(f"Expected one non-empty title in the HTML head for {url}")
+        pages.append((url, page.titles[0], _last_content_update(root, relative_path, page_html)))
 
+    feed_url = f"{SITE}/{FEED_NAME}"
+    feed = ET.Element("feed", {"xmlns": "http://www.w3.org/2005/Atom", "xml:lang": "ru"})
+    ET.SubElement(feed, "id").text = feed_url
+    ET.SubElement(feed, "title").text = "Обновления коммерческих страниц КРАН365"
+    ET.SubElement(feed, "updated").text = max(updated for _, _, updated in pages)
+    ET.SubElement(feed, "link", rel="self", href=feed_url, type="application/atom+xml")
+    ET.SubElement(feed, "link", rel="hub", href=HUB)
+    ET.SubElement(ET.SubElement(feed, "author"), "name").text = "КРАН365"
+
+    for url, title, updated in pages:
         entry = ET.SubElement(feed, "entry")
         ET.SubElement(entry, "id").text = url
-        ET.SubElement(entry, "title").text = page.titles[0]
-        ET.SubElement(entry, "updated").text = dates[url]
+        ET.SubElement(entry, "title").text = title
+        ET.SubElement(entry, "updated").text = updated
         ET.SubElement(entry, "link", rel="alternate", href=url, type="text/html")
 
     ET.indent(feed)
