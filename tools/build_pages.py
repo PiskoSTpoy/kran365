@@ -2149,6 +2149,7 @@ BLOG_CROSSLINK = {
 }
 
 BLOG_LIFT_GUIDES = {
+    "kran-dlya-montazha-kns",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen",
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen",
     "avtokran-25-ili-32-tonny",
@@ -2577,7 +2578,8 @@ def build():
                      '<h2>Для каких задач</h2><ul><li>Монтаж металлоконструкций и оборудования</li>'
                      '<li>Разгрузка фур и подача материалов на высоту</li><li>Установка модульных зданий и бытовок</li>'
                      '<li>Подъём ЖБИ, плит и ферм</li>'
-                     '<li><a href="/uslugi/podem-na-kryshu/">Подъём чиллеров и вентиляции на кровлю</a></li></ul>'
+                     '<li><a href="/uslugi/podem-na-kryshu/">Подъём чиллеров и вентиляции на кровлю</a></li>'
+                     '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25]),
                      autocrane_shift_calculator(), tonnage_table(request_links=True), price_terms(estimate=True),
                      model_examples, city_examples, TG,
