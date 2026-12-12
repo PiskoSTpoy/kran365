@@ -1985,8 +1985,11 @@ def zemlya_prose(group, slug, name, price, table):
     return out
 
 
-LOCAL_AUTOCRANE_PAGES = {"lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk", "mytishchi", "himki", "balashiha"}
-LOCAL_CRANE_PRICE_PAGES = {"shchelkovo", "pushkino"}
+LOCAL_AUTOCRANE_PAGES = {
+    "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
+    "mytishchi", "himki", "balashiha", "krasnogorsk", "domodedovo",
+}
+LOCAL_CRANE_PRICE_PAGES = {"shchelkovo", "pushkino", "domodedovo"}
 MO_DELIVERY_PATH = "/geo/moskovskaya-oblast/"
 MO_DELIVERY_FAQS = [
     ("Сколько стоит подача автокрана за МКАД?",
@@ -2094,6 +2097,11 @@ def mo_delivery_prose():
         '<p>На северо-востоке уточняйте <a href="/geo/shchelkovo/#chto-proverit-pri-podezde-k-obektu">'
         'проезд через мост и рабочие КПП в Щёлкове</a>, а на Ярославском направлении '
         '<a href="/geo/pushkino/#chto-proverit-pri-podezde-k-obektu">подъезд к складам в Пушкино</a>.</p>'
+        '<p>Для подачи на западном направлении <a href="/geo/krasnogorsk/#chto-proverit-pri-podezde-k-obektu">'
+        'сверьте адреса площадок в Красногорске и Нахабине</a>. На востоке смотрите '
+        '<a href="/geo/balashiha/#avtokran-vezdehod-v-dyatlovku">подбор машины для площадки в Дятловке</a>. '
+        'Для складов и объектов рядом с аэропортом проверьте '
+        '<a href="/geo/domodedovo/#chto-proverit-pri-podezde-k-obektu">порядок допуска спецтехники в Домодедово</a>.</p>'
         '<p>Для складов Богородского округа смотрите <a href="#podacha-avtokrana-v-obukhovo">'
         'ограничение проезда для машин свыше 8 т в Обухове</a>.</p>'
         '<p>Для Видного и Ленинского округа смотрите <a href="#podacha-avtokrana-v-vidnom">расчёт подачи через развязки '
@@ -2183,6 +2191,15 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         )
 
     if slug == "balashiha":
+        out += ('<h2 id="avtokran-vezdehod-v-dyatlovku">Автокран-вездеход 25 т для площадки в Дятловке</h2>'
+                '<p>У <a href="https://realitek.ru/projects/milovanov/">индустриального парка «Милованов Балашиха»</a> '
+                'в Дятловке несколько КПП. Для расчёта подачи укажите согласованный КПП, номер участка или корпуса '
+                'и покрытие последнего отрезка проезда до места работ.</p>'
+                '<p>Если на подъезде нужен полный привод, сравните '
+                '<a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">автокраны 25 т на шасси 6×6</a>. '
+                'Длину стрелы подбираем по массе груза с оснасткой, высоте и рабочему вылету, '
+                'а размеры проезда и площадки под опоры проверяем для конкретной модели. '
+                '<a href="#order">Запросить расчёт по площадке</a>.</p>')
         out += ('<h2>Стоимость аренды автокрана в Балашихе</h2><div class="price-terms">'
                 '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для '
                 '<a href="/avtokrany/25-tonn/">автокрана 25 т</a> — <strong>%s за смену с оператором и топливом</strong>. '
@@ -2195,13 +2212,13 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         rate_25 = money(dict(AVTOKRAN)[25], estimate=True)
         out += (
             f'<h2 id="tehnika-i-tseny">Стоимость аренды автокрана в {esc(prep)}</h2>'
-            f'<p>По каталогу КРАН365 от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time> '
+            f'<div class="price-terms"><p>По каталогу КРАН365 от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time> '
             f'расчётный ориентир для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> составляет '
             f'<strong>{rate_25} за смену с оператором и топливом</strong>. '
             'Подачу считаем отдельно до рабочего въезда. Ставку, длительность смены и окно подачи '
             'подтверждаем в смете по адресу и дате работ.</p>'
             '<p><a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">Сравнить автокраны по тоннажу</a> · '
-            '<a href="#order">Запросить смету с подачей</a></p>'
+            '<a href="#order">Запросить смету с подачей</a></p></div>'
         )
         out += price_table_types(show_hour=False)
     else:
@@ -3791,7 +3808,8 @@ def build():
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,
                   cta_label="Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
-             body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug in {"moskva", "domodedovo"}) + TRUST, ld)
+             body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
+                  access_details=slug in {"krasnogorsk", "balashiha"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)
