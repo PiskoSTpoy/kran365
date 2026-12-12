@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-12T13:38:01Z</updated>
+  <updated>2026-12-12T13:47:57Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -11,13 +11,13 @@
   <entry>
     <id>https://kran365.ru/</id>
     <title>Аренда кранов и спецтехники в Москве и области | КРАН365</title>
-    <updated>2026-12-12T13:38:01Z</updated>
+    <updated>2026-12-12T13:47:57Z</updated>
     <link rel="alternate" href="https://kran365.ru/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
-    <updated>2026-12-12T13:38:01Z</updated>
+    <updated>2026-12-12T13:47:57Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве | КРАН365</title>
-    <updated>2026-12-12T13:18:31Z</updated>
+    <updated>2026-12-12T13:47:57Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -47,7 +47,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/50-tonn/</id>
     <title>Аренда автокрана 50 тонн в Москве | КРАН365</title>
-    <updated>2026-12-12T10:50:40Z</updated>
+    <updated>2026-12-12T13:47:57Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/50-tonn/" type="text/html" />
   </entry>
   <entry>
