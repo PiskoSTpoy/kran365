@@ -7,6 +7,7 @@
 Запуск:  python tools/build_pages.py
 """
 import os, json, html, re
+from pathlib import Path
 from urllib.parse import urlsplit
 
 # Разметка чекбокса согласия, поля-ловушки и правовой строки подвала живёт
@@ -1641,7 +1642,7 @@ def vyshka_prose(h_, pr):
 
     out += "<h2>Характеристики вышки %d метров</h2>" % h_
     out += spec_table(d["specs"], ["Параметр", "Значение"])
-    if h_ == 40:
+    if d.get("sources"):
         out += "<p>%s</p>" % esc(d["range_note"])
         out += crane_sources_html(d["sources"])
     else:
@@ -1654,13 +1655,16 @@ def vyshka_prose(h_, pr):
     out += "<h2>Что важно знать</h2><p>При заказе автовышки %d метров важно учесть детали. %s</p>" % (h_, d["note"])
 
     out += "<h2>Стоимость аренды автовышки %d м</h2>" % h_
-    if h_ == 40:
+    if pr is None:
+        out += "<p>Стоимость смены с оператором и подачу рассчитываем по модели, адресу и дате работ.</p>"
+    elif d.get("sources"):
         out += "<p>Опубликованный ориентир КРАН365 за смену — %s.</p>" % money(pr)
         out += price_terms(estimate=True)
     else:
         out += "<p>Смена до 10 часов — %s, работа оператора и топливо включены. " \
                "Подача рассчитывается по адресу объекта.</p>" % money(pr).lower()
-    out += param_table(VYSHKI, "/avtovyshki/", ("метров", "metrov"), active=h_, show_hour=h_ != 40)
+    out += param_table(VYSHKI, "/avtovyshki/", ("метров", "metrov"), active=h_, show_hour=not d.get("sources"),
+                       estimate=h_ >= 45)
 
     out += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return out
@@ -2647,7 +2651,7 @@ def build():
                      'Для тяжёлой машины в расчёте отдельно уточним перебазировку и доставку противовеса.</p>'
                      '<h3 id="arenda-avtokrana-dlya-organizacii">Аренда автокрана для организации</h3>'
                      '<p>КРАН365 принимает заявки круглосуточно. Документы оформляем в рабочее время по будням. '
-                     'Договор, счёт и закрывающие документы отправляем по электронной почте или через ЭДО.</p>'
+                     'Оформляем договор, счёт и закрывающие документы. При заявке укажите требования к ЭДО, расчёту НДС и допуску техники.</p>'
                      '<p>До заказа можно <a href="/kontakty/#proverka-ispolnitelya">проверить реквизиты исполнителя</a> и '
                      'сверить <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">список документов на автокран</a> '
                      'с требованиями вашей площадки.</p>'
@@ -2696,6 +2700,9 @@ def build():
                      'Подачу, условия работы и наличие машины подтверждаем по заявке.</p>%s%s'
                      '<p>На странице <a href="/avtovyshki/40-metrov/">автовышки 40 м</a> есть заводской пример Horyong: '
                      'максимальные высота и радиус указаны отдельно, достижимость рабочей точки проверяют по диаграмме.</p>'
+                     '<p>В карточке <a href="/avtovyshki/45-metrov/">автовышки 45 м</a> показано, как направление '
+                     'поворота влияет на доступную рабочую зону. У <a href="/avtovyshki/50-metrov/">автовышки 50 м</a> '
+                     'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
                      '<h2>Для каких работ</h2><ul><li>Монтаж и обслуживание освещения</li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li>Обрезка деревьев, клининг высотных объектов</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (param_table(VYSHKI,"/avtovyshki/",("метров","metrov"), show_hour=False),
                                                      price_terms(estimate=True), faq_html(faqs))
@@ -2858,10 +2865,13 @@ def build():
         lead = d["intro"][0]
         prose = vyshka_prose(h, pr)
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
-        estimate = h == 40
+        estimate = h >= 40
         ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, pr), faq_ld(d["faqs"]), local_business_ld()]
-        if estimate:
-            desc = seo_desc("Аренда автовышки 40 м в Москве и области",
+        if h == 50:
+            desc = seo_desc("Аренда автовышки 50 м с оператором в Москве и области",
+                            "Рабочая высота, высота пола люльки и вылет. Смена и подача по заявке")
+        elif estimate:
+            desc = seo_desc("Аренда автовышки %d м в Москве и области" % h,
                             "Ориентир %s за смену" % money(pr), d["focus"])
         else:
             desc = seo_desc("Автовышка %d м в Москве и области: %s" % (h, lc_first(d["focus"])),
@@ -2869,7 +2879,8 @@ def build():
                             "Цена %s/смена с оператором" % money(pr).lower())
         page("avtovyshki/%d-metrov/index.html" % h,
              seo_title(h1, "в Москве", title_price(pr)), desc, crumbs,
-             hero("Автовышки · %d м" % h, h1, lead, pr, show_hour=not estimate,
+             hero("Автовышки · %d м" % h, h1, lead, pr,
+                  price_unit="ориентир за смену" if h == 45 else "/ смена", show_hour=not estimate,
                   cta_label="Рассчитать стоимость и подачу" if estimate else "Заказать"),
              body(prose, rel), ld)
         pages += 1
@@ -3121,8 +3132,8 @@ def build():
             if extra.get("sources"):
                 checked = fix_geo2026._fmt(extra["checked"])
                 prose += editorial_sources_html(checked, extra["sources"])
-        prose += ('<h2>Нужна техника под вашу задачу?</h2><p>Опишите задачу, адрес и дату. Подберём машину и рассчитаем стоимость. '
-                  'Консультация бесплатна, приём заявок круглосуточно: <a href="tel:%s">%s</a>.</p>' % (PHONE_TEL, PHONE_DISP))
+        prose += ('<div class="article-cta"><h2>Нужна техника под вашу задачу?</h2><p>Опишите задачу, адрес и дату. Подберём машину и рассчитаем стоимость. '
+                  'Консультация бесплатна, приём заявок круглосуточно: <a href="tel:%s">%s</a>.</p></div>' % (PHONE_TEL, PHONE_DISP))
         rel = (article_navigation(s, prose, blog_titles, section_by_slug[s])
                + related_types() + related_tasks())
         ld = [breadcrumb_ld(crumbs),
@@ -3597,8 +3608,9 @@ def build():
     # это честнее, чем поставить ей сегодняшнее число.
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm += "".join('<url><loc>%s%s</loc></url>\n' % (SITE, u) for u in urls) + "</urlset>\n"
-    with open(os.path.join(ROOT,"sitemap.xml"),"w",encoding="utf-8") as f: f.write(sm)
-    fix_sitemap_lastmod.apply(quiet=True)
+    sitemap_path = Path(ROOT) / "sitemap.xml"
+    sitemap_path.write_text(sm, encoding="utf-8")
+    fix_sitemap_lastmod.apply(quiet=True, sitemap_path=sitemap_path)
     with open(os.path.join(ROOT,"robots.txt"),"w",encoding="utf-8") as f:
         f.write(robots_txt())
     with open(os.path.join(ROOT,"pricing.md"),"w",encoding="utf-8") as f:

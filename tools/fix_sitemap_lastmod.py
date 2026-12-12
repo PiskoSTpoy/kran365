@@ -9,8 +9,9 @@
 правка разметки (businessFunction, @id организации, размеры пикселя счётчика)
 трогает почти все файлы разом и снова красит карту в один день. Для читателя
 такая страница не изменилась. Поэтому дата берётся по последнему коммиту, в
-котором изменилось ВИДИМОЕ содержимое: текст страницы, заголовки и <title>.
-Правки в JSON-LD, meta и атрибутах на дату не влияют.
+котором менялись текст страницы, заголовки, <title> или
+адреса ссылок в основном содержимом. Правки в JSON-LD, meta и прочих
+атрибутах на дату не влияют.
 
 Страницы, которой в истории нет вообще, lastmod не достаётся: пустой элемент
 честнее выдуманной даты.
@@ -33,6 +34,10 @@ DROP_BLOCKS = re.compile(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>")
 VISIBLE_HEAD = re.compile(r"(?is)<title>(.*?)</title>")
 BODY = re.compile(r"(?is)<body[^>]*>(.*?)</body>")
 TAGS = re.compile(r"<[^>]+>")
+LINK_HREF = re.compile(
+    r"""(?is)<a(?=\s)(?:[^<>"']|"[^"]*"|'[^']*')*?\shref\s*=\s*"""
+    r"""(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+))"""
+)
 
 # Обвязка, одинаковая на всех страницах: шапка, меню, хлебные крошки, форма
 # в правой колонке, баннер призыва и подвал. Google прямо пишет, что правка
@@ -45,7 +50,8 @@ BOILERPLATE_TAGS = ("header", "footer", "aside", "nav")
 # коммит, который её вписал, делает страницу «обновлённой», следующая сборка
 # пишет новую дату «обновлено», и так на всех 200 страницах разом.
 BOILERPLATE_BLOCKS = (('section', 'class="cta"'), ('div', 'class="fab"'),
-                      ('p', 'class="small muted meta-row"'))
+                      ('div', 'class="trust"'), ('form', 'id="orderForm"'),
+                      ('p', 'id="orderFallback"'), ('p', 'class="small muted meta-row"'))
 
 # Только у статей блога (JSON-LD "@type":"Article" стоит лишь на них):
 # блок «Ещё статьи» (div.related) — общий список ВСЕХ статей. Каждая новая
@@ -53,7 +59,16 @@ BOILERPLATE_BLOCKS = (('section', 'class="cta"'), ('div', 'class="fab"'),
 # всего блога разом прыгнул на дату новой статьи. На категориях и гео
 # div.related подобран под страницу — там его не трогаем, их даты те же.
 ARTICLE_MARK = '"@type":"Article"'
-ARTICLE_BOILERPLATE_BLOCKS = (('div', 'class="related"'),)
+ARTICLE_BOILERPLATE_BLOCKS = (('div', 'class="related"'), ('div', 'class="article-cta"'))
+# В старых статьях у общего призыва не было обёртки. Учитываем обе известные
+# версии абзаца и оставляем соседний авторский текст и ссылки.
+ARTICLE_LEGACY_CTA = re.compile(
+    r"(?is)<h2\b[^>]*>\s*Нужна техника под вашу задачу\?\s*</h2>\s*"
+    r"<p\b[^>]*>\s*Опишите задачу(?: — подберём машину и назовём точную цену за 5 минут"
+    r"|, адрес и дату\. Подберём машину и рассчитаем стоимость)\.\s*"
+    r"Консультация бесплатна, приём заявок круглосуточно:\s*"
+    r"<a\b[^>]*>[^<]*</a>\.\s*</p>"
+)
 
 
 def strip_element(raw: str, tag: str, start: int) -> str:
@@ -85,6 +100,8 @@ def drop_boilerplate(raw: str, article: bool = False) -> str:
     for tag, marker in blocks:
         while (m := re.search(r'(?i)<%s [^>]*%s' % (tag, re.escape(marker)), raw)) is not None:
             raw = strip_element(raw, tag, m.start())
+    if article:
+        raw = ARTICLE_LEGACY_CTA.sub("", raw)
     return raw
 
 
@@ -94,19 +111,18 @@ def git(*args: str) -> str:
 
 
 def visible_hash(raw: str) -> str:
-    """Отпечаток собственного содержимого страницы: <title> + текст без обвязки.
-
-    Разметка, JSON-LD и meta выброшены: их правка страницу для человека не
-    меняет. Шапка, подвал, форма и баннер — тоже: они одинаковы на всём сайте,
-    и их правка не делает страницу обновлённой.
-    """
+    """Отпечаток <title>, основного текста и адресов ссылок без обвязки."""
     title = " ".join(VISIBLE_HEAD.findall(raw))
     body_match = BODY.search(raw)
     body = (drop_boilerplate(body_match.group(1), ARTICLE_MARK in raw)
             if body_match else "")
-    text = TAGS.sub(" ", DROP_BLOCKS.sub(" ", title + " " + body))
+    body = DROP_BLOCKS.sub(" ", body)
+    text = TAGS.sub(" ", title + " " + body)
     text = re.sub(r"\s+", " ", html.unescape(text)).strip()
-    return hashlib.sha1(text.encode("utf-8")).hexdigest()
+    links = [html.unescape(double or single or unquoted).strip()
+             for double, single, unquoted in LINK_HREF.findall(body)]
+    fingerprint = "\0".join([text, *links])
+    return hashlib.sha1(fingerprint.encode("utf-8")).hexdigest()
 
 
 def read_blobs(shas: list[str]) -> dict[str, str]:
@@ -167,8 +183,9 @@ def url_for(path: str) -> str:
     return "/" + path[: -len("index.html")] if path.endswith("index.html") else "/" + path
 
 
-def apply(check: bool = False, quiet: bool = False) -> None:
-    sitemap = ROOT / "sitemap.xml"
+def apply(check: bool = False, quiet: bool = False, *,
+          sitemap_path: pathlib.Path | None = None) -> None:
+    sitemap = ROOT / "sitemap.xml" if sitemap_path is None else sitemap_path
     raw = sitemap.read_text(encoding="utf-8")
     dates = content_dates()
     by_url = {url_for(p): d for p, d in dates.items()}
