@@ -1560,7 +1560,7 @@ def grafit_25t_request_html():
     )
 
 
-CRANE_PRICING_REGISTRATION_CLASSES = (25, 50)
+CRANE_PRICING_REGISTRATION_CLASSES = (25, 50, 100)
 CRANE_RENTAL_OPERATOR = '<a href="/kontakty/#proverka-ispolnitelya">ИП Камнев Алексей Дмитриевич</a>'
 
 
@@ -3038,12 +3038,18 @@ def build():
                 ["Рабочий вылет", "Модель и конфигурация", "Табличная грузоподъёмность"],
             )
             crane25_rate = dict(AVTOKRAN)[25]
+            dispatch_example = spec_table([
+                ("Дорожный", "28 200 ₽ + 10 км × 80 ₽/км", "29 000 ₽"),
+                ("Вездеход", "29 200 ₽ + 10 км × 120 ₽/км", "30 400 ₽"),
+            ], ["Исполнение", "Смена и пробег", "Сумма"])
             prose = ('<h2>Сколько стоит смена автокрана в Москве и области</h2>'
                      '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> — '
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
                      '<p><a href="#raschyot-odnoy-ili-neskolkih-smen">Посчитать несколько смен</a> · '
-                     '<a href="/blog/avtokran-srochno-segodnya-moskva/">Уточнить срочную подачу</a></p>'
+                     '<a href="#primer-smeny-i-podachi-za-mkad">Пример сметы за МКАД</a></p>'
+                     f'<p>Если кран нужен сегодня, <a href="tel:{PHONE_TEL}">позвоните и уточните наличие</a>. '
+                     '<a href="/blog/avtokran-srochno-segodnya-moskva/">Что сообщить для срочной подачи</a>.</p>'
                      '<h2>Аренда автокрана по грузоподъёмности</h2>'
                      '<p>В таблице 12 классов от 16 до 250 т. Для десяти есть опубликованные ориентиры за смену, '
                      'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
@@ -3054,6 +3060,13 @@ def build():
                      '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
                      'что команда подала кран и помогла с работами на площадке. Время подачи и состав работ согласуем по адресу и задаче.</p>'
                      '%s'
+                     '<h2 id="primer-smeny-i-podachi-za-mkad">Пример расчёта смены и подачи за МКАД</h2>'
+                     '<p>По <a href="/arkona-price-list-2026-03-19.md">архивному КП «Арконы» от <time datetime="2026-03-19">19 марта 2026 года</time></a> '
+                     'посчитали одну смену 7+1 ч и условные 10 оплачиваемых километров за МКАД в одну сторону '
+                     'для двух автокранов 25 т со стрелой 31 м. Суммы в примере включают НДС 22%%.</p>%s'
+                     '<p>В этом примере смена и пробег вездехода дороже на 1 400 ₽. Для заказа укажите рабочий въезд, дату и тип подъезда. '
+                     'Действующую ставку, маршрут и условия обратного выезда подтвердим в '
+                     '<a href="#order">смете по адресу</a>.</p>'
                      '<h2>Расчёт одной или нескольких смен</h2>'
                      '<p>Ориентир за одну или несколько смен — ставка из таблицы, умноженная на количество смен. '
                      'Подачу рассчитываем по маршруту. Для разового подъёма укажите рабочее окно, а для нескольких смен — '
@@ -3145,7 +3158,7 @@ def build():
                      'Как учесть вакуумный захват при монтаже стеклопакетов</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
-                     tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER,
+                     tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      autocrane_shift_calculator(), grafit_25t_request_html(),
                      model_examples, reach_examples, TG, city_examples, TG, autocrane_business_quote_html(),
