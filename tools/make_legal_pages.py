@@ -498,6 +498,7 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
         "url": SITE + "/",
         "legalName": OPERATOR_NAME,
         "taxID": OPERATOR_INN,
+        "identifier": {"@type": "PropertyValue", "propertyID": "ОГРНИП", "value": OPERATOR_OGRNIP},
         "telephone": PHONE_TEL,
         "address": OFFICE_ADDRESS.copy(),
         "geo": OFFICE_GEO.copy(),
@@ -582,17 +583,22 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 <p>Реквизиты также высылаем вместе со счётом после согласования заявки.</p>
 
 <h2 id="proverka-ispolnitelya">Проверка исполнителя</h2>
-<p>Заказы КРАН365 оформляет {OPERATOR_NAME}. Сверить ИНН и ОГРНИП можно в
+<p>Заказы КРАН365 оформляет {OPERATOR_NAME}. Запросите выписку по ИНН или ОГРНИП через
+<a href="https://egrul.nalog.ru/">сервис ЕГРИП ФНС</a>. Реквизиты также указаны в
 <a href="https://check.tochka.com/company/{OPERATOR_OGRNIP}/">досье контрагента</a>.
 В <a href="https://tenderdata.net/supplier/{OPERATOR_INN}">карточке поставщика с данными ЕИС</a>
 указан тот же рабочий телефон, что и на этой странице.</p>
+<h3>Опубликованные сведения о договорах</h3>
 <ul>
   <li><a href="https://tenderdata.net/contract/2772581512326000073">Контракт № 2772581512326000073</a>
       от <time datetime="2026-10-29">29 октября 2026 года</time> с ГБУ «Жилищник Донского района».
       Предмет — аренда погрузчика с экипажем и самосвала с водителем для <a href="/uslugi/vyvoz-snega/">вывоза снега</a> в Москве.</li>
-  <li><a href="https://tenderdata.net/contract/3503221096226000082">Контракт № 3503221096226000082</a>
+  <li id="dogovor-ekskavator-pogruzchik"><a href="https://tenderdata.net/contract/3503221096226000082">Контракт № 3503221096226000082</a>
       от <time datetime="2026-09-24">24 сентября 2026 года</time> с МКУ «ГХ Рублёво-Успенское».
-      Предмет — аренда экскаватора-погрузчика с водителем в Московской области на 2027 год.</li>
+      Предмет закупки — <a href="/ekskavatory/">аренда экскаватора-погрузчика с водителем</a> для нужд учреждения в 2027 году.</li>
+  <li id="dogovor-avtosamosval-ramenki"><a href="https://tenderdata.net/contract/2772976068326000112">Контракт № 2772976068326000112</a>
+      от <time datetime="2026-11-09">9 ноября 2026 года</time> с ГБУ «Жилищник района Раменки».
+      Предмет — <a href="/samosvaly/">аренда автосамосвала с водителем</a> в Москве.</li>
 </ul>
 
 <h2>Обработка персональных данных</h2>
