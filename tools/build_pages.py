@@ -232,7 +232,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
-               crane_models=()):
+               crane_models=(), access_details=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if crane_models:
         options = "".join(f"<option>{esc(model)}</option>" for model in crane_models)
@@ -253,6 +253,13 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <small id="lift-reach-help">По горизонтали от оси вращения крана до груза.</small>
       </div>
     </fieldset>'''
+    if access_details:
+        fields += '''
+    <div class="field" style="margin-top:12px">
+      <label for="f-crane-access">Габариты въезда и площадки (необязательно)</label>
+      <input class="input" id="f-crane-access" name="crane-access" type="text" maxlength="160"
+             data-lift-detail="Габариты въезда и площадки" placeholder="Например, проём 3,1 × 4 м, площадка 7 × 8 м">
+    </div>'''
     if quote_documents:
         fields += '''
     <div class="field" style="margin-top:12px">
@@ -1454,14 +1461,14 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 </div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
-         gantry_details=False, crane_models=()):
+         gantry_details=False, crane_models=(), access_details=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
 </div></div></section>''' % (prose_html, related_html,
                            aside_form(lift_details, accepts_rental_plan=accepts_rental_plan,
                                       quote_documents=quote_documents, gantry_details=gantry_details,
-                                      crane_models=crane_models))
+                                      crane_models=crane_models, access_details=access_details))
 
 
 def spec_table(rows, headers):
@@ -2677,6 +2684,31 @@ CAT_CROSSLINK = {
 }
 
 
+def grove_grt655_access_html():
+    dimensions = spec_table([
+        ("Ширина по стандартным шинам", "3,079 м"),
+        ("Ширина по узким шинам", "2,938 м"),
+        ("Ширина рамы", "2,990 м"),
+        ("Поперечное расстояние между осями втянутых опор", "2,790 м"),
+        ("Поперечное расстояние между осями опор в промежуточном положении", "4,799 м"),
+        ("Поперечное расстояние между осями полностью выдвинутых опор", "6,809 м"),
+    ], ["Что показывает чертёж", "Заводской размер"])
+    guide = "https://www.manitowoc.com/sites/default/files/media/divers/file/2020-01/GRT655-655L-Product-Guide-Metric.pdf"
+    return (
+        '<h2 id="grove-grt655-gabarity-vezda-i-opory">Габариты въезда и место под опоры Grove GRT655</h2>'
+        '<p>У пневмоколёсного Grove GRT655 ширина по узким шинам 2,938 м, а рама шириной 2,990 м '
+        f'выступает за них. Рама на 4 см шире проёма 2,95 м. <a href="{guide}#page=5">'
+        'Чертёж машины, стр. 5</a>.</p>'
+        + dimensions +
+        f'<p>Размеры опор взяты с <a href="{guide}#page=7">фронтального чертежа, стр. 7</a>. '
+        'Место установки проверяют с учётом подпятников, подкладок и препятствий. '
+        'Допустимое положение опор и нагрузку проверяют по грузовой характеристике выбранного крана.</p>'
+        '<p>Для расчёта сообщите минимальную ширину и высоту въезда, размеры места установки и препятствия на повороте. '
+        'Подбор конкретной машины и способ доставки подтверждаем по адресу и дате. '
+        '<a href="#order">Указать размеры въезда и площадки</a>.</p>'
+    )
+
+
 def mobile_gantry_html():
     examples = spec_table([
         ('<a href="https://chzspo.ru/katalog/mpu-34301">ЧЗСПО МПУ‑34301</a>', "1 т", "3 м", "3,40 × 2,00 × 3,00 м"),
@@ -3852,7 +3884,9 @@ def build():
         compact = c["slug"] == "korotkobaznye-gorodskie-krany"
         tracked_excavator = c["slug"] == "gusenichnye-ekskavatory"
         spider_crane = c["slug"] == "mini-krany-paukoobraznye"
-        wheeled_project = c["slug"] in {"pnevmokolesnye-krany", "krany-na-spetsshassi-all-terrain"}
+        pneumatic = c["slug"] == "pnevmokolesnye-krany"
+        wheeled_project = pneumatic or c["slug"] == "krany-na-spetsshassi-all-terrain"
+        access_details = pneumatic or rough_terrain or compact
         model_table = CAT_MODEL_TABLES.get(c["slug"])
         stationary_check = stationary_crane_checks.get(c["slug"])
         by_project = tower or bool(model_table) or stationary_check is not None
@@ -3905,6 +3939,8 @@ def build():
             examples += spec_table(c["model_examples"], model_columns)
             if gantry:
                 examples = mobile_gantry_html() + examples + gantry_wheel_load_html()
+            if pneumatic:
+                examples += grove_grt655_access_html()
             _deep = examples + _deep
         if _first:
             _top = '<h2>%s</h2><p>%s</p>%s' % (esc(_first), _mp, table)
@@ -3987,7 +4023,8 @@ def build():
                              "Рассчитать аренду и доставку" if rough_terrain or compact or tracked_excavator or wheeled_project or spider_crane else
                              "Рассчитать поставку" if portal or stationary_check else
                              "Рассчитать работу на пути" if railway else "Рассчитать проект" if gantry else "Заказать")),
-             body(prose, rel, lift_details=portal or railway or tower, gantry_details=gantry) + trust, ld)
+             body(prose, rel, lift_details=portal or railway or tower or access_details, gantry_details=gantry,
+                  access_details=access_details) + trust, ld)
         pages += 1
 
     # --- страница о редакции и методологии (пункт DoD скилла seo-2026-playbook:

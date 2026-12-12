@@ -78,6 +78,19 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
     <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
     <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
+    <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
+      <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">Параметры подъёма, если известны</legend>
+      <div class="field"><label for="f-lift-mass">Масса с оснасткой, т</label><input class="input" id="f-lift-mass" name="lift-mass" inputmode="decimal" maxlength="20" data-lift-detail="Масса с оснасткой (т)"></div>
+      <div class="field" style="margin-top:8px"><label for="f-lift-height">Высота подъёма, м</label><input class="input" id="f-lift-height" name="lift-height" inputmode="decimal" maxlength="20" data-lift-detail="Высота подъёма (м)"></div>
+      <div class="field" style="margin-top:8px"><label for="f-lift-reach">Рабочий вылет, м</label><input class="input" id="f-lift-reach" name="lift-reach" inputmode="decimal" maxlength="20" aria-describedby="lift-reach-help" data-lift-detail="Рабочий вылет (м)">
+        <small id="lift-reach-help">По горизонтали от оси вращения крана до груза.</small>
+      </div>
+    </fieldset>
+    <div class="field" style="margin-top:12px">
+      <label for="f-crane-access">Габариты въезда и площадки (необязательно)</label>
+      <input class="input" id="f-crane-access" name="crane-access" type="text" maxlength="160"
+             data-lift-detail="Габариты въезда и площадки" placeholder="Например, проём 3,1 × 4 м, площадка 7 × 8 м">
+    </div>
     <div class="hp" aria-hidden="true"><input class="hp__f" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
     <div class="field" style="margin-top:12px"><div class="consent"><input class="consent__box" id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err"><label class="consent__label" for="f-consent">Я даю согласие на обработку моих персональных данных</label><span class="consent__docs"><a href="/politika-obrabotki-personalnyh-dannyh/">Политика обработки данных</a><a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Текст согласия</a></span><p class="consent__err" id="f-consent-err" role="alert" hidden>Чтобы скопировать заявку, отметьте согласие на обработку персональных данных.</p></div></div>
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Скопировать заявку <span class="arr">→</span></button>
