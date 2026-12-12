@@ -24,6 +24,7 @@ COMMERCIAL_PATHS = (
     "/avtovyshki/",
     "/avtovyshki/45-metrov/",
     "/avtovyshki/50-metrov/",
+    "/kozlovye-krany/",
 )
 
 

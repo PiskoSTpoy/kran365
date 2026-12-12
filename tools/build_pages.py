@@ -231,7 +231,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
     </div></div>'''
 
 
-def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False):
+def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if lift_details:
         fields += '''
@@ -249,6 +249,22 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       <label for="f-quote-documents">Требования к счёту и документам (необязательно)</label>
       <input class="input" id="f-quote-documents" name="quote-documents" type="text" maxlength="160"
              data-lift-detail="Требования к счёту и документам" placeholder="Например, счёт с НДС и ЭДО">
+    </div>'''
+    if gantry_details:
+        fields += '''
+    <div class="field" style="margin-top:12px">
+      <label for="f-gantry-site">Подкрановый путь (необязательно)</label>
+      <select class="input" id="f-gantry-site" name="gantry-site" data-lift-detail="Подкрановый путь">
+        <option value="">Выберите вариант</option>
+        <option>Площадка без рельсового пути</option>
+        <option>Есть рельсовый путь</option>
+        <option>Нужно проверить площадку</option>
+      </select>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label for="f-gantry-dimensions">Размеры и срок работ (необязательно)</label>
+      <input class="input" id="f-gantry-dimensions" name="gantry-dimensions" type="text" maxlength="160"
+             data-lift-detail="Размеры и срок работ" placeholder="Например, ширина 4 м, высота 3 м, 2 смены">
     </div>'''
     return '''<aside class="aside reveal" id="order">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
@@ -509,7 +525,9 @@ def pricing_md():
 
     lines.append("[Вездеходные краны Rough Terrain](/vezdehodnye-krany/): аренду, перебазировку и комплектацию рассчитываем по объекту.\n")
     lines.append("[Пневмоколёсные краны](/pnevmokolesnye-krany/) и [краны All Terrain на спецшасси](/krany-na-spetsshassi-all-terrain/): смену, подачу и комплектацию рассчитываем по модели, маршруту и задаче.\n")
-    lines.append("[Козловые краны](/kozlovye-krany/): стоимость аренды, доставки и монтажа рассчитываем по сроку, паспорту крана и наземному пути.\n")
+    lines.append("[Козловые краны](/kozlovye-krany/): смета аренды, доставки и монтажа по сроку, грузу и площадке. "
+                 "Для рельсового крана нужны данные пути. Для [мобильной рамы](/kozlovye-krany/#mobilnye-kozlovye-krany-bez-relsov) "
+                 "укажите свободную ширину, высоту и состояние пола.\n")
     lines.append("[Короткобазные городские краны](/korotkobaznye-gorodskie-krany/): аренду и подачу рассчитываем по выбранной модели, маршруту и месту установки.\n")
     lines.append("[Паукообразные мини-краны](/mini-krany-paukoobraznye/): цену подтверждаем после проверки проезда, площадки, рабочего вылета и способа доставки.\n")
     lines.append("## Услуги под задачу\n")
@@ -1425,13 +1443,14 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
   <a class="btn btn--ghost btn--lg" href="tel:%s">%s</a></div>
 </div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
 
-def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False):
+def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
+         gantry_details=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
 </div></div></section>''' % (prose_html, related_html,
                            aside_form(lift_details, accepts_rental_plan=accepts_rental_plan,
-                                      quote_documents=quote_documents))
+                                      quote_documents=quote_documents, gantry_details=gantry_details))
 
 
 def spec_table(rows, headers):
@@ -2645,6 +2664,25 @@ CAT_CROSSLINK = {
 }
 
 
+def mobile_gantry_html():
+    examples = spec_table([
+        ('<a href="https://chzspo.ru/katalog/mpu-34301">ЧЗСПО МПУ‑34301</a>', "1 т", "3 м", "3,40 × 2,00 × 3,00 м"),
+        ('<a href="https://chzspo.ru/katalog/mpu-45402">ЧЗСПО МПУ‑45402</a>', "2 т", "4 м", "4,56 × 3,00 × 4,00 м"),
+    ], ["Заводская модель", "Грузоподъёмность", "Ширина пролёта", "Габариты (Д × Ш × В)"])
+    return (
+        '<h2 id="mobilnye-kozlovye-krany-bez-relsov">Мобильные козловые краны без рельсового пути</h2>'
+        '<p>Мобильная козловая рама с талью подходит для подбора на площадку без подкрановых рельсов. '
+        'У заводских примеров ЧЗСПО на 1 и 2 т ширина пролёта отличается от габаритной длины рамы. '
+        'Для выбора сверяют свободное место под раму и габариты груза.</p>'
+        + examples +
+        '<p>Для расчёта укажите массу с оснасткой, свободную ширину и высоту в рабочей зоне, '
+        'нужную высоту подъёма и срок работ. Сообщите, есть ли на полу пороги, уклон или швы. '
+        'Допустимость установки и работы проверяют по документации выбранной модели и условиям площадки. '
+        'Доступность, доставку и стоимость КРАН365 уточняет по заявке.</p>'
+        '<p><a href="#order">Запросить подбор для площадки без рельсов</a>.</p>'
+    )
+
+
 def gantry_wheel_load_html():
     wheel_loads = spec_table([
         ("16 м", "160 кН"),
@@ -3034,6 +3072,10 @@ def build():
                      'Укажите дату, рабочий въезд и задачу. Подачу и смену считаем отдельными строками.</p>'
                      '<p>Какие сведения нужны для разных объектов и как учитывают платные участки, разобрали на странице '
                      '<a href="/geo/moskovskaya-oblast/">подачи автокрана в Московской области</a>.</p>'
+                     '<p>Для <a href="/geo/krasnogorsk/#podacha-tehniki-v-krasnogorske">подачи крана в Красногорске</a> '
+                     'укажите рабочий въезд к корпусу или КПП, например в Павшинской пойме. '
+                     'Для выезда <a href="/geo/odincovo/#podacha-tehniki-v-odintsovo">в Одинцово и Одинцовский округ</a> '
+                     'нужны населённый пункт и точка въезда. Если на подъезде узкий поворот или ворота, пригодится фото.</p>'
                      '<div class="related-grid">%s</div>'
                      '<p><a class="btn btn--primary" href="#order">Рассчитать подачу в Московской области</a></p>'
                      '<h2>Для каких задач</h2><ul><li>Монтаж металлоконструкций и оборудования</li>'
@@ -3711,8 +3753,8 @@ def build():
                                   "Подбор по участку пути, грузу и вылету. Перебазировка и работы по смете."),
         "portalnye-krany": ("Подбор и поставка портального крана в Москве и области. "
                             "Проверяем груз на вылете, захват и подкрановый путь. Монтаж по проектной смете."),
-        "kozlovye-krany": ("Аренда козловых кранов в Москве и области. Подбор по грузу, пролёту и пути. "
-                           "Поставка, монтаж и демонтаж по согласованной смете."),
+        "kozlovye-krany": ("Аренда козловых кранов в Москве и области. Подбор мобильной рамы или крана на рельсах по грузу и пролёту. "
+                          "Доставка и монтаж по смете."),
         "bystromontiruemye-bashennye-krany": ("Быстромонтируемые башенные краны в Москве и области. Сравнение конструкций, "
                                               "условия доставки и монтажа, расчёт под объект."),
         "samomontiruyushchiesya-bashennye-krany": ("Самомонтирующиеся башенные краны в Москве и области. Сравните паспортные параметры, "
@@ -3812,7 +3854,9 @@ def build():
         elif rough_terrain:
             _mp = "В таблице указаны классы для заявки. Модель, комплектацию, перевозку и состав работ подтверждаем по объекту."
         elif gantry:
-            _mp = "В таблице варианты для подбора. Параметры крана, путь и перечень работ проверяем по объекту."
+            _mp = ('В таблице классы рельсовых кранов для подбора. Для цеха без подкранового пути сравните '
+                   '<a href="#mobilnye-kozlovye-krany-bez-relsov">мобильные рамы на 1 и 2 т</a>. '
+                   'Параметры крана и состав работ проверяем по объекту.')
         elif compact:
             _mp = "Класс подбирают по рабочему вылету, геометрии въезда и месту под опоры. Модель и стоимость согласуем по адресу и дате."
         elif tracked_excavator:
@@ -3837,7 +3881,7 @@ def build():
             examples = "<h2>%s</h2><p>%s</p>" % (esc(model_heading), esc(model_note))
             examples += spec_table(c["model_examples"], model_columns)
             if gantry:
-                examples += gantry_wheel_load_html()
+                examples = mobile_gantry_html() + examples + gantry_wheel_load_html()
             _deep = examples + _deep
         if _first:
             _top = '<h2>%s</h2><p>%s</p>%s' % (esc(_first), _mp, table)
@@ -3871,7 +3915,7 @@ def build():
             delivery_step = "Уточним станцию или подъездной путь, сроки и маршрут перебазировки"
             selection_step = "Сверим параметры пути, рабочую точку и комплектацию крана"
         if gantry:
-            delivery_step = "По адресу, сроку и пути уточняем доступность, доставку и перечень монтажных работ"
+            delivery_step = "По адресу, сроку и условиям площадки уточняем доступность, доставку и перечень работ"
             selection_step = "Проверяем подходящую конструкцию по массе груза, пролёту и высоте подъёма"
         if compact:
             delivery_step = "По адресу и дате проверяем маршрут, габариты проезда и время доступа"
@@ -3920,7 +3964,7 @@ def build():
                              "Рассчитать аренду и доставку" if rough_terrain or compact or tracked_excavator or wheeled_project or spider_crane else
                              "Рассчитать поставку" if portal or stationary_check else
                              "Рассчитать работу на пути" if railway else "Рассчитать проект" if gantry else "Заказать")),
-             body(prose, rel, lift_details=portal or railway or tower) + trust, ld)
+             body(prose, rel, lift_details=portal or railway or tower, gantry_details=gantry) + trust, ld)
         pages += 1
 
     # --- страница о редакции и методологии (пункт DoD скилла seo-2026-playbook:
