@@ -189,6 +189,10 @@
       if (fName && fName.value) bodyLines.push('Имя: ' + fName.value);
       if (fType && fType.value) bodyLines.push('Техника: ' + fType.value);
       if (fComment && fComment.value) bodyLines.push('Задача: ' + fComment.value);
+      form.querySelectorAll('[data-lift-detail]').forEach(function (field) {
+        var value = field.value.trim();
+        if (value) bodyLines.push(field.getAttribute('data-lift-detail') + ': ' + value);
+      });
       var mailtoUrl = 'mailto:info@kran365.ru?subject=' + subject +
         '&body=' + encodeURIComponent(bodyLines.join('\n'));
       ok.innerHTML = 'Отправьте письмо из почтового приложения. Если оно не открылось, ' +

@@ -215,12 +215,23 @@ def faq_html(faqs):
     rows = "".join('<details><summary>%s</summary><div>%s</div></details>' % (esc(q), brand_voice.brand_answer(q, a)) for q,a in faqs)
     return '<div class="faq">%s</div>' % rows
 
-def aside_form():
+def aside_form(lift_details=False):
+    fields = ""
+    if lift_details:
+        fields = '''
+    <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
+      <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">Параметры подъёма, если известны</legend>
+      <div class="field"><label for="f-lift-mass">Масса с оснасткой, т</label><input class="input" id="f-lift-mass" name="lift-mass" inputmode="decimal" maxlength="20" data-lift-detail="Масса с оснасткой (т)"></div>
+      <div class="field" style="margin-top:8px"><label for="f-lift-height">Высота подъёма, м</label><input class="input" id="f-lift-height" name="lift-height" inputmode="decimal" maxlength="20" data-lift-detail="Высота подъёма (м)"></div>
+      <div class="field" style="margin-top:8px"><label for="f-lift-reach">Рабочий вылет, м</label><input class="input" id="f-lift-reach" name="lift-reach" inputmode="decimal" maxlength="20" aria-describedby="lift-reach-help" data-lift-detail="Рабочий вылет (м)">
+        <small id="lift-reach-help">По горизонтали от оси вращения крана до груза.</small>
+      </div>
+    </fieldset>'''
     return '''<aside class="aside reveal" id="order">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
   <form class="form" id="orderForm" novalidate style="background:none;border:0;padding:0">
     <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
-    <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
+    <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>%s
     %s
     <div class="field" style="margin-top:12px">%s</div>
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Открыть письмо <span class="arr">→</span></button>
@@ -228,7 +239,7 @@ def aside_form():
     <small style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Или звоните: <a href="tel:%s" style="color:var(--orange)">%s</a></small>
     <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
-</aside>''' % (HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP)
+</aside>''' % (fields, HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP)
 
 def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
     canonical = SITE + "/" + rel_path.rsplit("index.html",1)[0]
@@ -328,7 +339,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
 </main>
 %s
 %s
-<script src="/assets/app.js?v=4"></script>
+<script src="/assets/app.js?v=5"></script>
 </body>
 </html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc),
               canonical, esc(title), esc(desc),
@@ -829,7 +840,7 @@ MARKI = [
   ("galichanin","Галичанин","Отечественные автокраны 25–100 тонн с длинной стрелой. Хорошее соотношение грузоподъёмности и цены, доступны вездеходные версии."),
   ("klincy","Клинцы","Автокраны 25–40 тонн Клинцовского завода на шасси КамАЗ, МАЗ, Урал. Надёжны в городских и полевых условиях, просты в обслуживании."),
   ("zoomlion","Zoomlion","Дорожные автокраны Zoomlion ZTC. Модель и рабочий вылет проверяем по заводской таблице."),
-  ("xcmg","XCMG","Автокраны XCMG от 25 до 500 тонн: широкий модельный ряд, мощные телескопические стрелы, хорошая доступность запчастей."),
+  ("xcmg","XCMG","Дорожные автокраны XCMG XCT и All Terrain серии XCA. Сверяем модель и вылет по заводской документации."),
   ("kato","Kato","Японские автокраны 25–160 тонн. Компактные, точные в управлении, ценятся на монтаже в городе и на ограниченных площадках."),
   ("grove","Grove","Автокраны Grove 40–300 тонн: американская школа, высокая устойчивость, надёжны на длительных монтажных работах."),
   ("terex","Terex","Автокраны Terex 40–500 тонн для промышленного и инфраструктурного монтажа. Большие вылеты, работа с гуськом."),
@@ -848,6 +859,7 @@ MARKI = [
 # на странице это написание не встречалось. Добавляем в H1/title, факты не меняем.
 MARKA_H1_OVERRIDE = {
   "liebherr": "Аренда автокрана Liebherr (Либхер)",
+  "xcmg": "Аренда автокрана XCMG в Москве",
 }
 
 TASK_H1_OVERRIDE = {
@@ -1252,11 +1264,11 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
   <a class="btn btn--ghost btn--lg" href="tel:%s">%s</a></div>
 </div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), PHONE_TEL, PHONE_DISP)
 
-def body(prose_html, related_html):
+def body(prose_html, related_html, lift_details=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
-</div></div></section>''' % (prose_html, related_html, aside_form())
+</div></div></section>''' % (prose_html, related_html, aside_form(lift_details))
 
 
 def spec_table(rows, headers):
@@ -2129,6 +2141,16 @@ def build():
                 ],
                 ["Заводской пример 25 т", "Ширина", "Высота", "Полный опорный контур"],
             )
+            model_examples = spec_table(
+                [
+                    ('<a href="/avtokrany/25-tonn/#pasportnye-harakteristiki-modeley">Галичанин КС-55713-1В Евро-5</a>',
+                     "25 т при 3,2 м", "9,5–28 м"),
+                    ('<a href="/avtokrany/32-tonn/">Галичанин КС-55729-5В</a>', "32 т", "9,6–30,2 м"),
+                    ('<a href="/avtokrany/50-tonn/">SANY STC500T5</a>', "50 т при 3 м", "11,55–44,5 м"),
+                    ('<a href="/avtokrany/100-tonn/">Liebherr LTM 1100-5.2</a>', "100 т при 2,7 м", "11,5–52 м"),
+                ],
+                ["Пример модели", "Максимальная грузоподъёмность", "Длина основной стрелы"],
+            )
             prose = ('<h2>Сколько стоит смена автокрана в Москве и области</h2>'
                      '<p>В каталоге КРАН365 от <time datetime="%s">%s года</time> смена <a href="/avtokrany/25-tonn/">автокрана 25 т</a> '
                      'стоит <strong>%s с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
@@ -2138,6 +2160,11 @@ def build():
                      'высоте подъёма и вылету — расстоянию по горизонтали от оси вращения крана до груза.</p>%s%s'
                      '<p>Расчётные ориентиры основаны на <a href="/arkona-price-list-2026-03-19.md">архивном КП «Арконы»</a>. '
                      'Сравнение комплектаций и пример подачи за МКАД есть в <a href="/blog/skolko-stoit-arenda-krana/">разборе сметы</a>.</p>'
+                     '<h2>Как сравнить модели по грузу и длине стрелы</h2>'
+                     '<p>Четыре заводских примера показывают параметры конкретных исполнений. Максимум в таблице относится '
+                     'к условиям производителя. Для груза на рабочем вылете смотрят полную грузовую характеристику машины.</p>%s'
+                     '<p>Если в запросе нужна определённая марка, сравните <a href="/avtokrany/marki/xcmg/">заводские примеры XCMG</a> '
+                     'и укажите модель при расчёте подачи.</p>'
                      '<h2>Габариты автокрана для въезда и установки</h2>'
                      '<p>У двух заводских примеров по 25 т совпадает ширина, но высота различается на 17,6 см. '
                      'Опорный контур сверяют отдельно. Галичанин приведён как архивная заводская комплектация.</p>%s'
@@ -2168,7 +2195,7 @@ def build():
                      '<div class="related-grid">%s</div>'
                      '<h2>Для каких задач</h2><ul><li>Монтаж металлоконструкций и оборудования</li><li>Разгрузка фур и подача материалов на высоту</li><li>Установка модульных зданий и бытовок</li><li>Подъём ЖБИ, плит, ферм, вентиляции на кровлю</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25]),
-                     tonnage_table(), price_terms(estimate=True), city_examples, TG,
+                     tonnage_table(), price_terms(estimate=True), model_examples, city_examples, TG,
                      param_table(STRELA,"/avtokrany/strela-",("метров","metrov"), show_hour=False), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
                    + related_marki() + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
@@ -2277,7 +2304,7 @@ def build():
         page("%s/index.html" % t["slug"], title, desc, crumbs,
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, "/ месяц" if _month else "/ смена",
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if t["slug"] in ("avtovyshki", "ekskavatory") else "Заказать"),
-             body(prose, rel) + trust, ld)
+             body(prose, rel, lift_details=t["slug"] == "avtokrany") + trust, ld)
         pages += 1
 
         # --- страницы автокранов по тоннажу
@@ -2365,11 +2392,11 @@ def build():
                        seo_desc("Аренда автокранов %s в Москве и области: модели, характеристики и ориентиры по тоннажу" % name,
                                 "Расчёт техники и подачи по адресу"))
         page("avtokrany/marki/%s/index.html" % slug,
-             seo_title(h1, "в Москве", "модели" if verified_lineup else "модели и цены"),
+             seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"),
              description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
                           cta_label="Рассчитать аренду и подачу" if verified_lineup else "Заказать"),
-             body(prose, rel), ld)
+             body(prose, rel, lift_details=slug == "xcmg"), ld)
         pages += 1
 
     # --- страницы под задачи клиента
@@ -2639,7 +2666,7 @@ def build():
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,
                   cta_label="Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
-             body(prose, rel) + TRUST, ld)
+             body(prose, rel, lift_details=slug == "moskva") + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)
