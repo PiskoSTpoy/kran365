@@ -7,6 +7,7 @@
 Запуск:  python tools/build_pages.py
 """
 import os, json, html, re
+from urllib.parse import urlsplit
 
 # Разметка чекбокса согласия, поля-ловушки и правовой строки подвала живёт
 # в patch_forms_legal.py — там же, где ею правят уже существующие страницы.
@@ -1473,6 +1474,21 @@ def tonnage_prose(tn, pr):
     return h
 
 
+def editorial_sources_html(checked, sources):
+    rows = []
+    for name, url in sources:
+        source = urlsplit(url)
+        internal = source.hostname in ("kran365.ru", "www.kran365.ru")
+        if not source.netloc and url.startswith("/") and not url.startswith("//"):
+            internal = True
+        if internal:
+            rows.append(f'<li><a href="{esc(url)}">{esc(name)}</a></li>')
+        else:
+            rows.append(f'<li>{esc(name)} — <a href="{esc(url)}" rel="nofollow noopener" target="_blank">'
+                        f'{esc(source.netloc)}</a></li>')
+    return '<h2>Источники · проверено %s</h2><ul>%s</ul>' % (checked, "".join(rows))
+
+
 def crane_sources_html(sources, heading="Заводские источники"):
     links = "".join(
         '<li><a href="%s">%s</a></li>' % (esc(url), esc(name))
@@ -1512,14 +1528,14 @@ def strela_prose(m_, pr, tn):
         h += ('<p>Опубликованный ориентир за смену для класса %d т — %s. '
               'Ставку для исполнения со стрелой 21 м и подачу рассчитываем по адресу и задаче.</p>') % (tn, money(class_price).lower())
         h += price_terms(estimate=True)
-    elif m_ in (40, 46, 56, 60):
-        h += ('<p>Опубликованный ориентир для класса %d т — %s за смену. '
-              'Ставку конкретной модели и подачу подтверждаем по адресу, дате и параметрам подъёма.</p>') % (tn, money(pr).lower())
-        h += price_terms(estimate=True)
     elif m_ == 70:
         h += ('<p>Стоимость рассчитываем по конкретной машине, адресу и задаче. В смете '
               'учитываем смены, подачу, перевозку противовеса и оснастки, если они нужны отдельно. '
               'Маршрут и условия установки согласуем перед выездом.</p>')
+    elif pr and tn:
+        h += ('<p>Опубликованный ориентир для класса %d т — %s за смену. '
+              'Ставку конкретной модели и подачу подтверждаем по адресу, дате и параметрам подъёма.</p>') % (tn, money(pr).lower())
+        h += price_terms(estimate=True)
     elif pr:
         h += ('<p>Ориентир за смену для этого варианта — %s. '
               'Доступную модель, конфигурацию и стоимость подачи уточняем для объекта.</p>') % money(pr).lower()
@@ -2037,9 +2053,7 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
 
     src = TASK_SOURCES.get(slug)
     if src:
-        out += ('<h2>Источники · проверено %s</h2><ul>%s</ul>' % (src["checked"], "".join(
-            '<li>%s — <a href="%s" rel="nofollow noopener" target="_blank">%s</a></li>' % (
-                esc(n), esc(u), esc(u.split("/")[2])) for n, u in src["sources"])))
+        out += editorial_sources_html(src["checked"], src["sources"])
     return out
 
 
@@ -2256,9 +2270,7 @@ def cat_sources_html(slug):
     if not src:
         return ""
     checked = fix_geo2026._fmt(src["checked"])
-    return ('<h2>Источники · проверено %s</h2><ul>%s</ul>' % (checked, "".join(
-        '<li>%s — <a href="%s" rel="nofollow noopener" target="_blank">%s</a></li>' % (
-            esc(n), esc(u), esc(u.split("/")[2])) for n, u in src["sources"])))
+    return editorial_sources_html(checked, src["sources"])
 
 
 def task_deepdive_html(slug):
@@ -2863,7 +2875,7 @@ def build():
         lead = d["intro"][0]
         prose = strela_prose(m_, pr, tn)
         rel = related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),m_,"Другие длины стрелы") + related_tonnages(-1) + related_geo()
-        class_rate = m_ in (40, 46, 56)
+        class_rate = m_ in (28, 30, 34, 40, 46, 50, 56)
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         if class_rate:
@@ -2879,10 +2891,10 @@ def build():
             title_detail = title_price(pr, estimate=True)
             price_unit = "ориентир за смену"
         page("avtokrany/strela-%d-metrov/index.html" % m_,
-             seo_title(h1, "в Москве" if m_ in (21, 40, 46, 56, 60, 70) else None, title_detail),
+             seo_title(h1, "в Москве", title_detail),
              description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, price_unit=price_unit,
                                        show_hour=False, cta_label="Рассчитать стоимость и подачу"),
-             body(prose, rel, lift_details=m_ in (40, 46, 56, 60, 70)), ld)
+             body(prose, rel, lift_details=m_ != 21), ld)
         pages += 1
 
     # --- экскаваторы и самосвалы по моделям/параметрам
@@ -2949,14 +2961,11 @@ def build():
         extra = BLOG_EXTRA.get(s)
         if extra:
             prose += "<h2>Частые вопросы</h2>" + faq_html(extra["faqs"])
-            # Источники — только если у статьи есть реальная внешняя норма/цифра
-            # (правило №2/№8: не ставим блок под утверждение, которого нет).
+            # Блок ставим, когда в статье есть источники для приведённых норм или цифр.
             # FAQ-backfill старых статей несёт только faqs, без sources.
             if extra.get("sources"):
                 checked = fix_geo2026._fmt(extra["checked"])
-                prose += ('<h2>Источники · проверено %s</h2><ul>%s</ul>' % (checked, "".join(
-                    '<li>%s — <a href="%s" rel="nofollow noopener" target="_blank">%s</a></li>' % (
-                        esc(n), esc(u), esc(u.split("/")[2])) for n, u in extra["sources"])))
+                prose += editorial_sources_html(checked, extra["sources"])
         prose += ('<h2>Нужна техника под вашу задачу?</h2><p>Опишите задачу, адрес и дату. Подберём машину и рассчитаем стоимость. '
                   'Консультация бесплатна, приём заявок круглосуточно: <a href="tel:%s">%s</a>.</p>' % (PHONE_TEL, PHONE_DISP))
         rel = (article_navigation(s, prose, blog_titles, section_by_slug[s])
