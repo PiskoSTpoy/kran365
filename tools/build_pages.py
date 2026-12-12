@@ -169,8 +169,8 @@ def local_business_ld():
     return {"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#business","name":"КРАН365",
         "image":SITE+"/assets/img/crane-100.jpg","telephone":PHONE_TEL,"email":"info@kran365.ru","url":SITE+"/",
         "priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт",
-        "address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","addressCountry":"RU"},
-        "geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},
+        "address":fix_schema.OFFICE_ADDRESS.copy(),
+        "geo":fix_schema.OFFICE_GEO.copy(),
         "areaServed":"Москва и Московская область","sameAs":[fix_schema.YANDEX_MAPS_URL, fix_schema.TWO_GIS_URL],
         "contactPoint":fix_schema.customer_contact_point(PHONE_TEL)}
 
@@ -529,7 +529,7 @@ def pricing_md():
     lines.append("- E-mail: info@kran365.ru")
     lines.append("- Telegram: https://t.me/usdctrc2o")
     lines.append("- WhatsApp: https://wa.me/79055535869")
-    lines.append("- Адрес: Москва, проспект Андропова, 10")
+    lines.append(f"- Адрес офиса: {fix_schema.OFFICE_ADDRESS['postalCode']}, Москва, проспект Андропова, 10")
     lines.append("- Приём заявок: круглосуточно")
 
     return "\n".join(lines) + "\n"
@@ -1836,6 +1836,8 @@ def geo_mo_prose(slug, prep, neigh):
         out += ('<h2>Москва и выезды в область</h2><p>КРАН365 принимает заявки из всех округов Москвы. '
                 'Если подъёмы запланированы по нескольким адресам, укажите порядок работ. '
                 'Для объектов в области смотрите <a href="/geo/moskovskaya-oblast/">расчёт подачи по Московской области</a>.</p>'
+                '<p>Если нужно приехать для оформления документов, проверьте <a href="/kontakty/#adres">адрес офиса у метро «Технопарк»</a> '
+                'и согласуйте визит по телефону. Для расчёта подачи укажите адрес работ.</p>'
                 '<p>Для работ после 23:00 отдельно проверьте <a href="/blog/rabota-krana-nochyu-moskva/">московские требования к ночной работе крана</a>.</p>'
                 '<p>Для <a href="/uslugi/montazh-metallokonstrukciy/">монтажа колонн и балок</a> приложите ведомость подъёмов. '
                 'При <a href="/uslugi/montazh-angara/">заказе крана на монтаж ангара</a> отметьте на схеме въезд, '

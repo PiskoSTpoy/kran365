@@ -29,6 +29,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ORG_ID = "https://kran365.ru/#business"
 YANDEX_MAPS_URL = "https://yandex.ru/maps/org/kran365/70687106645/"
 TWO_GIS_URL = "https://2gis.ru/moscow/firm/70000001116721863"
+OFFICE_ADDRESS = {
+    "@type": "PostalAddress",
+    "addressLocality": "Москва",
+    "streetAddress": "проспект Андропова, 10",
+    "postalCode": "115432",
+    "addressCountry": "RU",
+}
+OFFICE_GEO = {"@type": "GeoCoordinates", "latitude": 55.694145, "longitude": 37.665695}
 LEASE_OUT = "https://schema.org/LeaseOut"
 PROVIDE_SERVICE = "https://schema.org/ProvideService"
 
