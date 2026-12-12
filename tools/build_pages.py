@@ -572,6 +572,9 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen":
+        "Масса плит ПК по заводским таблицам. Как проверить автокран на вылетах 10 и 18 м "
+        "и какие данные нужны для расчёта монтажа.",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": (
         "ФБС 24.4.6-Т — 1 300 кг, 24.6.6-Т — 1 960 кг по ГОСТ. "
         "Размеры блоков и данные для расчёта автокрана в Москве и области."
@@ -2244,6 +2247,8 @@ BLOG_LIFT_GUIDES = {
     "kran-dlya-montazha-kns",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen",
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen",
+    "razgruzka-plit-perekrytiya-kranom",
+    "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen",
     "avtokran-25-ili-32-tonny",
     "avtokran-32-ili-50-tonn-chto-vybrat",
     "gruzovaya-harakteristika-avtokrana",
@@ -3020,11 +3025,12 @@ def build():
             "takelazhnye-raboty": "Рассчитать такелаж",
             "ustanovka-septika": "Рассчитать перевозку и подачу",
         }.get(slug, "Заказать")
+        lift_details = cabin or roof_lift or project_title is not None or slug == "razgruzka-fur"
         page("uslugi/%s/index.html" % slug,
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", title_price(pr)),
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
-                          cta_label=cta_label), body(prose, rel, lift_details=cabin or roof_lift or project_title is not None) + trust, ld)
+                          cta_label=cta_label), body(prose, rel, lift_details=lift_details) + trust, ld)
         pages += 1
 
     # --- хаб услуг

@@ -152,9 +152,10 @@
         var value = field.value.trim();
         if (value) bodyLines.push(field.getAttribute('data-lift-detail') + ': ' + value);
       });
-      var source = document.querySelector('link[rel="canonical"]');
-      if (source && source.origin === 'https://kran365.ru') {
-        bodyLines.push('Страница: ' + source.origin + source.pathname);
+      var canonical = document.querySelector('link[rel="canonical"]');
+      var source = canonical && canonical.href;
+      if (source && source.startsWith('https://kran365.ru/')) {
+        bodyLines.push('Страница: ' + source.split(/[?#]/, 1)[0]);
       }
       return bodyLines.join('\n');
     }
