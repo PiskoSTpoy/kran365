@@ -246,8 +246,15 @@ def aside_form(lift_details=False):
   %s
 </aside>''' % (fields, HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP, ORDER_COPY, ORDER_FALLBACK)
 
-def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
+def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, article_cover=None):
     canonical = SITE + "/" + rel_path.rsplit("index.html",1)[0]
+    image_path, image_width, image_height = "/assets/img/og-cover.jpg", 1200, 630
+    image_alt = ""
+    if article_cover:
+        image_path, image_width, image_height, alt, _ = article_cover
+        image_alt = '<meta property="og:image:alt" content="%s">' % esc(alt)
+    image_url = SITE + image_path
+    page_type = "article" if article_cover else "website"
 
     # Условия ставим на каждую страницу, где названа цена, — и там, где она в
     # таблице, и там, где только в плашке под заголовком (страницы услуг).
@@ -323,10 +330,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
 <meta name="description" content="%s">
 <link rel="canonical" href="%s">
 <link rel="alternate" type="application/rss+xml" title="Блог КРАН365" href="/feed.xml">
-<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:type" content="website">
+<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:type" content="%s">
 <meta property="og:url" content="%s"><meta property="og:site_name" content="КРАН365"><meta property="og:locale" content="ru_RU">
-<meta property="og:image" content="https://kran365.ru/assets/img/og-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="https://kran365.ru/assets/img/og-cover.jpg">
+<meta property="og:image" content="%s"><meta property="og:image:width" content="%d"><meta property="og:image:height" content="%d">%s
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">
 <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
 <link rel="stylesheet" href="/assets/style.css?v=11">
 <link rel="stylesheet" href="/assets/pages.css">
@@ -346,8 +353,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
 %s
 <script src="/assets/app.js?v=7"></script>
 </body>
-</html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc),
-              canonical, esc(title), esc(desc),
+</html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc), page_type,
+              canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), SPRITE, NAV, crumbs_html, hero_html, body_html,
               cta_band(), FOOTER, FAB)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
@@ -2063,6 +2070,54 @@ BLOG_LIFT_GUIDES = {
     "gruzovaya-harakteristika-avtokrana",
 }
 
+BLOG_COVERS = {
+    "opasnaya-zona-raboty-krana-raschet-ograzhdenie": (
+        "/assets/img/crane-truck-street.jpg", 1400, 933,
+        "Автокран со сложенной стрелой на открытой площадке",
+        "Для ограждения рабочей зоны на схеме отмечают стоянку крана и путь груза.",
+    ),
+    "kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita": (
+        "/assets/img/avtokran-podacha-konstrukciy-na-krovlyu.jpg", 1400, 1050,
+        "Автокран с поднятой стрелой рядом с многоэтажным зданием",
+        "При работе рядом со зданием на схеме отмечают кран, препятствия и точки забора и установки груза.",
+    ),
+    "kran-u-lep-ohrannaya-zona": (
+        "/assets/img/crane-construction-1.jpg", 1400, 1050,
+        "Стрелы кранов на стройплощадке и провода воздушной линии на переднем плане",
+        "Положение проводов и траекторию стрелы фиксируют до начала работ у воздушной линии.",
+    ),
+    "kak-vybrat-avtokran": (
+        "/assets/img/crane-100.jpg", 650, 430,
+        "Жёлтый автокран со сложенной телескопической стрелой",
+        "Проезд проверяют по габаритам машины в транспортном положении, место установки — по её опорному контуру.",
+    ),
+    "skolko-stoit-arenda-krana": (
+        "/assets/img/crane-truck-street.jpg", 1400, 933,
+        "Автокран на колёсном шасси на строительной площадке",
+        "В смете отдельно согласуют длительность смены и маршрут до рабочего въезда.",
+    ),
+    "avtokran-25-ili-32-tonny": (
+        "/assets/img/avtokran-kamaz-galichanin.jpg", 1400, 933,
+        "Автокран «Галичанин» на шасси КамАЗ",
+        "У разных модификаций на одном шасси могут различаться стрела и грузовая характеристика.",
+    ),
+    "avtokran-32-ili-50-tonn-chto-vybrat": (
+        "/assets/img/crane-allterrain-50t.jpg", 1400, 933,
+        "Автокран с поднятой стрелой рядом со строящимся зданием",
+        "Для подачи груза к зданию указывают высоту установки, рабочий вылет и размеры площадки под опоры.",
+    ),
+    "gruzovaya-harakteristika-avtokrana": (
+        "/assets/img/crane-25.jpg", 650, 430,
+        "Автокран «Галичанин» со стрелой в транспортном положении",
+        "Маркировка 25 т обозначает паспортный максимум. Допустимую массу на рабочем вылете смотрят в таблице модели.",
+    ),
+    "podgotovka-ploshchadki": (
+        "/assets/img/obj-1.jpg", 1280, 960,
+        "Щебёночный подъезд и земляные работы на участке",
+        "Подъезд и основание под опоры проверяют отдельно. Обе точки отмечают на плане площадки.",
+    ),
+}
+
 ARTICLE_RELATED = {
     "kak-vybrat-avtokran": (
         "avtokran-32-ili-50-tonn-chto-vybrat", "kran-ili-manipulyator", "podgotovka-ploshchadki",
@@ -2819,11 +2874,19 @@ def build():
             parts.append('<h2>%s</h2><p>%s</p>%s' % (esc(heading), esc(summary), table))
             parts.append('<div class="price-terms"><p class="price-terms__note">'
                          'Источник расчётных ориентиров — <a href="/pricing.md">публикация КРАН365</a>.</p></div>')
-        for b in blocks:
+        article_cover = BLOG_COVERS.get(s)
+        for index, b in enumerate(blocks):
             h_, txt = b[0], b[1]
             parts.append('<h2>%s</h2><p>%s</p>' % (esc(h_), esc(txt)))
             if len(b) > 2 and b[2]:
                 parts.append(b[2])   # готовая разметка: таблица или список
+            if index == 0 and article_cover:
+                path, width, height, alt, caption = article_cover
+                parts.append('<figure class="article-cover" style="margin:24px 0">'
+                             '<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async" '
+                             'style="width:100%%;height:auto;border-radius:14px">'
+                             '<figcaption style="margin-top:8px;color:var(--muted);font-size:.9rem">%s</figcaption>'
+                             '</figure>' % (esc(path), esc(alt), width, height, esc(caption)))
         content = "".join(parts) + BLOG_CROSSLINK.get(s, "")
         # лид уже выведен в шапке страницы — в тексте его не повторяем
         prose = content
@@ -2848,6 +2911,8 @@ def build():
                "publisher":{"@id":fix_schema.ORG_ID},
                "mainEntityOfPage":SITE+"/blog/%s/" % s},
               local_business_ld()]
+        if article_cover:
+            ld[1]["image"] = [SITE + article_cover[0]]
         lift_guide = s in BLOG_LIFT_GUIDES
         hero_html = hero("Блог", t, lead, None,
                          cta_label="Рассчитать аренду и подачу" if lift_guide else "Заказать")
@@ -2873,7 +2938,7 @@ def build():
             hero_html = hero_html[:j] + '<p class="small muted meta-row">%s</p>' % " · ".join(row) + hero_html[j:]
         desc = seo_desc(BLOG_META_DESCRIPTION.get(s, lead))
         page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
-             hero_html, body(prose, rel, lift_details=lift_guide), ld)
+             hero_html, body(prose, rel, lift_details=lift_guide), ld, article_cover=article_cover)
         pages += 1
 
     # --- хаб блога
