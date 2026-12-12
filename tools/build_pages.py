@@ -596,6 +596,10 @@ BLOG_META_DESCRIPTION = {
         "Какие документы проверяют перед работой крана в Москве. "
         "Когда нужны ППР, технологическая карта, наряд-допуск и согласование ограничения движения."
     ),
+    "montazh-vitrazhey-ferm-stenovyh-paneley-kranom-fnp-461-p-163": (
+        "Монтаж витражей и стеновых панелей краном. Требования пункта 163 ФНП № 461, "
+        "пример вакуумного захвата для стеклопакета и данные для расчёта крана в Москве."
+    ),
 }
 
 def title_price(p, *, estimate=False):
@@ -2235,6 +2239,7 @@ BLOG_CROSSLINK = {
 
 BLOG_LIFT_GUIDES = {
     "montazh-ktp-kranom",
+    "montazh-vitrazhey-ferm-stenovyh-paneley-kranom-fnp-461-p-163",
     "kran-dlya-montazha-kns",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen",
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen",
@@ -2661,6 +2666,9 @@ def build():
                      'помогут сверить исполнение до расчёта подачи.</p>'
                      '<p>Если в проекте указан автокран 35 т, сравните <a href="/avtokrany/marki/galichanin/#galichanin-35-tonn">'
                      'основную стрелу и грузовые таблицы Галичанина 35 т</a> по нужному вылету.</p>'
+                     '<p>По заводским данным сравните <a href="/blog/avtokran-25-ili-32-tonny/">автокраны 25 и 32 т</a> '
+                     'или <a href="/blog/avtokran-32-ili-50-tonn-chto-vybrat/">автокраны 32 и 50 т</a> '
+                     'по стреле, вылету и месту под опоры.</p>'
                      '<h2 id="primery-gruzopodyomnosti-na-rabochem-vylete">Примеры грузоподъёмности на рабочем вылете</h2>'
                      '<p>По ссылкам в таблице указаны заводские источники. Для конкретного подъёма сверяем требуемую высоту '
                      'и допустимую нагрузку по всей траектории, учитывая массу груза, подвески и оснастки.</p>%s'
@@ -2718,6 +2726,8 @@ def build():
                      '<li>Подъём ЖБИ, плит и ферм</li>'
                      '<li><a href="/uslugi/podem-na-kryshu/">Подъём чиллеров и вентиляции на кровлю</a></li>'
                      '<li><a href="/blog/montazh-ktp-kranom/">Подбор автокрана для монтажа КТП и БКТП</a></li>'
+                     '<li><a href="/blog/montazh-vitrazhey-ferm-stenovyh-paneley-kranom-fnp-461-p-163/#vakuumnyy-zahvat-dlya-steklopaketov">'
+                     'Как учесть вакуумный захват при монтаже стеклопакетов</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
