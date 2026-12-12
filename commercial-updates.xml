@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
+  <id>https://kran365.ru/commercial-updates.xml</id>
+  <title>Обновления коммерческих страниц КРАН365</title>
+  <updated>2026-12-12T00:00:00Z</updated>
+  <link rel="alternate" href="https://kran365.ru/" type="text/html" />
+  <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
+  <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
+  <author>
+    <name>КРАН365</name>
+  </author>
+  <entry>
+    <id>https://kran365.ru/</id>
+    <title>Аренда кранов и спецтехники в Москве и области | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/</id>
+    <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/moskva/</id>
+    <title>Аренда крана в Москве — подача по адресу | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/moskva/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/moskovskaya-oblast/</id>
+    <title>Аренда автокрана в Московской области | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/moskovskaya-oblast/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/25-tonn/</id>
+    <title>Аренда автокрана 25 тонн в Москве | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/32-tonn/</id>
+    <title>Аренда автокрана 32 тонны в Москве | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/32-tonn/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/50-tonn/</id>
+    <title>Аренда автокрана 50 тонн в Москве | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/50-tonn/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtovyshki/</id>
+    <title>Аренда автовышки в Москве и области — от 19 110 ₽ | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtovyshki/45-metrov/</id>
+    <title>Аренда автовышки 45 метров в Москве — от 37 420 ₽ | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtovyshki/45-metrov/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtovyshki/50-metrov/</id>
+    <title>Аренда автовышки 50 метров в Москве | КРАН365</title>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtovyshki/50-metrov/" type="text/html" />
+  </entry>
+</feed>
