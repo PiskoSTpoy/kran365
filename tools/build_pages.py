@@ -231,7 +231,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
     </div></div>'''
 
 
-def aside_form(lift_details=False, *, accepts_rental_plan=False):
+def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if lift_details:
         fields += '''
@@ -243,6 +243,13 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False):
         <small id="lift-reach-help">По горизонтали от оси вращения крана до груза.</small>
       </div>
     </fieldset>'''
+    if quote_documents:
+        fields += '''
+    <div class="field" style="margin-top:12px">
+      <label for="f-quote-documents">Требования к счёту и документам (необязательно)</label>
+      <input class="input" id="f-quote-documents" name="quote-documents" type="text" maxlength="160"
+             data-lift-detail="Требования к счёту и документам" placeholder="Например, счёт с НДС и ЭДО">
+    </div>'''
     return '''<aside class="aside reveal" id="order">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
@@ -1418,12 +1425,13 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
   <a class="btn btn--ghost btn--lg" href="tel:%s">%s</a></div>
 </div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
 
-def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False):
+def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
 </div></div></section>''' % (prose_html, related_html,
-                           aside_form(lift_details, accepts_rental_plan=accepts_rental_plan))
+                           aside_form(lift_details, accepts_rental_plan=accepts_rental_plan,
+                                      quote_documents=quote_documents))
 
 
 def spec_table(rows, headers):
@@ -1504,6 +1512,29 @@ def grafit_25t_request_html():
 
 CRANE_PRICING_REGISTRATION_CLASSES = (25, 50)
 CRANE_RENTAL_OPERATOR = '<a href="/kontakty/#proverka-ispolnitelya">ИП Камнев Алексей Дмитриевич</a>'
+
+
+def autocrane_business_quote_html():
+    estimate = spec_table([
+        ("Смены автокрана", "Сколько часов оплачивается, когда начинается смена и как считают переработку."),
+        ("Подача на объект", "Стоимость первого и повторных выездов. Для пробега за МКАД уточните, какие участки пути входят в расчёт."),
+        ("Ожидание и дополнительные работы", "Условия ожидания на КПП или площадке. Оснастка и стропальщики, если их нужно включить в заказ."),
+        ("Итог и документы", "Общая сумма к оплате, учёт НДС, если он применим, и комплект закрывающих документов."),
+    ], ["Позиция", "Что согласовать в смете"])
+    return (
+        '<h2 id="arenda-avtokrana-dlya-organizacii">Аренда автокрана по договору для организаций</h2>'
+        '<p>КРАН365 принимает заявки на аренду круглосуточно. Договор, счёт и закрывающие документы '
+        'оформляем в рабочее время по будням. Чтобы сравнить предложения, проверьте четыре позиции в смете.</p>'
+        + estimate +
+        '<p>В поле «Требования к счёту и документам» укажите, если нужен счёт с НДС, '
+        'какой ЭДО использует ваша организация и к какому сроку нужны документы. '
+        'Возможность выставления счёта с НДС и состав документов подтвердим для заказа. '
+        'Требования площадки к допуску крана добавьте в описание задачи.</p>'
+        '<p><a href="#order">Запросить смету для организации</a>.</p>'
+        '<p>Перед заказом можно <a href="/kontakty/#proverka-ispolnitelya">проверить реквизиты исполнителя</a> '
+        'и сверить <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">документы на кран</a> с требованиями площадки. '
+        '<a href="/kontakty/#zayavki-i-dokumenty">Каналы связи и график оформления документов</a>.</p>'
+    )
 
 
 def tonnage_prose(tn, pr):
@@ -2841,7 +2872,7 @@ HUB_FAQS = {
 GENERIC_HUB_FAQ = [
     ("Что входит в стоимость смены?", "В стоимость смены входят работа опытного оператора и топливо. Дополнительно оплачивается только подача до объекта и, при необходимости, переработка сверх смены."),
     ("Как быстро подадите технику?", "По Москве и ближней области подаём технику в день обращения, в среднем в течение 2 часов. Срочную подачу согласуем по телефону."),
-    ("Работаете с юрлицами и по ЭДО?", "Да. Оформляем договор, счёт и закрывающие документы, работаем с НДС и по электронному документообороту."),
+    ("Работаете с юрлицами и по ЭДО?", "Оформляем договор, счёт и закрывающие документы. Условия расчёта НДС и требования к ЭДО согласуем по заявке."),
     ("Есть ли минимальный заказ?", "Минимальный заказ — одна смена. Точные условия зависят от типа техники и удалённости объекта."),
 ]
 
@@ -2976,13 +3007,6 @@ def build():
                      '<p>Сообщите адрес и дату, массу и габариты груза, высоту подъёма и вылет. '
                      'Если у объекта узкий въезд, ограниченное место для опор или пропускной режим, пригодятся план и фото. '
                      'Для тяжёлой машины в расчёте отдельно уточним перебазировку и доставку противовеса.</p>'
-                     '<h3 id="arenda-avtokrana-dlya-organizacii">Аренда автокрана для организации</h3>'
-                     '<p>КРАН365 принимает заявки круглосуточно. Договор, счёт и закрывающие документы оформляем '
-                     'в рабочее время по будням. При заявке укажите требования к ЭДО, расчёту НДС и допуску техники.</p>'
-                     '<p>Смотрите <a href="/kontakty/#zayavki-i-dokumenty">каналы связи и график оформления документов</a>. '
-                     'До заказа можно <a href="/kontakty/#proverka-ispolnitelya">проверить реквизиты исполнителя</a> и '
-                     'сверить <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">список документов на автокран</a> '
-                     'с требованиями вашей площадки.</p>'
                      '<p>Для короткого заказа укажите время готовности груза и сколько часов кран нужен на объекте. '
                      'Перед выездом согласуем минимальный заказ, начало отсчёта смены и учёт времени подачи. '
                      'Если есть КПП или приёмка по графику, уточните '
@@ -2994,7 +3018,7 @@ def build():
                      '<a href="/uslugi/takelazhnye-raboty/">перемещения станка</a> укажите, где заканчивается крановая подача '
                      'и начинается маршрут внутри здания.</p>'
                      '<p><a href="#order">Указать параметры для расчёта</a> · '
-                     '<a href="%s" target="_blank" rel="noopener">Отправить фото и план в Telegram</a></p>'
+                     '<a href="%s" target="_blank" rel="noopener">Отправить фото и план в Telegram</a></p>%s'
                      '<h2>Аренда автокрана по длине стрелы</h2>'
                      '<p>В каталоге — варианты со стрелой от 21 до 70 метров. Цены в таблице относятся к классам автокранов. '
                      'Допустимую нагрузку на нужном вылете проверяют по грузовой характеристике конкретной модели.</p>%s'
@@ -3024,7 +3048,7 @@ def build():
                      tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      autocrane_shift_calculator(), grafit_25t_request_html(),
-                     model_examples, reach_examples, TG, city_examples, TG,
+                     model_examples, reach_examples, TG, city_examples, TG, autocrane_business_quote_html(),
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
                                  show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
@@ -3176,7 +3200,8 @@ def build():
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать",
                   comparison_link=comparison_link),
-             body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub) + trust, ld)
+             body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub,
+                  quote_documents=is_autocrane_hub) + trust, ld)
         pages += 1
 
         # --- страницы автокранов по тоннажу

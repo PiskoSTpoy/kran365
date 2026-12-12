@@ -535,6 +535,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 </table></div>
 <p>Договор, счёт и закрывающие документы оформляем дистанционно.
 Канал передачи и требования к ЭДО согласуйте при заявке.</p>
+<p><a href="/avtokrany/#arenda-avtokrana-dlya-organizacii">Что указать в заявке на автокран для организации</a>.</p>
 
 <h2 id="adres">Адрес офиса</h2>
 <p>{OFFICE_ADDRESS["postalCode"]}, {ADDRESS}. Комплекс «Технопарк Плаза» у метро «Технопарк».</p>
