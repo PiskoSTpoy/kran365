@@ -3341,7 +3341,8 @@ def build():
                          "Находим и подаём технику из проверенной сети — с оператором и ответственностью за сроки по договору")
         selection_step = ("Подбираем конструкцию по плану площадки, вылету и высоте" if tower else
                           "Подбираем класс машины под ваш объём, грунт и задачу")
-        workflow_intro = "Технику этого класса подаём по отработанной схеме из 4 шагов:"
+        workflow_intro = ("Укажите адрес, срок аренды и дату готовности площадки." if tower else
+                          "Технику этого класса подаём по отработанной схеме из 4 шагов:")
         if portal:
             workflow_intro = "Для поставки согласуем объём проекта и стоимость работ."
             delivery_step = "Согласуем схему поставки и состав работ по монтажу и пусконаладке"
@@ -3396,10 +3397,11 @@ def build():
                          "Договор, счёт и закрывающие документы"))
         page("%s/index.html" % c["slug"], title, desc, crumbs,
              hero("Спецтехника", c["h1"], c["intro"], c.get("price_from"),
-                  cta_label=("Рассчитать аренду и доставку" if rough_terrain or compact or tracked_excavator or wheeled_project or spider_crane else
+                  cta_label=("Рассчитать аренду и монтаж" if tower else
+                             "Рассчитать аренду и доставку" if rough_terrain or compact or tracked_excavator or wheeled_project or spider_crane else
                              "Рассчитать поставку" if portal else
                              "Рассчитать работу на пути" if railway else "Рассчитать проект" if gantry else "Заказать")),
-             body(prose, rel, lift_details=portal or railway) + trust, ld)
+             body(prose, rel, lift_details=portal or railway or tower) + trust, ld)
         pages += 1
 
     # --- страница о редакции и методологии (пункт DoD скилла seo-2026-playbook:
