@@ -8,7 +8,7 @@ index.html — статичный файл, его не генерирует bui
 
   1. блок цены (<span class="cat__price">) в карточках каталога и плитках услуг
      (<a class="cat">) — по плашке героя страницы, на которую ведёт карточка:
-     «от N ₽ / смена» или «от N ₽ / месяц» (башенные краны);
+     с единицей и пометкой об ориентире из страницы-источника;
   2. цены в мини-блоке героя (<a class="hero__price">);
   3. сменные ориентиры в калькуляторе;
   4. дату «Ориентиры опубликованы …» — по PRICE_UPDATED из build_pages.py.
@@ -35,8 +35,9 @@ BADGE = re.compile(
     r'(?:\s*<span class="price-hour">≈\s*([\d   ]+)\s*₽/час</span>)?')
 
 
-def money(n):
-    return format(n, ",d").replace(",", " ")
+def money(n, unit):
+    amount = format(n, ",d").replace(",", " ")
+    return "%s ₽" % amount if unit.startswith("ориентир за смену") else "от %s ₽" % amount
 
 
 def page_badge(href):
@@ -66,7 +67,7 @@ def main():
             return m.group(0)
         price, unit, _ = badge
         seen += 1
-        block = '<span class="cat__price"><b>от %s ₽</b> <span>%s</span></span>' % (money(price), unit)
+        block = '<span class="cat__price"><b>%s</b> <span>%s</span></span>' % (money(price, unit), unit)
         new = re.sub(r'<span class="cat__price">.*?</span>(?:</span>)?(?=\s*<span class="cat__go">)', block,
                      body, count=1, flags=re.S)
         if new != body:
@@ -82,7 +83,7 @@ def main():
             return m.group(0)
         seen += 1
         price, unit, _ = badge
-        new = m.group(1) + "<b>от %s ₽</b><i>%s</i></a>" % (money(price), unit)
+        new = m.group(1) + "<b>%s</b><i>%s</i></a>" % (money(price, unit), unit)
         if new != m.group(0):
             changed.append((m.group(2), price))
         return new
@@ -95,7 +96,7 @@ def main():
         def update_rate(option):
             href = option.group(2)
             badge = page_badge(href)
-            is_shift_rate = badge and badge[1] in ("/ смена", "ориентир за смену")
+            is_shift_rate = badge and (badge[1] == "/ смена" or badge[1].startswith("ориентир за смену"))
             rate = str(badge[0]) if is_shift_rate else ""
             if rate != option.group(3):
                 changed.append((href, rate))

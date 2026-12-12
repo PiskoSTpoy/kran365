@@ -377,7 +377,11 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         f.write(doc)
     return canonical
 
-def money(p): return "под запрос" if not p else "от %s ₽" % format(p, ",d").replace(",", " ")
+def money(p, *, estimate=False):
+    if not p:
+        return "под запрос"
+    amount = format(p, ",d").replace(",", " ")
+    return "%s ₽" % amount if estimate else "от %s ₽" % amount
 
 # Поисковые ассистенты, которым нужен именной блок Allow.
 #
@@ -630,8 +634,9 @@ AVTOKRAN = [(16, None), (25, 24000), (32, 28000), (40, 45400), (50, 52200), (60,
 
 TYPES = [
   dict(slug="avtokrany", name="Автокраны", one="автокрана", price=24000,
-       meta="25–250 тонн в прайсе",
-       lead="КРАН365 сдаёт автокраны с оператором в Москве и Московской области. В прайсе десять классов от 25 до 250 тонн. Топливо входит в стоимость смены. Подачу и наличие техники на нужную дату уточняем по адресу."),
+       meta="16–250 т в каталоге",
+       lead="КРАН365 сдаёт автокраны с оператором в Москве и Московской области. В каталоге 12 классов от 16 до 250 т, "
+            "для 10 опубликованы ориентиры за смену. Подачу и наличие машины подтверждаем по адресу и дате."),
   dict(slug="avtovyshki", name="Автовышки", one="автовышки", price=19200,
        meta="рабочие высоты 18–50 м",
        lead="КРАН365 организует аренду автовышек с оператором в Москве и Московской области. В каталоге семь классов рабочей высоты от 18 до 50 м. Модель подбираем по высоте, боковому вылету и нагрузке в люльке. Подачу и доступность подтверждаем по адресу и дате."),
@@ -1373,7 +1378,8 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
     badge = ""
     if price:
         badge = '  <div class="price-badge"><b>%s</b><span>%s</span>%s</div>' % (
-            money(price), price_unit, price_hour_html(price) if show_hour and price_unit == "/ смена" else "")
+            money(price, estimate=price_unit.startswith("ориентир за смену")), price_unit,
+            price_hour_html(price) if show_hour and price_unit == "/ смена" else "")
     return '''<section class="page-hero"><div class="wrap">
   <span class="eyebrow">%s</span><h1>%s</h1><p class="lead">%s</p>
 %s
@@ -2419,8 +2425,12 @@ BLOG_FOR_TYPE = {
 HUB_FAQS = {
   "avtokrany": [
     ("Сколько стоит смена автокрана с оператором?",
-     f"Расчётный ориентир КРАН365 для автокрана 25 т от {PRICE_UPDATED_HUMAN} года — {money(dict(AVTOKRAN)[25])} за смену с крановщиком и топливом. "
+     f"Расчётный ориентир КРАН365 для автокрана 25 т от {PRICE_UPDATED_HUMAN} года — {money(dict(AVTOKRAN)[25], estimate=True)} за смену с крановщиком и топливом. "
      "Действующую ставку, длительность смены, стоимость подачи и дополнительные работы согласуем по адресу и дате."),
+    ("Можно ли заказать автокран на несколько часов?",
+     'КРАН365 уточняет возможность короткого заказа по адресу, дате и задаче. В заявке укажите, '
+     'когда груз будет готов и сколько часов кран нужен на площадке. В смете согласуем минимальное оплачиваемое время, '
+     'начало отсчёта смены и учёт подачи. <a href="/blog/skolko-stoit-arenda-krana/#minimalnyy-zakaz-i-pererabotka">Как учитывают минимальный заказ и переработку</a>.'),
     ("Как понять, какая грузоподъёмность нужна?", "Сообщите массу груза и оснастки, высоту подъёма и рабочий вылет. "
      "Подходящую модель проверяем по её грузовой характеристике, а смету рассчитываем по адресу и задаче. "
      "На страницах тоннажей можно сравнить опубликованные ориентиры за смену."),
@@ -2554,6 +2564,8 @@ def build():
                      'и заранее определите, <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">какие документы запросить на автокран</a>.</p>'
                      '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
                      'что команда подала кран и помогла с работами на площадке. Время подачи и состав работ согласуем по адресу и задаче.</p>'
+                     '<p>Для короткого заказа укажите время готовности груза и сколько часов кран нужен на объекте. '
+                     'Перед выездом согласуем минимальный заказ, начало отсчёта смены и учёт времени подачи.</p>'
                      '<p>Для <a href="/uslugi/montazh-angara/">монтажа каркаса ангара</a> укажите очередность работ и стоянки крана. '
                      'При <a href="/uslugi/montazh-metallokonstrukciy/">подаче металлоконструкций на монтаж</a> '
                      'подготовьте ведомость масс и схему точек забора и установки. Для '
@@ -2580,7 +2592,7 @@ def build():
                      '<li>Подъём ЖБИ, плит и ферм</li>'
                      '<li><a href="/uslugi/podem-na-kryshu/">Подъём чиллеров и вентиляции на кровлю</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
-                     '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25]),
+                     '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25], estimate=True),
                      autocrane_shift_calculator(), tonnage_table(request_links=True), price_terms(estimate=True),
                      model_examples, city_examples, TG,
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
@@ -2682,25 +2694,28 @@ def build():
             extra_title = "цена за месяц" if _month else "цена смены"
             desc = seo_desc(h1, "Подбор модели и расчёт доставки, аренды, монтажа и демонтажа по адресу объекта")
         elif is_autocrane_hub:
-            displayed_price = t["price"]
-            extra_title = title_price(displayed_price, estimate=True)
+            displayed_price = dict(AVTOKRAN)[25]
             desc = seo_desc("Аренда автокрана с оператором в Москве и области",
-                            f"Ориентир {money(displayed_price)} за смену с топливом",
-                            "Подачу и ставку на дату уточняем по адресу")
+                            f"{money(displayed_price, estimate=True)} — ориентир за смену автокрана 25 т",
+                            "Подача по адресу")
         else:
             displayed_price = t["price"]
             extra_title = title_price(displayed_price)
             desc = seo_desc("Аренда %s в Москве и области: %s" % (t["one"], t["meta"]),
                             ("Цена %s/месяц, монтаж и демонтаж отдельно" if _month else "Цена %s/смена, оператор и топливо включены") % money(t["price"]).lower(),
                             ("Уточните подачу и наличие на дату" if t["slug"] in ("avtokrany", "avtovyshki", "manipulyatory", "ekskavatory") else "Срок подачи согласуем по адресу и дате"))
-        title = (seo_title("Аренда " + t["one"], "в Москве", extra_title) if market else
-                 seo_title(h1, None, extra_title))
+        if is_autocrane_hub:
+            title = seo_title("Аренда автокрана с оператором", "в Москве и области")
+        else:
+            title = (seo_title("Аренда " + t["one"], "в Москве", extra_title) if market else
+                     seo_title(h1, None, extra_title))
         price_estimate = t["slug"] in ("avtokrany", "avtovyshki", "manipulyatory", "ekskavatory")
-        service = service_ld("Аренда "+t["one"], t["lead"], None if is_autocrane_hub else displayed_price,
+        service_name = "Аренда автокрана с оператором" if is_autocrane_hub else "Аренда " + t["one"]
+        service = service_ld(service_name, t["lead"], None if is_autocrane_hub else displayed_price,
                              unit_code="MON" if _month else None)
         price_unit = "/ месяц" if _month else "/ смена"
         if is_autocrane_hub:
-            price_unit = "ориентир за смену"
+            price_unit = "ориентир за смену (25 т)"
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market else TRUST
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         page("%s/index.html" % t["slug"], title, desc, crumbs,
