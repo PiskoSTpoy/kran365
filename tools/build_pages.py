@@ -1784,6 +1784,7 @@ def zemlya_prose(group, slug, name, price, table):
 
 
 LOCAL_AUTOCRANE_PAGES = {"lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk", "mytishchi", "himki", "balashiha"}
+LOCAL_CRANE_PRICE_PAGES = {"shchelkovo", "pushkino"}
 MO_DELIVERY_PATH = "/geo/moskovskaya-oblast/"
 MO_DELIVERY_FAQS = [
     ("Сколько стоит подача автокрана за МКАД?",
@@ -1857,6 +1858,17 @@ def mo_delivery_prose():
         'Для расчёта нужен конкретный въезд в терминал или на стройплощадку. В Верее областной портал сообщил о продлении '
         '<a href="https://mosreg.ru/sobytiya/novosti/myn-obrazovaniya/naro-fominskiy-rayon/ogranichenie-dvizheniya-gruzovikov-po-centru-verei-naro-fominska-prodlili-eshe-na-2-goda">ограничения для грузовых машин свыше 8 т на отдельных центральных улицах</a> '
         'до 1 ноября 2027 года. Для заказа сверяем конкретную улицу и действующие знаки.</p>'
+        '<h2 id="podacha-avtokrana-v-obukhovo">Подача автокрана в Обухово</h2>'
+        '<p>С 00:00 <time datetime="2027-01-01">1 января 2027 года</time> до 00:00 '
+        '<time datetime="2029-01-01">1 января 2029 года</time> на участке дороги «Обухово — Балобаново» (46К‑7420) '
+        'от 1 км 220 м до 1 км 470 м ограничат движение машин с разрешённой максимальной массой свыше 8 т. '
+        'Ограничение действует с грузом и без. <a href="https://mosreg.ru/download/document/1379046#page=2">'
+        'Распоряжение Московской области № 970‑РП</a>.</p>'
+        '<p>Для местных складских комплексов <a href="https://mtdi.mosreg.ru/sobytiya/novosti-ministerstva/'
+        'v-posyolke-obukhovo-budet-ogranicheno-dvizhenie-gruzovogo-transporta-massoi-svyshe-8-tonn">'
+        'Минтранс Подмосковья указывает</a> въезд со стороны Горьковского шоссе и выезд через улицы Ходорова '
+        'и Молодёжную. Пришлите точки въезда и выезда, а также дату работ. КРАН365 сверит маршрут '
+        'с действующими знаками и документами на выбранную машину. <a href="#order">Запросить смету подачи в Обухово</a>.</p>'
         '<h2 id="podacha-avtokrana-v-vidnom">Аренда автокрана в Видном и Ленинском округе</h2>'
         '<p>КРАН365 подбирает автокраны с оператором для объектов в Видном и Ленинском округе. Для расчёта смены и подачи '
         'пришлите дату, точку рабочего въезда, массу и габариты груза, высоту подъёма и рабочий вылет. Если вылет неизвестен, '
@@ -1876,6 +1888,11 @@ def mo_delivery_prose():
         'Въезд и пригодность основания под опоры проверяются отдельно.</p>'
         '<p><a href="#order">Запросить расчёт по адресу</a></p>'
         '<h2>Города и направления подачи</h2><ul>' + city_rows + '</ul>'
+        '<p>На северо-востоке уточняйте <a href="/geo/shchelkovo/#chto-proverit-pri-podezde-k-obektu">'
+        'проезд через мост и рабочие КПП в Щёлкове</a>, а на Ярославском направлении '
+        '<a href="/geo/pushkino/#chto-proverit-pri-podezde-k-obektu">подъезд к складам в Пушкино</a>.</p>'
+        '<p>Для складов Богородского округа смотрите <a href="#podacha-avtokrana-v-obukhovo">'
+        'ограничение проезда для машин свыше 8 т в Обухове</a>.</p>'
         '<p>Для Видного и Ленинского округа смотрите <a href="#podacha-avtokrana-v-vidnom">расчёт подачи через развязки '
         'ЮЛА</a>.</p>'
         '<p>Троицк, Щербинка и Коммунарка находятся в Москве. Для них смотрите '
@@ -1885,7 +1902,7 @@ def mo_delivery_prose():
     )
 
 
-def geo_mo_prose(slug, prep, neigh):
+def geo_mo_prose(slug, prep, neigh, faqs):
     """Уникальный текст гео-страницы по Москве и области.
     Ось — логистика подачи и то, что реально мешает работать именно здесь."""
     d = GEO_MO_DATA[slug]
@@ -1954,6 +1971,19 @@ def geo_mo_prose(slug, prep, neigh):
                 '<p><a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">Сравнить классы автокранов в каталоге</a> · '
                 '<a href="#order">Запросить смету по адресу</a></p></div>'
                 % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25], estimate=True)))
+    elif slug in LOCAL_CRANE_PRICE_PAGES:
+        rate_25 = money(dict(AVTOKRAN)[25], estimate=True)
+        out += (
+            f'<h2 id="tehnika-i-tseny">Стоимость аренды автокрана в {esc(prep)}</h2>'
+            f'<p>По каталогу КРАН365 от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time> '
+            f'расчётный ориентир для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> составляет '
+            f'<strong>{rate_25} за смену с оператором и топливом</strong>. '
+            'Подачу считаем отдельно до рабочего въезда. Ставку, длительность смены и окно подачи '
+            'подтверждаем в смете по адресу и дате работ.</p>'
+            '<p><a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">Сравнить автокраны по тоннажу</a> · '
+            '<a href="#order">Запросить смету с подачей</a></p>'
+        )
+        out += price_table_types(show_hour=False)
     else:
         out += "<h2>Техника и цены</h2>"
         out += ("<p>В таблице указаны стартовые ориентиры по видам техники. "
@@ -1996,7 +2026,7 @@ def geo_mo_prose(slug, prep, neigh):
                 'href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-vidnom">условия подачи автокрана и проезда по ЮЛА</a>.</p>'
             )
 
-    out += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
+    out += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
     return out
 
 
@@ -3318,10 +3348,19 @@ def build():
                 "и параметры подъёма. Смену и подачу рассчитываем отдельно." % prep
             )
             service_name = h1
-        prose = geo_mo_prose(slug, prep, neigh)
+        faqs = d["faqs"]
+        if slug in LOCAL_CRANE_PRICE_PAGES:
+            rate_25 = money(dict(AVTOKRAN)[25], estimate=True)
+            desc = seo_desc(f"Автокран 25 т с оператором и топливом в {prep}. Ориентир {rate_25} за смену.",
+                            "Стоимость подачи рассчитываем отдельно по адресу и дате.")
+            faqs = [(f"Сколько стоит смена автокрана 25 т в {prep}?",
+                     f"По каталогу КРАН365 от {PRICE_UPDATED_HUMAN} года расчётный ориентир составляет "
+                     f"{rate_25} за смену с оператором и топливом. Ставку и длительность смены подтверждаем в смете. "
+                     "Подачу рассчитываем отдельно по рабочему въезду и дате.")] + faqs
+        prose = geo_mo_prose(slug, prep, neigh, faqs)
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
-        ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
+        ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,
                   cta_label="Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
