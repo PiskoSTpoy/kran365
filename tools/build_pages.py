@@ -311,7 +311,7 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
 
 def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, article_cover=None):
     canonical = SITE + "/" + rel_path.rsplit("index.html",1)[0]
-    image_path, image_width, image_height = "/assets/img/og-cover.jpg", 1200, 630
+    image_path, image_width, image_height = "/assets/img/og-cover-moscow.jpg", 1200, 630
     image_alt = ""
     if article_cover:
         image_path, image_width, image_height, alt, _ = article_cover

@@ -145,8 +145,8 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 <link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}"><meta property="og:site_name" content="КРАН365"><meta property="og:locale" content="ru_RU">
-<meta property="og:image" content="{SITE}/assets/img/og-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{SITE}/assets/img/og-cover.jpg">
+<meta property="og:image" content="{SITE}/assets/img/og-cover-moscow.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{SITE}/assets/img/og-cover-moscow.jpg">
 <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
 <link rel="stylesheet" href="/assets/style.css?v=11">
 <link rel="stylesheet" href="/assets/pages.css">

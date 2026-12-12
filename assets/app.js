@@ -37,19 +37,15 @@
   }
 
   /* ---------- Ленивая загрузка hero-видео ----------
-     Грузим mp4 при быстрой сети и без reduce-motion; на телефоне — облегчённая копия.
-     Пока файла нет / условия не выполнены — остаётся SVG-постер с Ken Burns. */
+     Загружаем видео при подтверждённой быстрой сети и без ограничений трафика или движения.
+     Порог мобильной версии совпадает с порогом обложки. */
   var video = document.querySelector('.hero__video');
   function heroVideo() {
-    if (!video || !video.dataset.src) return;
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var conn = navigator.connection || {};
-    var saveData = conn.saveData === true;
-    var slow = /(2g|slow-2g)/.test(conn.effectiveType || '');
-    var small = window.matchMedia('(max-width: 640px)').matches;
-    if (reduce || saveData || slow) return;
+    var connection = navigator.connection;
+    if (!connection || connection.saveData || connection.effectiveType !== '4g' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // на телефоне — лёгкая копия (0,9 МБ вместо 4,8 МБ), на десктопе — полная
+    var small = window.matchMedia('(max-width: 760px)').matches;
     video.src = (small && video.dataset.srcM) ? video.dataset.srcM : video.dataset.src;
     video.load();
     var show = function () { video.classList.add('is-playing'); };
@@ -57,7 +53,7 @@
     // как только появились кадры — показываем видео (даже если автоплей стартует чуть позже)
     video.addEventListener('loadeddata', function () { show(); tryPlay(); });
     video.addEventListener('playing', show);
-    // если файл не найден/не декодируется — тихо остаёмся на SVG-постере
+    // Если файл не загрузился или не декодируется, сохраняем обложку.
     video.addEventListener('error', function () { video.classList.remove('is-playing'); }, { once: true });
     tryPlay();
     // если политика автоплея заблокировала — запустить при первом действии пользователя
@@ -71,8 +67,10 @@
     window.addEventListener('pointerdown', kick);
     window.addEventListener('touchstart', kick);
   }
-  if ('requestIdleCallback' in window) requestIdleCallback(heroVideo, { timeout: 2500 });
-  else setTimeout(heroVideo, 1200);
+  if (video && video.dataset.src) {
+    if ('requestIdleCallback' in window) requestIdleCallback(heroVideo, { timeout: 2500 });
+    else setTimeout(heroVideo, 1200);
+  }
 
   /* ---------- Подготовка заявки ---------- */
   var orderFallback = document.getElementById('orderFallback');
