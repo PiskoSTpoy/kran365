@@ -78,7 +78,6 @@ def build_feed(root: Path) -> bytes:
     ET.SubElement(feed, "id").text = feed_url
     ET.SubElement(feed, "title").text = "Обновления коммерческих страниц КРАН365"
     ET.SubElement(feed, "updated").text = max(dates.values())
-    ET.SubElement(feed, "link", rel="alternate", href=SITE + "/", type="text/html")
     ET.SubElement(feed, "link", rel="self", href=feed_url, type="application/atom+xml")
     ET.SubElement(feed, "link", rel="hub", href=HUB)
     ET.SubElement(ET.SubElement(feed, "author"), "name").text = "КРАН365"
