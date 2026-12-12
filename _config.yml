@@ -1,0 +1,13 @@
+theme: null
+optional_front_matter:
+  enabled: false
+exclude:
+  - tools
+  - KONTENT-PRAVILA.md
+  - STATUS.md
+  - content-plan.md
+  - content-style-guide.md
+  - geo_rf_fields.txt
+  - "kran365_*.md"
+  - log.md
+  - "publication-progress-*.md"
