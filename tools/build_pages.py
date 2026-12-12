@@ -231,8 +231,18 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
     </div></div>'''
 
 
-def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False):
+def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
+               crane_models=()):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
+    if crane_models:
+        options = "".join(f"<option>{esc(model)}</option>" for model in crane_models)
+        fields += f'''
+    <div class="field" style="margin-top:12px">
+      <label for="f-crane-model">Модель крана (необязательно)</label>
+      <select class="input" id="f-crane-model" name="crane-model" data-lift-detail="Модель крана">
+        <option value="">Нужен подбор</option>{options}
+      </select>
+    </div>'''
     if lift_details:
         fields += '''
     <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
@@ -1444,13 +1454,14 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 </div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
-         gantry_details=False):
+         gantry_details=False, crane_models=()):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
 </div></div></section>''' % (prose_html, related_html,
                            aside_form(lift_details, accepts_rental_plan=accepts_rental_plan,
-                                      quote_documents=quote_documents, gantry_details=gantry_details))
+                                      quote_documents=quote_documents, gantry_details=gantry_details,
+                                      crane_models=crane_models))
 
 
 def spec_table(rows, headers):
@@ -1598,6 +1609,8 @@ def tonnage_prose(tn, pr):
               '<a href="%s" target="_blank" rel="noopener">Отправить фото и план в Telegram</a></p>') % TG
     if tn == 25:
         h += offroad_25t_html()
+        h += ('<p>Сравните также <a href="/avtokrany/marki/sany/#sany-25-t-6x4-i-6x6">автокраны SANY 25 т на шасси 6×4 и 6×6</a> '
+              'по транспортной высоте и длине основной стрелы.</p>')
     for p in d["intro"][1:]:
         h += "<p>%s</p>" % (p if "<a " in p else esc(p))
 
@@ -3326,6 +3339,12 @@ def build():
     for slug, name, txt in MARKI:
         d = MARKI_DATA[slug]
         verified_lineup = bool(d.get("price_classes"))
+        sany = slug == "sany"
+        crane_models = ()
+        if sany:
+            model_indices = [row[0] for row in d["lineup"]]
+            model_indices.extend(d["other_models"])
+            crane_models = tuple(f"{name} {model}" for model in model_indices)
         crumbs = [home, ("Автокраны","/avtokrany/"), (name, "/avtokrany/marki/%s/" % slug)]
         h1 = MARKA_H1_OVERRIDE.get(slug, "Аренда автокрана %s" % name)
         lead = d["intro"][0]
@@ -3333,7 +3352,10 @@ def build():
         rel = related_marki(slug) + related_tonnages(-1) + related_geo()
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
-        description = (seo_desc("Аренда автокранов %s в Москве и области" % name,
+        description = (seo_desc("Аренда автокранов SANY в Москве и области",
+                                "Сравнение шасси 6×4 и 6×6 на 25 т, модели 50 и 60 т",
+                                "Смета по адресу и дате") if sany else
+                       seo_desc("Аренда автокранов %s в Москве и области" % name,
                                 "Заводские модели, рабочий вылет и условия подачи",
                                 "Смета по адресу и дате") if verified_lineup else
                        seo_desc("Аренда автокранов %s в Москве и области: модели, характеристики и ориентиры по тоннажу" % name,
@@ -3344,7 +3366,8 @@ def build():
              title, description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
                           cta_label="Рассчитать аренду и подачу" if verified_lineup else "Заказать"),
-             body(prose, rel, lift_details=slug in {"xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove"}), ld)
+             body(prose, rel, lift_details=slug in {"xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove", "sany"},
+                  crane_models=crane_models), ld)
         pages += 1
 
     # --- страницы под задачи клиента
