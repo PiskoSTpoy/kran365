@@ -275,6 +275,7 @@
         comment.value = [comment.value.trim(), details].filter(Boolean).join(' · ');
       }
       previousDetails = details;
+      comment.dispatchEvent(new Event('input', { bubbles: true }));
     });
     updatePicker();
   }

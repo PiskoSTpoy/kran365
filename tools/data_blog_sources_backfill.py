@@ -209,4 +209,13 @@ BLOG_SOURCES_BACKFILL = {
             ("ФНП о безопасности ОПО с подъёмными сооружениями, приказ Ростехнадзора № 461", U_FNP_461),
         ],
     },
+    "prostoy-tehniki-na-obekte-kto-platit": {
+        "checked": "2026-12-12",
+        "sources": [
+            ("Пример договора на спецтехнику в материалах Департамента Москвы, п. 3.2",
+             "https://www.mos.ru/upload/documents/files/7496/ProtokolDPR-P-2910-1_26.pdf#page=63"),
+            ("Архивный образец договора московского исполнителя по автокрану, п. 4.4",
+             "https://avtokranii.ru/dogovor"),
+        ],
+    },
 }
