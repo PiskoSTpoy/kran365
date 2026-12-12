@@ -465,7 +465,7 @@ STRELA_DATA = {
   model_examples=[
     ('<a href="https://www.manitowoc.com/grove/all-terrain-cranes/gmk4100l-2">Grove GMK4100L-2</a>',
      "11,3–60 м", "Номинальный класс 100 т. Производитель отдельно указывает удлинитель и гусёк."),
-    ('<a href="https://www.liebherr.com/CMS/downloads/Gesamtprogramm_DEFISR04.2010.pdf#page=2">Liebherr LTM 1100-4.2</a>',
+    ('<a href="https://www.atmlevage.com/wp-content/uploads/2024/12/GRUE-LIEBHERR-LTM-1100-4.2-new-1.pdf#page=11">Liebherr LTM 1100-4.2</a>',
      "11,5–60 м", "Паспортный максимум 100 т при вылете 3 м для соответствующей конфигурации."),
   ],
   geometry=[
@@ -476,8 +476,8 @@ STRELA_DATA = {
   sources=[
     ("Manitowoc, техническая карточка Grove GMK4100L-2",
      "https://www.manitowoc.com/grove/all-terrain-cranes/gmk4100l-2"),
-    ("Liebherr LTM 1100-4.2, заводской каталог мобильных кранов, стр. 2",
-     "https://www.liebherr.com/CMS/downloads/Gesamtprogramm_DEFISR04.2010.pdf#page=2"),
+    ("Liebherr LTM 1100-4.2, копия заводских грузовых таблиц, стр. 11",
+     "https://www.atmlevage.com/wp-content/uploads/2024/12/GRUE-LIEBHERR-LTM-1100-4.2-new-1.pdf#page=11"),
   ],
   example_title="Пример заявки на подъём оборудования",
   example="Точка установки оборудования находится на отметке 55 м. По предварительной схеме "
