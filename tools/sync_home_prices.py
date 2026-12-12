@@ -95,7 +95,8 @@ def main():
         def update_rate(option):
             href = option.group(2)
             badge = page_badge(href)
-            rate = str(badge[0]) if badge and badge[1] == "/ смена" else ""
+            is_shift_rate = badge and badge[1] in ("/ смена", "ориентир за смену")
+            rate = str(badge[0]) if is_shift_rate else ""
             if rate != option.group(3):
                 changed.append((href, rate))
             return option.group(1) + rate + '"'

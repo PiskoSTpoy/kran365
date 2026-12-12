@@ -218,10 +218,16 @@ def faq_html(faqs):
     rows = "".join('<details><summary>%s</summary><div>%s</div></details>' % (esc(q), brand_voice.brand_answer(q, a)) for q,a in faqs)
     return '<div class="faq">%s</div>' % rows
 
-def aside_form(lift_details=False):
-    fields = ""
+RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div class="field">
+      <label for="f-rental-plan">Техника и число смен</label>
+      <input class="input" id="f-rental-plan" name="rental-plan" type="text">
+    </div></div>'''
+
+
+def aside_form(lift_details=False, *, accepts_rental_plan=False):
+    fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if lift_details:
-        fields = '''
+        fields += '''
     <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
       <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">Параметры подъёма, если известны</legend>
       <div class="field"><label for="f-lift-mass">Масса с оснасткой, т</label><input class="input" id="f-lift-mass" name="lift-mass" inputmode="decimal" maxlength="20" data-lift-detail="Масса с оснасткой (т)"></div>
@@ -248,6 +254,7 @@ def aside_form(lift_details=False):
 
 def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, article_cover=None):
     canonical = SITE + "/" + rel_path.rsplit("index.html",1)[0]
+    app_version = 8 if rel_path == "avtokrany/index.html" else 7
     image_path, image_width, image_height = "/assets/img/og-cover.jpg", 1200, 630
     image_alt = ""
     if article_cover:
@@ -351,12 +358,12 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
 </main>
 %s
 %s
-<script src="/assets/app.js?v=7"></script>
+<script src="/assets/app.js?v=%d"></script>
 </body>
 </html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc), page_type,
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), SPRITE, NAV, crumbs_html, hero_html, body_html,
-              cta_band(), FOOTER, FAB)
+              cta_band(), FOOTER, FAB, app_version)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
     # правит уже лежащие на диске страницы. Генератор не знает, аренда на этой
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
@@ -1191,15 +1198,41 @@ def price_table_types(active=None, *, show_hour=True):
             cls, t["slug"], esc(t["name"]), esc(t["meta"]), amount)
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Техника</th><th>Параметры</th><th>Цена</th></tr></thead><tbody>%s</tbody></table></div>' % rows
 
-def tonnage_table(active=None, *, classes=None):
+def tonnage_table(active=None, *, classes=None, request_links=False):
     rows = ""
-    for t,p in AVTOKRAN:
+    for t, p in AVTOKRAN:
         if classes is not None and t not in classes:
             continue
-        cls = ' style="background:rgba(255,106,0,.06)"' if active==t else ""
-        rows += '<tr%s><td><a href="/avtokrany/%d-tonn/" style="color:var(--ink)">Автокран %d т</a></td><td>%s</td></tr>' % (
-            cls, t, t, ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>' % money(p)) if p else '<b>под запрос</b>')
-    return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Грузоподъёмность</th><th>Цена</th></tr></thead><tbody>%s</tbody></table></div>' % rows
+        cls = ' style="background:rgba(255,106,0,.06)"' if active == t else ""
+        rate = ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>' % money(p)) if p else '<b>под запрос</b>'
+        if request_links:
+            rate += (f'<br><a href="#order" data-order-crane="Автокран {t} т" '
+                     f'aria-label="Запросить расчёт аренды автокрана {t} т">Запросить расчёт</a>')
+        rows += (f'<tr{cls}><td><a href="/avtokrany/{t}-tonn/" style="color:var(--ink)">Автокран {t} т</a></td>'
+                 f'<td>{rate}</td></tr>')
+    heading = "Ориентир за смену" if request_links else "Цена"
+    return ('<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Грузоподъёмность</th>'
+            f'<th>{heading}</th></tr></thead><tbody>{rows}</tbody></table></div>')
+
+
+def autocrane_shift_calculator():
+    options = ['<option value="">Выберите автокран</option>']
+    options.extend(
+        f'<option value="/avtokrany/{tonnage}-tonn/" data-rate="{rate or ""}">Автокран {tonnage} т</option>'
+        for tonnage, rate in AVTOKRAN
+    )
+    return f'''<div class="price-terms" id="autocrane-estimate" hidden>
+  <div class="price-terms__cols">
+    <div class="field"><label for="kk-type">Грузоподъёмность</label>
+      <select class="input" id="kk-type">{"".join(options)}</select>
+    </div>
+    <div class="field"><label for="kk-shifts">Количество смен</label>
+      <input class="input" id="kk-shifts" type="number" min="1" max="60" step="1" value="1" inputmode="numeric">
+    </div>
+  </div>
+  <p role="status" aria-atomic="true">Ориентир за смены: <strong id="kk-price">—</strong>. <span id="kk-note">Выберите технику</span></p>
+  <p><a href="#order" id="kk-request">Перенести в заявку</a> · <a id="kk-details" href="#arenda-avtokrana-po-gruzopodyomnosti">Условия аренды</a></p>
+</div>'''
 
 def related_tonnages(active):
     links = "".join('<a href="/avtokrany/%d-tonn/"><b>%d</b> т</a>' % (t,t) for t,_ in AVTOKRAN if t!=active)
@@ -1335,11 +1368,12 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
   <a class="btn btn--ghost btn--lg" href="tel:%s">%s</a></div>
 </div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), PHONE_TEL, PHONE_DISP)
 
-def body(prose_html, related_html, lift_details=False):
+def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
-</div></div></section>''' % (prose_html, related_html, aside_form(lift_details))
+</div></div></section>''' % (prose_html, related_html,
+                           aside_form(lift_details, accepts_rental_plan=accepts_rental_plan))
 
 
 def spec_table(rows, headers):
@@ -2433,12 +2467,12 @@ def build():
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
                      '<p><a href="#arenda-avtokrana-po-gruzopodyomnosti">Сравнить классы и цены</a> · '
-                     '<a href="/#calc">Посчитать несколько смен</a> · '
+                     '<a href="#raschyot-odnoy-ili-neskolkih-smen">Посчитать несколько смен</a> · '
                      '<a href="/blog/avtokran-srochno-segodnya-moskva/">Уточнить срочную подачу</a></p>'
                      '<h2>Расчёт одной или нескольких смен</h2>'
-                     '<p><a href="/#calc">Посчитайте ориентир в калькуляторе</a>: выберите класс автокрана и число смен. '
-                     'Для разового подъёма укажите нужное рабочее окно. При аренде на несколько смен '
-                     'согласуем график, перестановки крана и возможное ожидание. Подачу рассчитываем по маршруту.</p>'
+                     '<p>Ориентир за одну или несколько смен — ставка из таблицы, умноженная на количество смен. '
+                     'Подачу рассчитываем по маршруту. Для разового подъёма укажите рабочее окно, а для нескольких смен — '
+                     'график, перестановки крана и возможное ожидание.</p>%s'
                      '<h2>Аренда автокрана по грузоподъёмности</h2>'
                      '<p>В таблице 12 классов от 16 до 250 т. Для десяти есть опубликованные ориентиры за смену, '
                      'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
@@ -2472,6 +2506,8 @@ def build():
                      'Для тяжёлой машины в расчёте отдельно уточним перебазировку и доставку противовеса.</p>'
                      '<p>Если технику заказывает организация, сверьте <a href="/kontakty/#proverka-ispolnitelya">реквизиты исполнителя</a> '
                      'и заранее определите, <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">какие документы запросить на автокран</a>.</p>'
+                     '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
+                     'что команда подала кран и помогла с работами на площадке. Время подачи и состав работ согласуем по адресу и задаче.</p>'
                      '<p>Для <a href="/uslugi/montazh-angara/">монтажа каркаса ангара</a> укажите очередность работ и стоянки крана. '
                      'При <a href="/uslugi/montazh-metallokonstrukciy/">подаче металлоконструкций на монтаж</a> '
                      'подготовьте ведомость масс и схему точек забора и установки. Для '
@@ -2495,7 +2531,8 @@ def build():
                      '<p><a class="btn btn--primary" href="#order">Рассчитать подачу в Московской области</a></p>'
                      '<h2>Для каких задач</h2><ul><li>Монтаж металлоконструкций и оборудования</li><li>Разгрузка фур и подача материалов на высоту</li><li>Установка модульных зданий и бытовок</li><li>Подъём ЖБИ, плит, ферм, вентиляции на кровлю</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25]),
-                     tonnage_table(), price_terms(estimate=True), model_examples, city_examples, TG,
+                     autocrane_shift_calculator(), tonnage_table(request_links=True), price_terms(estimate=True),
+                     model_examples, city_examples, TG,
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
                                  show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
@@ -2619,7 +2656,7 @@ def build():
         page("%s/index.html" % t["slug"], title, desc, crumbs,
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if t["slug"] in ("avtokrany", "avtovyshki", "ekskavatory") else "Заказать"),
-             body(prose, rel, lift_details=is_autocrane_hub) + trust, ld)
+             body(prose, rel, lift_details=is_autocrane_hub, accepts_rental_plan=is_autocrane_hub) + trust, ld)
         pages += 1
 
         # --- страницы автокранов по тоннажу

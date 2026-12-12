@@ -359,7 +359,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <b id="kk-price" aria-live="polite">—</b>
         <em id="kk-note">Выберите технику</em>
         <div class="calc__cta">
-          <a class="btn btn--primary btn--block" href="#order">Уточнить стоимость и подачу <span class="arr">→</span></a>
+          <a class="btn btn--primary btn--block" href="#order" id="kk-request">Уточнить стоимость и подачу <span class="arr">→</span></a>
           <a class="btn btn--ghost btn--block" id="kk-details" href="/avtokrany/">Смотреть условия аренды</a>
         </div>
         <small>Действующую ставку, длительность смены и наличие техники подтвердим при расчёте заявки.</small>
@@ -522,6 +522,10 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
           <label for="f-comment">Задача, объект, сроки</label>
           <input class="input" id="f-comment" name="comment" type="text" placeholder="Напр.: монтаж на 30 июля, ЮАО, груз 8 тонн на высоту 12 м">
         </div>
+        <div id="rental-plan" hidden style="margin-top:12px"><div class="field">
+            <label for="f-rental-plan">Техника и число смен</label>
+            <input class="input" id="f-rental-plan" name="rental-plan" type="text">
+          </div></div>
         <div class="hp" aria-hidden="true"><input class="hp__f" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
         <div class="consent"><input class="consent__box" id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err"><label class="consent__label" for="f-consent">Я даю согласие на обработку моих персональных данных</label><span class="consent__docs"><a href="/politika-obrabotki-personalnyh-dannyh/">Политика обработки данных</a><a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Текст согласия</a></span><p class="consent__err" id="f-consent-err" role="alert" hidden>Чтобы отправить заявку, отметьте согласие на обработку персональных данных.</p></div>
         <button class="btn btn--primary btn--block btn--lg" type="submit" aria-describedby="order-help">Открыть письмо <span class="arr">→</span></button>
@@ -596,6 +600,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   </a>
 </div>
 
-<script src="assets/app.js?v=7"></script>
+<script src="assets/app.js?v=8"></script>
 </body>
 </html>

@@ -82,6 +82,7 @@
     var fName = document.getElementById('f-name');
     var fType = document.getElementById('f-type');
     var fComment = document.getElementById('f-comment');
+    var rentalPlan = document.getElementById('f-rental-plan');
 
     // мягкая маска телефона
     phone.addEventListener('input', function () {
@@ -135,6 +136,7 @@
       var bodyLines = ['Телефон: ' + phone.value];
       if (fName && fName.value) bodyLines.push('Имя: ' + fName.value);
       if (fType && fType.value) bodyLines.push('Техника: ' + fType.value);
+      if (rentalPlan && rentalPlan.value.trim()) bodyLines.push('Техника и смены: ' + rentalPlan.value.trim());
       if (fComment && fComment.value) bodyLines.push('Задача: ' + fComment.value);
       form.querySelectorAll('[data-lift-detail]').forEach(function (field) {
         var value = field.value.trim();
@@ -284,22 +286,37 @@
   var shiftsInput = document.getElementById('kk-shifts');
   var price = document.getElementById('kk-price');
   var note = document.getElementById('kk-note');
+  var estimate = document.getElementById('autocrane-estimate');
+  var request = document.getElementById('kk-request');
+  var rentalPlan = document.getElementById('f-rental-plan');
+  var rentalPlanContainer = document.getElementById('rental-plan');
+  var defaultDetails = details.getAttribute('href');
+
+  function validShiftCount() {
+    return shiftsInput.validity.valid && Number.isInteger(shiftsInput.valueAsNumber);
+  }
+
+  function setRentalPlan(plan) {
+    rentalPlan.value = plan;
+    rentalPlanContainer.hidden = false;
+    rentalPlan.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 
   function updateEstimate() {
     var selected = type.options[type.selectedIndex];
     var rate = Number(selected.dataset.rate);
     var shifts = shiftsInput.valueAsNumber;
-    details.href = selected.value || '/avtokrany/';
+    details.href = selected.value || defaultDetails;
 
     if (!selected.value) {
       price.textContent = '—';
       note.textContent = 'Выберите технику';
+    } else if (!validShiftCount()) {
+      price.textContent = '—';
+      note.textContent = 'Укажите целое число смен от 1 до 60.';
     } else if (!rate) {
       price.textContent = 'По запросу';
       note.textContent = 'Стоимость уточним по адресу и задаче.';
-    } else if (!shiftsInput.validity.valid || !Number.isInteger(shifts)) {
-      price.textContent = '—';
-      note.textContent = 'Укажите целое число смен от 1 до 60.';
     } else {
       price.textContent = 'от ' + (rate * shifts).toLocaleString('ru-RU') + ' ₽';
       note.textContent = rate.toLocaleString('ru-RU') + ' ₽ за смену × ' + shifts;
@@ -308,5 +325,20 @@
 
   type.addEventListener('change', updateEstimate);
   shiftsInput.addEventListener('input', updateEstimate);
+
+  if (request && rentalPlan && rentalPlanContainer) {
+    request.addEventListener('click', function () {
+      var selected = type.options[type.selectedIndex];
+      if (!selected.value || !validShiftCount()) return;
+      setRentalPlan(selected.textContent.trim() + ', смен: ' + shiftsInput.valueAsNumber);
+    });
+    document.querySelectorAll('[data-order-crane]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        setRentalPlan(link.getAttribute('data-order-crane'));
+      });
+    });
+  }
+
   updateEstimate();
+  if (estimate) estimate.hidden = false;
 })();
