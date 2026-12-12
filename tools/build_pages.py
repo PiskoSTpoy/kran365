@@ -1680,7 +1680,7 @@ def zemlya_prose(group, slug, name, price, table):
     return out
 
 
-LOCAL_AUTOCRANE_PAGES = {"lyubercy", "reutov", "shchelkovo", "pushkino"}
+LOCAL_AUTOCRANE_PAGES = {"lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe"}
 MO_DELIVERY_PATH = "/geo/moskovskaya-oblast/"
 MO_DELIVERY_FAQS = [
     ("Как рассчитывается цена подачи автокрана по Московской области?",
@@ -1808,6 +1808,8 @@ def geo_mo_prose(slug, prep, neigh):
         out += ("<p>Кроме работ в %s обслуживаем ближние точки: %s. "
                 "Если объектов несколько, пришлите все адреса и порядок работ для расчёта маршрута.</p>"
                 % (esc(prep), linkify_geo_neighbors(neigh, slug)))
+        out += ('<p>Платные участки и переезды между объектами описаны в '
+                '<a href="%s">условиях подачи автокрана по Московской области</a>.</p>' % MO_DELIVERY_PATH)
 
     out += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return out
