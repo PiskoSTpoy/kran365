@@ -382,6 +382,33 @@ MARKI_DATA = {
      "50 т", "11,5–34,1 м", "КАМАЗ-6560 (8×8). Транспортные габариты 13,7 × 2,55 × 3,995 м. "
      "Производитель предусматривает отдельную перевозку базовых противовесов."),
   ],
+  load_example_html=(
+    '<h2 id="galichanin-35-tonn">Галичанин 35 т в исполнениях «Пионер» и «Комсомолец»</h2>'
+    '<p>В заводском каталоге две модели класса 35 т различаются длиной основной стрелы и размерами опорного контура.</p>'
+    '<div class="ptable-wrap"><table class="ptable">'
+    '<thead><tr><th scope="col">Заводская модель</th><th scope="col">Основная стрела</th>'
+    '<th scope="col">Опорный контур</th></tr></thead>'
+    '<tbody><tr><th scope="row"><a href="https://www.gakz.ru/rus/catalog/35tonn/ks-55721-1v">'
+    'КС-55721-1В «Пионер»</a></th><td>10,4–33,2 м</td><td>5,45 × 6,2 м</td></tr>'
+    '<tr><th scope="row"><a href="https://www.gakz.ru/rus/catalog/35tonn/ks-55721-1v-1">'
+    'КС-55721-1В-1 «Комсомолец»</a></th><td>10,6–41,0 м</td><td>5,55 × 6,4 м</td></tr></tbody></table></div>'
+    '<h3>Как противовес влияет на нагрузку «Пионера»</h3>'
+    '<p>Значения в таблице относятся к основной стреле 33,2 м, опорному контуру 5,45 × 6,2 м, '
+    'сектору 360° и четырёхкратной запасовке.</p>'
+    '<div class="ptable-wrap"><table class="ptable">'
+    '<thead><tr><th scope="col">Противовес</th><th scope="col">На вылете 10 м</th>'
+    '<th scope="col">На вылете 15 м</th></tr></thead><tbody>'
+    '<tr><th scope="row"><a href="https://www.gakz.ru/upload/catalog/addfiles/Tablitsyi_gruzopodemnosti_krana_KS-55721-1V.pdf#page=16">'
+    '6,0 т</a></th><td>4,80 т</td><td>2,25 т</td></tr>'
+    '<tr><th scope="row"><a href="https://www.gakz.ru/upload/catalog/addfiles/Tablitsyi_gruzopodemnosti_krana_KS-55721-1V.pdf#page=23">'
+    '2,5 т</a></th><td>2,80 т</td><td>1,05 т</td></tr>'
+    '<tr><th scope="row"><a href="https://www.gakz.ru/upload/catalog/addfiles/Tablitsyi_gruzopodemnosti_krana_KS-55721-1V.pdf#page=30">'
+    '1,0 т</a></th><td>2,00 т</td><td>0,55 т</td></tr></tbody></table></div>'
+    '<p>Табличная нагрузка включает массу груза, крюковой подвески и съёмных приспособлений. '
+    'Возможность подъёма проверяют по документации назначенного крана и условиям площадки.</p>'
+    '<p>Для <a href="#order">заявки на автокран 35 т</a> укажите размеры площадки, массу груза с оснасткой, '
+    'высоту, рабочий вылет и индекс модели, если он известен. КРАН365 проверит, какую машину можно подать '
+    'на нужную дату, и согласует подачу по адресу.</p>'),
   sources=[
     ("КС-55713-1В, грузовая таблица в архиве завода",
      "https://www.gakz.ru/upload/catalog/wh_files/Tablica_KC-55713-1B.pdf#page=11"),
