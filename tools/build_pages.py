@@ -1658,6 +1658,9 @@ def zemlya_prose(group, slug, name, price, table):
     return out
 
 
+LOCAL_AUTOCRANE_PAGES = {"lyubercy", "reutov", "shchelkovo", "pushkino"}
+
+
 def geo_mo_prose(slug, prep, neigh):
     """Уникальный текст гео-страницы по Москве и области.
     Ось — логистика подачи и то, что реально мешает работать именно здесь."""
@@ -1676,12 +1679,16 @@ def geo_mo_prose(slug, prep, neigh):
         out += "<h2>Техника для этих задач</h2><ul>%s</ul>" % "".join(
             '<li><a href="%s">%s</a></li>' % (esc(url), esc(label)) for url, label in d["guides"])
 
-    out += "<h2>Что чаще всего заказывают</h2><p>В %s под кран, манипулятор и другую технику берут несколько типовых задач:</p><ul>%s</ul>" % (
-           esc(prep), "".join("<li>%s</li>" % esc(x) for x in d["objects"]))
-
+    tasks = "".join("<li>%s</li>" % esc(x) for x in d["objects"])
     local = d["local"]
     local_html = "".join("<p>%s</p>" % p for p in local) if isinstance(local, list) else "<p>%s</p>" % local
-    out += "<h2>Местная особенность</h2><p>У работы в %s есть местная специфика, которую стоит учесть до заказа техники.</p>%s" % (esc(prep), local_html)
+    if slug in LOCAL_AUTOCRANE_PAGES:
+        out += "<h2>Для каких задач подбираем технику</h2><ul>%s</ul>" % tasks
+        out += "<h2>Что проверить при подъезде к объекту</h2>%s" % local_html
+    else:
+        out += "<h2>Что чаще всего заказывают</h2><p>В %s под кран, манипулятор и другую технику берут несколько типовых задач:</p><ul>%s</ul>" % (
+            esc(prep), tasks)
+        out += "<h2>Местная особенность</h2><p>У работы в %s есть местная специфика, которую стоит учесть до заказа техники.</p>%s" % (esc(prep), local_html)
 
     out += "<h2>Техника и цены</h2>"
     out += ("<p>В таблице указаны стартовые ориентиры по видам техники. "
@@ -2257,6 +2264,10 @@ def build():
                      '<p>В каталоге КРАН365 от <time datetime="%s">%s года</time> смена <a href="/avtokrany/25-tonn/">автокрана 25 т</a> '
                      'стоит <strong>%s с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
+                     '<h2>Расчёт одной или нескольких смен</h2>'
+                     '<p><a href="/#calc">Посчитайте ориентир в калькуляторе</a>: выберите класс автокрана и число смен. '
+                     'Для разового подъёма укажите нужное рабочее окно. При аренде на несколько смен '
+                     'согласуем график, перестановки крана и возможное ожидание. Подачу рассчитываем по маршруту.</p>'
                      '<h2>Аренда автокрана по грузоподъёмности</h2>'
                      '<p>В таблице стартовые ориентиры за смену по десяти классам. Подходящую модель проверяем по массе груза с оснасткой, '
                      'высоте подъёма и вылету — расстоянию по горизонтали от оси вращения крана до груза.</p>%s%s'
@@ -2779,6 +2790,16 @@ def build():
                 "высота и рабочий вылет. Стоимость и время подачи подтверждаем по маршруту, доступной машине и условиям въезда."
             )
             service_name = "Аренда крана с подачей на объект в Москве"
+        elif slug in LOCAL_AUTOCRANE_PAGES:
+            h1 = "Аренда автокрана в %s" % prep
+            title = seo_title(h1, None, "подача по адресу")
+            desc = seo_desc("Автокран с оператором в %s: %s" % (prep, lc_first(d["angle"])),
+                            "Смена и подача по смете.")
+            hero_lead = (
+                "КРАН365 подбирает автокран с оператором в %s. Для расчёта нужны адрес, рабочий въезд, дата "
+                "и параметры подъёма. Смену и подачу рассчитываем отдельно." % prep
+            )
+            service_name = h1
         prose = geo_mo_prose(slug, prep, neigh)
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
@@ -2786,7 +2807,7 @@ def build():
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,
                   cta_label="Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
-             body(prose, rel, lift_details=slug in {"moskva", "domodedovo"}) + TRUST, ld)
+             body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug in {"moskva", "domodedovo"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)
