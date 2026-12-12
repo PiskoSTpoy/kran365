@@ -122,9 +122,20 @@ BLOG_SOURCES_BACKFILL = {
         ],
     },
     "razreshenie-na-rabotu-krana-moskva": {
-        "checked": CHECKED,
+        "checked": "2026-12-12",
         "sources": [
-            ("ФНП «Правила безопасности ОПО с подъёмными сооружениями» — приказ Ростехнадзора от 26.11.2020 № 461, КонсультантПлюс", U_FNP_461),
+            ("ФНП № 461 в редакции от 16.04.2026, пункты 98–99 и 111–113",
+             "https://www.consultant.ru/document/cons_doc_LAW_373321/f7815d9c6eac8483e35e0b74950da570d45ad998/"),
+            ("ФНП № 461, пункты 155–158 о ППР и технологических картах",
+             "https://www.consultant.ru/document/cons_doc_LAW_373321/b02d4af13572b56144dfdaeb1a0c6abd29bfbe5e/"),
+            ("Приказ Минтруда № 883н, пункты 22–25 о работах повышенной опасности",
+             "https://www.consultant.ru/document/cons_doc_LAW_372506/40d099dcf6b5dc6b1187c21c99139e2bab7a99d7/"),
+            ("Московский транспорт, грузовые пропуска для проезда",
+             "https://transport.mos.ru/gruzoviki/ovnesenii"),
+            ("Московский транспорт, спецразрешение на движение тяжеловесных и крупногабаритных транспортных средств",
+             "https://transport.mos.ru/gruzoviki/specrazreshenie"),
+            ("Московский транспорт, комиссия по временным ограничениям движения",
+             "https://transport.mos.ru/mostrans/komissia_perekrytia"),
         ],
     },
     "montazh-lestnichnyh-marshey-kranom": {
