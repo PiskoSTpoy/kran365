@@ -27,6 +27,7 @@ COMMERCIAL_PATHS = (
     "/kozlovye-krany/",
     "/avtokrany/marki/sany/",
     "/pnevmokolesnye-krany/",
+    "/avtokrany/strela-70-metrov/",
 )
 
 

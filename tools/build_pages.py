@@ -232,7 +232,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
-               crane_models=(), access_details=False):
+               crane_models=(), access_details=False, boom_dimension=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if crane_models:
         options = "".join(f"<option>{esc(model)}</option>" for model in crane_models)
@@ -253,6 +253,18 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <small id="lift-reach-help">По горизонтали от оси вращения крана до груза.</small>
       </div>
     </fieldset>'''
+    if boom_dimension:
+        fields += '''
+    <div class="field" style="margin-top:12px">
+      <label for="f-boom-dimension">Что в задаче означает 70 м? (необязательно)</label>
+      <select class="input" id="f-boom-dimension" name="boom-dimension" data-lift-detail="Требование к 70 м">
+        <option value="">Выберите параметр</option>
+        <option>Длина основной стрелы</option>
+        <option>Высота крюка</option>
+        <option>Горизонтальный рабочий вылет</option>
+        <option>Нужен подбор по схеме</option>
+      </select>
+    </div>'''
     if access_details:
         fields += '''
     <div class="field" style="margin-top:12px">
@@ -1461,14 +1473,15 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 </div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
-         gantry_details=False, crane_models=(), access_details=False):
+         gantry_details=False, crane_models=(), access_details=False, boom_dimension=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
 </div></div></section>''' % (prose_html, related_html,
                            aside_form(lift_details, accepts_rental_plan=accepts_rental_plan,
                                       quote_documents=quote_documents, gantry_details=gantry_details,
-                                      crane_models=crane_models, access_details=access_details))
+                                      crane_models=crane_models, access_details=access_details,
+                                      boom_dimension=boom_dimension))
 
 
 def spec_table(rows, headers):
@@ -1746,9 +1759,9 @@ def strela_prose(m_, pr, tn):
               'Ставку для исполнения со стрелой 21 м и подачу рассчитываем по адресу и задаче.</p>') % (tn, money(class_price).lower())
         h += price_terms(estimate=True)
     elif m_ == 70:
-        h += ('<p>Стоимость рассчитываем по конкретной машине, адресу и задаче. В смете '
-              'учитываем смены, подачу, перевозку противовеса и оснастки, если они нужны отдельно. '
-              'Маршрут и условия установки согласуем перед выездом.</p>')
+        h += ('<div class="price-terms"><p class="price-terms__note">Стоимость аренды автокрана со стрелой 70 м '
+              'рассчитываем по конкретной машине, адресу и задаче. В смете учитываем смены, подачу и отдельную перевозку '
+              'противовеса и оснастки, если она нужна. Маршрут и условия установки согласуем перед выездом.</p></div>')
     elif pr and tn:
         h += ('<p>Опубликованный ориентир для класса %d т — %s за смену. '
               'Ставку конкретной модели и подачу подтверждаем по адресу, дате и параметрам подъёма.</p>') % (tn, money(pr).lower())
@@ -3527,11 +3540,15 @@ def build():
                                    ("Ориентир %s за смену" % money(pr).lower()) if pr else "Стоимость по расчёту")
             title_detail = title_price(pr, estimate=True)
             price_unit = "ориентир за смену"
+        if m_ == 70:
+            description = seo_desc("Аренда автокрана со стрелой 70 м в Москве и области",
+                                   "Модели Grove, Liebherr и SANY",
+                                   "Расчёт по высоте, вылету и адресу")
         page("avtokrany/strela-%d-metrov/index.html" % m_,
              seo_title(h1, "в Москве", title_detail),
              description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, price_unit=price_unit,
                                        show_hour=False, cta_label="Рассчитать стоимость и подачу"),
-             body(prose, rel, lift_details=m_ != 21), ld)
+             body(prose, rel, lift_details=m_ != 21, boom_dimension=m_ == 70), ld)
         pages += 1
 
     # --- экскаваторы и самосвалы по моделям/параметрам

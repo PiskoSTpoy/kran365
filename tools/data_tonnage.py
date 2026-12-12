@@ -891,7 +891,8 @@ TONNAGE = {
     ('<a href="https://www.liebherr.com/en-int/p/ltm125051-5387250">Liebherr LTM 1250-5.1</a>',
      "250 т при 3 м", "13,1–60 м", "Пятиосное шасси. Высота крюка до 108 м с подходящей оснасткой."),
     ('<a href="https://www.manitowoc.com/grove/all-terrain-cranes/gmk5250l-1">Grove GMK5250L-1</a>',
-     "250 т", "13,3–70 м", "Пятиосное шасси. Стреловые удлинители предусмотрены как опции."),
+     "250 т", "13,3–70 м", '<span>Пятиосное шасси. Стреловые удлинители предусмотрены как опции.</span> '
+     '<a href="/avtokrany/strela-70-metrov/#grove-strela-70-m-vylet-30-m">Заводские нагрузки на вылете 30 м</a>.'),
     ('<a href="https://www.tadano.com/asia/en/news/sarens-expands-with-new-demag-heavy-lifters/">Demag AC 250-5</a>',
      "250 т", "до 70 м", "Пятиосное шасси. Предусмотрена работа с гуськом."),
   ],
