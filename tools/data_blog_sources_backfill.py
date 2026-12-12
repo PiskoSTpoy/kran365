@@ -32,6 +32,24 @@ U_GOST_34017 = "https://docs.cntd.ru/document/1200144610"
 U_GOST_7473  = "https://docs.cntd.ru/document/1200085075"
 
 BLOG_SOURCES_BACKFILL = {
+    "kran-dlya-montazha-angara": {
+        "checked": "2026-12-12",
+        "sources": [
+            ("СП 70.13330.2012, раздел 4.1 — монтаж стальных конструкций",
+             "https://www.kontur-extern.ru/info/normativ/document/9/500238-svod-pravil-aktualizirovannaya-redaktsiya-snip-3-03-01-87-nesushchie-i-ograzhdayushchie"),
+            ("ФНП Ростехнадзора № 461, раздел об установке подъёмных сооружений",
+             "https://www.consultant.ru/document/cons_doc_LAW_373321/f7815d9c6eac8483e35e0b74950da570d45ad998/"),
+        ],
+    },
+    "montazh-metallokonstrukciy-avtokranom": {
+        "checked": "2026-12-12",
+        "sources": [
+            ("СП 70.13330.2012, раздел 4.1 — монтаж стальных конструкций",
+             "https://www.kontur-extern.ru/info/normativ/document/9/500238-svod-pravil-aktualizirovannaya-redaktsiya-snip-3-03-01-87-nesushchie-i-ograzhdayushchie"),
+            ("ФНП Ростехнадзора № 461, раздел об установке подъёмных сооружений",
+             "https://www.consultant.ru/document/cons_doc_LAW_373321/f7815d9c6eac8483e35e0b74950da570d45ad998/"),
+        ],
+    },
     "podgotovka-ploshchadki": {
         "checked": "2026-12-12",
         "sources": [
