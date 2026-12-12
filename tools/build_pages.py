@@ -1503,6 +1503,7 @@ def tonnage_prose(tn, pr):
 
     h += "<h2>Что нужно на площадке</h2>"
     h += spec_table(d["site"], ["Параметр", "Что уточнить"])
+    h += d.get("site_example_html", "")
     h += "<h2>Типовые задачи</h2><ul>%s</ul>" % "".join("<li>%s</li>" % esc(t) for t in d["tasks"])
     h += "<h2>Когда нужен другой тоннаж</h2><p>%s</p>" % d["compare"]
     h += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
@@ -2681,6 +2682,9 @@ def build():
                      '<p>Для заявки уточняем габариты и грузовую характеристику доступной машины. '
                      'Смотрите <a href="/avtokrany/25-tonn/#pasportnye-harakteristiki-modeley">параметры моделей 25 т</a> '
                      'и <a href="/geo/moskva/">условия подачи крана на объект в Москве</a>.</p>'
+                     '<p>Для тяжёлой машины сравните '
+                     '<a href="/avtokrany/50-tonn/#transportnye-gabarity-galichanin-50-t">транспортные габариты двух автокранов 50 т</a> '
+                     'и уточните ограничения проезда по длине и массе.</p>'
                          '<p>Если в заявке указан <a href="/pnevmokolesnye-krany/">пневмоколёсный кран</a>, '
                          'уточните тип шасси и модель. Для перебазировки между площадками сравните '
                          '<a href="/krany-na-spetsshassi-all-terrain/">краны All Terrain на спецшасси</a>.</p>'
@@ -2898,7 +2902,7 @@ def build():
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
                           show_hour=False, cta_label=cta_label),
-                     body(prose2, rel2, lift_details=tn in (16, 25, 50, 60, 70, 90, 100, 150, 200, 250)), ld2)
+                     body(prose2, rel2, lift_details=True), ld2)
                 pages += 1
 
     # --- автовышки по высоте
