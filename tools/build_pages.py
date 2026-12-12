@@ -1206,6 +1206,11 @@ def price_table_types(active=None, *, show_hour=True):
         month = t.get("unit") == "месяц"
         if t.get("market"):
             amount = "<b>По смете</b>"
+        elif not show_hour and t["slug"] == "avtokrany":
+            crane_rate = dict(AVTOKRAN)[25]
+            amount = "<b>%s</b>" % money(crane_rate)
+            if crane_rate:
+                amount += ' <span style="color:var(--muted-2);font-size:.82rem">ориентир за смену для 25 т</span>'
         else:
             amount = '<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ %s</span>%s' % (
                 money(t["price"]), "месяц" if month else "смена",
@@ -2676,9 +2681,10 @@ def build():
                      'Если у объекта узкий въезд, ограниченное место для опор или пропускной режим, пригодятся план и фото. '
                      'Для тяжёлой машины в расчёте отдельно уточним перебазировку и доставку противовеса.</p>'
                      '<h3 id="arenda-avtokrana-dlya-organizacii">Аренда автокрана для организации</h3>'
-                     '<p>КРАН365 принимает заявки круглосуточно. Документы оформляем в рабочее время по будням. '
-                     'Оформляем договор, счёт и закрывающие документы. При заявке укажите требования к ЭДО, расчёту НДС и допуску техники.</p>'
-                     '<p>До заказа можно <a href="/kontakty/#proverka-ispolnitelya">проверить реквизиты исполнителя</a> и '
+                     '<p>КРАН365 принимает заявки круглосуточно. Договор, счёт и закрывающие документы оформляем '
+                     'в рабочее время по будням. При заявке укажите требования к ЭДО, расчёту НДС и допуску техники.</p>'
+                     '<p>Смотрите <a href="/kontakty/#zayavki-i-dokumenty">каналы связи и график оформления документов</a>. '
+                     'До заказа можно <a href="/kontakty/#proverka-ispolnitelya">проверить реквизиты исполнителя</a> и '
                      'сверить <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">список документов на автокран</a> '
                      'с требованиями вашей площадки.</p>'
                      '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
