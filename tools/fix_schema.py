@@ -13,6 +13,8 @@
    с тем же названием. Вложенный узел заменяется ссылкой на @id верхнего,
    и обе разметки схлопываются в одну сущность.
 
+3. У основного узла организации единый список её внешних карточек.
+
 Запуск:  python tools/fix_schema.py [--check]
 """
 from __future__ import annotations
@@ -28,7 +30,9 @@ import htmlio  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ORG_ID = "https://kran365.ru/#business"
 YANDEX_MAPS_URL = "https://yandex.ru/maps/org/kran365/70687106645/"
+GOOGLE_MAPS_URL = "https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1"
 TWO_GIS_URL = "https://2gis.ru/moscow/firm/70000001116721863"
+BUSINESS_PROFILE_URLS = (YANDEX_MAPS_URL, GOOGLE_MAPS_URL, TWO_GIS_URL)
 OFFICE_ADDRESS = {
     "@type": "PostalAddress",
     "addressLocality": "Москва",
@@ -111,6 +115,13 @@ def patch_node(node: dict, page: str) -> bool:
     """Правит один узел JSON-LD на месте. True — если что-то изменилось."""
     changed = False
     node_type = str(node.get("@type"))
+    if node_type == "LocalBusiness" and node.get("@id") == ORG_ID:
+        profiles = list(BUSINESS_PROFILE_URLS)
+        if node.get("sameAs") == profiles:
+            return False
+        node["sameAs"] = profiles
+        return True
+
     if node_type not in ORG_REFS:
         return changed
 

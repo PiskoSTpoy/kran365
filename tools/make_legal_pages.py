@@ -23,7 +23,10 @@ import re
 import sys
 
 from patch_forms_legal import CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK
-from fix_schema import OFFICE_ADDRESS, OFFICE_GEO, TWO_GIS_URL, YANDEX_MAPS_URL, customer_contact_point
+from fix_schema import (
+    BUSINESS_PROFILE_URLS, GOOGLE_MAPS_URL, OFFICE_ADDRESS, OFFICE_GEO,
+    TWO_GIS_URL, YANDEX_MAPS_URL, customer_contact_point,
+)
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -479,7 +482,6 @@ kran365.ru. Флажок не проставлен заранее — его с�
 # 3. Контакты
 # ═════════════════════════════════════════════════════════════════════════════
 CONTACTS_URL = "/kontakty/"
-GOOGLE_MAPS_URL = "https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1"
 
 CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
     "@context": "https://schema.org",
@@ -498,7 +500,7 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
         "address": OFFICE_ADDRESS.copy(),
         "geo": OFFICE_GEO.copy(),
         "areaServed": "Москва и Московская область",
-        "sameAs": [YANDEX_MAPS_URL, GOOGLE_MAPS_URL, TWO_GIS_URL],
+        "sameAs": list(BUSINESS_PROFILE_URLS),
         "contactPoint": customer_contact_point(PHONE_TEL),
     },
 },ensure_ascii=False,separators=(",", ":"))

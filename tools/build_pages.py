@@ -172,7 +172,7 @@ def local_business_ld():
         "priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт",
         "address":fix_schema.OFFICE_ADDRESS.copy(),
         "geo":fix_schema.OFFICE_GEO.copy(),
-        "areaServed":"Москва и Московская область","sameAs":[fix_schema.YANDEX_MAPS_URL, fix_schema.TWO_GIS_URL],
+        "areaServed":"Москва и Московская область","sameAs":list(fix_schema.BUSINESS_PROFILE_URLS),
         "contactPoint":fix_schema.customer_contact_point(PHONE_TEL)}
 
 def editorial_organization_ld():
