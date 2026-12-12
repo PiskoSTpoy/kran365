@@ -1260,18 +1260,18 @@ def related_geo(active_slug=None):
     links = "".join('<a href="/geo/%s/">%s</a>' % (g[0], esc(g[2])) for g in GEO if g[0]!=active_slug)
     return '<div class="related"><h3>Аренда в других районах и городах</h3><div class="related-grid">%s</div></div>' % links
 
-def param_table(items, base, unit, active=None, *, show_hour=True, show_rate_class=False):
+def param_table(items, base, unit, active=None, *, show_hour=True, show_rate_class=False, estimate=False):
     """Таблица по параметру: [(значение, цена)] → строки со ссылками."""
     rows = ""
     for it in items:
         v, p = it[0], it[1]
         cls = ' style="background:rgba(255,106,0,.06)"' if active == v else ""
-        price = ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>%s' % (money(p), price_hour_html(p) if show_hour else "")) if p else '<b>под запрос</b>'
+        price = ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>%s' % (money(p, estimate=estimate), price_hour_html(p) if show_hour else "")) if p else '<b>под запрос</b>'
         if p and show_rate_class:
             price += ' <span style="color:var(--muted-2);font-size:.82rem">· класс %d т</span>' % it[2]
         rows += '<tr%s><td><a href="%s%d-%s/" style="color:var(--ink)">%d %s</a></td><td>%s</td></tr>' % (
             cls, base, v, unit[1], v, unit[0], price)
-    price_heading = "Ориентир за смену" if show_rate_class else "Цена"
+    price_heading = "Ориентир за смену" if show_rate_class or estimate else "Цена"
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Параметр</th><th>%s</th></tr></thead><tbody>%s</tbody></table></div>' % (price_heading, rows)
 
 def related_param(items, base, unit, active, title):
@@ -1675,14 +1675,12 @@ def manip_prose(t_, pr):
     d = MANIP_DATA[t_]
     out = "<h2>Стоимость смены и перевозки</h2>"
     if pr:
-        out += "<p>Опубликованный ориентир за смену манипулятора %d т по стреле начинается %s.</p>" % (t_, money(pr))
+        out += "<p>Расчётный ориентир за смену манипулятора со стрелой класса %d т — %s.</p>" % (t_, money(pr, estimate=True))
         out += price_terms(estimate=True)
         if t_ == 7:
             out += ("<p>В архивном прайсе Аркона от %s ставка для этого класса была %s ₽ за смену. "
                     "На ней основан опубликованный ориентир сайта.</p>"
                     % (MANIP_REFERENCE_DATE, format(MANIP_REFERENCE_PRICE, ",").replace(",", " ")))
-        else:
-            out += "<p>Для этого класса на сайте указана расчётная оценка. Итог зависит от выбранной машины и заказа.</p>"
     else:
         out += "<p>Для этого класса стоимость рассчитываем по месту погрузки и выгрузки, размерам груза и условиям работы.</p>"
     out += '<p><a href="/manipulyatory/">Сравнить ориентиры по грузоподъёмности стрелы</a></p>'
@@ -1894,7 +1892,10 @@ def geo_mo_prose(slug, prep, neigh):
                 'зависят от модели, даты и задачи. Срок и цену подачи подтвердим по адресу.</p></div>')
 
     if slug == "moskva":
-        out += ('<h2>Москва и выезды в область</h2><p>КРАН365 принимает заявки из всех округов Москвы. '
+        out += ('<p>Ориентир в строке «Манипуляторы» относится к классу стрелы 3 т. Для '
+                '<a href="/manipulyatory/5-tonn/#stoimost-smeny-i-perevozki">манипулятора со стрелой 5 т</a> '
+                'смотрите ориентир за смену и условия подачи и перевозки.</p>'
+                '<h2>Москва и выезды в область</h2><p>КРАН365 принимает заявки из всех округов Москвы. '
                 'Если подъёмы запланированы по нескольким адресам, укажите порядок работ. '
                 'Для объектов в области смотрите <a href="/geo/moskovskaya-oblast/">расчёт подачи по Московской области</a>.</p>'
                 '<p>Организации могут <a href="/avtokrany/#arenda-avtokrana-dlya-organizacii">оформить аренду автокрана дистанционно</a>. '
@@ -2634,6 +2635,9 @@ def build():
                      '<p>Если нужен <a href="/manipulyatory/3-tonn/">манипулятор класса 3 т</a>, '
                      'сравните заводские значения на коротком и рабочем вылетах. '
                      'Масса всей партии нужна для расчёта перевозки и допустимой нагрузки на борт.</p>'
+                     '<p>При подборе <a href="/manipulyatory/5-tonn/#stoimost-smeny-i-perevozki">манипулятора со стрелой 5 т</a> '
+                     'уточните массу всей партии и самого тяжёлого места. '
+                     'Для перевозки нужны два адреса, для погрузки на площадке достаточно одного.</p>'
                      '<h2>Чем отличаются борт, стрела и вылет</h2>'
                      '<ul><li><b>Борт</b> — допустимая масса груза на платформе. Проверьте также длину и ширину платформы.</li>'
                      '<li><b>Стрела</b> — крановая установка для погрузки и выгрузки. Грузоподъёмность меняется с рабочим вылетом.</li>'
@@ -2650,7 +2654,7 @@ def build():
                      '<a href="/uslugi/razgruzka-fur/">разгрузка стройматериалов</a> и перевозка оборудования. '
                      'Для груза, который не помещается на платформу или требует большего вылета, сравним отдельную перевозку и подъём автокраном.</p>'
                      '<h2>Частые вопросы</h2>%s'
-            ) % (param_table(MANIP, "/manipulyatory/", ("тонн по стреле", "tonn"), show_hour=False),
+            ) % (param_table(MANIP, "/manipulyatory/", ("тонн по стреле", "tonn"), show_hour=False, estimate=True),
                  price_terms(estimate=True), TG, faq_html(faqs))
             rel = (related_blog(*BLOG_FOR_TYPE["manipulyatory"]) + related_tasks()
                    + related_types(t["slug"]) + related_geo())
@@ -2704,6 +2708,7 @@ def build():
         _month = t.get("unit") == "месяц"
         market = t.get("market", False)
         is_autocrane_hub = t["slug"] == "avtokrany"
+        is_manip_hub = t["slug"] == "manipulyatory"
         if market:
             displayed_price = None
             extra_title = "цена за месяц" if _month else "цена смены"
@@ -2712,6 +2717,12 @@ def build():
             displayed_price = dict(AVTOKRAN)[25]
             desc = seo_desc("Аренда автокрана с оператором в Москве и области",
                             f"{money(displayed_price, estimate=True)} — ориентир за смену автокрана 25 т",
+                            "Подача по адресу")
+        elif is_manip_hub:
+            displayed_price = dict(MANIP)[3]
+            extra_title = None
+            desc = seo_desc("Аренда манипулятора с оператором в Москве и области",
+                            f"{money(displayed_price, estimate=True)} — ориентир за смену класса 3 т по стреле",
                             "Подача по адресу")
         else:
             displayed_price = t["price"]
@@ -2726,17 +2737,19 @@ def build():
                      seo_title(h1, None, extra_title))
         price_estimate = t["slug"] in ("avtokrany", "avtovyshki", "manipulyatory", "ekskavatory")
         service_name = "Аренда автокрана с оператором" if is_autocrane_hub else "Аренда " + t["one"]
-        service = service_ld(service_name, t["lead"], None if is_autocrane_hub else displayed_price,
+        service = service_ld(service_name, t["lead"], None if is_autocrane_hub or is_manip_hub else displayed_price,
                              unit_code="MON" if _month else None)
         price_unit = "/ месяц" if _month else "/ смена"
         if is_autocrane_hub:
             price_unit = "ориентир за смену (25 т)"
+        elif is_manip_hub:
+            price_unit = "ориентир за смену (3 т по стреле)"
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market else TRUST
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         page("%s/index.html" % t["slug"], title, desc, crumbs,
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
-                  show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if t["slug"] in ("avtokrany", "avtovyshki", "ekskavatory") else "Заказать"),
-             body(prose, rel, lift_details=is_autocrane_hub, accepts_rental_plan=is_autocrane_hub) + trust, ld)
+                  show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать"),
+             body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub) + trust, ld)
         pages += 1
 
         # --- страницы автокранов по тоннажу
@@ -2796,19 +2809,18 @@ def build():
         lead = d["intro"][0]
         prose = manip_prose(t, pr)
         rel = related_param(MANIP, "/manipulyatory/", ("тонн", "tonn"), t, "Другие классы по стреле") + related_tasks() + related_geo()
-        service = service_ld(h1, lead, None if t == 7 else pr)
-        ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
+        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, None), faq_ld(d["faqs"]), local_business_ld()]
         page("manipulyatory/%d-tonn/index.html" % t,
-             seo_title(h1, "в Москве", title_price(pr, estimate=t == 7)),
+             seo_title(h1, "в Москве", title_price(pr, estimate=True)),
              seo_desc("Манипулятор %s по стреле с оператором в Москве и области" % weight,
-                      ("Ориентир %s за смену" % money(pr)) if pr else "Стоимость по расчёту",
+                      ("Ориентир %s за смену" % money(pr, estimate=True)) if pr else "Стоимость по расчёту",
                       "Подбор по вылету и параметрам борта." if t == 3 else
-                      "Груз на вылете. Борт и подача по адресу." if t == 5 else
+                      "Подача отдельно. Расчёт подъёма или перевозки по адресам." if t == 5 else
                       "Два адреса, груз на вылете и размеры борта." if t == 7 else "Борт и подача по адресу"),
              crumbs, hero("Манипуляторы · %d т по стреле" % t, h1 + " в Москве", lead, pr,
-                          price_unit="ориентир за смену" if t == 7 else "/ смена", show_hour=False,
+                          price_unit="ориентир за смену", show_hour=False,
                           cta_label="Рассчитать работу и подачу" if t in (3, 5, 7) else "Заказать"),
-             body(prose, rel, lift_details=t in (3, 7)), ld)
+             body(prose, rel, lift_details=t in (3, 5, 7)), ld)
         pages += 1
 
     # --- марки автокранов
