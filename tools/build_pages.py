@@ -444,7 +444,7 @@ def pricing_md():
             "фронтальные/телескопические/мини-погрузчики, автобетононасосы, "
             "автобетоносмесители, ямобуры, вилочные погрузчики, бортовые "
             "длинномеры и специальные типы кранов (пневмоколёсные, "
-            "короткобазные, на спецшасси, мини-краны, "
+            "на спецшасси, мини-краны, "
             "мостовые, портальные, кран-балки, железнодорожные) — от %s до "
             "%s ₽/смена в зависимости от класса техники, часть моделей — "
             "цена под запрос. Это отдельный каталог (`tools/data_cat.py`) "
@@ -457,6 +457,7 @@ def pricing_md():
 
     lines.append("[Вездеходные краны Rough Terrain](/vezdehodnye-krany/): аренду, перебазировку и комплектацию рассчитываем по объекту.\n")
     lines.append("[Козловые краны](/kozlovye-krany/): стоимость аренды, доставки и монтажа рассчитываем по сроку, паспорту крана и наземному пути.\n")
+    lines.append("[Короткобазные городские краны](/korotkobaznye-gorodskie-krany/): аренду и подачу рассчитываем по выбранной модели, маршруту и месту установки.\n")
     lines.append("## Услуги под задачу\n")
     lines.append("| Услуга | Техника | Цена от |")
     lines.append("|---|---|---|")
@@ -631,15 +632,23 @@ MANIP_REFERENCE_PRICE = 25600
 MANIP = [(3, 20300), (5, 22300), (7, MANIP_REFERENCE_PRICE), (8, 30500), (10, 36700), (12, None), (15, None)]
 
 MANIP_CHARTS = {
+    5: (
+        "PALFINGER PK 18.001L SLD 3 (STD SL4)",
+        "3 100 кг на вылете 5,7 м и 2 100 кг на 8,2 м",
+        "https://static-prod.paldesk.palfinger.com/catalog-explorer/svg/26154_94209.svg",
+        "производитель",
+    ),
     7: (
         "АНТ 15-5ТЛ",
         "7 050 кг на минимальном вылете и 300 кг на 19 м",
         "https://uzst.ru/tech/krano-manipulyatornye-ustanovki/krano-manipulyatornye-ustanovki-ant/kmu-ant-15-5",
+        "завод УЗСТ",
     ),
     8: (
         "АНТ 21-5ТЛ",
         "8 000 кг на 2,5 м и 450 кг на 20 м",
         "https://uzst.ru/tech/krano-manipulyatornye-ustanovki/krano-manipulyatornye-ustanovki-ant/kmu-ant-21-5tl",
+        "завод УЗСТ",
     ),
 }
 
@@ -1452,11 +1461,11 @@ def manip_prose(t_, pr):
             "зависит от платформы и комплектации машины. Допустимую нагрузку при подъёме "
             "определяют по рабочему вылету и характеристике установки.</p>")
     if t_ in MANIP_CHARTS:
-        model, figures, url = MANIP_CHARTS[t_]
+        model, figures, url, maker = MANIP_CHARTS[t_]
         out += ('<h2>Как меняется нагрузка с вылетом</h2>'
-                '<p>Для модели <a href="%s">%s</a> завод УЗСТ указывает %s. '
+                '<p>Для модели <a href="%s">%s</a> %s указывает %s. '
                 'Эти данные относятся к конкретной установке. Для заказа подбираем нужную конфигурацию и проверяем её паспорт.</p>'
-                % (esc(url), esc(model), esc(figures)))
+                % (esc(url), esc(model), esc(maker), esc(figures)))
 
     out += "<h2>Типовые задачи</h2><ul>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in d["cargo"])
     out += "<h2>Когда выбрать манипулятор</h2><p>%s</p>" % d["economy"]
@@ -2218,8 +2227,10 @@ def build():
              seo_title(h1, "в Москве", title_price(pr)),
              seo_desc("Манипулятор %s по стреле с оператором в Москве и области" % weight,
                       ("Ориентир %s за смену" % money(pr)) if pr else "Стоимость по расчёту",
-                      "Борт и подача по адресу"),
-             crumbs, hero("Манипуляторы · %d т по стреле" % t, h1 + " в Москве", lead, pr, show_hour=False), body(prose, rel), ld)
+                      "Груз на вылете. Борт и подача по адресу." if t == 5 else "Борт и подача по адресу"),
+             crumbs, hero("Манипуляторы · %d т по стреле" % t, h1 + " в Москве", lead, pr, show_hour=False,
+                          cta_label="Рассчитать работу и подачу" if t == 5 else "Заказать"),
+             body(prose, rel), ld)
         pages += 1
 
     # --- марки автокранов
@@ -2536,6 +2547,26 @@ def build():
                                                    "уточните требования к площадке и смету."),
         "vezdehodnye-krany": ("Аренда вездеходного крана RT в Москве и области. Паспортные примеры Tadano и Grove. "
                               "Подбор по вылету, основанию и маршруту. Доставка и аренда по смете."),
+        "korotkobaznye-gorodskie-krany": ("Короткобазный кран в Москве и области. Сравните заводские габариты и опорный контур. "
+                                          "Подачу рассчитываем по адресу и схеме площадки."),
+    }
+    CAT_MODEL_TABLES = {
+        "vezdehodnye-krany": (
+            "Заводские примеры Rough Terrain",
+            "Параметры относятся к конкретным моделям. Допустимую нагрузку для подъёма сверяют по таблице выбранной конфигурации.",
+            ["Модель", "Паспортный максимум", "Основная стрела", "Особенности"],
+        ),
+        "kozlovye-krany": (
+            "Паспортные примеры козловых кранов",
+            "Заводские проекты показывают, как при разной грузоподъёмности меняются пролёт и высота подъёма. "
+            "Для аренды проверяем, подходит ли конкретное исполнение под ваш объект.",
+            ["Модель", "Номинал", "Пролёт", "Высота подъёма и особенности"],
+        ),
+        "korotkobaznye-gorodskie-krany": (
+            "Паспортные примеры компактных кранов",
+            "Габариты машины помогают проверить проезд. Для работы отдельно сверяют опорный контур, высоту крюка и грузоподъёмность на нужном вылете.",
+            ["Модель", "Паспортный максимум", "Основная стрела", "Габариты и особенности"],
+        ),
     }
     for c in CATS:
         crumbs = [home, (c["name_nom"], "/%s/" % c["slug"])]
@@ -2544,11 +2575,13 @@ def build():
         tower = c["slug"] in tower_specializations
         rough_terrain = c["slug"] == "vezdehodnye-krany"
         gantry = c["slug"] == "kozlovye-krany"
-        by_project = tower or rough_terrain or gantry
+        compact = c["slug"] == "korotkobaznye-gorodskie-krany"
+        model_table = CAT_MODEL_TABLES.get(c["slug"])
+        by_project = tower or bool(model_table)
         if tower:
             table = spec_table([(it["name"], " · ".join(it["specs"])) for it in c["items"]],
                                ["Модель для сравнения", "Паспортные характеристики"])
-        elif rough_terrain or gantry:
+        elif model_table:
             table = spec_table([(it["name"], " · ".join(it["specs"])) for it in c["items"]],
                                ["Класс", "Что проверить"])
         else:
@@ -2565,6 +2598,8 @@ def build():
             _mp = "В таблице указаны классы для заявки. Модель, комплектацию, перевозку и состав работ подтверждаем по объекту."
         elif gantry:
             _mp = "В таблице варианты для подбора. Параметры крана, путь и перечень работ проверяем по объекту."
+        elif compact:
+            _mp = "Класс подбирают по рабочему вылету, геометрии въезда и месту под опоры. Модель и стоимость согласуем по адресу и дате."
         elif _price:
             _mp = ("Аренда — от %s за смену: оператор и топливо включены, подача считается отдельно "
                    "по адресу объекта." % money(_price).lower())
@@ -2573,29 +2608,18 @@ def build():
                    "в течение дня после уточнения объёма и площадки." % len(c["items"]))
         _first = CAT_TABLE_FIRST.get(c["slug"])
         _deep = cat_deepdive_html(c["slug"])
-        if rough_terrain:
-            _deep = (
-                "<h2>Заводские примеры Rough Terrain</h2>"
-                "<p>Параметры относятся к конкретным моделям. Допустимую нагрузку для подъёма сверяют "
-                "по таблице выбранной конфигурации.</p>"
-                + spec_table(c["model_examples"], ["Модель", "Паспортный максимум", "Основная стрела", "Особенности"])
-                + _deep
-            )
-        elif gantry:
-            _deep = (
-                "<h2>Паспортные примеры козловых кранов</h2>"
-                "<p>Заводские проекты показывают, как при разной грузоподъёмности меняются пролёт и высота подъёма. "
-                "Для аренды проверяем, подходит ли конкретное исполнение под ваш объект.</p>"
-                + spec_table(c["model_examples"], ["Модель", "Номинал", "Пролёт", "Высота подъёма и особенности"])
-                + _deep
-            )
+        if model_table:
+            model_heading, model_note, model_columns = model_table
+            _deep = ("<h2>%s</h2><p>%s</p>" % (esc(model_heading), esc(model_note))
+                     + spec_table(c["model_examples"], model_columns) + _deep)
         if _first:
             _top = '<h2>%s</h2><p>%s</p>%s' % (esc(_first), _mp, table)
             _head, _tail_deep = _top, _deep
             _models_h2 = ""
         else:
             _head, _tail_deep = _deep, ""
-            table_heading = "Примеры самомонтирующихся моделей" if tower else "Модели и цены"
+            table_heading = ("Примеры самомонтирующихся моделей" if tower else
+                             "Классы для подбора" if compact else "Модели и цены")
             _models_h2 = '<h2>%s</h2><p>%s</p>%s' % (table_heading, _mp, table)
         delivery_step = ("Уточняем аренду, доставку и монтаж по проекту и адресу объекта" if tower else
                          "Находим и подаём технику из проверенной сети — с оператором и ответственностью за сроки по договору")
@@ -2604,6 +2628,9 @@ def build():
         if gantry:
             delivery_step = "По адресу, сроку и пути уточняем доступность, доставку и перечень монтажных работ"
             selection_step = "Проверяем подходящую конструкцию по массе груза, пролёту и высоте подъёма"
+        if compact:
+            delivery_step = "По адресу и дате проверяем маршрут, габариты проезда и время доступа"
+            selection_step = "По массе, вылету и высоте выбираем модель и проверяем место установки"
         prose = ('%s'
                  '%s'
                  '%s'
@@ -2623,7 +2650,7 @@ def build():
         if by_project:
             service.pop("offers")
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if by_project else TRUST
-        if rough_terrain or gantry:
+        if model_table:
             trust = trust.replace("Найдём и подадим любую технику", "Подбираем модель под площадку")
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         title = seo_title(c["h1"], "в Москве", title_price(c.get("price_from")))
@@ -2633,7 +2660,7 @@ def build():
                          "Договор, счёт и закрывающие документы"))
         page("%s/index.html" % c["slug"], title, desc, crumbs,
              hero("Спецтехника", c["h1"], c["intro"], c.get("price_from"),
-                  cta_label=("Рассчитать аренду и доставку" if rough_terrain else
+                  cta_label=("Рассчитать аренду и доставку" if rough_terrain or compact else
                              "Рассчитать проект" if gantry else "Заказать")),
              body(prose, rel) + trust, ld)
         pages += 1
