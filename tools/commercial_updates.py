@@ -31,6 +31,9 @@ COMMERCIAL_PATHS = (
     "/bashennye-krany/",
     "/mini-krany-paukoobraznye/",
     "/avtokrany/marki/xcmg/",
+    "/avtokrany/marki/liebherr/",
+    "/uslugi/",
+    "/uslugi/podem-na-kryshu/",
 )
 
 
