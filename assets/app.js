@@ -287,6 +287,8 @@
   var details = document.getElementById('kk-details');
   if (!type || !details) return;
   var shiftsInput = document.getElementById('kk-shifts');
+  var overnight = document.getElementById('kk-overnight');
+  var overnightField = document.getElementById('kk-overnight-field');
   var price = document.getElementById('kk-price');
   var note = document.getElementById('kk-note');
   var estimate = document.getElementById('autocrane-estimate');
@@ -294,27 +296,44 @@
   var rentalPlan = document.getElementById('f-rental-plan');
   var rentalPlanContainer = document.getElementById('rental-plan');
   var defaultDetails = details.getAttribute('href');
+  var calculatorPlan = '';
 
   function validShiftCount() {
     return shiftsInput.validity.valid && Number.isInteger(shiftsInput.valueAsNumber);
   }
 
+  function estimatePlan(selected, shifts) {
+    var plan = selected.textContent.trim() + ', смен: ' + shifts;
+    if (shifts > 1 && overnight && overnight.value) {
+      plan += '; между сменами: ' + overnight.options[overnight.selectedIndex].textContent.trim();
+    }
+    return plan;
+  }
+
   function setRentalPlan(plan) {
     rentalPlan.value = plan;
-    rentalPlanContainer.hidden = false;
+    rentalPlanContainer.hidden = !plan;
     rentalPlan.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   function updateEstimate() {
     var selected = type.options[type.selectedIndex];
-    var rate = Number(selected.dataset.rate);
+    var selectedPath = selected && selected.value;
+    var rate = selectedPath ? Number(selected.dataset.rate) : 0;
     var shifts = shiftsInput.valueAsNumber;
-    details.href = selected.value || defaultDetails;
+    var validShifts = validShiftCount();
+    details.href = selectedPath || defaultDetails;
+    if (overnightField) overnightField.hidden = !validShifts || shifts <= 1;
 
-    if (!selected.value) {
+    if (calculatorPlan && (!selectedPath || !validShifts || calculatorPlan !== estimatePlan(selected, shifts))) {
+      if (rentalPlan.value === calculatorPlan) setRentalPlan('');
+      calculatorPlan = '';
+    }
+
+    if (!selectedPath) {
       price.textContent = '—';
       note.textContent = 'Выберите технику';
-    } else if (!validShiftCount()) {
+    } else if (!validShifts) {
       price.textContent = '—';
       note.textContent = 'Укажите целое число смен от 1 до 60.';
     } else if (!rate) {
@@ -328,15 +347,26 @@
 
   type.addEventListener('change', updateEstimate);
   shiftsInput.addEventListener('input', updateEstimate);
+  if (overnight) overnight.addEventListener('change', updateEstimate);
 
   if (request && rentalPlan && rentalPlanContainer) {
-    request.addEventListener('click', function () {
+    rentalPlan.addEventListener('input', function () {
+      if (rentalPlan.value !== calculatorPlan) calculatorPlan = '';
+    });
+    request.addEventListener('click', function (event) {
       var selected = type.options[type.selectedIndex];
-      if (!selected.value || !validShiftCount()) return;
-      setRentalPlan(selected.textContent.trim() + ', смен: ' + shiftsInput.valueAsNumber);
+      var selectedPath = selected && selected.value;
+      if (!selectedPath || !validShiftCount()) {
+        event.preventDefault();
+        (selectedPath ? shiftsInput : type).focus();
+        return;
+      }
+      calculatorPlan = estimatePlan(selected, shiftsInput.valueAsNumber);
+      setRentalPlan(calculatorPlan);
     });
     document.querySelectorAll('[data-order-crane]').forEach(function (link) {
       link.addEventListener('click', function () {
+        calculatorPlan = '';
         setRentalPlan(link.getAttribute('data-order-crane'));
       });
     });

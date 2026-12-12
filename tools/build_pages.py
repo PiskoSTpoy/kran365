@@ -262,6 +262,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         image_path, image_width, image_height, alt, _ = article_cover
         image_alt = '<meta property="og:image:alt" content="%s">' % esc(alt)
     image_url = SITE + image_path
+    calculator_revision = "&amp;calc=1" if rel_path == "avtokrany/index.html" else ""
     page_type = "article" if article_cover else "website"
 
     # На коммерческих страницах ставим условия под первой таблицей или перед FAQ.
@@ -357,13 +358,13 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
 </main>
 %s
 %s
-<script src="/assets/app.js?v=%d"></script>
+<script src="/assets/app.js?v=%d%s"></script>
 </body>
 </html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc), page_type,
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), METRIKA_NOSCRIPT + "\n" + SPRITE,
               NAV, crumbs_html, hero_html, body_html,
-              cta_band(), FOOTER, FAB, APP_VERSION)
+              cta_band(), FOOTER, FAB, APP_VERSION, calculator_revision)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
     # правит уже лежащие на диске страницы. Генератор не знает, аренда на этой
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
@@ -1244,6 +1245,15 @@ def autocrane_shift_calculator():
       <input class="input" id="kk-shifts" type="number" min="1" max="60" step="1" value="1" inputmode="numeric">
     </div>
   </div>
+  <div id="kk-overnight-field" hidden>
+    <div class="field"><label for="kk-overnight">Кран между сменами</label>
+      <select class="input" id="kk-overnight">
+        <option value="">Выберите при необходимости</option>
+        <option value="stay">Остаётся на объекте</option>
+        <option value="return">Уезжает после смены и возвращается</option>
+      </select>
+    </div>
+  </div>
   <p role="status" aria-atomic="true">Ориентир за смены: <strong id="kk-price">—</strong>. <span id="kk-note">Выберите технику</span></p>
   <p><a href="#order" id="kk-request">Перенести в заявку</a> · <a id="kk-details" href="#arenda-avtokrana-po-gruzopodyomnosti">Условия аренды</a></p>
 </div>'''
@@ -1924,6 +1934,11 @@ def geo_mo_prose(slug, prep, neigh):
                 'зависят от модели, даты и задачи. Срок и цену подачи подтвердим по адресу.</p></div>')
 
     if slug == "moskva":
+        out += (
+            '<p>Для заказа в Москве <a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">рассчитайте ориентир за смены '
+            'автокрана</a>. В заявке можно указать, остаётся ли машина на объекте между сменами. Подачу и возможный повторный '
+            'выезд согласуем по рабочему въезду и датам.</p>'
+        )
         out += ('<p>Ориентир в строке «Манипуляторы» относится к классу стрелы 3 т. Для '
                 '<a href="/manipulyatory/5-tonn/#stoimost-smeny-i-perevozki">манипулятора со стрелой 5 т</a> '
                 'смотрите ориентир за смену и условия подачи и перевозки.</p>'
@@ -2604,6 +2619,7 @@ def build():
                 ],
                 ["Рабочий вылет", "Модель и конфигурация", "Табличная грузоподъёмность"],
             )
+            crane25_rate = dict(AVTOKRAN)[25]
             prose = ('<h2>Сколько стоит смена автокрана в Москве и области</h2>'
                      '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> — '
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
@@ -2614,7 +2630,11 @@ def build():
                      '<h2>Расчёт одной или нескольких смен</h2>'
                      '<p>Ориентир за одну или несколько смен — ставка из таблицы, умноженная на количество смен. '
                      'Подачу рассчитываем по маршруту. Для разового подъёма укажите рабочее окно, а для нескольких смен — '
-                     'график, перестановки крана и возможное ожидание.</p>%s'
+                     'график, перестановки крана и возможное ожидание.</p>'
+                     '<p>Например, две смены автокрана 25 т по опубликованному ориентиру %s за смену дают %s за работу. Если кран '
+                     'остаётся на объекте, укажите место стоянки. Если уезжает между сменами, сообщите, когда нужна повторная подача. '
+                     'Смены и согласованные выезды указываем в смете отдельными строками.</p>'
+                     '%s'
                      '<h2>Аренда автокрана по грузоподъёмности</h2>'
                      '<p>В таблице 12 классов от 16 до 250 т. Для десяти есть опубликованные ориентиры за смену, '
                      'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
@@ -2686,7 +2706,8 @@ def build():
                      '<li>Подъём ЖБИ, плит и ферм</li>'
                      '<li><a href="/uslugi/podem-na-kryshu/">Подъём чиллеров и вентиляции на кровлю</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
-                     '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25], estimate=True),
+                     '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
+                     money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      autocrane_shift_calculator(), tonnage_table(request_links=True), price_terms(estimate=True),
                      model_examples, reach_examples, TG, city_examples, TG,
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
