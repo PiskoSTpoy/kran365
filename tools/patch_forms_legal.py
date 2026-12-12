@@ -66,6 +66,20 @@ CONSENT = (
     '</div>'
 )
 
+ORDER_COPY = (
+    '<div data-order-copy hidden style="margin-top:12px">'
+    '<button class="btn btn--ghost btn--block" type="button" aria-describedby="order-copy-help">'
+    'Скопировать заявку</button>'
+    '<small id="order-copy-help" style="display:block;margin-top:8px">Вставьте текст заявки в '
+    '<a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.</small>'
+    '<small data-copy-status role="status" style="display:block"></small>'
+    '<div data-copy-draft hidden style="margin-top:8px"><div class="field">'
+    '<label for="order-copy-text">Текст заявки</label>'
+    '<textarea class="input" id="order-copy-text" rows="5" readonly></textarea>'
+    '</div></div></div>'
+)
+
+
 # Метка вставленного блока: по ней скрипт понимает, что страница уже поправлена.
 # Проверять по тексту ссылок нельзя — на самих правовых страницах такие ссылки
 # есть и в основном тексте, скрипт решил бы, что подвал уже готов.

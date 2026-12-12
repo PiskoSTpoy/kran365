@@ -525,6 +525,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <div class="consent"><input class="consent__box" id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err"><label class="consent__label" for="f-consent">Я даю согласие на обработку моих персональных данных</label><span class="consent__docs"><a href="/politika-obrabotki-personalnyh-dannyh/">Политика обработки данных</a><a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Текст согласия</a></span><p class="consent__err" id="f-consent-err" role="alert" hidden>Чтобы отправить заявку, отметьте согласие на обработку персональных данных.</p></div>
         <button class="btn btn--primary btn--block btn--lg" type="submit" aria-describedby="order-help">Открыть письмо <span class="arr">→</span></button>
         <small id="order-help" style="display:block;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
+        <div data-order-copy hidden style="margin-top:12px"><button class="btn btn--ghost btn--block" type="button" aria-describedby="order-copy-help">Скопировать заявку</button><small id="order-copy-help" style="display:block;margin-top:8px">Вставьте текст заявки в <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.</small><small data-copy-status role="status" style="display:block"></small><div data-copy-draft hidden style="margin-top:8px"><div class="field"><label for="order-copy-text">Текст заявки</label><textarea class="input" id="order-copy-text" rows="5" readonly></textarea></div></div></div>
         <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
       </form>
     </div>
@@ -593,6 +594,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   </a>
 </div>
 
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

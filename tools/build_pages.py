@@ -12,7 +12,9 @@ import os, json, html, re
 # в patch_forms_legal.py — там же, где ею правят уже существующие страницы.
 # Импортируем оттуда, чтобы генератор и патчер не разошлись со временем:
 # иначе после ближайшей пересборки сайт снова остался бы без согласия на ПД.
-from patch_forms_legal import CONSENT, HONEYPOT, FOOTER_LEGAL, POLICY_URL, CONSENT_URL, CONTACTS_URL
+from patch_forms_legal import (
+    CONSENT, HONEYPOT, ORDER_COPY, FOOTER_LEGAL, POLICY_URL, CONSENT_URL, CONTACTS_URL,
+)
 import fix_schema
 import fix_sitemap_lastmod
 import fix_geo2026
@@ -128,10 +130,11 @@ def cta_section():
       %s
       <button class="btn btn--primary btn--block btn--lg" type="submit" aria-describedby="order-help">Открыть письмо <span class="arr">→</span></button>
       <small id="order-help" style="display:block;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
+      %s
       <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
     </form>
   </div></div>
-</section>''' % (PHONE_TEL, PHONE_DISP, HONEYPOT, CONSENT)
+</section>''' % (PHONE_TEL, PHONE_DISP, HONEYPOT, CONSENT, ORDER_COPY)
 
 def cta_band():
     return '''<section class="cta"><div class="wrap"><div class="cta__grid">
@@ -236,9 +239,10 @@ def aside_form(lift_details=False):
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Открыть письмо <span class="arr">→</span></button>
     <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
     <small style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Или звоните: <a href="tel:%s" style="color:var(--orange)">%s</a></small>
+    %s
     <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
-</aside>''' % (fields, HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP)
+</aside>''' % (fields, HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP, ORDER_COPY)
 
 def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
     canonical = SITE + "/" + rel_path.rsplit("index.html",1)[0]
@@ -338,7 +342,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
 </main>
 %s
 %s
-<script src="/assets/app.js?v=5"></script>
+<script src="/assets/app.js?v=6"></script>
 </body>
 </html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc),
               canonical, esc(title), esc(desc),
@@ -2352,7 +2356,7 @@ def build():
                 cta_label = "Рассчитать стоимость и подачу" if d.get("quote_note") else "Заказать"
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, show_hour=False, cta_label=cta_label),
-                     body(prose2, rel2), ld2)
+                     body(prose2, rel2, lift_details=tn == 25), ld2)
                 pages += 1
 
     # --- автовышки по высоте
@@ -2692,7 +2696,7 @@ def build():
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,
                   cta_label="Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
-             body(prose, rel, lift_details=slug == "moskva") + TRUST, ld)
+             body(prose, rel, lift_details=slug in {"moskva", "domodedovo"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

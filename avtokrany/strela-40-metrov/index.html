@@ -91,6 +91,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Открыть письмо <span class="arr">→</span></button>
     <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
     <small style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Или звоните: <a href="tel:+79055535869" style="color:var(--orange)">+7 (905) 553-58-69</a></small>
+    <div data-order-copy hidden style="margin-top:12px"><button class="btn btn--ghost btn--block" type="button" aria-describedby="order-copy-help">Скопировать заявку</button><small id="order-copy-help" style="display:block;margin-top:8px">Вставьте текст заявки в <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.</small><small data-copy-status role="status" style="display:block"></small><div data-copy-draft hidden style="margin-top:8px"><div class="field"><label for="order-copy-text">Текст заявки</label><textarea class="input" id="order-copy-text" rows="5" readonly></textarea></div></div></div>
     <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
 </aside>
@@ -135,6 +136,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <a class="fab__call" href="tel:+79055535869" aria-label="Позвонить" title="Позвонить">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
-<script src="/assets/app.js?v=5"></script>
+<script src="/assets/app.js?v=6"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ import json
 import re
 import sys
 
-from patch_forms_legal import CONSENT, HONEYPOT
+from patch_forms_legal import CONSENT, HONEYPOT, ORDER_COPY
 from fix_schema import TWO_GIS_URL, YANDEX_MAPS_URL, customer_contact_point
 from pathlib import Path
 
@@ -164,7 +164,7 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 </main>
 {p['footer']}
 {fab}
-<script src="/assets/app.js?v=4"></script>
+<script src="/assets/app.js?v=6"></script>
 </body>
 </html>
 """
@@ -610,6 +610,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Открыть письмо <span class="arr">→</span></button>
     <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
     <small style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Или звоните: <a href="tel:{PHONE_TEL}" style="color:var(--orange)">{PHONE_DISP}</a></small>
+    {ORDER_COPY}
     <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
 </aside>

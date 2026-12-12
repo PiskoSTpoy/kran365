@@ -91,7 +91,7 @@
   if ('requestIdleCallback' in window) requestIdleCallback(heroVideo, { timeout: 2500 });
   else setTimeout(heroVideo, 1200);
 
-  /* ---------- Валидация и отправка формы ---------- */
+  /* ---------- Подготовка заявки ---------- */
   var form = document.getElementById('orderForm');
   if (form) {
     var phone = document.getElementById('f-phone');
@@ -128,9 +128,7 @@
       });
     }
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-
+    function orderMessage() {
       // Ловушка для ботов: поле уведено за экран и недоступно с клавиатуры,
       // человек его не заполнит. Заполнено — значит форму отправил робот.
       // Молча отбрасываем: ни отправки, ни сообщения, чтобы не подсказывать.
@@ -151,8 +149,6 @@
         consent.focus();
         return;
       }
-      // Посетитель отправляет письмо в своём почтовом приложении.
-      var subject = encodeURIComponent('Заявка с сайта kran365.ru');
       var bodyLines = ['Телефон: ' + phone.value];
       if (fName && fName.value) bodyLines.push('Имя: ' + fName.value);
       if (fType && fType.value) bodyLines.push('Техника: ' + fType.value);
@@ -161,14 +157,59 @@
         var value = field.value.trim();
         if (value) bodyLines.push(field.getAttribute('data-lift-detail') + ': ' + value);
       });
+      var source = document.querySelector('link[rel="canonical"]');
+      if (source && source.origin === 'https://kran365.ru') {
+        bodyLines.push('Страница: ' + source.origin + source.pathname);
+      }
+      return bodyLines.join('\n');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var message = orderMessage();
+      if (!message) return;
+
+      var subject = encodeURIComponent('Заявка с сайта kran365.ru');
       var mailtoUrl = 'mailto:info@kran365.ru?subject=' + subject +
-        '&body=' + encodeURIComponent(bodyLines.join('\n'));
+        '&body=' + encodeURIComponent(message);
       ok.innerHTML = 'Отправьте письмо из почтового приложения. Если оно не открылось, ' +
         'позвоните по номеру <a href="tel:+79055535869">+7 (905) 553-58-69</a> ' +
         'или напишите в <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.';
       ok.style.display = 'block';
       window.location.href = mailtoUrl;
     });
+
+    var copy = form.querySelector('[data-order-copy]');
+    if (copy) {
+      var copyStatus = copy.querySelector('[data-copy-status]');
+      var copyDraft = copy.querySelector('[data-copy-draft]');
+      var copyText = copyDraft.querySelector('textarea');
+      copy.hidden = false;
+
+      form.addEventListener('input', function () {
+        copyStatus.textContent = '';
+        copyDraft.hidden = true;
+        copyText.value = '';
+      });
+
+      copy.querySelector('button').addEventListener('click', async function () {
+        var message = orderMessage();
+        if (!message) return;
+
+        try {
+          await navigator.clipboard.writeText(message);
+          copyStatus.textContent = 'Заявка скопирована.';
+          copyDraft.hidden = true;
+          copyText.value = '';
+        } catch {
+          copyStatus.textContent = 'Скопируйте текст вручную.';
+          copyText.value = message;
+          copyDraft.hidden = false;
+          copyText.focus();
+          copyText.select();
+        }
+      });
+    }
   }
 
   /* ---------- Анимация счётчиков в герое ---------- */
