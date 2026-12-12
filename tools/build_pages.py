@@ -2226,6 +2226,7 @@ BLOG_CROSSLINK = {
 }
 
 BLOG_LIFT_GUIDES = {
+    "montazh-ktp-kranom",
     "kran-dlya-montazha-kns",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen",
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen",
@@ -2705,6 +2706,7 @@ def build():
                      '<li>Разгрузка фур и подача материалов на высоту</li><li>Установка модульных зданий и бытовок</li>'
                      '<li>Подъём ЖБИ, плит и ферм</li>'
                      '<li><a href="/uslugi/podem-na-kryshu/">Подъём чиллеров и вентиляции на кровлю</a></li>'
+                     '<li><a href="/blog/montazh-ktp-kranom/">Подбор автокрана для монтажа КТП и БКТП</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
@@ -3132,7 +3134,9 @@ def build():
         article_cover = BLOG_COVERS.get(s)
         for index, b in enumerate(blocks):
             h_, txt = b[0], b[1]
-            parts.append('<h2>%s</h2><p>%s</p>' % (esc(h_), esc(txt)))
+            anchor = b[3] if len(b) > 3 else None
+            heading_id = ' id="%s"' % esc(anchor) if anchor else ""
+            parts.append('<h2%s>%s</h2><p>%s</p>' % (heading_id, esc(h_), esc(txt)))
             if len(b) > 2 and b[2]:
                 parts.append(b[2])   # готовая разметка: таблица или список
             if index == 0 and article_cover:
