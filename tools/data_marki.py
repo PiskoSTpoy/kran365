@@ -25,7 +25,9 @@ MARKI_DATA = {
   ],
   linked_intro=(
     'Сравните классы <a href="/avtokrany/50-tonn/">50 т</a>, <a href="/avtokrany/90-tonn/">90 т</a> '
-    'и <a href="/avtokrany/100-tonn/">100 т</a>. В карточке 100 т показано, '
+    'и <a href="/avtokrany/100-tonn/">100 т</a>. Для LTM 1090-4.2 со стрелой 60 м смотрите '
+    '<a href="/avtokrany/90-tonn/#liebherr-1090-4-2-na-vylete-40-m">сравнение нагрузок при вылете 40 и 42 м</a>. '
+    'В карточке 100 т показано, '
     '<a href="/avtokrany/100-tonn/#liebherr-ltm-1100-5-3-protivoves">как противовес меняет грузоподъёмность LTM 1100-5.3</a> '
     'и когда в смете нужна отдельная доставка секций. Для сложного подъезда сравните '
     '<a href="/krany-na-spetsshassi-all-terrain/">краны на спецшасси All Terrain</a>.'
