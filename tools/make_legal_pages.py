@@ -22,7 +22,7 @@ import json
 import re
 import sys
 
-from patch_forms_legal import CONSENT, HONEYPOT, ORDER_COPY
+from patch_forms_legal import CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK
 from fix_schema import TWO_GIS_URL, YANDEX_MAPS_URL, customer_contact_point
 from pathlib import Path
 
@@ -145,7 +145,7 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 <meta property="og:image" content="{SITE}/assets/img/og-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{SITE}/assets/img/og-cover.jpg">
 <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=11">
 <link rel="stylesheet" href="/assets/pages.css">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 {p['metrika']}
@@ -164,7 +164,7 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 </main>
 {p['footer']}
 {fab}
-<script src="/assets/app.js?v=6"></script>
+<script src="/assets/app.js?v=7"></script>
 </body>
 </html>
 """
@@ -602,7 +602,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 </div>
 <aside class="aside" id="order">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
-  <form class="form" id="orderForm" novalidate style="background:none;border:0;padding:0">
+  <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
     <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
     <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
     {HONEYPOT}
@@ -613,6 +613,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
     {ORDER_COPY}
     <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
+  {ORDER_FALLBACK}
 </aside>
 </div></div></section>"""
 

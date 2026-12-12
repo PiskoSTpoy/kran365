@@ -32,9 +32,9 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
 <link rel="preload" href="assets/img/hero-crane-mobile.webp" as="image" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
 <link rel="preload" href="assets/img/hero-crane.webp" as="image" type="image/webp" media="(width > 760px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kran365.ru/#website","name":"КРАН365 — аренда спецтехники","url":"https://kran365.ru/","inLanguage":"ru","publisher":{"@id":"https://kran365.ru/#business"}},{"@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","url":"https://kran365.ru/","telephone":"+79055535869","email":"info@kran365.ru","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://2gis.ru/moscow/firm/70000001116721863"],"logo":"https://kran365.ru/apple-touch-icon.png","contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","areaServed":"RU","availableLanguage":"Russian","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}},"legalName":"Индивидуальный предприниматель Камнев Алексей Дмитриевич","taxID":"500122677555"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://kran365.ru/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kran365.ru/#website","name":"КРАН365","url":"https://kran365.ru/","inLanguage":"ru","publisher":{"@id":"https://kran365.ru/#business"}},{"@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","url":"https://kran365.ru/","telephone":"+79055535869","email":"info@kran365.ru","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://2gis.ru/moscow/firm/70000001116721863"],"logo":"https://kran365.ru/apple-touch-icon.png","contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","areaServed":"RU","availableLanguage":"Russian","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}},"legalName":"Индивидуальный предприниматель Камнев Алексей Дмитриевич","taxID":"500122677555"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://kran365.ru/"}]}]}</script>
 </head>
 <body>
 
@@ -492,7 +492,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         </a>
       </div>
 
-      <form class="form reveal" id="orderForm" novalidate>
+      <form class="form reveal" id="orderForm" method="post" hidden novalidate>
         <div class="form__row">
           <div class="field">
             <label for="f-name">Ваше имя</label>
@@ -529,6 +529,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <div data-order-copy hidden style="margin-top:12px"><button class="btn btn--ghost btn--block" type="button" aria-describedby="order-copy-help">Скопировать заявку</button><small id="order-copy-help" style="display:block;margin-top:8px">Вставьте текст заявки в <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.</small><small data-copy-status role="status" style="display:block"></small><div data-copy-draft hidden style="margin-top:8px"><div class="field"><label for="order-copy-text">Текст заявки</label><textarea class="input" id="order-copy-text" rows="5" readonly></textarea></div></div></div>
         <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
       </form>
+      <p id="orderFallback" class="order-fallback">Для заявки позвоните по номеру <a href="tel:+79055535869">+7 (905) 553-58-69</a> или напишите на <a href="mailto:info@kran365.ru">info@kran365.ru</a>.</p>
     </div>
   </div>
 </section>
@@ -595,6 +596,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   </a>
 </div>
 
-<script src="assets/app.js?v=6"></script>
+<script src="assets/app.js?v=7"></script>
 </body>
 </html>

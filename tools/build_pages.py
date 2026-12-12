@@ -13,7 +13,7 @@ import os, json, html, re
 # Импортируем оттуда, чтобы генератор и патчер не разошлись со временем:
 # иначе после ближайшей пересборки сайт снова остался бы без согласия на ПД.
 from patch_forms_legal import (
-    CONSENT, HONEYPOT, ORDER_COPY, FOOTER_LEGAL, POLICY_URL, CONSENT_URL, CONTACTS_URL,
+    CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK, FOOTER_LEGAL, POLICY_URL, CONSENT_URL, CONTACTS_URL,
 )
 import fix_schema
 import fix_sitemap_lastmod
@@ -120,7 +120,7 @@ def cta_section():
       <h2 style="margin-top:14px">Запросить стоимость аренды</h2>
       <p>Опишите задачу, адрес и дату. Уточним наличие, стоимость и срок подачи.</p>
       <a class="cta__phone" href="tel:%s"><b>%s</b><span>Ежедневно, приём заявок 24/7</span></a></div>
-    <form class="form reveal" id="orderForm" novalidate>
+    <form class="form reveal" id="orderForm" method="post" hidden novalidate>
       <div class="form__row">
         <div class="field"><label for="f-name">Ваше имя</label><input class="input" id="f-name" name="name" type="text" placeholder="Как к вам обращаться" autocomplete="name"></div>
         <div class="field"><label for="f-phone">Телефон *</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
@@ -133,8 +133,9 @@ def cta_section():
       %s
       <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
     </form>
+    %s
   </div></div>
-</section>''' % (PHONE_TEL, PHONE_DISP, HONEYPOT, CONSENT, ORDER_COPY)
+</section>''' % (PHONE_TEL, PHONE_DISP, HONEYPOT, CONSENT, ORDER_COPY, ORDER_FALLBACK)
 
 def cta_band():
     return '''<section class="cta"><div class="wrap"><div class="cta__grid">
@@ -231,7 +232,7 @@ def aside_form(lift_details=False):
     </fieldset>'''
     return '''<aside class="aside reveal" id="order">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
-  <form class="form" id="orderForm" novalidate style="background:none;border:0;padding:0">
+  <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
     <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
     <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>%s
     %s
@@ -242,7 +243,8 @@ def aside_form(lift_details=False):
     %s
     <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
-</aside>''' % (fields, HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP, ORDER_COPY)
+  %s
+</aside>''' % (fields, HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP, ORDER_COPY, ORDER_FALLBACK)
 
 def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
     canonical = SITE + "/" + rel_path.rsplit("index.html",1)[0]
@@ -326,7 +328,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
 <meta property="og:image" content="https://kran365.ru/assets/img/og-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="https://kran365.ru/assets/img/og-cover.jpg">
 <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=11">
 <link rel="stylesheet" href="/assets/pages.css">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 %s
@@ -342,7 +344,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs):
 </main>
 %s
 %s
-<script src="/assets/app.js?v=6"></script>
+<script src="/assets/app.js?v=7"></script>
 </body>
 </html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc),
               canonical, esc(title), esc(desc),

@@ -398,6 +398,9 @@ select.input{ appearance:none; background-image:linear-gradient(45deg,transparen
 .cta__phone b{ font-size:1.8rem; font-weight:900; letter-spacing:-.02em; }
 .cta__phone span{ color:var(--muted); font-size:.86rem; }
 .form{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); padding:clamp(24px,3vw,36px); display:flex; flex-direction:column; gap:14px; box-shadow:var(--shadow-md); }
+#orderForm[hidden]{ display:none; }
+.order-fallback:not([hidden]){ margin-top:14px; }
+.order-fallback a{ text-decoration:underline; }
 .form__row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .form small{ color:var(--muted-2); font-size:.78rem; text-align:center; }
 .form small a{ color:var(--muted); text-decoration:underline; }
@@ -418,9 +421,13 @@ select.input{ appearance:none; background-image:linear-gradient(45deg,transparen
 .footer__flag{ color:var(--amber); }
 
 /* ======================= REVEAL ======================= */
-.reveal{ opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
-.reveal.in{ opacity:1; transform:none; }
-@media (prefers-reduced-motion:reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+@media (prefers-reduced-motion:no-preference){
+  .reveal.in{ animation:reveal-enter .35s ease-out; }
+}
+@keyframes reveal-enter{
+  from{ opacity:.92; transform:translateY(6px); }
+  to{ opacity:1; transform:none; }
+}
 
 /* ======================= ПЛАВАЮЩИЕ КНОПКИ ======================= */
 .fab{ position:fixed; right:18px; bottom:18px; z-index:200; display:flex; flex-direction:column; gap:12px; }
@@ -494,16 +501,7 @@ select.input{ appearance:none; background-image:linear-gradient(45deg,transparen
 .hero h1{ font-size:clamp(2.7rem,7.4vw,6rem); text-shadow:0 2px 34px rgba(0,0,0,.42); }
 .hero__scrim::after{ content:""; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(60% 46% at 16% 80%, rgba(245,116,28,.15), rgba(245,116,28,0) 62%); }
-.reveal{ transform:translateY(34px) scale(.986); transition:opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1); }
-.reveal.in{ transform:none; }
-.cat-grid .reveal:nth-child(2){ transition-delay:.05s; }
-.cat-grid .reveal:nth-child(3){ transition-delay:.10s; }
-.cat-grid .reveal:nth-child(4){ transition-delay:.15s; }
-.cat-grid .reveal:nth-child(5){ transition-delay:.20s; }
-.cat-grid .reveal:nth-child(6){ transition-delay:.25s; }
-.cat-grid .reveal:nth-child(7){ transition-delay:.30s; }
-.cat-grid .reveal:nth-child(8){ transition-delay:.35s; }
-@media (prefers-reduced-motion:reduce){ .reveal{ transform:none; transition:none; } .hero__scrim::after{ display:none; } .hero__bg{ transform:none !important; height:100%; } }
+@media (prefers-reduced-motion:reduce){ .hero__scrim::after{ display:none; } .hero__bg{ transform:none !important; height:100%; } }
 
 /* ===== Редизайн главной, слой 3: интерактивный подбор ===== */
 .picker{ padding:clamp(42px,6vw,76px) 0; background:var(--paper-2,#f4f6f8); border-bottom:1px solid rgba(0,0,0,.05); }

@@ -23,9 +23,8 @@
     });
   }
 
-  /* ---------- Reveal-on-scroll ---------- */
-  var reveals = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
+  /* ---------- Анимация уже видимого контента ---------- */
+  if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) {
@@ -33,25 +32,9 @@
           io.unobserve(en.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add('in'); });
-  }
-  // Подстраховка: элементы, уже попавшие во вьюпорт при загрузке или переходе по #якорю
-  // (deep-link из поиска, клик по меню), показываем сразу — без ожидания скролла.
-  function revealInView() {
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    reveals.forEach(function (el) {
-      if (el.classList.contains('in')) return;
-      if (el.getBoundingClientRect().top < vh * 0.98) el.classList.add('in');
     });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
   }
-  window.addEventListener('scroll', revealInView, { passive: true });
-  window.addEventListener('load', revealInView);
-  window.addEventListener('hashchange', function () { setTimeout(revealInView, 60); });
-  // несколько попыток — поймать позицию после перехода по #якорю на свежей загрузке
-  [100, 400, 800, 1400].forEach(function (t) { setTimeout(revealInView, t); });
 
   /* ---------- Ленивая загрузка hero-видео ----------
      Грузим mp4 при быстрой сети и без reduce-motion; на телефоне — облегчённая копия.
@@ -210,6 +193,9 @@
         }
       });
     }
+    form.hidden = false;
+    var orderFallback = document.getElementById('orderFallback');
+    if (orderFallback) orderFallback.hidden = true;
   }
 
   /* ---------- Анимация счётчиков в герое ---------- */
