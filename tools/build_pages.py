@@ -565,6 +565,14 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": (
+        "ФБС 24.4.6-Т — 1 300 кг, 24.6.6-Т — 1 960 кг по ГОСТ. "
+        "Размеры блоков и данные для расчёта автокрана в Москве и области."
+    ),
+    "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": (
+        "Сколько весят камень БР100.30.15 и поддон. "
+        "Пример расчёта веса поддона и проверка манипулятора по рабочему вылету."
+    ),
     "arenda-avtokrana-50-tonn": (
         "Когда нужен автокран 50 тонн. Сравнение Liebherr и Grove по стреле, рабочему вылету "
         "и условиям на площадке."
@@ -1463,6 +1471,7 @@ def tonnage_prose(tn, pr):
                   'В этом примере опорный контур 4,9 × 6,1 м, противовес 1,67 т на платформе, рабочий сектор 240°. '
                   'В табличную массу входят крюковая подвеска и оснастка. Для заявки уточните рабочие точки и '
                   'параметры груза. Перед работами исполнитель проверяет документацию и конфигурацию назначенного крана.</p>')
+        h += d.get("load_example_html", "")
         if d.get("load_chart"):
             h += '<p><a href="%s">Заводская таблица грузоподъёмности</a></p>' % esc(d["load_chart"])
 
@@ -2120,6 +2129,8 @@ BLOG_CROSSLINK = {
 }
 
 BLOG_LIFT_GUIDES = {
+    "skolko-vesit-blok-fbs-kakoy-kran-nuzhen",
+    "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen",
     "avtokran-25-ili-32-tonny",
     "avtokran-32-ili-50-tonn-chto-vybrat",
     "gruzovaya-harakteristika-avtokrana",
@@ -2694,7 +2705,7 @@ def build():
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
                           show_hour=False, cta_label=cta_label),
-                     body(prose2, rel2, lift_details=tn in (16, 25, 60, 70, 90, 150, 200, 250)), ld2)
+                     body(prose2, rel2, lift_details=tn in (16, 25, 50, 60, 70, 90, 150, 200, 250)), ld2)
                 pages += 1
 
     # --- автовышки по высоте

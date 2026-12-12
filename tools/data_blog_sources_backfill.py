@@ -89,9 +89,16 @@ BLOG_SOURCES_BACKFILL = {
         ],
     },
     "ppr-na-kran-kto-sostavlyaet": {
-        "checked": CHECKED,
+        "checked": "2026-12-12",
         "sources": [
-            ("ФНП «Правила безопасности ОПО, на которых используются подъёмные сооружения» — приказ Ростехнадзора от 26.11.2020 № 461, КонсультантПлюс", U_FNP_461),
+            ("ФНП № 461 в редакции от 16.04.2026, пункты 98–99 о разработке и утверждении ППР и ТК",
+             "https://www.consultant.ru/document/cons_doc_LAW_373321/f7815d9c6eac8483e35e0b74950da570d45ad998/"),
+            ("ФНП № 461, пункты 155–163 о содержании и применении документов",
+             "https://www.consultant.ru/document/cons_doc_LAW_373321/b02d4af13572b56144dfdaeb1a0c6abd29bfbe5e/"),
+            ("ФНП № 461, пункты 98–99 в редакции от 22.01.2024, копия на официальном портале Москвы",
+             "https://www.mos.ru/upload/documents/files/8642/PrikazRostehnadzoraot26112020N461%28redot22012024.pdf#page=26"),
+            ("Приказ Ростехнадзора № 129 от 16.04.2026, пункт 2 приложения о продлении срока действия ФНП № 461",
+             "https://www.consultant.ru/document/cons_doc_LAW_535179/a9bf87157f829b487343d4c03a28a560a5c00840/"),
         ],
     },
     "kran-u-gazoprovoda-ohrannaya-zona": {
