@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 POLICY_URL = "/politika-obrabotki-personalnyh-dannyh/"
 CONSENT_URL = "/soglasie-na-obrabotku-personalnyh-dannyh/"
 CONTACTS_URL = "/kontakty/"
+APP_VERSION = 9
 
 # Имя поля-ловушки. Правдоподобное для бота и заведомо ненужное человеку.
 # Должно совпадать с селектором в assets/app.js.
@@ -62,16 +63,13 @@ CONSENT = (
     f'<a href="{POLICY_URL}">Политика обработки данных</a>'
     f'<a href="{CONSENT_URL}">Текст согласия</a></span>'
     '<p class="consent__err" id="f-consent-err" role="alert" hidden>'
-    'Чтобы отправить заявку, отметьте согласие на обработку персональных данных.</p>'
+    'Чтобы скопировать заявку, отметьте согласие на обработку персональных данных.</p>'
     '</div>'
 )
 
+ORDER_HELP = "Скопируйте заявку и вставьте текст в чат КРАН365 в Telegram."
 ORDER_COPY = (
     '<div data-order-copy hidden style="margin-top:12px">'
-    '<button class="btn btn--ghost btn--block" type="button" aria-describedby="order-copy-help">'
-    'Скопировать заявку</button>'
-    '<small id="order-copy-help" style="display:block;margin-top:8px">Вставьте текст заявки в '
-    '<a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.</small>'
     '<small data-copy-status role="status" style="display:block"></small>'
     '<div data-copy-draft hidden style="margin-top:8px"><div class="field">'
     '<label for="order-copy-text">Текст заявки</label>'
@@ -80,9 +78,9 @@ ORDER_COPY = (
 )
 
 ORDER_FALLBACK = (
-    '<p id="orderFallback" class="order-fallback">Для заявки позвоните по номеру '
-    '<a href="tel:+79055535869">+7 (905) 553-58-69</a> или напишите на '
-    '<a href="mailto:info@kran365.ru">info@kran365.ru</a>.</p>'
+    '<p id="orderFallback" class="order-fallback">Позвоните '
+    '<a href="tel:+79055535869">+7 (905) 553-58-69</a> или '
+    '<a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">откройте Telegram</a>, чтобы отправить заявку.</p>'
 )
 
 
@@ -122,7 +120,9 @@ ASIDE_NEW = (
     f'    {HONEYPOT}\n'
     f'    <div class="field" style="margin-top:12px">{CONSENT}</div>\n'
     '    <button class="btn btn--primary btn--block" type="submit" style="margin-top:12px">'
-    'Получить расчёт <span class="arr">→</span></button>\n'
+    'Скопировать заявку <span class="arr">→</span></button>\n'
+    f'    <small id="order-help">{ORDER_HELP}</small>\n'
+    f'    {ORDER_COPY}\n'
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -140,7 +140,9 @@ INDEX_NEW = (
     f'        {HONEYPOT}\n'
     f'        {CONSENT}\n'
     '        <button class="btn btn--primary btn--block btn--lg" type="submit">'
-    'Отправить заявку <span class="arr">→</span></button>\n'
+    'Скопировать заявку <span class="arr">→</span></button>\n'
+    f'        <small id="order-help">{ORDER_HELP}</small>\n'
+    f'        {ORDER_COPY}\n'
 )
 
 
@@ -153,10 +155,10 @@ def patch_form(html: str, stats: Counter) -> str:
         return html
     if ASIDE_OLD in html:
         stats["форма: узкая (боковая)"] += 1
-        return html.replace(ASIDE_OLD, ASIDE_NEW)
+        return html.replace(ASIDE_OLD, ASIDE_NEW).replace("</form>", "</form>" + ORDER_FALLBACK, 1)
     if INDEX_OLD in html:
         stats["форма: широкая (главная)"] += 1
-        return html.replace(INDEX_OLD, INDEX_NEW)
+        return html.replace(INDEX_OLD, INDEX_NEW).replace("</form>", "</form>" + ORDER_FALLBACK, 1)
     if "<form" in html:
         stats["форма: РАЗМЕТКА НЕ УЗНАНА"] += 1
     return html

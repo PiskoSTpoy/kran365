@@ -22,7 +22,7 @@ import json
 import re
 import sys
 
-from patch_forms_legal import CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK
+from patch_forms_legal import APP_VERSION, CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK, ORDER_HELP
 from fix_schema import (
     BUSINESS_PROFILE_URLS, GOOGLE_MAPS_URL, OFFICE_ADDRESS, OFFICE_GEO,
     TWO_GIS_URL, YANDEX_MAPS_URL, customer_contact_point,
@@ -102,6 +102,8 @@ def donor_parts() -> dict[str, str]:
     return {
         "metrika": grab(html, r"<!-- Yandex\.Metrika counter -->.*?<!-- /Yandex\.Metrika counter -->",
                         "счётчик Метрики"),
+        "metrika_fallback": grab(html, r"<noscript>[^<]*<div><img[^>]+mc\.yandex\.ru/watch/[^>]+></div></noscript>",
+                                 "резервный пиксель Метрики"),
         "sprite": grab(html, r'<svg width="0" height="0".*?</svg>', "спрайт иконок"),
         "header": grab(html, r"<header class=\"nav.*?</header>", "шапку"),
         "footer": grab(html, r"<footer class=\"footer\".*?</footer>", "подвал"),
@@ -156,6 +158,7 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 {extra_ld}
 </head>
 <body>
+{p['metrika_fallback']}
 {p['sprite']}
 {header}
 <main>
@@ -167,7 +170,7 @@ def build_page(*, url: str, title: str, desc: str, crumb: str, eyebrow: str,
 </main>
 {p['footer']}
 {fab}
-<script src="/assets/app.js?v=7"></script>
+<script src="/assets/app.js?v={APP_VERSION}"></script>
 </body>
 </html>
 """
@@ -496,7 +499,6 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
         "legalName": OPERATOR_NAME,
         "taxID": OPERATOR_INN,
         "telephone": PHONE_TEL,
-        "email": EMAIL,
         "address": OFFICE_ADDRESS.copy(),
         "geo": OFFICE_GEO.copy(),
         "areaServed": "Москва и Московская область",
@@ -519,7 +521,6 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
   <div class="pc__col">
     <h3>Написать</h3>
     <ul style="list-style:none;padding:0;margin:6px 0">
-      <li style="margin:6px 0"><a href="mailto:{EMAIL}">{EMAIL}</a> — счета, договоры, документы</li>
       <li style="margin:6px 0"><a href="{TG}" target="_blank" rel="noopener">Telegram</a> — можно прислать фото объекта</li>
       <li style="margin:6px 0"><a href="{WA}" target="_blank" rel="noopener">WhatsApp</a> — то же самое</li>
     </ul>
@@ -541,6 +542,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 <p>Карточки компании: <a href="{YANDEX_MAPS_URL}">КРАН365 на Яндекс Картах</a>,
 <a href="{GOOGLE_MAPS_URL}">КРАН365 на Google Картах</a> и <a href="{TWO_GIS_URL}">КРАН365 в 2ГИС</a>.
 Время визита в офис согласуйте по телефону.</p>
+<p>Уже заказывали технику? <a href="{YANDEX_MAPS_URL}reviews/?add-review=true">Оставьте отзыв на Яндекс Картах</a>.</p>
 <p>Договор, счёт и закрывающие документы отправляем по электронной почте и через ЭДО —
 приезжать за ними не нужно.</p>
 
@@ -608,11 +610,9 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
     <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
     {HONEYPOT}
     <div class="field" style="margin-top:12px">{CONSENT}</div>
-    <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Открыть письмо <span class="arr">→</span></button>
-    <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
-    <small style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Или звоните: <a href="tel:{PHONE_TEL}" style="color:var(--orange)">{PHONE_DISP}</a></small>
+    <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Скопировать заявку <span class="arr">→</span></button>
+    <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">{ORDER_HELP}</small>
     {ORDER_COPY}
-    <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
   {ORDER_FALLBACK}
 </aside>

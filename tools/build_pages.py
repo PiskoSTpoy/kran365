@@ -14,7 +14,8 @@ from urllib.parse import urlsplit
 # Импортируем оттуда, чтобы генератор и патчер не разошлись со временем:
 # иначе после ближайшей пересборки сайт снова остался бы без согласия на ПД.
 from patch_forms_legal import (
-    CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK, FOOTER_LEGAL, POLICY_URL, CONSENT_URL, CONTACTS_URL,
+    APP_VERSION, CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK, ORDER_HELP,
+    FOOTER_LEGAL, POLICY_URL, CONSENT_URL, CONTACTS_URL,
 )
 import fix_schema
 import fix_sitemap_lastmod
@@ -100,7 +101,7 @@ FOOTER = '''<footer class="footer">
         <div class="footer__brand">КРАН<b>365</b></div>
         <p class="footer__desc">Аренда кранов и спецтехники в Москве, области и по России. Технику, срок подачи и стоимость согласуем по заявке.</p>
         <div class="footer__nap">Москва, проспект Андропова, 10<br>Приём заявок круглосуточно<br>
-          <a href="tel:%s" style="display:inline;padding:0">%s</a> · <a href="mailto:info@kran365.ru" style="display:inline;padding:0">info@kran365.ru</a></div>
+          <a href="tel:%s" style="display:inline;padding:0">%s</a> · <a href="https://t.me/usdctrc2o" style="display:inline;padding:0">Telegram</a></div>
       </div>
       <div><h3>Техника</h3>
         <a href="/avtokrany/">Автокраны</a><a href="/avtovyshki/">Автовышки</a><a href="/manipulyatory/">Манипуляторы</a>
@@ -131,14 +132,13 @@ def cta_section():
       <div class="field"><label for="f-comment">Задача, объект, сроки</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Напр.: монтаж на 30 июля, ЮАО, груз 8 тонн"></div>
       %s
       %s
-      <button class="btn btn--primary btn--block btn--lg" type="submit" aria-describedby="order-help">Открыть письмо <span class="arr">→</span></button>
-      <small id="order-help" style="display:block;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
+      <button class="btn btn--primary btn--block btn--lg" type="submit" aria-describedby="order-help">Скопировать заявку <span class="arr">→</span></button>
+      <small id="order-help" style="display:block;margin-top:10px">%s</small>
       %s
-      <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
     </form>
     %s
   </div></div>
-</section>''' % (PHONE_TEL, PHONE_DISP, HONEYPOT, CONSENT, ORDER_COPY, ORDER_FALLBACK)
+</section>''' % (PHONE_TEL, PHONE_DISP, HONEYPOT, CONSENT, ORDER_HELP, ORDER_COPY, ORDER_FALLBACK)
 
 def cta_band():
     return '''<section class="cta"><div class="wrap"><div class="cta__grid">
@@ -170,7 +170,7 @@ def breadcrumb_ld(items):
 
 def local_business_ld():
     return {"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#business","name":"КРАН365",
-        "image":SITE+"/assets/img/crane-100.jpg","telephone":PHONE_TEL,"email":"info@kran365.ru","url":SITE+"/",
+        "image":SITE+"/assets/img/crane-100.jpg","telephone":PHONE_TEL,"url":SITE+"/",
         "priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт",
         "address":fix_schema.OFFICE_ADDRESS.copy(),
         "geo":fix_schema.OFFICE_GEO.copy(),
@@ -246,18 +246,15 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False):
     <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>%s
     %s
     <div class="field" style="margin-top:12px">%s</div>
-    <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Открыть письмо <span class="arr">→</span></button>
-    <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Черновик откроется в почтовом приложении. Отправьте письмо, чтобы передать заявку.</small>
-    <small style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Или звоните: <a href="tel:%s" style="color:var(--orange)">%s</a></small>
+    <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Скопировать заявку <span class="arr">→</span></button>
+    <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">%s</small>
     %s
-    <div class="form__ok" id="formOk" role="status">Отправьте письмо из почтового приложения.</div>
   </form>
   %s
-</aside>''' % (fields, HONEYPOT, CONSENT, PHONE_TEL, PHONE_DISP, ORDER_COPY, ORDER_FALLBACK)
+</aside>''' % (fields, HONEYPOT, CONSENT, ORDER_HELP, ORDER_COPY, ORDER_FALLBACK)
 
 def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, article_cover=None):
     canonical = SITE + "/" + rel_path.rsplit("index.html",1)[0]
-    app_version = 8 if rel_path == "avtokrany/index.html" else 7
     image_path, image_width, image_height = "/assets/img/og-cover.jpg", 1200, 630
     image_alt = ""
     if article_cover:
@@ -365,7 +362,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), METRIKA_NOSCRIPT + "\n" + SPRITE,
               NAV, crumbs_html, hero_html, body_html,
-              cta_band(), FOOTER, FAB, app_version)
+              cta_band(), FOOTER, FAB, APP_VERSION)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
     # правит уже лежащие на диске страницы. Генератор не знает, аренда на этой
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
@@ -535,7 +532,6 @@ def pricing_md():
 
     lines.append("## Контакты\n")
     lines.append("- Телефон: +7 (905) 553-58-69")
-    lines.append("- E-mail: info@kran365.ru")
     lines.append("- Telegram: https://t.me/usdctrc2o")
     lines.append("- WhatsApp: https://wa.me/79055535869")
     lines.append(f"- Адрес офиса: {fix_schema.OFFICE_ADDRESS['postalCode']}, Москва, проспект Андропова, 10")
@@ -3504,7 +3500,7 @@ def build():
         '<p id="editorial"><strong>Редакция КРАН365</strong> — коллективный автор статей и карточек техники на сайте. '
         'Редакция входит в КРАН365 и отвечает за подбор источников, сверку цифр и обновление материалов.</p>'
         + o_intro +
-        '<p>О неточности в статье можно сообщить на <a href="mailto:info@kran365.ru">info@kran365.ru</a>. '
+        '<p>О неточности в статье можно сообщить в <a href="https://t.me/usdctrc2o">Telegram</a>. '
         'Приложите ссылку на материал, спорный фрагмент и источник, если он у вас есть. '
         '<a href="/kontakty/#proverka-ispolnitelya">Проверка исполнителя и реквизиты для договора</a>.</p>'
 

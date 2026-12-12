@@ -75,10 +75,20 @@
   else setTimeout(heroVideo, 1200);
 
   /* ---------- Подготовка заявки ---------- */
+  var orderFallback = document.getElementById('orderFallback');
+  if (orderFallback && orderFallback.querySelector('a[href^="mailto:"]')) {
+    orderFallback.innerHTML = 'Для заявки позвоните по номеру ' +
+      '<a href="tel:+79055535869">+7 (905) 553-58-69</a> ' +
+      'или напишите в <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.';
+  }
+
   var form = document.getElementById('orderForm');
-  if (form) {
-    var phone = document.getElementById('f-phone');
-    var ok = document.getElementById('formOk');
+  var phone = document.getElementById('f-phone');
+  var copy = form && form.querySelector('[data-order-copy]');
+  var copyStatus = copy && copy.querySelector('[data-copy-status]');
+  var copyDraft = copy && copy.querySelector('[data-copy-draft]');
+  var copyText = copyDraft && copyDraft.querySelector('textarea');
+  if (phone && copyStatus && copyText) {
     var fName = document.getElementById('f-name');
     var fType = document.getElementById('f-type');
     var fComment = document.getElementById('f-comment');
@@ -101,7 +111,7 @@
     });
 
     // Согласие на обработку ПД. Форма помечена novalidate, поэтому браузер
-    // required не проверит — проверяем сами, иначе заявка уйдёт без согласия.
+    // required не проверит — проверяем согласие до подготовки текста заявки.
     var consent = document.getElementById('f-consent');
     var consentErr = document.getElementById('f-consent-err');
     if (consent) {
@@ -149,55 +159,48 @@
       return bodyLines.join('\n');
     }
 
-    form.addEventListener('submit', function (e) {
+    var legacyCopyButton = copy.querySelector('button[type="button"]');
+    if (legacyCopyButton) {
+      legacyCopyButton.remove();
+      var legacySubmit = form.querySelector('button[type="submit"]');
+      if (legacySubmit) legacySubmit.textContent = 'Скопировать заявку';
+      var legacyHelp = form.querySelector('#order-help');
+      if (legacyHelp) legacyHelp.textContent = 'Форма подготовит текст заявки для копирования.';
+      var legacyStatus = form.querySelector('#formOk');
+      if (legacyStatus) legacyStatus.remove();
+    }
+
+    var copyRevision = 0;
+    function resetCopy() {
+      copyRevision += 1;
+      copyStatus.textContent = '';
+      copyDraft.hidden = true;
+      copyText.value = '';
+    }
+    form.addEventListener('input', resetCopy);
+
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
       var message = orderMessage();
       if (!message) return;
 
-      var subject = encodeURIComponent('Заявка с сайта kran365.ru');
-      var mailtoUrl = 'mailto:info@kran365.ru?subject=' + subject +
-        '&body=' + encodeURIComponent(message);
-      ok.innerHTML = 'Отправьте письмо из почтового приложения. Если оно не открылось, ' +
-        'позвоните по номеру <a href="tel:+79055535869">+7 (905) 553-58-69</a> ' +
-        'или напишите в <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Telegram</a>.';
-      ok.style.display = 'block';
-      window.location.href = mailtoUrl;
+      resetCopy();
+      var revision = copyRevision;
+      try {
+        await navigator.clipboard.writeText(message);
+        if (revision === copyRevision) copyStatus.textContent = 'Заявка скопирована.';
+      } catch {
+        if (revision !== copyRevision) return;
+        copyStatus.textContent = 'Скопируйте текст вручную.';
+        copyText.value = message;
+        copyDraft.hidden = false;
+        copyText.focus();
+        copyText.select();
+      }
     });
 
-    var copy = form.querySelector('[data-order-copy]');
-    if (copy) {
-      var copyStatus = copy.querySelector('[data-copy-status]');
-      var copyDraft = copy.querySelector('[data-copy-draft]');
-      var copyText = copyDraft.querySelector('textarea');
-      copy.hidden = false;
-
-      form.addEventListener('input', function () {
-        copyStatus.textContent = '';
-        copyDraft.hidden = true;
-        copyText.value = '';
-      });
-
-      copy.querySelector('button').addEventListener('click', async function () {
-        var message = orderMessage();
-        if (!message) return;
-
-        try {
-          await navigator.clipboard.writeText(message);
-          copyStatus.textContent = 'Заявка скопирована.';
-          copyDraft.hidden = true;
-          copyText.value = '';
-        } catch {
-          copyStatus.textContent = 'Скопируйте текст вручную.';
-          copyText.value = message;
-          copyDraft.hidden = false;
-          copyText.focus();
-          copyText.select();
-        }
-      });
-    }
+    copy.hidden = false;
     form.hidden = false;
-    var orderFallback = document.getElementById('orderFallback');
-    if (orderFallback) orderFallback.hidden = true;
   }
 
   /* ---------- Анимация счётчиков в герое ---------- */

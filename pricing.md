@@ -104,7 +104,6 @@
 ## Контакты
 
 - Телефон: +7 (905) 553-58-69
-- E-mail: info@kran365.ru
 - Telegram: https://t.me/usdctrc2o
 - WhatsApp: https://wa.me/79055535869
 - Адрес: Москва, проспект Андропова, 10
