@@ -2915,7 +2915,6 @@ def build():
         breadcrumb_ld(o_crumbs),
         {"@context": "https://schema.org", "@type": "ProfilePage",
          "name": "О редакции КРАН365", "url": SITE + "/o-redakcii/", "inLanguage": "ru-RU",
-         "dateModified": o_updated,
          "publisher": {"@id": fix_schema.ORG_ID},
          "mainEntity": editorial_organization_ld()},
         faq_ld(o_faqs), local_business_ld(),
