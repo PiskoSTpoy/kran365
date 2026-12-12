@@ -445,8 +445,7 @@ def pricing_md():
             "Бульдозеры, автогрейдеры, дорожные катки, "
             "фронтальные/телескопические/мини-погрузчики, автобетононасосы, "
             "автобетоносмесители, ямобуры, вилочные погрузчики, бортовые "
-            "длинномеры и специальные типы кранов (пневмоколёсные, "
-            "на спецшасси, мини-краны, "
+            "длинномеры и отдельные типы кранов (мини-краны, "
             "мостовые, портальные, кран-балки, железнодорожные) — от %s до "
             "%s ₽/смена в зависимости от класса техники, часть моделей — "
             "цена под запрос. Это отдельный каталог (`tools/data_cat.py`) "
@@ -458,6 +457,7 @@ def pricing_md():
         )
 
     lines.append("[Вездеходные краны Rough Terrain](/vezdehodnye-krany/): аренду, перебазировку и комплектацию рассчитываем по объекту.\n")
+    lines.append("[Пневмоколёсные краны](/pnevmokolesnye-krany/) и [краны All Terrain на спецшасси](/krany-na-spetsshassi-all-terrain/): смену, подачу и комплектацию рассчитываем по модели, маршруту и задаче.\n")
     lines.append("[Козловые краны](/kozlovye-krany/): стоимость аренды, доставки и монтажа рассчитываем по сроку, паспорту крана и наземному пути.\n")
     lines.append("[Короткобазные городские краны](/korotkobaznye-gorodskie-krany/): аренду и подачу рассчитываем по выбранной модели, маршруту и месту установки.\n")
     lines.append("## Услуги под задачу\n")
@@ -1275,7 +1275,16 @@ def tonnage_prose(tn, pr):
     d = TONNAGE[tn]
     h = "<h2>Стоимость аренды за смену</h2>"
     if pr:
-        h += "<p>По опубликованному прайсу аренда автокрана %d т начинается %s за смену.</p>" % (tn, money(pr))
+        if tn == 25:
+            h += (f'<p>В каталоге КРАН365 от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time> '
+                  f'ориентир на аренду автокрана 25 т в Москве — {money(pr)} за смену с крановщиком и топливом.</p>'
+                  '<p>Подачу внутри и за МКАД рассчитываем отдельно по адресу и маршруту. В смете '
+                  'уточняем, какие участки пути и обратный проезд входят в расчёт. '
+                  '<a href="/geo/moskva/">Условия подачи в Москве</a>. '
+                  '<a href="/blog/skolko-stoit-arenda-krana/#kak-komplektatsiya-vliyaet-na-stavku-avtokrana-25-t">'
+                  'Архивный пример расчёта подачи за МКАД</a>.</p>')
+        else:
+            h += "<p>По опубликованному прайсу аренда автокрана %d т начинается %s за смену.</p>" % (tn, money(pr))
         h += price_terms(estimate=True)
     else:
         h += "<p>Ставку за смену и стоимость подачи рассчитываем по модели, адресу и задаче.</p>"
@@ -1284,6 +1293,10 @@ def tonnage_prose(tn, pr):
     if d.get("estimate_breakdown"):
         h += "<h2>Что входит в смету по адресу</h2>"
         h += spec_table(d["estimate_breakdown"], ["Позиция", "Что согласуем"])
+        if tn == 25:
+            h += ('<p>Перед подачей проверяем маршрут и условия въезда для выбранной машины. '
+                  '<a href="https://transport.mos.ru/gruzoviki/ovnesenii">Порядок оформления пропусков '
+                  'для грузового транспорта в Москве</a>.</p>')
 
     if d.get("quote_note"):
         h += '<h2>Что сообщить для расчёта</h2><p>%s</p>' % esc(d["quote_note"])
@@ -1317,11 +1330,12 @@ def tonnage_prose(tn, pr):
     return h
 
 
-def crane_sources_html(sources):
-    return '<h2>Заводские источники</h2><ul>%s</ul>' % "".join(
+def crane_sources_html(sources, heading="Заводские источники"):
+    links = "".join(
         '<li><a href="%s">%s</a></li>' % (esc(url), esc(name))
         for name, url in sources
     )
+    return '<h2>%s</h2><ul>%s</ul>' % (esc(heading), links)
 
 
 def strela_prose(m_, pr, tn):
@@ -2083,6 +2097,9 @@ def build():
                      '<p>Чтобы подобрать автокран, сообщите массу и габариты груза, высоту подъёма и вылет — расстояние по горизонтали от оси вращения крана до груза. В таблице указаны стартовые ориентиры за смену по десяти классам. Срок и стоимость подачи уточняются по адресу объекта.</p>%s%s'
                      '<p>Расчётные ориентиры основаны на <a href="/arkona-price-list-2026-03-19.md">архивном КП «Арконы»</a>. '
                      'Как различаются комплектации и статьи расходов, показывает <a href="/blog/skolko-stoit-arenda-krana/">разбор сметы на аренду</a>.</p>'
+                         '<p>Если в заявке указан <a href="/pnevmokolesnye-krany/">пневмоколёсный кран</a>, '
+                         'уточните тип шасси и модель. Для перебазировки между площадками сравните '
+                         '<a href="/krany-na-spetsshassi-all-terrain/">краны All Terrain на спецшасси</a>.</p>'
                      '<h2>Как получить смету и подтвердить наличие</h2>'
                      '<p>Сообщите адрес и дату, массу и габариты груза, высоту подъёма и вылет. '
                      'Если у объекта узкий въезд, ограниченное место для опор или пропускной режим, пригодятся план и фото. '
@@ -2591,6 +2608,8 @@ def build():
         "bystromontiruemye-bashennye-krany": "Примеры моделей и способов монтажа",
         "vezdehodnye-krany": "Классы вездеходных кранов для подбора",
         "gusenichnye-ekskavatory": "Классы гусеничных экскаваторов",
+        "pnevmokolesnye-krany": "Какой кран нужен для вашей площадки",
+        "krany-na-spetsshassi-all-terrain": "Подбор крана All Terrain по маршруту и вылету",
     }
     tower_specializations = {"samomontiruyushchiesya-bashennye-krany", "bystromontiruemye-bashennye-krany"}
     CAT_DESC = {
@@ -2605,6 +2624,8 @@ def build():
         "korotkobaznye-gorodskie-krany": ("Короткобазный кран в Москве и области. Сравните заводские габариты и опорный контур. "
                                           "Подачу рассчитываем по адресу и схеме площадки."),
         "gusenichnye-ekskavatory": ("Гусеничные экскаваторы 20–36 т с оператором в Москве и области. Сравните паспортные примеры и условия доставки тралом. Смета по объекту."),
+        "pnevmokolesnye-krany": ("Аренда пневмоколёсного крана в Москве и области. Сравните RT, All Terrain и краны для перемещения с грузом. Подача и аренда по смете."),
+        "krany-na-spetsshassi-all-terrain": ("Аренда крана All Terrain на спецшасси в Москве и области. Паспортные модели, расчёт маршрута, противовеса и стоимости подъёма."),
     }
     CAT_MODEL_TABLES = {
         "vezdehodnye-krany": (
@@ -2628,6 +2649,16 @@ def build():
             "Глубина приведена для указанных комплектаций. Под объект сверяем глубину, место для разворота и габариты перевозки.",
             ["Модель", "Рабочая масса", "Паспортная глубина и комплектация"],
         ),
+        "pnevmokolesnye-krany": (
+            "Заводские примеры кранов на пневмоколёсном ходу",
+            "Паспортные максимумы относятся к конкретным моделям. Для заявки отдельно проверяем грузовой график, опоры и условия движения машины.",
+            ["Модель и тип", "Паспортный максимум", "Основная стрела", "Что проверить для заказа"],
+        ),
+        "krany-na-spetsshassi-all-terrain": (
+            "Паспортные примеры кранов All Terrain",
+            "Заводская максимальная грузоподъёмность зависит от конфигурации. Для расчёта сверяем вылет, высоту, положение опор и комплект противовесов.",
+            ["Модель", "Паспортный максимум", "Телескопическая стрела", "Габариты и логистика"],
+        ),
     }
     for c in CATS:
         crumbs = [home, (c["name_nom"], "/%s/" % c["slug"])]
@@ -2638,6 +2669,7 @@ def build():
         gantry = c["slug"] == "kozlovye-krany"
         compact = c["slug"] == "korotkobaznye-gorodskie-krany"
         tracked_excavator = c["slug"] == "gusenichnye-ekskavatory"
+        wheeled_project = c["slug"] in {"pnevmokolesnye-krany", "krany-na-spetsshassi-all-terrain"}
         model_table = CAT_MODEL_TABLES.get(c["slug"])
         by_project = tower or bool(model_table)
         if tower:
@@ -2664,6 +2696,8 @@ def build():
             _mp = "Класс подбирают по рабочему вылету, геометрии въезда и месту под опоры. Модель и стоимость согласуем по адресу и дате."
         elif tracked_excavator:
             _mp = "Класс выбираем по глубине выемки, рабочей зоне и условиям доставки. Смену с оператором и подачу рассчитываем по объекту."
+        elif wheeled_project:
+            _mp = "Для расчёта нужны адрес, дата, масса груза с оснасткой, рабочий вылет и высота. Модель и способ доставки подтверждаем по заявке."
         elif _price:
             _mp = ("Аренда — от %s за смену: оператор и топливо включены, подача считается отдельно "
                    "по адресу объекта." % money(_price).lower())
@@ -2697,6 +2731,9 @@ def build():
             selection_step = "По массе, вылету и высоте выбираем модель и проверяем место установки"
         if tracked_excavator:
             delivery_step = "Проверяем маршрут трала, габариты проезда и место разгрузки"
+        if wheeled_project:
+            delivery_step = "Согласуем маршрут, способ подачи крана и перевозку дополнительного оборудования"
+            selection_step = "Проверяем грузовую характеристику, габариты и схему работы выбранной модели"
         prose = ('%s'
                  '%s'
                  '%s'
@@ -2710,7 +2747,8 @@ def build():
                                                  delivery_step, selection_step, faq_html(faqs))
         prose += cat_sources_html(c["slug"])
         if c.get("sources"):
-            prose += crane_sources_html(c["sources"])
+            source_heading = "Документы и заводские источники" if wheeled_project else "Заводские источники"
+            prose += crane_sources_html(c["sources"], source_heading)
         rel = related_cats(c["slug"]) + related_types() + related_tasks()
         service = service_ld(c["h1"], c["lead"], c.get("price_from"), estimate=by_project)
         if by_project:
@@ -2719,14 +2757,15 @@ def build():
         if model_table:
             trust = trust.replace("Найдём и подадим любую технику", "Подбираем модель под площадку")
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
-        title = seo_title(c["h1"], "в Москве", title_price(c.get("price_from")))
+        title_core = "Аренда крана All Terrain на спецшасси" if c["slug"] == "krany-na-spetsshassi-all-terrain" else c["h1"]
+        title = seo_title(title_core, "в Москве", title_price(c.get("price_from")))
         desc = (seo_desc(CAT_DESC[c["slug"]]) if c["slug"] in CAT_DESC else
                 seo_desc("%s: подберём и подадим технику из проверенной сети" % c["h1"],
                          "Оператор и топливо в стоимости смены",
                          "Договор, счёт и закрывающие документы"))
         page("%s/index.html" % c["slug"], title, desc, crumbs,
              hero("Спецтехника", c["h1"], c["intro"], c.get("price_from"),
-                  cta_label=("Рассчитать аренду и доставку" if rough_terrain or compact or tracked_excavator else
+                  cta_label=("Рассчитать аренду и доставку" if rough_terrain or compact or tracked_excavator or wheeled_project else
                              "Рассчитать проект" if gantry else "Заказать")),
              body(prose, rel) + trust, ld)
         pages += 1
