@@ -32,6 +32,17 @@ U_GOST_34017 = "https://docs.cntd.ru/document/1200144610"
 U_GOST_7473  = "https://docs.cntd.ru/document/1200085075"
 
 BLOG_SOURCES_BACKFILL = {
+    "podgotovka-ploshchadki": {
+        "checked": "2026-12-12",
+        "sources": [
+            ("Приказ Ростехнадзора № 461 в редакции от 16.04.2026, раздел об установке подъёмных сооружений",
+             "https://www.consultant.ru/document/cons_doc_LAW_373321/f7815d9c6eac8483e35e0b74950da570d45ad998/"),
+            ("ФНП по подъёмным сооружениям, пункты 108–110 — текст на портале Москвы",
+             "https://www.mos.ru/upload/documents/files/8642/PrikazRostehnadzoraot26112020N461%28redot22012024.pdf#page=29"),
+            ("Liebherr — нагрузки на опоры и оценка основания",
+             "https://www.liebherr.com/en-nz/mobile-and-crawler-cranes/customer-magazine/background/underground-for-safe-crane-jobs-5869377"),
+        ],
+    },
     "arenda-avtokrana-50-tonn": {
         "checked": "2026-12-12",
         "sources": [

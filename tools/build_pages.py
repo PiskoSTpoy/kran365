@@ -682,7 +682,7 @@ MANIP_CHARTS = {
 # Автокраны по длине стрелы: цена зеркалит AVTOKRAN по тому же классу тоннажа
 # (см. комментарий там же) — просто другой вход на ту же цену.
 STRELA = [(21,None,25),(28,28000,32),(30,28000,32),(34,45400,40),(40,52200,50),
-          (46,68200,60),(50,81600,70),(56,108800,90),(60,134000,100),(70,174200,150)]
+          (46,68200,60),(50,81600,70),(56,108800,90),(60,134000,100),(70,None,None)]
 
 # Экскаваторы: (slug, название, ковш/класс, цена)
 EKSK = [
@@ -1406,17 +1406,25 @@ def strela_prose(m_, pr, tn):
         h += ('<p>Опубликованный ориентир за смену для класса %d т — %s. '
               'Ставку для исполнения со стрелой 21 м и подачу рассчитываем по адресу и задаче.</p>') % (tn, money(class_price).lower())
         h += price_terms(estimate=True)
-    elif m_ == 40:
+    elif m_ in (40, 60):
         h += ('<p>Опубликованный ориентир для класса %d т — %s за смену. '
               'Ставку конкретной модели и подачу подтверждаем по адресу, дате и параметрам подъёма.</p>') % (tn, money(pr).lower())
         h += price_terms(estimate=True)
+    elif m_ == 70:
+        h += ('<p>Стоимость рассчитываем по конкретной машине, адресу и задаче. В смете '
+              'учитываем смены, подачу, перевозку противовеса и оснастки, если они нужны отдельно. '
+              'Маршрут и условия установки согласуем перед выездом.</p>')
     elif pr:
         h += ('<p>Ориентир за смену для этого варианта — %s. '
               'Доступную модель, конфигурацию и стоимость подачи уточняем для объекта.</p>') % money(pr).lower()
         h += price_terms(estimate=True)
     else:
         h += "<p>Стоимость смены и подачи рассчитываем по модели, адресу и задаче.</p>"
-    h += '<p>См. <a href="/avtokrany/%d-tonn/">условия аренды автокранов %d т</a>.</p>' % (tn, tn)
+    if tn:
+        h += '<p>См. <a href="/avtokrany/%d-tonn/">условия аренды автокранов %d т</a>.</p>' % (tn, tn)
+    else:
+        h += ('<p>Подробнее о маршруте подачи и противовесах — в разделе '
+              '<a href="/krany-na-spetsshassi-all-terrain/">краны All Terrain</a>.</p>')
     h += param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"), active=m_, show_hour=False)
     if d.get("sources"):
         h += crane_sources_html(d["sources"])
@@ -2536,12 +2544,12 @@ def build():
         service = service_ld(h1, lead, pr)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         page("avtokrany/strela-%d-metrov/index.html" % m_,
-             seo_title(h1, "в Москве" if m_ in (21, 40) else None, title_price(pr)),
+             seo_title(h1, "в Москве" if m_ in (21, 40, 60, 70) else None, title_price(pr)),
              seo_desc("Автокран со стрелой %d м: %s" % (m_, lc_first(d["focus"])),
                       "Высота подъёма, вылет, расчёт геометрии",
                       ("Ориентир %s за смену" % money(pr).lower()) if pr else "Стоимость по расчёту"),
              crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, show_hour=False,
-                          cta_label="Рассчитать стоимость и подачу"), body(prose, rel, lift_details=m_ == 40), ld)
+                          cta_label="Рассчитать стоимость и подачу"), body(prose, rel, lift_details=m_ in (40, 60, 70)), ld)
         pages += 1
 
     # --- экскаваторы и самосвалы по моделям/параметрам
