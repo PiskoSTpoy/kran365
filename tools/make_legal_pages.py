@@ -23,7 +23,7 @@ import re
 import sys
 
 from patch_forms_legal import CONSENT, HONEYPOT
-from fix_schema import customer_contact_point
+from fix_schema import TWO_GIS_URL, YANDEX_MAPS_URL, customer_contact_point
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,7 +35,6 @@ PHONE_DISP = "+7 (905) 553-58-69"
 EMAIL = "info@kran365.ru"
 TG = "https://t.me/usdctrc2o"
 WA = "https://wa.me/79055535869"
-MAP_CARD = "https://yandex.ru/maps/org/kran365/70687106645/"
 ADDRESS = "Москва, проспект Андропова, 10"
 METRIKA_ID = "111188532"
 
@@ -502,7 +501,7 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
             "addressCountry": "RU",
         },
         "areaServed": "Москва и Московская область",
-        "sameAs": [MAP_CARD],
+        "sameAs": [YANDEX_MAPS_URL, TWO_GIS_URL],
         "contactPoint": customer_contact_point(PHONE_TEL),
     },
 },ensure_ascii=False,separators=(",", ":"))
@@ -540,7 +539,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 
 <h2>Адрес</h2>
 <p>{ADDRESS}</p>
-<p><a href="{MAP_CARD}">КРАН365 на Яндекс Картах</a>. Время визита в офис согласуйте по телефону.</p>
+<p>Карточки компании в справочниках: <a href="{YANDEX_MAPS_URL}">КРАН365 на Яндекс Картах</a> и <a href="{TWO_GIS_URL}">КРАН365 в 2ГИС</a>. Время визита в офис согласуйте по телефону.</p>
 <p>Договор, счёт и закрывающие документы отправляем по электронной почте и через ЭДО —
 приезжать за ними не нужно.</p>
 

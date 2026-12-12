@@ -27,6 +27,8 @@ import htmlio  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ORG_ID = "https://kran365.ru/#business"
+YANDEX_MAPS_URL = "https://yandex.ru/maps/org/kran365/70687106645/"
+TWO_GIS_URL = "https://2gis.ru/moscow/firm/70000001116721863"
 LEASE_OUT = "https://schema.org/LeaseOut"
 PROVIDE_SERVICE = "https://schema.org/ProvideService"
 

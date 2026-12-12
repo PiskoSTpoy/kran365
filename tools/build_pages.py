@@ -24,7 +24,6 @@ PHONE_TEL = "+79055535869"
 PHONE_DISP = "+7 (905) 553-58-69"
 TG = "https://t.me/usdctrc2o"
 WA = "https://wa.me/79055535869"
-MAP_CARD = "https://yandex.ru/maps/org/kran365/70687106645/"
 
 # Яндекс.Метрика (счётчик 111188532) — на всех страницах
 # 08.09.2026 — отложенная загрузка до window.load (фоллбэк 4с), тот же
@@ -168,7 +167,7 @@ def local_business_ld():
         "priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт",
         "address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","addressCountry":"RU"},
         "geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},
-        "areaServed":"Москва и Московская область","sameAs":[MAP_CARD],
+        "areaServed":"Москва и Московская область","sameAs":[fix_schema.YANDEX_MAPS_URL, fix_schema.TWO_GIS_URL],
         "contactPoint":fix_schema.customer_contact_point(PHONE_TEL)}
 
 def editorial_organization_ld():

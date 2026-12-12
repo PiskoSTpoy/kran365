@@ -23,38 +23,6 @@
     });
   }
 
-  /* ---------- Живой парк: рендер из park.json (сюда пишет выгрузка из 1С) ---------- */
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-  }); }
-  var liveGrid = document.getElementById('liveGrid');
-  if (liveGrid && liveGrid.dataset.park && 'fetch' in window) {
-    var STATUS = { free: ['s--free', 't--free'], part: ['s--part', 't--part'], busy: ['s--busy', 't--busy'] };
-    fetch(liveGrid.dataset.park, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (data) {
-        if (!data || !Array.isArray(data.machines) || !data.machines.length) return;
-        liveGrid.innerHTML = data.machines.map(function (m) {
-          var st = STATUS[m.status] || STATUS.free;
-          var specs = (m.specs || []).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('');
-          var price = m.unit ? '<b>' + esc(m.price) + '</b> <span>' + esc(m.unit) + '</span>' : '<b>' + esc(m.price) + '</b>';
-          return '<article class="mach reveal in">' +
-              '<div class="mach__ph">' +
-                (m.img ? '<img class="mach__img" src="' + esc(m.img) + '" alt="' + esc(m.name) + '" loading="lazy">'
-                       : '<svg><use href="#' + esc(m.icon || 'i-crane') + '"/></svg>') +
-                '<span class="mach__tag">' + esc(m.type) + '</span></div>' +
-              '<div class="mach__body">' +
-                '<h3>' + esc(m.name) + '</h3>' +
-                '<div class="mach__specs">' + specs + '</div>' +
-                '<div class="mach__status"><span class="s ' + st[0] + '"></span><span class="' + st[1] + '">' + esc(m.status_text) + '</span></div>' +
-                '<div class="mach__foot"><span class="mach__price">' + price + '</span><a class="mach__btn" href="#order">' + esc(m.cta || 'Забронировать') + '</a></div>' +
-              '</div>' +
-            '</article>';
-        }).join('');
-      })
-      .catch(function () { /* park.json недоступен — остаются демо-карточки из HTML */ });
-  }
-
   /* ---------- Reveal-on-scroll ---------- */
   var reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
