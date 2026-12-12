@@ -239,6 +239,21 @@ MARKI_DATA = {
     '3,05 т при 4,4 м и <strong>1,85 т при 3,4 м</strong>. В эту нагрузку входят груз, '
     'основной крюк и стропы. Значения относятся к указанной схеме на ровном прочном основании. '
     'Для объекта сверяем всю траекторию подъёма по характеристике назначенной машины.</p>'
+    '<h2>Опоры H и X у KATO SR-250R</h2>'
+    '<p>У KATO SR-250R PREMIUM с индексом KR-25H-V7 есть заводские исполнения H-PJ и X-PJ. '
+    'Значения ниже относятся к боковому сектору на вылете 10 м с основной стрелой 23,45 м '
+    'и четырьмя ветвями каната. В табличную нагрузку входят груз, основной крюк и стропы.</p>'
+    '<div class="ptable-wrap"><table class="ptable">'
+    '<thead><tr><th scope="col">Табличный размах опор</th>'
+    '<th scope="col"><a href="https://www.kato-works.co.jp/products/roughter/pdf/SR/SR250R_H_spec.pdf#page=2">H-PJ</a></th>'
+    '<th scope="col"><a href="https://www.kato-works.co.jp/products/roughter/pdf/SR/SR250R_X_spec.pdf#page=2">X-PJ</a></th>'
+    '</tr></thead>'
+    '<tbody><tr><td>3,8 м</td><td>3,25 т</td><td>3,25 т</td></tr>'
+    '<tr><td>2,31 м, минимальное положение опор H</td><td>1,40 т</td>'
+    '<td>Минимум в таблице X-PJ — 3,8 м</td></tr></tbody></table></div>'
+    '<p>Для расчёта укажите полное обозначение машины или приложите фото маркировки и опор. '
+    'Сообщите габариты ворот и отдельно размеры свободной площадки. '
+    'Место под шасси, опоры и подкладки сверяем по схеме объекта и документации конкретной машины.</p>'
     '<h2>Габариты KATO при повороте после ворот</h2>'
     '<p>Заводская транспортная ширина CR-350Ri составляет 2,62 м. Для расчётного правого поворота на 90° '
     'с управлением четырьмя колёсами KATO указывает в своей схеме 4,62 м по габариту шасси на входе и выходе '
@@ -254,8 +269,16 @@ MARKI_DATA = {
      "https://www.kato-works.co.jp/eng/products/cityrange/pdf/C05231_CR-250RV.pdf#page=4"),
     ("SR-250R с H-опорами — заводская спецификация",
      "https://www.kato-works.co.jp/eng/products/roughter/pdf/C03351_SR-250R.pdf#page=1"),
-    ("NK-250E-v — архив автомобильных кранов KATO",
-     "https://kato-works.co.jp/eng/products/truck/index.html"),
+    ("SR-250R PREMIUM H-PJ — таблица нагрузок, стр. 2",
+     "https://www.kato-works.co.jp/products/roughter/pdf/SR/SR250R_H_spec.pdf#page=2"),
+    ("SR-250R PREMIUM H-PJ — условия таблицы, стр. 5",
+     "https://www.kato-works.co.jp/products/roughter/pdf/SR/SR250R_H_spec.pdf#page=5"),
+    ("SR-250R PREMIUM X-PJ — таблица нагрузок, стр. 2",
+     "https://www.kato-works.co.jp/products/roughter/pdf/SR/SR250R_X_spec.pdf#page=2"),
+    ("SR-250R PREMIUM X-PJ — условия таблицы, стр. 5",
+     "https://www.kato-works.co.jp/products/roughter/pdf/SR/SR250R_X_spec.pdf#page=5"),
+    ("NK-250E-v — заводская спецификация, стр. 4",
+     "https://www.kato-works.co.jp/eng/products/truck/pdf/NK250E-v_spec.pdf#page=4"),
     ("CR-350Ri — габариты и полные опоры, стр. 2 PDF",
      "https://www.kato-works.co.jp/eng/products/cityrange/pdf/C04151_CR-350Ri.pdf#page=2"),
     ("CR-350Ri — расчётные схемы поворотов, стр. 10 PDF",
@@ -286,6 +309,10 @@ MARKI_DATA = {
     ("Можно заказать конкретную модификацию KATO?",
      "Укажите полный индекс модели, дату и адрес работ. КРАН365 проверит доступность. "
      "Если нужна замена, согласуем её по параметрам подъёма, проезда и установки."),
+    ("Чем отличаются опоры H и X у KATO SR-250R?",
+     "На вылете 10 м в боковом секторе с основной стрелой 23,45 м и четырьмя ветвями каната "
+     "обе таблицы дают 3,25 т при размахе опор 3,8 м. Для минимального положения H-PJ с размахом "
+     "2,31 м указано 1,40 т. Минимальный размах в таблице X-PJ составляет 3,8 м."),
   ],
 ),
 

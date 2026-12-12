@@ -2972,9 +2972,10 @@ def build():
                                 "Смета по адресу и дате") if verified_lineup else
                        seo_desc("Аренда автокранов %s в Москве и области: модели, характеристики и ориентиры по тоннажу" % name,
                                 "Расчёт техники и подачи по адресу"))
+        title = (seo_title("Аренда автокранов KATO (Като)", "в Москве") if slug == "kato" else
+                 seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"))
         page("avtokrany/marki/%s/index.html" % slug,
-             seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"),
-             description,
+             title, description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
                           cta_label="Рассчитать аренду и подачу" if verified_lineup else "Заказать"),
              body(prose, rel, lift_details=slug in {"xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove"}), ld)
