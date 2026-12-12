@@ -1365,7 +1365,7 @@ def tonnage_prose(tn, pr):
                   '<a href="/avtokrany/#arenda-avtokrana-v-moskovskoy-oblasti">расчёт подачи в Московской области</a>. '
                   '<a href="/blog/skolko-stoit-arenda-krana/#kak-komplektatsiya-vliyaet-na-stavku-avtokrana-25-t">'
                   'Архивный пример расчёта подачи за МКАД</a>.</p>')
-        elif tn in (150, 250):
+        elif tn in (60, 70, 90, 150, 250):
             h += (f'<p>Опубликованный ориентир для класса {tn} т — {money(pr)} за смену. '
                   'Подачу, доставку оснастки и подготовку машины рассчитываем по объекту. '
                   'Основа ориентира — <a href="/arkona-price-list-2026-03-19.md">архивное КП «Арконы»</a>.</p>')
@@ -2477,7 +2477,7 @@ def build():
                 cta_label = "Рассчитать стоимость и подачу" if d.get("quote_note") else "Заказать"
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, show_hour=False, cta_label=cta_label),
-                     body(prose2, rel2, lift_details=tn in (16, 25, 150, 200, 250)), ld2)
+                     body(prose2, rel2, lift_details=tn in (16, 25, 60, 70, 90, 150, 200, 250)), ld2)
                 pages += 1
 
     # --- автовышки по высоте
