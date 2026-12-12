@@ -2121,6 +2121,26 @@ def geo_rf_prose(slug, prep, neigh):
     return out
 
 
+def tower_mast_configurations_html():
+    configurations = spec_table([
+        ("Без крепления к зданию", "До 50 м", "65,6 м"),
+        ("Без крепления к зданию", "70 м", "60,6 м"),
+        ("С креплением к зданию", "65 м", "210 м при ветровом профиле C25 и пяти рамах крепления"),
+    ], ["Схема башни", "Длина стрелы", "Высота в заводском примере"])
+    return (
+        '<h2 id="vysota-bashni-i-kreplenie-k-zdaniyu">Свободностоящий башенный кран и крепление к зданию</h2>'
+        '<p>При той же модели крана высота установки зависит от башенной системы, стрелы и крепления к зданию. '
+        'В <a href="https://www.manitowoc.com/company/news/manitowoc-announces-largest-potain-luffing-jib-crane-bauma-2025">'
+        'примере Manitowoc для Potain MR 819 на башенной системе K 880</a> при более длинной стреле '
+        'свободностоящая высота ниже. Для высоты 210 м производитель приводит отдельную схему с креплением к зданию.</p>'
+        + configurations +
+        '<p>Для сметы укажите требуемую высоту под крюком в начале работ и на следующих этапах, '
+        'рабочий вылет и сроки готовности здания. Если по проекту нужны дополнительные секции и крепления, '
+        'согласуем их доставку, монтаж, наращивание башни и демонтаж отдельными строками. '
+        '<a href="#order">Рассчитать аренду по этапам строительства</a>.</p>'
+    )
+
+
 def hub_prose(slug, lead):
     """Уникальный текст хаба техники, у которого нет собственной ветки с таблицей моделей."""
     d = HUBS_DATA[slug]
@@ -2144,6 +2164,8 @@ def hub_prose(slug, lead):
     out += spec_table(d["table_rows"], d["table_head"])
     if d.get("example"):
         out += "<p>%s</p>" % d["example"]
+    if slug == "bashennye-krany":
+        out += tower_mast_configurations_html()
     out += "<h2>%s</h2><p>%s</p>" % (esc(d["key_title"]), esc(d["key_text"]))
 
     out += "<h2>Типовые задачи</h2><ul>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in d["points"])
@@ -2496,6 +2518,26 @@ CAT_CROSSLINK = {
         '<a href="/samomontiruyushchiesya-bashennye-krany/">самомонтирующихся башенных кранов</a> '
         'и <a href="/bystromontiruemye-bashennye-krany/">сравнение способов монтажа</a>.</p>'),
 }
+
+
+def gantry_wheel_load_html():
+    wheel_loads = spec_table([
+        ("16 м", "160 кН"),
+        ("20 м", "200 кН"),
+        ("25 м", "210 кН"),
+        ("32 м", "210 кН"),
+    ], ["Пролёт", "Нагрузка на одно колесо при работе, не более"])
+    return (
+        '<h2 id="nagruzka-na-koleso-kozlovogo-krana">Нагрузка на рельсы козлового крана 10 т</h2>'
+        '<p>У четырёх исполнений ККС‑10 из <a href="https://sptehkran.ru/kran/kozlovoy-kran/10t/">таблицы завода «Техкран»</a> '
+        'грузоподъёмность 10 т, высота подъёма 9 м и тип рельса Р65. Таблица относится к режиму 3К (А3). '
+        'При пролёте 20 м предельная нагрузка на колесо на 40 кН выше, чем у исполнения с пролётом 16 м.</p>'
+        + wheel_loads +
+        '<p>Для подбора под готовые пути приложите <a href="#chto-proverit-pri-ispolzovanii-suschestvuyuschih-putey">'
+        'схему, паспорт или проект пути</a> с расстоянием между осями рельсов и допустимыми нагрузками. '
+        'По проекту проверяем совместимость пути с нагрузками и базой колёс выбранного исполнения. '
+        '<a href="#order">Запросить расчёт по существующим путям</a>.</p>'
+    )
 
 
 def cat_deepdive_html(slug):
@@ -3667,8 +3709,11 @@ def build():
         _deep = cat_deepdive_html(c["slug"])
         if model_table:
             model_heading, model_note, model_columns = model_table
-            _deep = ("<h2>%s</h2><p>%s</p>" % (esc(model_heading), esc(model_note))
-                     + spec_table(c["model_examples"], model_columns) + _deep)
+            examples = "<h2>%s</h2><p>%s</p>" % (esc(model_heading), esc(model_note))
+            examples += spec_table(c["model_examples"], model_columns)
+            if gantry:
+                examples += gantry_wheel_load_html()
+            _deep = examples + _deep
         if _first:
             _top = '<h2>%s</h2><p>%s</p>%s' % (esc(_first), _mp, table)
             _head, _tail_deep = _top, _deep
