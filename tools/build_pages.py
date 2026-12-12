@@ -3090,7 +3090,7 @@ def build():
         lead = d["intro"][0]
         prose = strela_prose(m_, pr, tn)
         rel = related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),m_,"Другие длины стрелы") + related_tonnages(-1) + related_geo()
-        class_rate = m_ in (28, 30, 34, 40, 46, 50, 56)
+        class_rate = m_ in (28, 30, 34, 40, 46, 50, 56, 60)
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         if class_rate:
