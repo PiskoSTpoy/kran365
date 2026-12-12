@@ -26,6 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import brand_voice  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+EDITORIAL_NAME = "Редакция КРАН365"
+EDITORIAL_URL = "/o-redakcii/"
+EDITORIAL_BYLINE = f'<a href="{EDITORIAL_URL}" style="text-decoration:underline">{EDITORIAL_NAME}</a>'
 
 _TRANSLIT = {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo", "ж": "zh",
@@ -102,7 +105,7 @@ def _fmt(iso: str) -> str:
 def _meta_row_html(rel_path: str) -> str:
     published, updated = _git_dates(rel_path)
     parts = [
-        "Редакция КРАН365",
+        EDITORIAL_BYLINE if rel_path.startswith("blog/") and rel_path != "blog/index.html" else EDITORIAL_NAME,
         "опубликовано <time datetime=\"%s\">%s</time>" % (published, _fmt(published)),
     ]
     if updated:

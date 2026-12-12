@@ -92,9 +92,8 @@ def business_function(page: str) -> str:
     return PROVIDE_SERVICE if page in PROVIDE_SERVICE_PAGES else LEASE_OUT
 
 
-# Свойства, в которых организация упоминается второй раз: у Service это
-# исполнитель, у Article — автор и издатель. Везде это одна и та же КРАН365,
-# и везде она была продублирована узлом-пустышкой без @id.
+# Свойства, в которых старые шаблоны могли повторно назвать КРАН365
+# узлом без @id. Явно описанная сущность, например редакция, сохраняет свой @id.
 ORG_REFS = {"Service": ("provider",), "Article": ("author", "publisher")}
 
 
@@ -107,7 +106,7 @@ def patch_node(node: dict, page: str) -> bool:
 
     for prop in ORG_REFS[node_type]:
         val = node.get(prop)
-        if isinstance(val, dict) and val.get("@type") in ("LocalBusiness", "Organization"):
+        if isinstance(val, dict) and not val.get("@id") and val.get("@type") in ("LocalBusiness", "Organization"):
             node[prop] = {"@id": ORG_ID}
             changed = True
 

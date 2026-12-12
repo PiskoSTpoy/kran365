@@ -171,6 +171,17 @@ def local_business_ld():
         "areaServed":"Москва и Московская область","sameAs":[MAP_CARD],
         "contactPoint":fix_schema.customer_contact_point(PHONE_TEL)}
 
+def editorial_organization_ld():
+    url = SITE + fix_geo2026.EDITORIAL_URL
+    return {
+        "@type": "Organization",
+        "@id": url + "#editorial",
+        "name": fix_geo2026.EDITORIAL_NAME,
+        "url": url,
+        "parentOrganization": {"@id": fix_schema.ORG_ID},
+    }
+
+
 def service_ld(name, desc, price, area="Москва и Московская область", unit_code=None):
     service = {"@context":"https://schema.org","@type":"Service","serviceType":name,
                "provider":{"@type":"LocalBusiness","name":"КРАН365"},"areaServed":area,"description":desc}
@@ -2546,8 +2557,8 @@ def build():
                + related_types() + related_tasks())
         ld = [breadcrumb_ld(crumbs),
               {"@context":"https://schema.org","@type":"Article","headline":t,"description":lead,
-               "author":{"@type":"Organization","name":"КРАН365"},
-               "publisher":{"@type":"Organization","name":"КРАН365"},
+               "author":editorial_organization_ld(),
+               "publisher":{"@id":fix_schema.ORG_ID},
                "mainEntityOfPage":SITE+"/blog/%s/" % s},
               local_business_ld()]
         hero_html = hero("Блог", t, lead, None)
@@ -2559,7 +2570,7 @@ def build():
             ld[1]["dateModified"] = updated or published
             ld.append(faq_ld(extra["faqs"]))
             words_n = len(re.sub(r"<[^>]+>", " ", lead + prose).split())
-            row = ["Редакция КРАН365",
+            row = [fix_geo2026.EDITORIAL_BYLINE,
                    'опубликовано <time datetime="%s">%s</time>' % (published, fix_geo2026._fmt(published))]
             if updated:
                 row.append('обновлено <time datetime="%s">%s</time>' % (updated, fix_geo2026._fmt(updated)))
@@ -2580,7 +2591,9 @@ def build():
     crumbs = [home, ("Блог","/blog/")]
     jump_links = "".join('<li><a href="#%s">%s</a></li>' % (esc(topic), esc(title))
                          for topic, title, _ in sections)
-    prose = '<nav class="toc" aria-label="Темы блога"><b>Темы блога</b><ul>%s</ul></nav>' % jump_links
+    prose = (f'<p>{fix_geo2026.EDITORIAL_BYLINE} готовит материалы и объясняет, '
+             'как проверяет цены, характеристики техники и нормативы.</p>')
+    prose += '<nav class="toc" aria-label="Темы блога"><b>Темы блога</b><ul>%s</ul></nav>' % jump_links
     for topic, title, articles in sections:
         links = "".join('<li><a href="/blog/%s/">%s</a></li>' % (slug, esc(blog_titles[slug]))
                         for slug in articles)
@@ -2854,10 +2867,13 @@ def build():
         'Подачу согласуем по адресу, дате и виду техники. '
         '<a href="/kontakty/">Контакты КРАН365</a> для заявок и вопросов по сайту.</p>'
     )
-    o_prose = o_meta + o_intro + (
-        '<p>Сайт ведёт <b>Редакция КРАН365</b> — под этой подписью выходят и карточки техники, и статьи блога. '
-        'Отдельных «экспертов» с именами и фотографиями мы не придумываем: если у факта нет автора-человека, '
-        'его и не должно быть, поэтому подпись коллективная.</p>'
+    o_prose = o_meta + (
+        '<p id="editorial"><strong>Редакция КРАН365</strong> — коллективный автор статей и карточек техники на сайте. '
+        'Редакция входит в КРАН365 и отвечает за подбор источников, сверку цифр и обновление материалов.</p>'
+        + o_intro +
+        '<p>О неточности в статье можно сообщить на <a href="mailto:info@kran365.ru">info@kran365.ru</a>. '
+        'Приложите ссылку на материал, спорный фрагмент и источник, если он у вас есть. '
+        '<a href="/kontakty/#proverka-ispolnitelya">Проверка исполнителя и реквизиты для договора</a>.</p>'
 
         '<h2 id="ceny">Откуда берутся цены на сайте</h2>'
         '<p>В каталоге приведены стартовые ориентиры. Часть значений опирается на прайс партнёра '
@@ -2884,8 +2900,7 @@ def build():
     )
     o_faqs = [
         ("Кто автор статей на КРАН365?",
-         "Статьи и карточки техники выходят под коллективной подписью «Редакция КРАН365». Отдельных экспертов с "
-         "именами и фото мы не придумываем — если у факта нет реального автора-человека, подпись остаётся редакционной."),
+         "Статьи и карточки техники готовит Редакция КРАН365. Это коллективный автор материалов, который отвечает за сверку источников и обновления."),
         ("Как узнать действующую цену аренды?",
          "Цены в каталоге — стартовые ориентиры. Действующую ставку, подачу и доплаты подтверждаем по адресу объекта и дате работ."),
         ("Откуда берутся цифры и нормы в статьях?",
@@ -2898,11 +2913,11 @@ def build():
     o_related = related_types() + related_tasks() + related_cats(limit=8)
     o_ld = [
         breadcrumb_ld(o_crumbs),
-        {"@context": "https://schema.org", "@type": "AboutPage",
+        {"@context": "https://schema.org", "@type": "ProfilePage",
          "name": "О редакции КРАН365", "url": SITE + "/o-redakcii/", "inLanguage": "ru-RU",
          "dateModified": o_updated,
-         "publisher": {"@id": SITE + "/#business"},
-         "author": {"@type": "Organization", "name": "Редакция КРАН365"}},
+         "publisher": {"@id": fix_schema.ORG_ID},
+         "mainEntity": editorial_organization_ld()},
         faq_ld(o_faqs), local_business_ld(),
     ]
     page("o-redakcii/index.html",
