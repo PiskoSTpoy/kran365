@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EDITORIAL_NAME = "Редакция КРАН365"
 EDITORIAL_URL = "/o-redakcii/"
 EDITORIAL_BYLINE = f'<a href="{EDITORIAL_URL}" style="text-decoration:underline">{EDITORIAL_NAME}</a>'
+TOC_MARKER = "<!-- section-toc -->"
 
 _TRANSLIT = {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo", "ж": "zh",
@@ -159,10 +160,12 @@ def patch_html(doc: str, rel_path: str) -> tuple[str, bool]:
 
     if len(h2_items) >= 3 and 'class="toc"' not in main_html:
         toc = _toc_html(h2_items)
-        first_h2_pos = main_html.find("<h2")
-        if first_h2_pos != -1:
+        if TOC_MARKER in main_html:
+            main_html = main_html.replace(TOC_MARKER, toc, 1)
+        else:
+            first_h2_pos = main_html.index("<h2")
             main_html = main_html[:first_h2_pos] + toc + main_html[first_h2_pos:]
-            changed = True
+        changed = True
 
     if "meta-row" not in main_html:
         lead_m = _LEAD_RE.search(main_html)

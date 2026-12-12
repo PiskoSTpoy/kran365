@@ -1398,18 +1398,22 @@ def related_geo_rf(active_slug=None, limit=10):
     links = "".join('<a href="/geo/%s/">%s</a>' % (g[0], esc(g[2])) for g in items)
     return '<div class="related"><h3>Другие города России</h3><div class="related-grid">%s</div></div>' % links
 
-def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, cta_label="Заказать"):
+def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, cta_label="Заказать", comparison_link=None):
     badge = ""
     if price:
         badge = '  <div class="price-badge"><b>%s</b><span>%s</span>%s</div>' % (
             money(price, estimate=price_unit.startswith("ориентир за смену")), price_unit,
             price_hour_html(price) if show_hour and price_unit == "/ смена" else "")
+    comparison = ""
+    if comparison_link:
+        href, label = comparison_link
+        comparison = '\n  <a class="btn btn--ghost btn--lg" href="%s">%s</a>' % (esc(href), esc(label))
     return '''<section class="page-hero"><div class="wrap">
   <span class="eyebrow">%s</span><h1>%s</h1><p class="lead">%s</p>
 %s
-  <div class="actions"><a class="btn btn--primary btn--lg" href="#order">%s <span class="arr">→</span></a>
+  <div class="actions"><a class="btn btn--primary btn--lg" href="#order">%s <span class="arr">→</span></a>%s
   <a class="btn btn--ghost btn--lg" href="tel:%s">%s</a></div>
-</div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), PHONE_TEL, PHONE_DISP)
+</div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
@@ -2758,9 +2762,17 @@ def build():
                      '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> — '
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
-                     '<p><a href="#arenda-avtokrana-po-gruzopodyomnosti">Сравнить классы и цены</a> · '
-                     '<a href="#raschyot-odnoy-ili-neskolkih-smen">Посчитать несколько смен</a> · '
+                     '<p><a href="#raschyot-odnoy-ili-neskolkih-smen">Посчитать несколько смен</a> · '
                      '<a href="/blog/avtokran-srochno-segodnya-moskva/">Уточнить срочную подачу</a></p>'
+                     '<h2>Аренда автокрана по грузоподъёмности</h2>'
+                     '<p>В таблице 12 классов от 16 до 250 т. Для десяти есть опубликованные ориентиры за смену, '
+                     'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
+                     'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>%s%s'
+                     '<p>Расчётные ориентиры основаны на <a href="/arkona-price-list-2026-03-19.md">архивном КП «Арконы»</a>. '
+                     'Сравнение комплектаций и пример подачи за МКАД есть в <a href="/blog/skolko-stoit-arenda-krana/">разборе сметы</a>.</p>'
+                     '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
+                     'что команда подала кран и помогла с работами на площадке. Время подачи и состав работ согласуем по адресу и задаче.</p>'
+                     '%s'
                      '<h2>Расчёт одной или нескольких смен</h2>'
                      '<p>Ориентир за одну или несколько смен — ставка из таблицы, умноженная на количество смен. '
                      'Подачу рассчитываем по маршруту. Для разового подъёма укажите рабочее окно, а для нескольких смен — '
@@ -2771,12 +2783,6 @@ def build():
                      'остаётся на объекте, укажите место стоянки. Если уезжает между сменами, сообщите, когда нужна повторная подача. '
                      'Смены и согласованные выезды указываем в смете отдельными строками.</p>'
                      '%s'
-                     '<h2>Аренда автокрана по грузоподъёмности</h2>'
-                     '<p>В таблице 12 классов от 16 до 250 т. Для десяти есть опубликованные ориентиры за смену, '
-                     'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
-                     'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>%s%s'
-                     '<p>Расчётные ориентиры основаны на <a href="/arkona-price-list-2026-03-19.md">архивном КП «Арконы»</a>. '
-                     'Сравнение комплектаций и пример подачи за МКАД есть в <a href="/blog/skolko-stoit-arenda-krana/">разборе сметы</a>.</p>'
                      '<h2>Как сравнить модели по грузу и длине стрелы</h2>'
                      '<p>Заводские примеры показывают параметры конкретных исполнений. Максимум в таблице относится '
                      'к условиям производителя. Для груза на рабочем вылете смотрят полную грузовую характеристику машины.</p>%s'
@@ -2820,8 +2826,6 @@ def build():
                      'До заказа можно <a href="/kontakty/#proverka-ispolnitelya">проверить реквизиты исполнителя</a> и '
                      'сверить <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">список документов на автокран</a> '
                      'с требованиями вашей площадки.</p>'
-                     '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
-                     'что команда подала кран и помогла с работами на площадке. Время подачи и состав работ согласуем по адресу и задаче.</p>'
                      '<p>Для короткого заказа укажите время готовности груза и сколько часов кран нужен на объекте. '
                      'Перед выездом согласуем минимальный заказ, начало отсчёта смены и учёт времени подачи. '
                      'Если есть КПП или приёмка по графику, уточните '
@@ -2858,8 +2862,8 @@ def build():
                      'Как учесть вакуумный захват при монтаже стеклопакетов</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
-                     money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
-                     autocrane_shift_calculator(), tonnage_table(request_links=True), price_terms(estimate=True),
+                     tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER,
+                     money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True), autocrane_shift_calculator(),
                      model_examples, reach_examples, TG, city_examples, TG,
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
                                  show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))
@@ -3005,9 +3009,13 @@ def build():
             price_unit = "ориентир за смену (3 т по стреле)"
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market else TRUST
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
+        comparison_link = (
+            ("#arenda-avtokrana-po-gruzopodyomnosti", "Сравнить цены по тоннажу") if is_autocrane_hub else None
+        )
         page("%s/index.html" % t["slug"], title, desc, crumbs,
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
-                  show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать"),
+                  show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать",
+                  comparison_link=comparison_link),
              body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub) + trust, ld)
         pages += 1
 
