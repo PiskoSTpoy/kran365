@@ -31,7 +31,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
 <link rel="preload" href="assets/img/hero-crane-mobile.webp" as="image" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
 <link rel="preload" href="assets/img/hero-crane.webp" as="image" type="image/webp" media="(width > 760px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   .skip-link { position: fixed; top: 12px; left: 12px; z-index: 1000; padding: 10px 14px; background: #fff; color: #111; transform: translateY(calc(-100% - 12px)); }
@@ -152,6 +152,15 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <div class="picker__intro reveal">
       <h2>Что сообщить для подбора крана</h2>
       <p>Укажите массу груза, высоту подъёма и рабочий вылет — расстояние по горизонтали от оси вращения крана до груза. В заявке также укажите адрес, дату и ограничения площадки.</p>
+      <div class="picker__paths">
+        <h3 id="vybor-krana-po-usloviyam">С чего начать выбор крана</h3>
+        <ul>
+          <li>Груз уже на объекте, есть подъезд и место под опоры — <a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">сравните автокраны по грузоподъёмности</a>.</li>
+          <li>На подъезде грунтовка — <a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">сравните дорожный автокран и исполнение 6×6</a>.</li>
+          <li>Нужно пройти в узкий проём или работать внутри здания — <a href="/mini-krany-paukoobraznye/#kak-proverit-proyom-gruzovoy-lift-i-mesto-ustanovki">проверьте габариты мини-крана</a>.</li>
+          <li>Груз нужно забрать с другого адреса, привезти и выгрузить — <a href="/manipulyatory/#chem-otlichayutsya-bort-strela-i-vylet">проверьте, подходит ли манипулятор</a>.</li>
+        </ul>
+      </div>
     </div>
     <div class="picker__card reveal">
       <label class="picker__field"><span>Масса груза</span>
