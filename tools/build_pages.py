@@ -264,11 +264,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     image_url = SITE + image_path
     page_type = "article" if article_cover else "website"
 
-    # Условия ставим на каждую страницу, где названа цена, — и там, где она в
-    # таблице, и там, где только в плашке под заголовком (страницы услуг).
-    # Место выбираем по странице: сразу под первой таблицей цен, а если таблицы
-    # нет — перед FAQ, то есть всё равно до того, как читатель уйдёт со страницы.
-    if "₽" in (hero_html or "") + body_html and 'class="price-terms"' not in body_html:
+    # На коммерческих страницах ставим условия под первой таблицей или перед FAQ.
+    # В статьях у сумм могут быть отдельные источники и даты.
+    if not rel_path.startswith("blog/") and "₽" in (hero_html or "") + body_html and 'class="price-terms"' not in body_html:
         end = body_html.find("</table></div>") if 'class="ptable"' in body_html else -1
         if end != -1:
             end += len("</table></div>")
