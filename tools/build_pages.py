@@ -502,7 +502,8 @@ def pricing_md():
     lines.append("|---|---|---|")
     lines.append(task_row("montazh-angara", "[Монтаж ангара](/uslugi/montazh-angara/)", "автокран с оператором",
                           "(смены, подача и согласованный состав работ)"))
-    lines.append(task_row("ustanovka-bytovki", "Установка бытовки", "манипулятор или автокран", "(справочный ориентир, цена перевозки зависит от маршрута)"))
+    lines.append(task_row("ustanovka-bytovki", "[Установка бытовки](/uslugi/ustanovka-bytovki/)",
+                          "манипулятор или автокран", "(перевозка по маршруту или перестановка на участке)"))
     lines.append(task_row("podem-na-kryshu", "[Подъём оборудования на кровлю](/uslugi/podem-na-kryshu/)",
                           "автокран по рабочему вылету", "(смена, подача и согласованный состав работ)"))
     lines.append(task_row("razgruzka-fur", "Разгрузка фур", "манипулятор / автокран", "⚠️ оценка (см. «Манипуляторы»)"))
@@ -692,12 +693,6 @@ MANIP_CHARTS = {
         "3 100 кг на вылете 5,7 м и 2 100 кг на 8,2 м",
         "https://static-prod.paldesk.palfinger.com/catalog-explorer/svg/26154_94209.svg",
         "производитель",
-    ),
-    7: (
-        "АНТ 15-5ТЛ",
-        "7 050 кг на минимальном вылете и 300 кг на 19 м",
-        "https://uzst.ru/tech/krano-manipulyatornye-ustanovki/krano-manipulyatornye-ustanovki-ant/kmu-ant-15-5",
-        "завод УЗСТ",
     ),
     8: (
         "АНТ 21-5ТЛ",
@@ -951,10 +946,13 @@ TASKS = [
      "и точками установки. Укажите, кто отвечает за монтаж и какие документы уже подготовлены.")]),
   ("ustanovka-bytovki","Установка бытовки","установки бытовки",
    "Организуем перевозку, разгрузку и установку бытовок по Москве и Московской области. Для подбора техники уточним адреса, массу бытовки, размеры и расстояние до места установки.",
-   "манипулятор или автокран", 20300,
+   "манипулятор или автокран", None,
    [("Чем ставить бытовку?", 'Если бытовку нужно также перевезти, сначала проверим возможность доставки на борту '
      '<a href="/manipulyatory/">манипулятора</a> и установки его стрелой. Если бытовка уже на объекте или стреле не хватает '
      'грузовой характеристики, рассмотрим <a href="/avtokrany/">автокран</a>.'),
+    ("Сколько стоит перевозка или перестановка бытовки?",
+     "КРАН365 рассчитывает перевозку с погрузкой и установкой по двум адресам. "
+     "Для перестановки на одном участке уточняем подачу техники и объём подъёмных работ по этому адресу."),
     ("Что нужно для расчёта перевозки бытовки?","Пришлите места погрузки и выгрузки, дату, массу с оборудованием внутри, размеры, снимки подъездов и точки установки. Для переноса на том же участке достаточно одного адреса и схемы."),
     ("Что подготовить на площадке?","Сообщите, где должна стоять бытовка, какое основание подготовлено, где может встать техника и что может мешать въезду или установке. Нужны также точки захвата из документов на бытовку.")]),
   ("podem-na-kryshu","Подъём оборудования на кровлю","подъёма оборудования на кровлю",
@@ -1691,7 +1689,9 @@ def manip_prose(t_, pr):
     out += ("<p>Цифра в названии класса относится к стреле. Сколько грузовик перевозит на борту, "
             "зависит от платформы и комплектации машины. Допустимую нагрузку при подъёме "
             "определяют по рабочему вылету и характеристике установки.</p>")
-    if d.get("load_examples"):
+    if d.get("selection_example"):
+        out += "<h2>Как проверить подъём на двух адресах</h2>" + d["selection_example"]
+    elif d.get("load_examples"):
         out += "<h2>Сколько поднимает манипулятор 3 т на вылете</h2>"
         out += spec_table(d["load_examples"],
                           ["Заводской пример", "Нагрузка на коротком вылете", "Нагрузка на большем вылете", "Условия источника"])
@@ -1754,7 +1754,7 @@ def zemlya_prose(group, slug, name, price, table):
     return out
 
 
-LOCAL_AUTOCRANE_PAGES = {"lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk", "mytishchi"}
+LOCAL_AUTOCRANE_PAGES = {"lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk", "mytishchi", "himki"}
 MO_DELIVERY_PATH = "/geo/moskovskaya-oblast/"
 MO_DELIVERY_FAQS = [
     ("Сколько стоит подача автокрана за МКАД?",
@@ -2764,17 +2764,19 @@ def build():
         lead = d["intro"][0]
         prose = manip_prose(t, pr)
         rel = related_param(MANIP, "/manipulyatory/", ("тонн", "tonn"), t, "Другие классы по стреле") + related_tasks() + related_geo()
-        service = service_ld(h1, lead, pr)
+        service = service_ld(h1, lead, None if t == 7 else pr)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         page("manipulyatory/%d-tonn/index.html" % t,
-             seo_title(h1, "в Москве", title_price(pr)),
+             seo_title(h1, "в Москве", title_price(pr, estimate=t == 7)),
              seo_desc("Манипулятор %s по стреле с оператором в Москве и области" % weight,
                       ("Ориентир %s за смену" % money(pr)) if pr else "Стоимость по расчёту",
                       "Подбор по вылету и параметрам борта." if t == 3 else
-                      "Груз на вылете. Борт и подача по адресу." if t == 5 else "Борт и подача по адресу"),
-             crumbs, hero("Манипуляторы · %d т по стреле" % t, h1 + " в Москве", lead, pr, show_hour=False,
-                          cta_label="Рассчитать работу и подачу" if t in (3, 5) else "Заказать"),
-             body(prose, rel, lift_details=t == 3), ld)
+                      "Груз на вылете. Борт и подача по адресу." if t == 5 else
+                      "Два адреса, груз на вылете и размеры борта." if t == 7 else "Борт и подача по адресу"),
+             crumbs, hero("Манипуляторы · %d т по стреле" % t, h1 + " в Москве", lead, pr,
+                          price_unit="ориентир за смену" if t == 7 else "/ смена", show_hour=False,
+                          cta_label="Рассчитать работу и подачу" if t in (3, 5, 7) else "Заказать"),
+             body(prose, rel, lift_details=t in (3, 7)), ld)
         pages += 1
 
     # --- марки автокранов
@@ -2816,9 +2818,6 @@ def build():
         roof_lift = slug == "podem-na-kryshu"
         unloading = slug == "razgruzka-fur"
         estimate = cabin or roof_lift or unloading or project_title is not None
-        if cabin:
-            prose += ('<div class="price-terms"><p class="price-terms__note">Опубликованная сумма за смену — ориентир. '
-                      'Перевозку, установку, подачу техники и возможные доплаты рассчитываем по конкретному заказу.</p></div>')
         rel = related_tasks(slug) + related_types() + related_geo()
         service = service_ld(project_title or name, lead, pr)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
@@ -2830,10 +2829,11 @@ def build():
                                       "Расчёт с учётом адреса и вылета" if estimate else "Оператор в стоимости, подача от 1 дня")
         )
         trust = TRUST
-        if roof_lift or project_title:
+        if cabin or roof_lift or project_title:
             trust = trust.replace("Подбираем технику под задачу", "Подбираем кран под объект")
             trust = trust.replace("Оператор входит в стоимость", "Состав работ по смете")
         cta_label = {
+            "ustanovka-bytovki": "Рассчитать перевозку и установку",
             "podem-na-kryshu": "Рассчитать подъём",
             "razgruzka-fur": "Рассчитать разгрузку",
             "montazh-angara": "Рассчитать кран для ангара",
@@ -2845,7 +2845,7 @@ def build():
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", title_price(pr)),
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
-                          cta_label=cta_label), body(prose, rel, lift_details=roof_lift or project_title is not None) + trust, ld)
+                          cta_label=cta_label), body(prose, rel, lift_details=cabin or roof_lift or project_title is not None) + trust, ld)
         pages += 1
 
     # --- хаб услуг
