@@ -2654,8 +2654,9 @@ def build():
         ),
         "korotkobaznye-gorodskie-krany": (
             "Паспортные примеры компактных кранов",
-            "Габариты машины помогают проверить проезд. Для работы отдельно сверяют опорный контур, высоту крюка и грузоподъёмность на нужном вылете.",
-            ["Модель", "Паспортный максимум", "Основная стрела", "Габариты и особенности"],
+            "Транспортные габариты (Д × Ш × В) помогают проверить проезд. Для работы отдельно проверяют место под опоры "
+            "и подкладки, высоту крюка и грузоподъёмность на нужном вылете. Доступность модели уточняем по заявке.",
+            ["Модель", "Паспортный максимум", "Основная стрела", "Транспортные габариты", "Размеры по опорам"],
         ),
         "gusenichnye-ekskavatory": (
             "Заводские примеры гусеничных экскаваторов",
@@ -2694,6 +2695,8 @@ def build():
         if tower:
             table = spec_table([(it["name"], " · ".join(it["specs"])) for it in c["items"]],
                                ["Модель для сравнения", "Паспортные характеристики"])
+        elif compact and not c["items"]:
+            table = ""
         elif model_table:
             table = spec_table([(it["name"], " · ".join(it["specs"])) for it in c["items"]],
                                ["Класс", "Что проверить"])
@@ -2735,6 +2738,8 @@ def build():
             _top = '<h2>%s</h2><p>%s</p>%s' % (esc(_first), _mp, table)
             _head, _tail_deep = _top, _deep
             _models_h2 = ""
+        elif compact and not table:
+            _head, _tail_deep, _models_h2 = _deep, "", ""
         else:
             _head, _tail_deep = _deep, ""
             table_heading = ("Примеры самомонтирующихся моделей" if tower else
@@ -2774,6 +2779,8 @@ def build():
             source_heading = "Документы и заводские источники" if wheeled_project else "Заводские источники"
             prose += crane_sources_html(c["sources"], source_heading)
         rel = related_cats(c["slug"]) + related_types() + related_tasks()
+        if compact:
+            rel = related_blog("paukoobraznyy-mini-kran-ili-avtokran-dlya-uzkogo-dvora", limit=1) + rel
         service = service_ld(c["h1"], c["lead"], None if by_project else c.get("price_from"))
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if by_project else TRUST
         if model_table:
