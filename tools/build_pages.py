@@ -1856,6 +1856,9 @@ def geo_mo_prose(slug, prep, neigh):
     out += spec_table(d["logistics"], ["Параметр", "Как обстоит"])
     if d.get("quote"):
         out += '<h2>Что указать при заказе</h2><p>%s</p>' % esc(d["quote"])
+        if slug == "moskva":
+            out += ('<p>Перед заказом можно <a href="/kontakty/#proverka-ispolnitelya">сверить реквизиты исполнителя</a> '
+                    f'и <a href="{fix_schema.YANDEX_MAPS_URL}reviews/">почитать отзывы о КРАН365 на Яндекс Картах</a>.</p>')
         out += '<p><a href="#order">Перейти к заявке</a></p>'
     if d.get("guides"):
         out += "<h2>Техника для этих задач</h2><ul>%s</ul>" % "".join(
