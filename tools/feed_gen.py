@@ -35,6 +35,7 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urljoin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -510,7 +511,7 @@ def table_to_dzen(block_html):
     return "<ul>%s</ul>%s" % ("".join(items), m.string[m.end():])
 
 
-def render_content(slug, blocks):
+def render_content(slug, blocks, article_url):
     cover = dzen_cover(IMG_MAP[slug])
     parts = ["<figure><img src=\"%s\"></figure>" % cover]
     if slug == "skolko-stoit-arenda-krana":
@@ -520,8 +521,14 @@ def render_content(slug, blocks):
         parts.append("<h2>%s</h2><p>%s</p>" % (esc(h_), esc(txt)))
         if len(b) > 2 and b[2]:
             markup = table_to_dzen(b[2])
-            # Ссылки в RSS должны работать и на площадке, которая показывает статью вне kran365.ru.
-            parts.append(re.sub(r'href="/(?!/)', f'href="{SITE}/', markup))
+            # Относительные ссылки и якоря относятся к оригиналу статьи.
+            parts.append(re.sub(
+                r"""(\s(?:href|src)\s*=\s*)(['"])(.+?)\2""",
+                lambda match: (
+                    match[1] + match[2] + urljoin(article_url, match[3]) + match[2]
+                ),
+                markup,
+            ))
     return "".join(parts), cover
 
 
@@ -529,7 +536,7 @@ def rss():
     items = []
     for slug, title, lead, blocks in BLOG:
         url = "%s/blog/%s/" % (SITE, slug)
-        content, cover = render_content(slug, blocks)
+        content, cover = render_content(slug, blocks, url)
         description = ARTICLE_METADATA[slug].get("description") or lead
         items.append(
             "  <item>\n"
