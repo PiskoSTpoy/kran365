@@ -28,6 +28,8 @@ COMMERCIAL_PATHS = (
     "/avtokrany/marki/sany/",
     "/pnevmokolesnye-krany/",
     "/avtokrany/strela-70-metrov/",
+    "/bashennye-krany/",
+    "/mini-krany-paukoobraznye/",
 )
 
 

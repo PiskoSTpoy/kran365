@@ -232,7 +232,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
-               crane_models=(), access_details=False, boom_dimension=False):
+               crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if crane_models:
         options = "".join(f"<option>{esc(model)}</option>" for model in crane_models)
@@ -271,6 +271,18 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       <label for="f-crane-access">Габариты въезда и площадки (необязательно)</label>
       <input class="input" id="f-crane-access" name="crane-access" type="text" maxlength="160"
              data-lift-detail="Габариты въезда и площадки" placeholder="Например, проём 3,1 × 4 м, площадка 7 × 8 м">
+    </div>'''
+    if tower_schedule:
+        fields += '''
+    <div class="field" style="margin-top:12px">
+      <label for="f-tower-rental-period">Период аренды (необязательно)</label>
+      <input class="input" id="f-tower-rental-period" name="tower-rental-period" type="text" maxlength="100"
+             data-lift-detail="Период аренды" placeholder="Например, 3 месяца">
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label for="f-tower-stages">Высота под крюком по этапам (необязательно)</label>
+      <input class="input" id="f-tower-stages" name="tower-stages" type="text" maxlength="160"
+             data-lift-detail="Высота под крюком по этапам" placeholder="Например, 30 м на первом этапе, 45 м на втором">
     </div>'''
     if quote_documents:
         fields += '''
@@ -1473,7 +1485,8 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 </div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
-         gantry_details=False, crane_models=(), access_details=False, boom_dimension=False):
+         gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
+         tower_schedule=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -1481,7 +1494,7 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                            aside_form(lift_details, accepts_rental_plan=accepts_rental_plan,
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
-                                      boom_dimension=boom_dimension))
+                                      boom_dimension=boom_dimension, tower_schedule=tower_schedule))
 
 
 def spec_table(rows, headers):
@@ -2333,7 +2346,13 @@ def hub_prose(slug, lead):
                 'Состав аренды, подачу, монтаж или сборку и демонтаж или разборку согласуем отдельными строками.</p>'
                 '<p>Для сравнения в <a href="%s">открытом прайсе другого арендодателя</a> указано %s %s для %s. '
                 'Это рыночный пример для конкретной модели. Ставку КРАН365 уточняем по заявке.</p></div>'
-                '<p><a href="#order">Запросить смету</a></p>' % (cost_heading, esc(url), prefix, period, esc(model)))
+                % (cost_heading, esc(url), prefix, period, esc(model)))
+        if slug == "bashennye-krany":
+            out += ('<p><a href="#order">Запросить смету на свой срок</a> · '
+                    '<a href="/blog/bashennyy-kran-arenda-montazh-demontazh/#primer-iz-otkrytogo-praysa-v-moskve">'
+                    'Разбор сметы на три месяца по открытому прайсу</a></p>')
+        else:
+            out += '<p><a href="#order">Запросить смету</a></p>'
 
     out += "<h2>%s</h2>" % esc(d["table_title"])
     out += spec_table(d["table_rows"], d["table_head"])
@@ -3269,6 +3288,7 @@ def build():
         market = t.get("market", False)
         is_autocrane_hub = t["slug"] == "avtokrany"
         is_manip_hub = t["slug"] == "manipulyatory"
+        is_tower_hub = t["slug"] == "bashennye-krany"
         if market:
             displayed_price = None
             extra_title = "цена за месяц" if _month else "цена смены"
@@ -3314,7 +3334,7 @@ def build():
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать",
                   comparison_link=comparison_link),
              body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub,
-                  quote_documents=is_autocrane_hub) + trust, ld)
+                  quote_documents=is_autocrane_hub, tower_schedule=is_tower_hub) + trust, ld)
         pages += 1
 
         # --- страницы автокранов по тоннажу
@@ -3916,7 +3936,7 @@ def build():
         spider_crane = c["slug"] == "mini-krany-paukoobraznye"
         pneumatic = c["slug"] == "pnevmokolesnye-krany"
         wheeled_project = pneumatic or c["slug"] == "krany-na-spetsshassi-all-terrain"
-        access_details = pneumatic or rough_terrain or compact
+        access_details = pneumatic or rough_terrain or compact or spider_crane
         model_table = CAT_MODEL_TABLES.get(c["slug"])
         stationary_check = stationary_crane_checks.get(c["slug"])
         by_project = tower or bool(model_table) or stationary_check is not None
