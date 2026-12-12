@@ -2745,7 +2745,7 @@ def build():
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
                           show_hour=False, cta_label=cta_label),
-                     body(prose2, rel2, lift_details=tn in (16, 25, 50, 60, 70, 90, 150, 200, 250)), ld2)
+                     body(prose2, rel2, lift_details=tn in (16, 25, 50, 60, 70, 90, 100, 150, 200, 250)), ld2)
                 pages += 1
 
     # --- автовышки по высоте
