@@ -75,7 +75,7 @@ NAV = '''<header class="nav nav--solid" id="nav">
   </a>
   <nav class="nav__links" id="menu">
     <a href="/#catalog">Техника</a>
-    <a href="/#order">Уточнить наличие</a>
+    <a href="%s">Уточнить наличие</a>
     <a href="/#how">Как работаем</a>
     <a href="/blog/">Блог</a>
     <a href="/#geo">Зона работы</a>
@@ -84,7 +84,7 @@ NAV = '''<header class="nav nav--solid" id="nav">
   </nav>
   <a class="nav__cta" href="#order">Заказать технику</a>
   <button class="nav__burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
-</header>''' % (PHONE_TEL, PHONE_DISP)
+</header>'''
 
 FAB = '''<div class="fab">
   <a class="fab__wa" href="%s" target="_blank" rel="noopener" aria-label="Написать в WhatsApp" title="WhatsApp">
@@ -328,6 +328,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         else:
             parts.append('<span style="color:var(--muted)">%s</span>' % esc(n))
     crumbs_html = '<span>/</span>'.join(parts)
+    menu_order = "#order" if 'id="order"' in body_html else "/#order"
     doc = '''<!doctype html>
 <html lang="ru">
 <head>
@@ -363,7 +364,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
 </html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc), page_type,
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), METRIKA_NOSCRIPT + "\n" + SPRITE,
-              NAV, crumbs_html, hero_html, body_html,
+              NAV % (menu_order, PHONE_TEL, PHONE_DISP), crumbs_html, hero_html, body_html,
               cta_band(), FOOTER, FAB, APP_VERSION, calculator_revision)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
     # правит уже лежащие на диске страницы. Генератор не знает, аренда на этой
@@ -1938,6 +1939,8 @@ def geo_mo_prose(slug, prep, neigh):
             '<p>Для заказа в Москве <a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">рассчитайте ориентир за смены '
             'автокрана</a>. В заявке можно указать, остаётся ли машина на объекте между сменами. Подачу и возможный повторный '
             'выезд согласуем по рабочему въезду и датам.</p>'
+            '<p>Если кран нужен на несколько часов, <a href="/blog/skolko-stoit-arenda-krana/#kak-sravnit-tsenu-za-chas-i-za-smenu">'
+            'сравните сметы на короткий заказ</a> с учётом минимального времени и подачи.</p>'
         )
         out += ('<p>Ориентир в строке «Манипуляторы» относится к классу стрелы 3 т. Для '
                 '<a href="/manipulyatory/5-tonn/#stoimost-smeny-i-perevozki">манипулятора со стрелой 5 т</a> '
@@ -2631,7 +2634,9 @@ def build():
                      '<h2>Расчёт одной или нескольких смен</h2>'
                      '<p>Ориентир за одну или несколько смен — ставка из таблицы, умноженная на количество смен. '
                      'Подачу рассчитываем по маршруту. Для разового подъёма укажите рабочее окно, а для нескольких смен — '
-                     'график, перестановки крана и возможное ожидание.</p>'
+                     'график, перестановки крана и возможное ожидание. Для короткого заказа '
+                     '<a href="/blog/skolko-stoit-arenda-krana/#kak-sravnit-tsenu-za-chas-i-za-smenu">'
+                     'сравните итог почасовой и сменной сметы</a>.</p>'
                      '<p>Например, две смены автокрана 25 т по опубликованному ориентиру %s за смену дают %s за работу. Если кран '
                      'остаётся на объекте, укажите место стоянки. Если уезжает между сменами, сообщите, когда нужна повторная подача. '
                      'Смены и согласованные выезды указываем в смете отдельными строками.</p>'
