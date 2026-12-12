@@ -24,8 +24,9 @@ import sys
 
 from patch_forms_legal import APP_VERSION, CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK, ORDER_HELP
 from fix_schema import (
+    BUSINESS_LEGAL_NAME as OPERATOR_NAME, BUSINESS_OGRNIP as OPERATOR_OGRNIP, BUSINESS_TAX_ID as OPERATOR_INN,
     BUSINESS_PROFILE_URLS, GOOGLE_MAPS_URL, OFFICE_ADDRESS, OFFICE_GEO,
-    TWO_GIS_URL, YANDEX_MAPS_URL, customer_contact_point,
+    TWO_GIS_URL, YANDEX_MAPS_URL, business_registration, customer_contact_point,
 )
 from pathlib import Path
 
@@ -45,9 +46,6 @@ METRIKA_ID = "111188532"
 # Полный адрес регистрации ИП (он же место жительства: г. Реутов, с номером квартиры) на
 # публичных страницах НЕ выводится — только населённый пункт. Решение владельца: пока
 # не подтверждено «публиковать полностью», в документы идёт ADDRESS как адрес для обращений.
-OPERATOR_NAME = "Индивидуальный предприниматель Камнев Алексей Дмитриевич"
-OPERATOR_INN = "500122677555"
-OPERATOR_OGRNIP = "326508100525849"
 OPERATOR_REGION = "Московская область, г. Реутов"
 BANK_ACCOUNT = "40802810700010054747"
 BANK_NAME = "АО «ТБанк»"
@@ -485,6 +483,7 @@ kran365.ru. Флажок не проставлен заранее — его с�
 # 3. Контакты
 # ═════════════════════════════════════════════════════════════════════════════
 CONTACTS_URL = "/kontakty/"
+GOOGLE_REVIEW_URL = "https://g.page/r/CdG9mNWEQ2t5EAI/review"
 
 CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
     "@context": "https://schema.org",
@@ -496,9 +495,7 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
         "@id": SITE + "/#business",
         "name": "КРАН365",
         "url": SITE + "/",
-        "legalName": OPERATOR_NAME,
-        "taxID": OPERATOR_INN,
-        "identifier": {"@type": "PropertyValue", "propertyID": "ОГРНИП", "value": OPERATOR_OGRNIP},
+        **business_registration(),
         "telephone": PHONE_TEL,
         "address": OFFICE_ADDRESS.copy(),
         "geo": OFFICE_GEO.copy(),
@@ -544,7 +541,8 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 <p>Карточки компании: <a href="{YANDEX_MAPS_URL}">КРАН365 на Яндекс Картах</a>,
 <a href="{GOOGLE_MAPS_URL}">КРАН365 на Google Картах</a> и <a href="{TWO_GIS_URL}">КРАН365 в 2ГИС</a>.
 Время визита в офис согласуйте по телефону.</p>
-<p>Уже заказывали технику? <a href="{YANDEX_MAPS_URL}reviews/?add-review=true">Оставьте отзыв на Яндекс Картах</a>.</p>
+<p>Уже заказывали технику? <a href="{YANDEX_MAPS_URL}reviews/?add-review=true">Оставить отзыв на Яндекс Картах</a> ·
+<a href="{GOOGLE_REVIEW_URL}">Оставить отзыв на Google Картах</a>.</p>
 
 <h2>Зона обслуживания</h2>
 <ul>

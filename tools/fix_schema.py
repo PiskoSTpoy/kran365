@@ -33,6 +33,9 @@ YANDEX_MAPS_URL = "https://yandex.ru/maps/org/kran365/70687106645/"
 GOOGLE_MAPS_URL = "https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1"
 TWO_GIS_URL = "https://2gis.ru/moscow/firm/70000001116721863"
 BUSINESS_PROFILE_URLS = (YANDEX_MAPS_URL, GOOGLE_MAPS_URL, TWO_GIS_URL)
+BUSINESS_LEGAL_NAME = "Индивидуальный предприниматель Камнев Алексей Дмитриевич"
+BUSINESS_TAX_ID = "500122677555"
+BUSINESS_OGRNIP = "326508100525849"
 OFFICE_ADDRESS = {
     "@type": "PostalAddress",
     "addressLocality": "Москва",
@@ -43,6 +46,14 @@ OFFICE_ADDRESS = {
 OFFICE_GEO = {"@type": "GeoCoordinates", "latitude": 55.694145, "longitude": 37.665695}
 LEASE_OUT = "https://schema.org/LeaseOut"
 PROVIDE_SERVICE = "https://schema.org/ProvideService"
+
+
+def business_registration() -> dict:
+    return {
+        "legalName": BUSINESS_LEGAL_NAME,
+        "taxID": BUSINESS_TAX_ID,
+        "identifier": {"@type": "PropertyValue", "propertyID": "ОГРНИП", "value": BUSINESS_OGRNIP},
+    }
 
 
 def customer_contact_point(telephone: str) -> dict:

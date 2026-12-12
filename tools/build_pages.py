@@ -169,14 +169,17 @@ def breadcrumb_ld(items):
     return {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":i+1,"name":n,"item":SITE+u} for i,(n,u) in enumerate(items)]}
 
-def local_business_ld():
-    return {"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#business","name":"КРАН365",
+def local_business_ld(*, include_registration=False):
+    organization = {"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#business","name":"КРАН365",
         "image":SITE+"/assets/img/crane-100.jpg","telephone":PHONE_TEL,"url":SITE+"/",
         "priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт",
         "address":fix_schema.OFFICE_ADDRESS.copy(),
         "geo":fix_schema.OFFICE_GEO.copy(),
         "areaServed":"Москва и Московская область","sameAs":list(fix_schema.BUSINESS_PROFILE_URLS),
         "contactPoint":fix_schema.customer_contact_point(PHONE_TEL)}
+    if include_registration:
+        organization.update(fix_schema.business_registration())
+    return organization
 
 def editorial_organization_ld():
     url = SITE + fix_geo2026.EDITORIAL_URL
@@ -1499,6 +1502,10 @@ def grafit_25t_request_html():
     )
 
 
+CRANE_PRICING_REGISTRATION_CLASSES = (25, 50)
+CRANE_RENTAL_OPERATOR = '<a href="/kontakty/#proverka-ispolnitelya">ИП Камнев Алексей Дмитриевич</a>'
+
+
 def tonnage_prose(tn, pr):
     """Условия аренды и параметры выбора автокрана по грузоподъёмности."""
     d = TONNAGE[tn]
@@ -1521,6 +1528,8 @@ def tonnage_prose(tn, pr):
         else:
             h += "<p>Опубликованный ориентир для автокрана %d т — %s за смену.</p>" % (tn, money(pr))
         h += price_terms(estimate=True)
+        if tn in CRANE_PRICING_REGISTRATION_CLASSES:
+            h += f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}.</p>'
     else:
         h += "<p>Ставку за смену и стоимость подачи рассчитываем по модели, адресу и задаче.</p>"
     h += '<p><a href="/avtokrany/">Сравнить цены по грузоподъёмности</a></p>'
@@ -2912,7 +2921,8 @@ def build():
                      '<p>В таблице 12 классов от 16 до 250 т. Для десяти есть опубликованные ориентиры за смену, '
                      'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
                      'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>%s%s'
-                     '<p>Расчётные ориентиры основаны на <a href="/arkona-price-list-2026-03-19.md">архивном КП «Арконы»</a>. '
+                     f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. '
+                     'Расчётные ориентиры основаны на <a href="/arkona-price-list-2026-03-19.md">архивном КП «Арконы»</a>. '
                      'Сравнение комплектаций и пример подачи за МКАД есть в <a href="/blog/skolko-stoit-arenda-krana/">разборе сметы</a>.</p>'
                      '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
                      'что команда подала кран и помогла с работами на площадке. Время подачи и состав работ согласуем по адресу и задаче.</p>'
@@ -3158,7 +3168,7 @@ def build():
         elif is_manip_hub:
             price_unit = "ориентир за смену (3 т по стреле)"
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market else TRUST
-        ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
+        ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=is_autocrane_hub)]
         comparison_link = (
             ("#arenda-avtokrana-po-gruzopodyomnosti", "Сравнить цены по тоннажу") if is_autocrane_hub else None
         )
@@ -3185,7 +3195,8 @@ def build():
                 leadb = d["intro"][0]
                 prose2 = tonnage_prose(tn, pr)
                 rel2 = related_tonnages(tn) + related_geo()
-                ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, None), faq_ld(d["faqs"]), local_business_ld()]
+                ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, None), faq_ld(d["faqs"]),
+                       local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
                 cta_label = "Рассчитать стоимость и подачу" if d.get("quote_note") else "Заказать"
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
