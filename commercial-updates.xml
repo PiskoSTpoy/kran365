@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-12T14:49:58Z</updated>
+  <updated>2026-12-12T14:58:21Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -11,7 +11,7 @@
   <entry>
     <id>https://kran365.ru/</id>
     <title>Аренда кранов и спецтехники в Москве и области | КРАН365</title>
-    <updated>2026-12-12T13:56:56Z</updated>
+    <updated>2026-12-12T14:58:21Z</updated>
     <link rel="alternate" href="https://kran365.ru/" type="text/html" />
   </entry>
   <entry>
