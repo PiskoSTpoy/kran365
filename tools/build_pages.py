@@ -756,6 +756,7 @@ from data_blog_daily_20261010 import BLOG_DAILY_20261010, BLOG_EXTRA_20261010   
 from data_blog_daily_20261008 import BLOG_DAILY_20261008, BLOG_EXTRA_20261008   # 3 статьи дня: швеллер 12 м, паукообразный мини-кран или автокран, сроки осмотра стропов
 from data_blog_daily_20261006 import BLOG_DAILY_20261006, BLOG_EXTRA_20261006   # 3 статьи дня: двутавр 12 м, экскаватор 20/30 т, ответственность за кран   # 3 статьи дня: плита ПК, JCB 3CX/4CX, стеснённые условия
 from data_blog_daily_20261003 import BLOG_DAILY_20261003, BLOG_EXTRA_20261003   # 3 статьи дня: кольцо колодца КС, самосвал 10 или 20 кубов, опасная зона работы крана
+from data_blog_topics import BLOG_TOPICS
 from data_cat_deepdive import CAT_DEEPDIVE   # доп. контент 24 категорий — Яндекс пометил малоценными 01.09.2026
 from data_task_deepdive import TASK_DEEPDIVE # доп. контент 10 услуг — тот же заход
 BLOG = list(BLOG_BASE) + BLOG_RF + BLOG_NEW + BLOG_SEO_BATCH1 + BLOG_DAILY_20260902 + BLOG_DAILY_20260903 + BLOG_DAILY_20260904 + BLOG_DAILY_20260905 + BLOG_DAILY_20260906 + BLOG_DAILY_20260907 + BLOG_DAILY_20260908 + BLOG_DAILY_20260909 + BLOG_DAILY_20260909B + BLOG_DAILY_20260910 + BLOG_DAILY_20260911 + BLOG_DAILY_20260914 + BLOG_DAILY_20260915 + BLOG_DAILY_20260916 + BLOG_DAILY_20260917 + BLOG_DAILY_20260918 + BLOG_DAILY_20260919 + BLOG_DAILY_20260920 + BLOG_DAILY_20260924 + BLOG_DAILY_20260924B + BLOG_DAILY_20260925 + BLOG_DAILY_20260926 + BLOG_DAILY_20260927 + BLOG_DAILY_20260928 + BLOG_DAILY_20260929 + BLOG_DAILY_20260930 + BLOG_DAILY_20261001 + BLOG_DAILY_20261002 + BLOG_DAILY_20261003 + BLOG_DAILY_20261004 + BLOG_DAILY_20261005 + BLOG_DAILY_20261006 + BLOG_DAILY_20261007 + BLOG_DAILY_20261008 + BLOG_DAILY_20261009 + BLOG_DAILY_20261010 + BLOG_DAILY_20261011 + BLOG_DAILY_20261012 + BLOG_DAILY_20261013 + BLOG_DAILY_20261014 + BLOG_DAILY_20261015 + BLOG_DAILY_20261016 + BLOG_DAILY_20261018 + BLOG_DAILY_20261019 + BLOG_DAILY_20261022 + BLOG_DAILY_20261023 + BLOG_DAILY_20261025 + BLOG_DAILY_20261026 + BLOG_DAILY_20261027 + BLOG_DAILY_20261028 + BLOG_DAILY_20261029 + BLOG_DAILY_20261030 + BLOG_DAILY_20261112 + BLOG_DAILY_20261115 + BLOG_DAILY_20261123 + BLOG_DAILY_20261124 + BLOG_DAILY_20261125
@@ -1129,6 +1130,40 @@ def related_blog(*keys, **kw):
         return ""
     links = "".join('<a href="/blog/%s/">%s</a>' % (sl, esc(t)) for sl, t in picked)
     return '<div class="related"><h3>Статьи по теме</h3><div class="related-grid">%s</div></div>' % links
+
+
+def blog_sections(titles):
+    sections = []
+    assigned = set()
+    for topic, title, members in BLOG_TOPICS:
+        articles = tuple(slug for slug in members if slug in titles and slug not in assigned)
+        if articles:
+            sections.append((topic, title, articles))
+            assigned.update(articles)
+    remaining = tuple(slug for slug in titles if slug not in assigned)
+    if remaining:
+        sections.append(("drugie-materialy", "Другие материалы", remaining))
+    return sections
+
+
+def article_navigation(slug, prose, titles, section):
+    topic, _, siblings = section
+    position = siblings.index(slug)
+    nearby = sorted(enumerate(siblings), key=lambda item: abs(item[0] - position))
+    candidates = (*ARTICLE_RELATED.get(slug, ()), *(key for _, key in nearby))
+    existing = set(re.findall(r'href="(?:https://kran365\.ru)?/blog/([^/#"]+)/', prose))
+    existing.add(slug)
+    selected = []
+    for key in candidates:
+        if key in titles and key not in existing:
+            existing.add(key)
+            selected.append(key)
+            if len(selected) == 6:
+                break
+    links = "".join('<a href="/blog/%s/">%s</a>' % (key, esc(titles[key])) for key in selected)
+    links += '<a href="/blog/#%s">Все статьи по теме</a>' % esc(topic)
+    return ('<nav class="related" aria-label="Статьи по теме"><h3>Статьи по теме</h3>'
+            '<div class="related-grid">%s</div></nav>' % links)
 
 
 def related_geo_rf(active_slug=None, limit=10):
@@ -1686,9 +1721,37 @@ TASK_SOURCES = {
 # Вставляется после основного текста, перед FAQ. Факты — со страницы-получателя.
 BLOG_CROSSLINK = {
     "arenda-avtokrana-50-tonn": (
-        '<p>Текущая ставка смены КРАН365 и машины этого класса собраны на странице '
-        '<a href="/avtokrany/50-tonn/">аренда автокрана 50 тонн в Москве</a>: XCMG QY50KA, '
-        'Zoomlion QY50V, Liebherr LTM 1050-3.1 и Grove GMK3050 с грузовой характеристикой до 40 м вылета.</p>'),
+        '<p>Опубликованный ориентир за смену и параметры заводских примеров '
+        'собраны в <a href="/avtokrany/50-tonn/">карточке аренды автокрана 50 тонн</a>. '
+        'Стоимость подачи и доступность техники подтверждаем после заявки.</p>'),
+}
+
+ARTICLE_RELATED = {
+    "kak-vybrat-avtokran": (
+        "avtokran-32-ili-50-tonn-chto-vybrat", "kran-ili-manipulyator", "podgotovka-ploshchadki",
+        "skolko-stoit-arenda-krana", "dokumenty-na-avtokran-chto-proverit-pered-arendoy",
+    ),
+    "skolko-stoit-arenda-krana": (
+        "arenda-na-mesyac", "prostoy-tehniki-na-obekte-kto-platit",
+        "dogovor-arendy-spectehniki-s-ekipazhem", "kak-vybrat-avtokran",
+    ),
+    "avtokran-25-ili-32-tonny": (
+        "avtokran-16-ili-25-tonn", "podgotovka-ploshchadki",
+        "skolko-stoit-arenda-krana", "dokumenty-na-avtokran-chto-proverit-pered-arendoy",
+    ),
+    "arenda-avtokrana-50-tonn": (
+        "avtokran-32-ili-50-tonn-chto-vybrat", "gruzovaya-harakteristika-avtokrana",
+        "podgotovka-ploshchadki", "skolko-stoit-arenda-krana",
+        "dokumenty-na-avtokran-chto-proverit-pered-arendoy",
+    ),
+    "avtokran-32-ili-50-tonn-chto-vybrat": (
+        "podgotovka-ploshchadki", "skolko-stoit-arenda-krana",
+        "dokumenty-na-avtokran-chto-proverit-pered-arendoy",
+    ),
+    "kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita": (
+        "podgotovka-ploshchadki", "paukoobraznyy-mini-kran-ili-avtokran-dlya-uzkogo-dvora",
+        "razreshenie-na-rabotu-krana-moskva", "ppr-na-kran-kto-sostavlyaet",
+    ),
 }
 
 # Контекстная ссылка на гео-странице РФ: только там, где по запросам Search Console
@@ -2240,7 +2303,9 @@ def build():
             pages += 1
 
     # --- блог
-    blog_links = "".join('<a href="/blog/%s/">%s</a>' % (s, esc(t)) for s, t, _, _ in BLOG)
+    blog_titles = {slug: title for slug, title, _, _ in BLOG}
+    sections = blog_sections(blog_titles)
+    section_by_slug = {slug: section for section in sections for slug in section[2]}
     for s, t, lead, blocks in BLOG:
         if s == "skolko-stoit-arenda-krana":
             lead = (
@@ -2276,8 +2341,8 @@ def build():
                         esc(n), esc(u), esc(u.split("/")[2])) for n, u in extra["sources"])))
         prose += ('<h2>Нужна техника под вашу задачу?</h2><p>Опишите задачу, адрес и дату. Подберём машину и рассчитаем стоимость. '
                   'Консультация бесплатна, приём заявок круглосуточно: <a href="tel:%s">%s</a>.</p>' % (PHONE_TEL, PHONE_DISP))
-        rel = ('<div class="related"><h3>Другие статьи</h3><div class="related-grid">%s</div></div>' %
-               "".join('<a href="/blog/%s/">%s</a>' % (s2, esc(t2)) for s2, t2, _, _ in BLOG if s2 != s)) + related_types() + related_tasks()
+        rel = (article_navigation(s, prose, blog_titles, section_by_slug[s])
+               + related_types() + related_tasks())
         ld = [breadcrumb_ld(crumbs),
               {"@context":"https://schema.org","@type":"Article","headline":t,"description":lead,
                "author":{"@type":"Organization","name":"КРАН365"},
@@ -2311,21 +2376,20 @@ def build():
 
     # --- хаб блога
     crumbs = [home, ("Блог","/blog/")]
-    cards = "".join('<tr><td><a href="/blog/%s/" style="color:var(--ink)">%s</a></td><td style="color:var(--muted)">%s</td></tr>' % (
-        s, esc(t), esc(l[:110].rsplit(" ",1)[0] + "…")) for s, t, l, _ in BLOG)
-    prose = ('<p>Разбираем практические вопросы аренды спецтехники: как выбрать кран, из чего складывается цена, '
-             'как подготовить площадку и не переплатить за вывоз грунта. Пишем по опыту своих объектов.</p>'
-             '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Статья</th><th>О чём</th></tr></thead><tbody>%s</tbody></table></div>' % cards)
+    jump_links = "".join('<li><a href="#%s">%s</a></li>' % (esc(topic), esc(title))
+                         for topic, title, _ in sections)
+    prose = '<nav class="toc" aria-label="Темы блога"><b>Темы блога</b><ul>%s</ul></nav>' % jump_links
+    for topic, title, articles in sections:
+        links = "".join('<li><a href="/blog/%s/">%s</a></li>' % (slug, esc(blog_titles[slug]))
+                        for slug in articles)
+        prose += '<h2 id="%s">%s</h2><ul>%s</ul>' % (esc(topic), esc(title), links)
     ld = [breadcrumb_ld(crumbs), local_business_ld()]
     page("blog/index.html", seo_title("Блог о спецтехнике", None,
-                                      ["как выбрать кран и не переплатить",
-                                       "выбор крана и цены аренды"]),
+                                      ["как выбрать кран и не переплатить", "выбор крана и цены аренды"]),
          "Практические статьи об аренде спецтехники: выбор автокрана, стоимость смены, кран или манипулятор, подготовка площадки, расчёт вывоза грунта.",
          crumbs, hero("Блог", "Блог о спецтехнике",
-                      "Практические разборы для тех, кто заказывает технику: что спросить, как посчитать и на чём не стоит экономить: каждая статья — с реальными числами, нормами и схемой расчёта под конкретную задачу.", None),
-         body(prose, # «Все статьи» — главный раздел хаба блога, а не подраздел: до него на
-         # странице нет ни одного h2, и h3 давал скачок h1 → h3.
-         '<div class="related"><h2>Все статьи</h2><div class="related-grid">%s</div></div>' % blog_links + related_types()), ld)
+                      "Статьи о выборе кранов и другой спецтехники, стоимости аренды, подготовке площадки и документах.", None),
+         body(prose, related_types()), ld)
     pages += 1
 
     # --- гео-страницы

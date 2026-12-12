@@ -32,6 +32,13 @@ U_GOST_34017 = "https://docs.cntd.ru/document/1200144610"
 U_GOST_7473  = "https://docs.cntd.ru/document/1200085075"
 
 BLOG_SOURCES_BACKFILL = {
+    "arenda-avtokrana-50-tonn": {
+        "checked": "2026-12-12",
+        "sources": [
+            ("Liebherr LTM 1050-3.1, заводские характеристики", "https://www.liebherr.com/en-gb/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1050-3-1-4284057"),
+            ("Grove GMK3050-1, заводские характеристики и документация", "https://www.manitowoc.com/grove/all-terrain-cranes/gmk3050-1"),
+        ],
+    },
     "bashennyy-kran-arenda-montazh-demontazh": {
         "checked": "2026-12-12",
         "sources": [
