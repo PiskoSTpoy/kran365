@@ -3419,9 +3419,9 @@ def build():
         verified_lineup = bool(d.get("price_classes"))
         sany = slug == "sany"
         crane_models = ()
-        if sany:
+        if slug in {"sany", "xcmg"}:
             model_indices = [row[0] for row in d["lineup"]]
-            model_indices.extend(d["other_models"])
+            model_indices.extend(d.get("other_models", ()))
             crane_models = tuple(f"{name} {model}" for model in model_indices)
         crumbs = [home, ("Автокраны","/avtokrany/"), (name, "/avtokrany/marki/%s/" % slug)]
         h1 = MARKA_H1_OVERRIDE.get(slug, "Аренда автокрана %s" % name)
@@ -3433,6 +3433,9 @@ def build():
         description = (seo_desc("Аренда автокранов SANY в Москве и области",
                                 "Сравнение шасси 6×4 и 6×6 на 25 т, модели 50 и 60 т",
                                 "Смета по адресу и дате") if sany else
+                       seo_desc("Аренда автокранов XCMG в Москве и области",
+                                "Модели 25, 50 и 100 т. Габариты XCT50G5-1S для расчёта подачи",
+                                "Укажите модель в заявке") if slug == "xcmg" else
                        seo_desc("Аренда автокранов %s в Москве и области" % name,
                                 "Заводские модели, рабочий вылет и условия подачи",
                                 "Смета по адресу и дате") if verified_lineup else
