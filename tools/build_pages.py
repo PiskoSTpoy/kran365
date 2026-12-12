@@ -517,6 +517,17 @@ BLOG_TITLE_SHORT = {
         "Перевозка негабарита тралом: разрешения и сроки",
 }
 
+BLOG_META_DESCRIPTION = {
+    "arenda-avtokrana-50-tonn": (
+        "Когда нужен автокран 50 тонн. Сравнение Liebherr и Grove по стреле, рабочему вылету "
+        "и условиям на площадке."
+    ),
+    "skolko-stoit-arenda-krana": (
+        "Из чего складывается стоимость аренды автокрана в Москве и области. "
+        "Что входит в смену и как учитывать подачу, переработку и НДС."
+    ),
+}
+
 def title_price(p):
     """Варианты ценового уточнения для title, от длинного к короткому.
 
@@ -1266,6 +1277,13 @@ def tonnage_prose(tn, pr):
     return h
 
 
+def crane_sources_html(sources):
+    return '<h2>Заводские источники</h2><ul>%s</ul>' % "".join(
+        '<li><a href="%s">%s</a></li>' % (esc(url), esc(name))
+        for name, url in sources
+    )
+
+
 def strela_prose(m_, pr, tn):
     """Уникальный текст страницы по длине стрелы. Ось раскрытия — геометрия работы,
     чтобы не дублировать страницы по грузоподъёмности (это та же машина)."""
@@ -1277,24 +1295,28 @@ def strela_prose(m_, pr, tn):
 
     h += "<h2>Что достанет стрела %d метров</h2>" % m_
     h += spec_table(d["geometry"], ["Параметр", "Значение"])
-    h += "<p><small>Рабочая высота всегда меньше длины стрелы на 3–4 метра: этот запас уходит " \
-         "на оголовок, крюковую подвеску, стропы и габарит самого груза.</small></p>"
+    h += ("<p><small>Высоту крюка и рабочий вылет проверяют вместе по заводской диаграмме "
+          "для выбранной конфигурации крана.</small></p>")
 
     h += "<h2>Как посчитать вылет</h2>"
-    h += "<p>Вылет — это расстояние по горизонтали от оси вращения крана до груза, и складывается он из 3 отрезков: " \
-         "расстояния от крана до препятствия, ширины препятствия и расстояния от него до точки установки. " \
-         "Именно вылет, а не высота здания, чаще всего определяет, справится машина или нет.</p>"
+    h += ("<p>Рабочий вылет измеряют по горизонтали от оси вращения крана до вертикали грузового каната. "
+          "Для подбора сверяют вылеты в точках забора и установки груза и по всей траектории.</p>")
     h += "<h3>%s</h3><p>%s</p>" % (esc(d["example_title"]), esc(d["example"]))
 
     h += "<h2>Типовые работы</h2><p>Автокран со стрелой %d метров чаще всего берут под такие типовые работы:</p><ul>%s</ul>" % (
          m_, "".join("<li>%s</li>" % esc(s) for s in d["scenarios"]))
 
     h += "<h2>Стоимость</h2>"
-    h += "<p>%s Стрелу такой длины несут машины от %d тонн — цену считаем по массе груза, " \
-         "высоте и вылету, потому что от них зависит, какая именно машина поедет.</p>" % (
-         (("Смена крана с такой стрелой — %s, оператор и топливо включены." % money(pr).lower()) if pr
-          else "Машины с такой стрелой — проектная техника, стоимость считаем под объект."), tn)
-    h += param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"), active=m_)
+    if pr:
+        h += ('<p>Ориентир за смену для этого варианта — %s. '
+              'Доступную модель, конфигурацию и стоимость подачи уточняем для объекта.</p>') % money(pr).lower()
+        h += price_terms(estimate=True)
+    else:
+        h += "<p>Стоимость смены и подачи рассчитываем по модели, адресу и задаче.</p>"
+    h += '<p>См. <a href="/avtokrany/%d-tonn/">условия аренды автокранов %d т</a>.</p>' % (tn, tn)
+    h += param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"), active=m_, show_hour=False)
+    if d.get("sources"):
+        h += crane_sources_html(d["sources"])
 
     h += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return h
@@ -1321,6 +1343,8 @@ def marka_prose(slug, name):
     h += "<p>Характеристики помогают сравнить модели. Доступность и комплектацию проверяем на дату заказа.</p>"
     h += spec_table([(m[0], m[1], m[2], m[3]) for m in d["lineup"]],
                     ["Модель", "Грузоподъёмность", "Стрела", "Где применяется"])
+    if d.get("sources"):
+        h += crane_sources_html(d["sources"])
 
     h += "<h2>Плюсы и минусы в работе</h2>"
     h += "<p>У техники %s есть сильные и слабые стороны, которые видно на объекте:</p>" % esc(name)
@@ -2111,14 +2135,16 @@ def build():
                 crumbs2 = [home, ("Автокраны","/avtokrany/"), (weight, "/avtokrany/%d-tonn/" % tn)]
                 h1b = "Аренда автокрана " + weight
                 title2 = seo_title(h1b, "в Москве", title_price(pr))
+                summary = d.get("search_summary")
                 desc2 = seo_desc("Автокран %s с оператором в Москве и области" % weight,
                                  ("Ориентир %s за смену" % money(pr)) if pr else "Стоимость по расчёту",
-                                 "Подача по адресу и подбор по вылету", lc_first(d["klass"]))
+                                 summary or "Подача по адресу и подбор по вылету",
+                                 None if summary else lc_first(d["klass"]))
                 leadb = d["intro"][0]
                 prose2 = tonnage_prose(tn, pr)
                 rel2 = related_tonnages(tn) + related_geo()
                 ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, pr, estimate=True), faq_ld(d["faqs"]), local_business_ld()]
-                cta_label = "Рассчитать стоимость и подачу" if tn == 25 else "Заказать"
+                cta_label = "Рассчитать стоимость и подачу" if d.get("quote_note") else "Заказать"
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, show_hour=False, cta_label=cta_label),
                      body(prose2, rel2), ld2)
@@ -2268,13 +2294,14 @@ def build():
         lead = d["intro"][0]
         prose = strela_prose(m_, pr, tn)
         rel = related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),m_,"Другие длины стрелы") + related_tonnages(-1) + related_geo()
-        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, pr), faq_ld(d["faqs"]), local_business_ld()]
+        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, pr, estimate=True), faq_ld(d["faqs"]), local_business_ld()]
         page("avtokrany/strela-%d-metrov/index.html" % m_,
              seo_title(h1, None, title_price(pr)),
              seo_desc("Автокран со стрелой %d м: %s" % (m_, lc_first(d["focus"])),
                       "Высота подъёма, вылет, расчёт геометрии",
-                      ("Цена %s/смена" % money(pr).lower()) if pr else "Стоимость по расчёту"),
-             crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr), body(prose, rel), ld)
+                      ("Ориентир %s за смену" % money(pr).lower()) if pr else "Стоимость по расчёту"),
+             crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, show_hour=False,
+                          cta_label="Рассчитать стоимость и подачу"), body(prose, rel), ld)
         pages += 1
 
     # --- экскаваторы и самосвалы по моделям/параметрам
@@ -2370,7 +2397,8 @@ def build():
             i = hero_html.find('<p class="lead">')
             j = hero_html.find("</p>", i) + len("</p>")
             hero_html = hero_html[:j] + '<p class="small muted meta-row">%s</p>' % " · ".join(row) + hero_html[j:]
-        page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), seo_desc(lead), crumbs,
+        desc = seo_desc(BLOG_META_DESCRIPTION.get(s, lead))
+        page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
              hero_html, body(prose, rel), ld)
         pages += 1
 

@@ -507,7 +507,7 @@ def table_to_dzen(block_html):
         label = cells[0]
         pairs = ", ".join("%s: %s" % (headers[i], cells[i]) for i in range(1, len(cells)) if i < len(headers))
         items.append("<li><b>%s</b> — %s</li>" % (label, pairs))
-    return "<ul>%s</ul>" % "".join(items)
+    return "<ul>%s</ul>%s" % ("".join(items), m.string[m.end():])
 
 
 def render_content(slug, blocks):

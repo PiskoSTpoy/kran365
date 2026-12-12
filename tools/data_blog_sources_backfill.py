@@ -84,6 +84,17 @@ BLOG_SOURCES_BACKFILL = {
             ("Положение об охранных зонах железных дорог — ПП РФ от 30.09.2025 № 1507 (в силе с 01.03.2026) — КонсультантПлюс", U_PP_1507),
         ],
     },
+    "avtokran-srochno-segodnya-moskva": {
+        "checked": "2026-12-12",
+        "sources": [
+            ("Единый транспортный портал Москвы — грузовой каркас",
+             "https://transport.mos.ru/gruzoviki/cargoframe"),
+            ("Единый транспортный портал Москвы — сведения о пропусках",
+             "https://transport.mos.ru/gruzoviki/ovnesenii"),
+            ("Единый транспортный портал Москвы — комиссия по перекрытиям дорог",
+             "https://transport.mos.ru/mostrans/komissia_perekrytia"),
+        ],
+    },
     "kran-u-lep-ohrannaya-zona": {
         "checked": "2026-12-12",
         "sources": [
