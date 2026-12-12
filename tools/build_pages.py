@@ -2055,6 +2055,12 @@ BLOG_CROSSLINK = {
         'Стоимость подачи и доступность техники подтверждаем после заявки.</p>'),
 }
 
+BLOG_LIFT_GUIDES = {
+    "avtokran-25-ili-32-tonny",
+    "avtokran-32-ili-50-tonn-chto-vybrat",
+    "gruzovaya-harakteristika-avtokrana",
+}
+
 ARTICLE_RELATED = {
     "kak-vybrat-avtokran": (
         "avtokran-32-ili-50-tonn-chto-vybrat", "kran-ili-manipulyator", "podgotovka-ploshchadki",
@@ -2385,7 +2391,9 @@ def build():
                      '<a href="/avtokrany/marki/klincy/">«Клинцы»</a> и <a href="/avtokrany/marki/xcmg/">XCMG</a> '
                      'помогут сверить исполнение до расчёта подачи. '
                      '<a href="/avtokrany/25-tonn/#kak-proverit-gruzopodyomnost-na-vylete">Пример нагрузки на вылете 10 м для крана 25 т</a> '
-                     'показывает, как у одной модели меняется грузоподъёмность при разной длине стрелы.</p>'
+                     'показывает, как у одной модели меняется грузоподъёмность при разной длине стрелы. '
+                     'В <a href="/blog/gruzovaya-harakteristika-avtokrana/">разборе заводской грузовой таблицы</a> '
+                     'также показано, как на допустимую нагрузку влияет сектор работы.</p>'
                      '<h2>Габариты автокрана для въезда и установки</h2>'
                      '<p>У трёх 25-тонных моделей транспортная ширина 2,55 м, а высота — от 3,76 до 3,936 м. '
                      'Разница в 17,6 см важна при въезде через арку или ворота. Место под опоры сверяют отдельно. '
@@ -2838,7 +2846,9 @@ def build():
                "publisher":{"@id":fix_schema.ORG_ID},
                "mainEntityOfPage":SITE+"/blog/%s/" % s},
               local_business_ld()]
-        hero_html = hero("Блог", t, lead, None)
+        lift_guide = s in BLOG_LIFT_GUIDES
+        hero_html = hero("Блог", t, lead, None,
+                         cta_label="Рассчитать аренду и подачу" if lift_guide else "Заказать")
         if extra:
             # Строка автора/дат своя, а не из fix_geo2026: в ней есть «факты
             # проверены» и время чтения. fix_geo2026 видит meta-row и не дублирует.
@@ -2861,7 +2871,7 @@ def build():
             hero_html = hero_html[:j] + '<p class="small muted meta-row">%s</p>' % " · ".join(row) + hero_html[j:]
         desc = seo_desc(BLOG_META_DESCRIPTION.get(s, lead))
         page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
-             hero_html, body(prose, rel), ld)
+             hero_html, body(prose, rel, lift_details=lift_guide), ld)
         pages += 1
 
     # --- хаб блога
