@@ -479,6 +479,7 @@ kran365.ru. Флажок не проставлен заранее — его с�
 # 3. Контакты
 # ═════════════════════════════════════════════════════════════════════════════
 CONTACTS_URL = "/kontakty/"
+GOOGLE_MAPS_URL = "https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1"
 
 CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
     "@context": "https://schema.org",
@@ -497,7 +498,7 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
         "address": OFFICE_ADDRESS.copy(),
         "geo": OFFICE_GEO.copy(),
         "areaServed": "Москва и Московская область",
-        "sameAs": [YANDEX_MAPS_URL, TWO_GIS_URL],
+        "sameAs": [YANDEX_MAPS_URL, GOOGLE_MAPS_URL, TWO_GIS_URL],
         "contactPoint": customer_contact_point(PHONE_TEL),
     },
 },ensure_ascii=False,separators=(",", ":"))
@@ -535,7 +536,9 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 
 <h2 id="adres">Адрес офиса</h2>
 <p>{OFFICE_ADDRESS["postalCode"]}, {ADDRESS}. Комплекс «Технопарк Плаза» у метро «Технопарк».</p>
-<p>Карточки компании в справочниках: <a href="{YANDEX_MAPS_URL}">КРАН365 на Яндекс Картах</a> и <a href="{TWO_GIS_URL}">КРАН365 в 2ГИС</a>. Время визита в офис согласуйте по телефону.</p>
+<p>Карточки компании: <a href="{YANDEX_MAPS_URL}">КРАН365 на Яндекс Картах</a>,
+<a href="{GOOGLE_MAPS_URL}">КРАН365 на Google Картах</a> и <a href="{TWO_GIS_URL}">КРАН365 в 2ГИС</a>.
+Время визита в офис согласуйте по телефону.</p>
 <p>Договор, счёт и закрывающие документы отправляем по электронной почте и через ЭДО —
 приезжать за ними не нужно.</p>
 
