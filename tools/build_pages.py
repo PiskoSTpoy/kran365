@@ -1902,10 +1902,6 @@ CAT_CROSSLINK = {
         '<p>Для открытой площадки с наземным рельсовым путём можно рассмотреть '
         '<a href="/kozlovye-krany/">аренду козлового крана</a>. '
         'Модель подбирают по параметрам пути, пролёту, высоте подъёма и массе груза.</p>'),
-    "portalnye-krany": (
-        '<p>Если груз перемещают между опорами по длине наземного пути, сравните '
-        '<a href="/kozlovye-krany/">козловые краны для складов и площадок</a>. '
-        'Условия аренды, пролёт и высоту подъёма уточняют по проекту.</p>'),
     "samomontiruyushchiesya-bashennye-krany": (
         '<p>Сравните обозначения и способы монтажа в разделе '
         '<a href="/bystromontiruemye-bashennye-krany/">быстромонтируемых башенных кранов</a>.</p>'),
@@ -2704,6 +2700,8 @@ def build():
     }
     tower_specializations = {"samomontiruyushchiesya-bashennye-krany", "bystromontiruemye-bashennye-krany"}
     CAT_DESC = {
+        "portalnye-krany": ("Подбор и поставка портального крана в Москве и области. "
+                            "Проверяем груз на вылете, захват и подкрановый путь. Монтаж по проектной смете."),
         "kozlovye-krany": ("Аренда козловых кранов в Москве и области. Подбор по грузу, пролёту и пути. "
                            "Поставка, монтаж и демонтаж по согласованной смете."),
         "bystromontiruemye-bashennye-krany": ("Быстромонтируемые башенные краны в Москве и области. Сравнение конструкций, "
@@ -2720,6 +2718,11 @@ def build():
         "mini-krany-paukoobraznye": ("Аренда паукообразных мини-кранов в Москве и области. Заводские параметры Maeda и UNIC, проверка проезда, складского пола и условий подъёма."),
     }
     CAT_MODEL_TABLES = {
+        "portalnye-krany": (
+            "Заводские примеры портальных кранов",
+            "Грузоподъёмность и предельный вылет приведены отдельно. Для рабочей точки сверяют грузовую характеристику и тип захвата.",
+            ["Проект или модель", "Максимальная грузоподъёмность", "Предельный вылет", "Особенность"],
+        ),
         "vezdehodnye-krany": (
             "Заводские примеры Rough Terrain",
             "Параметры относятся к конкретным моделям. Допустимую нагрузку для подъёма сверяют по таблице выбранной конфигурации.",
@@ -2765,6 +2768,7 @@ def build():
         tower = c["slug"] in tower_specializations
         rough_terrain = c["slug"] == "vezdehodnye-krany"
         gantry = c["slug"] == "kozlovye-krany"
+        portal = c["slug"] == "portalnye-krany"
         compact = c["slug"] == "korotkobaznye-gorodskie-krany"
         tracked_excavator = c["slug"] == "gusenichnye-ekskavatory"
         spider_crane = c["slug"] == "mini-krany-paukoobraznye"
@@ -2774,7 +2778,7 @@ def build():
         if tower:
             table = spec_table([(it["name"], " · ".join(it["specs"])) for it in c["items"]],
                                ["Модель для сравнения", "Паспортные характеристики"])
-        elif compact and not c["items"]:
+        elif (compact or portal) and not c["items"]:
             table = ""
         elif model_table:
             table = spec_table([(it["name"], " · ".join(it["specs"])) for it in c["items"]],
@@ -2817,7 +2821,7 @@ def build():
             _top = '<h2>%s</h2><p>%s</p>%s' % (esc(_first), _mp, table)
             _head, _tail_deep = _top, _deep
             _models_h2 = ""
-        elif compact and not table:
+        elif (compact or portal) and not table:
             _head, _tail_deep, _models_h2 = _deep, "", ""
         else:
             _head, _tail_deep = _deep, ""
@@ -2828,6 +2832,11 @@ def build():
                          "Находим и подаём технику из проверенной сети — с оператором и ответственностью за сроки по договору")
         selection_step = ("Подбираем конструкцию по плану площадки, вылету и высоте" if tower else
                           "Подбираем класс машины под ваш объём, грунт и задачу")
+        workflow_intro = "Технику этого класса подаём по отработанной схеме из 4 шагов:"
+        if portal:
+            workflow_intro = "Для поставки согласуем объём проекта и стоимость работ."
+            delivery_step = "Согласуем схему поставки и состав работ по монтажу и пусконаладке"
+            selection_step = "Сверим грузовую характеристику, оснастку и совместимость с путём"
         if gantry:
             delivery_step = "По адресу, сроку и пути уточняем доступность, доставку и перечень монтажных работ"
             selection_step = "Проверяем подходящую конструкцию по массе груза, пролёту и высоте подъёма"
@@ -2846,16 +2855,17 @@ def build():
                  '%s'
                  '%s'
                  '<h2>Как мы работаем</h2>'
-                 '<p>Технику этого класса подаём по отработанной схеме из 4 шагов:</p><ul>'
+                 '<p>%s</p><ul>'
                  '<li>%s</li>'
                  '<li>%s</li>'
                  '<li>Договор, счёт, закрывающие документы, ЭДО для юрлиц</li>'
                  '<li>Работаем по Москве, области и регионам России</li></ul>'
                  '<h2>Частые вопросы</h2>%s') % (_head, _models_h2, _tail_deep,
-                                                 delivery_step, selection_step, faq_html(faqs))
+                                                 workflow_intro, delivery_step, selection_step, faq_html(faqs))
         prose += cat_sources_html(c["slug"])
         if c.get("sources"):
-            source_heading = "Документы и заводские источники" if wheeled_project else "Заводские источники"
+            source_heading = ("Источники по моделям и терминалам" if portal else
+                              "Документы и заводские источники" if wheeled_project else "Заводские источники")
             prose += crane_sources_html(c["sources"], source_heading)
         rel = related_cats(c["slug"]) + related_types() + related_tasks()
         if compact:
@@ -2874,8 +2884,8 @@ def build():
         page("%s/index.html" % c["slug"], title, desc, crumbs,
              hero("Спецтехника", c["h1"], c["intro"], c.get("price_from"),
                   cta_label=("Рассчитать аренду и доставку" if rough_terrain or compact or tracked_excavator or wheeled_project or spider_crane else
-                             "Рассчитать проект" if gantry else "Заказать")),
-             body(prose, rel) + trust, ld)
+                             "Рассчитать поставку" if portal else "Рассчитать проект" if gantry else "Заказать")),
+             body(prose, rel, lift_details=portal) + trust, ld)
         pages += 1
 
     # --- страница о редакции и методологии (пункт DoD скилла seo-2026-playbook:
