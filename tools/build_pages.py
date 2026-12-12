@@ -1447,12 +1447,18 @@ def autocrane_price_block():
     )
 
 
+GALICHANIN_25T_GRAFIT = (
+    ("КС‑55713‑1В‑4", "КАМАЗ‑65115", "6×4", "3,75 м", "20,9 т",
+     "https://www.gakz.ru/rus/catalog/25tonn/ks-55713-1v-4_gr"),
+    ("КС‑55713‑5В‑4", "КАМАЗ‑43118", "6×6", "3,90 м", "21,5 т",
+     "https://www.gakz.ru/rus/catalog/25tonn/ks-55713-5v-4_copy"),
+)
+
+
 def offroad_25t_html():
     models = spec_table([
-        ('<a href="https://www.gakz.ru/rus/catalog/25tonn/ks-55713-1v-4_gr">КС‑55713‑1В‑4</a><br>КАМАЗ‑65115, 6×4',
-         "3,75 м", "20,9 т"),
-        ('<a href="https://www.gakz.ru/rus/catalog/25tonn/ks-55713-5v-4_copy">КС‑55713‑5В‑4</a><br>КАМАЗ‑43118, 6×6',
-         "3,90 м", "21,5 т"),
+        (f'<a href="{source}">{model}</a><br>{chassis}, {drive}', height, weight)
+        for model, chassis, drive, height, weight, source in GALICHANIN_25T_GRAFIT
     ], ["Исполнение и шасси", "Транспортная высота", "Масса в минимальной комплектации"])
     return (
         '<h2 id="avtokran-vezdehod-25-t-6x6">Автокран-вездеход 25 т на шасси 6×6</h2>'
@@ -1468,6 +1474,28 @@ def offroad_25t_html():
         'Пригодность площадки и допустимую нагрузку на рабочем вылете проверяем отдельно для выбранной машины. '
         'Ставку за смену и стоимость подачи подтверждаем по заявке. '
         '<a href="#order">Рассчитать подачу автокрана 25 т 6×6</a>.</p>'
+    )
+
+
+def grafit_25t_request_html():
+    rows = []
+    for model, chassis, drive, height, _, source in GALICHANIN_25T_GRAFIT:
+        request = f'Автокран 25 т, Галичанин ГРАФИТ {model}, {chassis} {drive}'
+        rows.append((
+            f'<a href="{source}">{model}</a><br>{chassis} {drive}',
+            height,
+            f'<a href="#order" data-order-crane="{esc(request)}" '
+            f'aria-label="Уточнить аренду автокрана {esc(model)} на шасси {esc(chassis)} {drive}">Запросить {drive}</a>',
+        ))
+    return (
+        '<h2 id="komplektacii-avtokranov-25-t">Автокраны 25 т на шасси 6×4 и 6×6</h2>'
+        '<p>У двух заводских исполнений «Галичанин ГРАФИТ» основная стрела 10–31,2 м. '
+        'Для проезда через арку полезно сравнить транспортную высоту. Если подъезд грунтовый, '
+        'укажите, нужен ли полный привод, и пришлите фото въезда.</p>'
+        + spec_table(rows, ["Модель и шасси", "Высота", "Расчёт аренды"]) +
+        '<p>При выборе исполнения в заявку подставятся модель и шасси. Добавьте адрес, дату и параметры подъёма. '
+        'КРАН365 проверит наличие, подходящую комплектацию и цену по объекту. '
+        '<a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">Подробнее о габаритах, массе и опорах</a>.</p>'
     )
 
 
@@ -2898,7 +2926,7 @@ def build():
                      '<p>Например, две смены автокрана 25 т по опубликованному ориентиру %s за смену дают %s за работу. Если кран '
                      'остаётся на объекте, укажите место стоянки. Если уезжает между сменами, сообщите, когда нужна повторная подача. '
                      'Смены и согласованные выезды указываем в смете отдельными строками.</p>'
-                     '%s'
+                     '%s%s'
                      '<h2>Как сравнить модели по грузу и длине стрелы</h2>'
                      '<p>Заводские примеры показывают параметры конкретных исполнений. Максимум в таблице относится '
                      'к условиям производителя. Для груза на рабочем вылете смотрят полную грузовую характеристику машины.</p>%s'
@@ -2984,7 +3012,8 @@ def build():
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
                      tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER,
-                     money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True), autocrane_shift_calculator(),
+                     money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
+                     autocrane_shift_calculator(), grafit_25t_request_html(),
                      model_examples, reach_examples, TG, city_examples, TG,
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
                                  show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))
