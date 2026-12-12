@@ -616,6 +616,8 @@ TONNAGE = {
   compare='Если на рабочем вылете не хватает грузоподъёмности, можно оценить '
           '<a href="/avtokrany/150-tonn/">кран на 150 тонн</a>. '
           'Длины стрел моделей собраны на странице <a href="/avtokrany/marki/liebherr/">кранов Liebherr</a>. '
+          'Отдельно приведены <a href="/avtokrany/marki/grove/#grove-gmk4100-na-vylete-20-m">'
+          'заводские нагрузки Grove GMK4100 при двух противовесах</a>. '
           'Какие статьи входят в смету тяжёлой техники, разобрано в '
           '<a href="/blog/skolko-stoit-arenda-krana/">справке о стоимости аренды крана</a>.',
   faqs=[
