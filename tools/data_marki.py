@@ -42,8 +42,31 @@ MARKI_DATA = {
     ("LTM 1100-4.2", "100 т при 3 м", "11,5–60 м", "Четыре оси"),
     ("LTM 1100-5.3", "100 т при 3 м", "13–62 м", "Пять осей"),
     ("LTM 1150-6.1", "150 т при 3 м", "13,7–66 м", "Шесть осей"),
+    ("LTM 1160-5.2", "180 т при 2,5 м", "13,1–62 м", "Пять осей. Противовес до 54 т."),
     ("LTM 1250-5.1", "250 т при 3 м", "13,1–60 м", "Пять осей"),
   ],
+  load_example_html=(
+    '<h2 id="liebherr-ltm-1160-5-2-gruzopodyomnost">Liebherr LTM 1160-5.2: 160 или 180 тонн?</h2>'
+    '<p>В <a href="https://www-assets.liebherr.com/media/bu-media/lhbu-corp/news/corp_news_2014/corp_news_2014_03_14/corp_04_09/liebherr-ltm1160-conexpo-201403-en.pdf#page=1">'
+    'анонсе 2014 года</a> Liebherr называл эту модель 160-тонной. '
+    'В <a href="https://www.liebherr.com/en-int/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1160-5-2-5387265">'
+    'актуальной карточке Liebherr</a> указан максимум 180 т при вылете 2,5 м. Если в предложении указано 200 т, '
+    'сверьте полный индекс и паспорт машины. У Liebherr есть отдельная <a href="/avtokrany/200-tonn/#pasportnye-harakteristiki-modeley">'
+    '200-тонная модель LTM 1200-5.1</a>.</p>'
+    '<p>На <a href="https://assets-cdn.liebherr.com/versions/46906040-1e50-4c36-b76c-6d410c91c62d/original/#page=13">'
+    'стр. 13 заводской грузовой таблицы</a> приведены следующие значения с противовесом 54 т '
+    'на радиусе 5,23 м и с опорами по схеме производителя.</p>'
+    '<div class="ptable-wrap"><table class="ptable"><thead><tr>'
+    '<th scope="col">Рабочий вылет</th><th scope="col">Основная стрела и сектор</th>'
+    '<th scope="col">Нагрузка по таблице</th></tr></thead><tbody>'
+    '<tr><td>2,5 м</td><td>13,1 м, стрела назад</td><td>180 т</td></tr>'
+    '<tr><td>3 м</td><td>13,1 м, стрела назад</td><td>160 т</td></tr>'
+    '<tr><td>20 м</td><td>62 м, сектор 360°</td><td>11,2 т</td></tr>'
+    '</tbody></table></div>'
+    '<p>Для <a href="#order">расчёта аренды LTM 1160-5.2 в Москве и области</a> выберите модель '
+    'и укажите массу груза с оснасткой, рабочий вылет, высоту, адрес и дату. '
+    'КРАН365 проверит наличие машины, грузовую таблицу её исполнения и состав перевозки противовеса.</p>'
+  ),
   sources=[
     ("Liebherr LTM 1050-3.1, технические данные и грузовые характеристики",
      "https://www.liebherr.com/en-gb/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1050-3-1-4284057"),
