@@ -95,7 +95,7 @@ FOOTER = '''<footer class="footer">
       <div>
         <div class="footer__brand">КРАН<b>365</b></div>
         <p class="footer__desc">Аренда кранов и спецтехники в Москве, области и по России. Оператор в стоимости смены. Срок подачи согласуем по заявке.</p>
-        <div class="footer__nap">Москва, проспект Андропова, 10<br>Работаем круглосуточно, 24/7<br>
+        <div class="footer__nap">Москва, проспект Андропова, 10<br>Приём заявок круглосуточно<br>
           <a href="tel:%s" style="display:inline;padding:0">%s</a> · <a href="mailto:info@kran365.ru" style="display:inline;padding:0">info@kran365.ru</a></div>
       </div>
       <div><h3>Техника</h3>
@@ -138,7 +138,7 @@ def cta_band():
     return '''<section class="cta"><div class="wrap"><div class="cta__grid">
     <div><span class="eyebrow">Нужна техника?</span><h2 style="margin-top:14px">Рассчитаем стоимость и согласуем подачу</h2>
       <p>Оставьте заявку в форме выше или позвоните — расчёт и консультация бесплатны, приём заявок 24/7.</p>
-      <a class="cta__phone" href="tel:%s"><b>%s</b><span>Ежедневно, круглосуточно</span></a></div>
+      <a class="cta__phone" href="tel:%s"><b>%s</b><span>Приём заявок круглосуточно</span></a></div>
     <div style="display:flex;flex-direction:column;gap:12px;align-self:center">
       <a class="btn btn--primary btn--lg" href="#order">Оставить заявку <span class="arr">→</span></a>
       <a class="btn btn--ghost btn--lg" href="%s" target="_blank" rel="noopener">Написать в Telegram</a></div>
@@ -164,11 +164,12 @@ def breadcrumb_ld(items):
 
 def local_business_ld():
     return {"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#business","name":"КРАН365",
-        "image":SITE+"/assets/img/crane-100.jpg","telephone":PHONE_TEL,"email":"info@kran365.ru","url":SITE,
+        "image":SITE+"/assets/img/crane-100.jpg","telephone":PHONE_TEL,"email":"info@kran365.ru","url":SITE+"/",
         "priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт",
         "address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","addressCountry":"RU"},
         "geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},
-        "openingHours":"Mo-Su 00:00-24:00","areaServed":"Москва и Московская область","sameAs":[TG,WA,MAP_CARD]}
+        "areaServed":"Москва и Московская область","sameAs":[MAP_CARD],
+        "contactPoint":fix_schema.customer_contact_point(PHONE_TEL)}
 
 def service_ld(name, desc, price, area="Москва и Московская область", unit_code=None, *, estimate=False):
     offer = {"@type":"Offer","priceCurrency":"RUB","availability":"https://schema.org/InStock"}
@@ -489,7 +490,7 @@ def pricing_md():
     lines.append("- Telegram: https://t.me/usdctrc2o")
     lines.append("- WhatsApp: https://wa.me/79055535869")
     lines.append("- Адрес: Москва, проспект Андропова, 10")
-    lines.append("- Режим: круглосуточно, 24/7")
+    lines.append("- Приём заявок: круглосуточно")
 
     return "\n".join(lines) + "\n"
 
@@ -2671,12 +2672,17 @@ def build():
     home = ("Главная", "/")
     o_crumbs = [home, ("О редакции", "/o-redakcii/")]
     o_h1 = "О редакции КРАН365: кто ведёт сайт и как мы проверяем факты"
+    o_updated = "2026-12-12"
     o_meta = ('<p class="small muted meta-row">Редакция КРАН365 · '
-              'обновлено <time datetime="2026-09-27">27 сентября 2026</time></p>')
-    o_prose = o_meta + (
-        '<p>КРАН365 — служба аренды спецтехники в Москве и Московской области и справочник по ней: '
-        'автокраны, автовышки, манипуляторы, экскаваторы, самосвалы и тралы с оператором, подача от одного дня. '
-        'Сайт ведёт <b>Редакция КРАН365</b> — под этой подписью выходят и карточки техники, и статьи блога. '
+              f'обновлено <time datetime="{o_updated}">{fix_geo2026._fmt(o_updated)}</time></p>')
+    o_intro = (
+        '<p>КРАН365 сдаёт спецтехнику с оператором '
+        '<a href="/geo/moskva/">в Москве</a> и Московской области. '
+        'Подачу согласуем по адресу, дате и виду техники. '
+        '<a href="/kontakty/">Контакты КРАН365</a> для заявок и вопросов по сайту.</p>'
+    )
+    o_prose = o_meta + o_intro + (
+        '<p>Сайт ведёт <b>Редакция КРАН365</b> — под этой подписью выходят и карточки техники, и статьи блога. '
         'Отдельных «экспертов» с именами и фотографиями мы не придумываем: если у факта нет автора-человека, '
         'его и не должно быть, поэтому подпись коллективная.</p>'
 
@@ -2721,8 +2727,8 @@ def build():
         breadcrumb_ld(o_crumbs),
         {"@context": "https://schema.org", "@type": "AboutPage",
          "name": "О редакции КРАН365", "url": SITE + "/o-redakcii/", "inLanguage": "ru-RU",
-         "dateModified": "2026-09-27",
-         "publisher": {"@type": "Organization", "name": "КРАН365", "url": SITE + "/"},
+         "dateModified": o_updated,
+         "publisher": {"@id": SITE + "/#business"},
          "author": {"@type": "Organization", "name": "Редакция КРАН365"}},
         faq_ld(o_faqs), local_business_ld(),
     ]

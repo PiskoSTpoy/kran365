@@ -30,6 +30,21 @@ ORG_ID = "https://kran365.ru/#business"
 LEASE_OUT = "https://schema.org/LeaseOut"
 PROVIDE_SERVICE = "https://schema.org/ProvideService"
 
+
+def customer_contact_point(telephone: str) -> dict:
+    weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    return {
+        "@type": "ContactPoint",
+        "telephone": telephone,
+        "contactType": "customer service",
+        "hoursAvailable": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [f"https://schema.org/{day}" for day in weekdays],
+            "opens": "00:00",
+            "closes": "23:59",
+        },
+    }
+
 # ---------------------------------------------------------------------------
 # Страницы, где заказчик покупает РЕЗУЛЬТАТ, а не машино-смену.
 #

@@ -23,6 +23,7 @@ import re
 import sys
 
 from patch_forms_legal import CONSENT, HONEYPOT
+from fix_schema import customer_contact_point
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -489,6 +490,7 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
         "@type": "LocalBusiness",
         "@id": SITE + "/#business",
         "name": "КРАН365",
+        "url": SITE + "/",
         "legalName": OPERATOR_NAME,
         "taxID": OPERATOR_INN,
         "telephone": PHONE_TEL,
@@ -499,9 +501,9 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
             "streetAddress": "проспект Андропова, 10",
             "addressCountry": "RU",
         },
-        "openingHours": "Mo-Su 00:00-24:00",
         "areaServed": "Москва и Московская область",
-        "sameAs": [TG, WA, MAP_CARD],
+        "sameAs": [MAP_CARD],
+        "contactPoint": customer_contact_point(PHONE_TEL),
     },
 },ensure_ascii=False,separators=(",", ":"))
 
@@ -526,21 +528,19 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
   </div>
 </div>
 
-<h2>Часы работы</h2>
+<h2>Приём заявок и оформление документов</h2>
 <div class="ptable-wrap"><table class="ptable">
-  <thead><tr><th>Канал</th><th>Когда работает</th></tr></thead>
+  <thead><tr><th>Обращение</th><th>Когда принимаем или оформляем</th></tr></thead>
   <tbody>
-    <tr><td>Телефон, Telegram, WhatsApp</td><td><b>круглосуточно, без выходных</b></td></tr>
-    <tr><td>Заявка по электронной почте</td><td>письмо можно отправить круглосуточно</td></tr>
-    <tr><td>Документы, счета, договоры</td><td>по будням в рабочее время</td></tr>
+    <tr><td>Заявки по телефону, в Telegram и WhatsApp</td><td><b>Круглосуточно, без выходных</b></td></tr>
+    <tr><td>Заявка по электронной почте</td><td>Письмо можно отправить круглосуточно</td></tr>
+    <tr><td>Документы, счета, договоры</td><td>По будням в рабочее время</td></tr>
   </tbody>
 </table></div>
-<p><small>Ночью и в выходные заявку принимаем всегда, но подача техники и оформление документов
-согласуются на ближайшее рабочее время.</small></p>
 
 <h2>Адрес</h2>
 <p>{ADDRESS}</p>
-<p><a href="{MAP_CARD}">КРАН365 на Яндекс Картах</a>. Если планируете визит в офис, уточните время по телефону.</p>
+<p><a href="{MAP_CARD}">КРАН365 на Яндекс Картах</a>. Время визита в офис согласуйте по телефону.</p>
 <p>Договор, счёт и закрывающие документы отправляем по электронной почте и через ЭДО —
 приезжать за ними не нужно.</p>
 
