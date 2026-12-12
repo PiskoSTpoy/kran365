@@ -2168,6 +2168,34 @@ def tower_mast_configurations_html():
     )
 
 
+def crawler_transport_html():
+    models = spec_table([
+        ('<a href="https://www.xcmgglobal.com/product/lattice-boom-crawler-crane/xgc55/">XCMG XGC55</a><br>Стрела 13–52 м',
+         "55 т", "Максимальные габариты одной транспортной единицы 12,04 × 3,45 × 3,36 м. Максимальная масса единицы 28,6 т."),
+        ('<a href="https://www.xcmg.co.id/product/crawler-crane/xgc85/">XCMG XGC85</a><br>Стрела 13–58 м',
+         "85 т", '<span>В одной схеме базовая машина весит 23 т при высоте 2,80 м, в другой — 41,2 т при высоте 3,30 м. '
+         'Длина и ширина в обеих схемах 13,05 × 3,40 м.</span> '
+         '<a href="https://robinsonequipment.com/Product_Photo/files/XGC85%281%29.pdf#page=14">Чертежи XCMG, стр. 14 PDF</a>.'),
+        ('<a href="https://www.liebherr.com/en-int/mobile-and-crawler-cranes/crawler-cranes/lr-crawler-cranes/lr-1100-5387354">Liebherr LR 1100.1</a>',
+         "100 т", '<span>В варианте со снятыми гусеничными рамами ширина базовой машины 2,98 м, масса 32,5 т. '
+         'В варианте с неотсоединяемыми гусеничными рамами ширина 3,495 м, масса 45,1 т. '
+         'Массы указаны без подъёмного каната и противовесов.</span> '
+         '<a href="https://www-assets.liebherr.com/media/bu-media/lhbu-lwe/lwe_crat_brochures/lwn-crawler-cranes-up-to-400-t/'
+         'lwn-data-sheets/lwn-lr/liebherr-lr-1100-crawler-crane-technical-data-sheet-specifications-english.pdf#page=9">Паспорт Liebherr, стр. 9</a>.'),
+    ], ["Модель", "Грузоподъёмность до", "Транспортные данные производителя"])
+    return (
+        '<h2 id="transportnye-bloki-gusenichnyh-kranov">Гусеничные краны 55, 85 и 100 т: как их перевозят</h2>'
+        '<p>Чтобы сравнить доставку гусеничных кранов в Москве и области, запросите перечень транспортных единиц '
+        'с массой и габаритами каждой. По заводским примерам видно, как меняются параметры базовой машины при другой '
+        'схеме перевозки той же модели.</p>'
+        + models +
+        '<p>При расчёте перебазировки учитывают базовую машину, секции стрелы, противовесы и отдельно перевозимые '
+        'гусеничные рамы. Тралы и маршрут подбирают по габаритам загруженного автопоезда, полной массе и нагрузкам '
+        'на оси. В смете запросите количество рейсов, разгрузку, сборку, разборку и вывоз. '
+        '<a href="/traly/">Как подбирают трал</a>.</p>'
+    )
+
+
 def hub_prose(slug, lead):
     """Уникальный текст хаба техники, у которого нет собственной ветки с таблицей моделей."""
     d = HUBS_DATA[slug]
@@ -2193,6 +2221,8 @@ def hub_prose(slug, lead):
         out += "<p>%s</p>" % d["example"]
     if slug == "bashennye-krany":
         out += tower_mast_configurations_html()
+    if slug == "gusenichnye-krany":
+        out += crawler_transport_html()
     out += "<h2>%s</h2><p>%s</p>" % (esc(d["key_title"]), esc(d["key_text"]))
 
     out += "<h2>Типовые задачи</h2><ul>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in d["points"])
