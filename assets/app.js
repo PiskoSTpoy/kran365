@@ -448,5 +448,12 @@
   }
 
   updateEstimate();
-  if (estimate) estimate.hidden = false;
+  if (estimate) {
+    estimate.hidden = false;
+    var shortcut = document.querySelector('[data-shift-link]');
+    if (shortcut) {
+      shortcut.href = '#autocrane-estimate';
+      shortcut.textContent = 'Расчёт по сменам';
+    }
+  }
 })();
