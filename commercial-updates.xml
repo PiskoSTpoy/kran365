@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T11:43:36Z</updated>
+  <updated>2026-12-13T11:53:25Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -97,6 +97,18 @@
     <title>Аренда башенного крана в Москве — цена за месяц | КРАН365</title>
     <updated>2026-12-12T15:18:42Z</updated>
     <link rel="alternate" href="https://kran365.ru/bashennye-krany/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/bystromontiruemye-bashennye-krany/</id>
+    <title>Аренда быстромонтируемого башенного крана в Москве | КРАН365</title>
+    <updated>2026-12-13T11:53:25Z</updated>
+    <link rel="alternate" href="https://kran365.ru/bystromontiruemye-bashennye-krany/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/samomontiruyushchiesya-bashennye-krany/</id>
+    <title>Аренда самомонтирующегося башенного крана в Москве | КРАН365</title>
+    <updated>2026-12-13T11:53:25Z</updated>
+    <link rel="alternate" href="https://kran365.ru/samomontiruyushchiesya-bashennye-krany/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/mini-krany-paukoobraznye/</id>
