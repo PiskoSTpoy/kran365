@@ -44,7 +44,10 @@
     }
     const diff = total - shift.valueAsNumber;
     result.textContent = cost + (diff === 0 ? 'Суммы совпадают.' :
-      (diff < 0 ? 'Почасовой заказ дешевле на ' : 'Смена дешевле на ') + rub(Math.abs(diff)) + '.');
+      (diff < 0 ? 'Почасовой заказ дешевле на ' : 'Смена дешевле на ') + rub(Math.abs(diff)) + '.') +
+      ' Час работы с учётом подачи обходится в ' +
+      rub(Math.round(total / hours.valueAsNumber)) + ' при почасовой оплате и ' +
+      rub(Math.round(shift.valueAsNumber / hours.valueAsNumber)) + ' при оплате смены (округлено до рубля).';
   }
   panel.addEventListener('input', refresh);
   window.addEventListener('pageshow', refresh);

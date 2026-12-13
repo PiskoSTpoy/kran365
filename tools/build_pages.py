@@ -4587,13 +4587,16 @@ def build():
             dispatch_example = spec_table([
                 ("Дорожный", "28 200 ₽ + 10 км × 80 ₽/км", "29 000 ₽"),
                 ("Вездеход", "29 200 ₽ + 10 км × 120 ₽/км", "30 400 ₽"),
-            ], ["Исполнение", "Смена и пробег", "Сумма"])
+            ], ["Исполнение", "Смена и пробег", "Сумма"]).replace(
+                '<table class="ptable">', '<table class="ptable"><caption>Архивное КП «Арконы» от 19 марта 2026 года. '
+                'Автокран 25 т со стрелой 31 м, смена и 10 км за МКАД</caption>', 1)
             prose = ('<h2>Сколько стоит смена автокрана в Москве и области</h2>'
                      '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> — '
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
                      '<p><a href="#avtokrany-po-markam">Найти модель</a> · '
                      '<a href="#raschyot-odnoy-ili-neskolkih-smen">Рассчитать смены и подачу</a> · '
+                     '<a href="#avtokran-na-neskolko-chasov">Заказ на 2–4 часа</a> · '
                      '<a href="#primer-smeny-i-podachi-za-mkad">Пример сметы за МКАД</a> · '
                      '<a href="#raschet-vyleta">Рассчитать вылет по плану</a></p>'
                      f'<p>Если кран нужен сегодня, <a href="tel:{PHONE_TEL}">позвоните и уточните наличие</a>. '
@@ -4610,6 +4613,16 @@ def build():
                      'Сравнение комплектаций и пример подачи за МКАД есть в <a href="/blog/skolko-stoit-arenda-krana/">разборе сметы</a>.</p>'
                      '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
                      'что команда подала кран и помогла с работами на площадке. Время подачи и состав работ согласуем по адресу и задаче.</p>'
+                     '%s'
+                     '<h2 id="avtokran-na-neskolko-chasov">Сколько стоит аренда автокрана на 2 или 4 часа в Москве?</h2>'
+                     '<p>Если минимальный заказ — смена, за два и за четыре часа разгрузки вы заплатите одинаково. '
+                     f'Для <a href="/avtokrany/25-tonn/#avtokran-na-2-ili-4-chasa">автокрана 25 т</a> это {money(crane25_rate, estimate=True)}, '
+                     f'для <a href="/avtokrany/32-tonn/">32 т</a> — {money(dict(AVTOKRAN)[32], estimate=True)}, '
+                     f'для <a href="/avtokrany/50-tonn/">50 т</a> — {money(dict(AVTOKRAN)[50], estimate=True)} '
+                     'за смену с оператором и топливом, без подачи и доплат. Возможность почасовой оплаты и минимум уточним по адресу и дате.</p>'
+                     '<p>Допустим, разгрузка идёт с 10 до 14 часов. В одной смете минимум четыре часа, включая час дороги. '
+                     'Тогда за четыре часа на объекте придётся оплатить пять. Во второй смете указана цена смены с подачей. '
+                     'Сравните её со стоимостью пяти часов по первой смете.</p>'
                      '%s'
                      '<h2 id="primer-smeny-i-podachi-za-mkad">Пример расчёта смены и подачи за МКАД</h2>'
                      '<p>По <a href="/arkona-price-list-2026-03-19.md">архивному КП «Арконы» от <time datetime="2026-03-19">19 марта 2026 года</time></a> '
@@ -4717,9 +4730,9 @@ def build():
                      'Как учесть вакуумный захват при монтаже стеклопакетов</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
-                     tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, dispatch_example,
+                     tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, crane_quote.hourly_comparison(), dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
-                     crane_quote.SHORT_LINK + video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
+                     video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
                      model_examples, crane_brands.directory(MARKI, MARKI_DATA), reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
                      boom_directory(), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")

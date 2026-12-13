@@ -24,6 +24,7 @@
   const rub = kopeks => fmt(kopeks / 100) + ' ₽';
   const changed = field => field.dispatchEvent(new Event('input', {bubbles:true}));
   let manual = false;
+  let planClass = '';
   let usingCalculator = false;
   let writing = false;
 
@@ -92,10 +93,22 @@
       description += ', смен: ' + count;
       if (count > 1 && overnight.value) description += '; между сменами: ' + overnight.selectedOptions[0].textContent.trim();
     }
+    // Сохраняем приписку и число смен, обновляя только префикс, поставленный каталогом.
+    const className = type.value ? choice.textContent.trim() : '';
+    if (catalog && manual && planClass && className && className !== planClass &&
+        plan.value.startsWith(planClass) && /^(?:$|[,;\s])/.test(plan.value.slice(planClass.length))) {
+      writing = true;
+      plan.value = className + plan.value.slice(planClass.length);
+      changed(plan);
+      writing = false;
+      planClass = className;
+    }
+    if (!manual) planClass = className;
     get('rental-plan').hidden = multiClass && !description && !manual;
     note.hidden = !manual && !(usingCalculator && problem);
     note.textContent = manual
-      ? 'В заявке ваш текст. Чтобы заменить его расчётом, нажмите «Перенести в заявку».'
+      ? (catalog && className ? 'Выбрано в каталоге — ' + className + '. Сверьте класс и смены с вашим текстом. ' : 'В заявке ваш текст. ') +
+        'Чтобы заменить текст расчётом, нажмите «Перенести в заявку».'
       : (multiClass ? problem || '' : (priced() ? 'Проверьте расчёт. Сумма подачи в заявку не добавлена.' : 'Укажите от 1 до 60 полных смен.'));
     if (!manual && plan.value !== description) {
       writing = true;
