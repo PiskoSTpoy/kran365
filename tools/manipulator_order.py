@@ -79,9 +79,7 @@ def example_html(n):
     title, rows, note, href, label = EXAMPLES[n]
     total = sum(q * kg for _, q, kg in rows)
     largest = max(kg for _, _, kg in rows)
-    sample = escape(json.dumps(rows, ensure_ascii=False))
-    calc = (TEMPLATES / "manipulator-list.html.inc").read_text("utf8")
-    calc = calc.replace('id="cargo-list"', f'id="cargo-list" data-sample="{sample}"')
+    calc = cargo_markup(rows)
     return (f'<h2 id="massa-partii">{title} — пример расчёта</h2>'
             f'<p>{note}</p><p><strong>Масса партии — {mass(total)} кг. '
             f'Самое тяжёлое место — {mass(largest)} кг.</strong> '
@@ -134,6 +132,11 @@ def enhance(doc, n, price):
     block(r'<aside [^>]*id="order".*?</aside>', (TEMPLATES / "manipulator-form.html.inc").read_text("utf8").strip())
     replace('data-lift-detail="Тоннаж в запросе"', f'data-lift-detail="В запросе {n} т"')
     replace('К чему относится тоннаж в запросе', f'К чему относятся {n} т в запросе')
+    if n == 12:
+        marker = '<h2 id="tipovye-zadachi">'
+        replace(marker, '<p>Если в документах на установку указаны тонно-метры, сравните '
+                '<a href="/manipulyatory/#manipulyator-35-tonn">грузовой момент КМУ и массу одного подъёма</a>. '
+                'Для контейнера сообщите массу брутто независимо от марки установки.</p>' + marker)
     doc = doc.replace('<div class="actions">', capacity_html(n, price) + '<div class="actions">', 1)
     doc = re.sub(r'<a class="btn btn--primary btn--lg" href="#order">[^<]*<span', '<a class="btn btn--primary btn--lg" href="#order">Рассчитать заказ <span', doc, count=1)
     replace('href="tel:+79055535869">+7 (905) 553-58-69</a></div>\n</div></section>',
@@ -173,6 +176,60 @@ def enhance(doc, n, price):
     return re.sub(r'(?m)^ +$', '', doc)
 
 
+
+def cargo_markup(sample=None):
+    template = (TEMPLATES / "manipulator-list.html.inc").read_text("utf8").strip()
+    if sample:
+        encoded = escape(json.dumps(sample, ensure_ascii=False))
+        template = template.replace('id="cargo-list"', f'id="cargo-list" data-sample="{encoded}"')
+    return template
+
+
+def enhance_catalog_or_three(doc, three, rates):
+    """Keep the cargo list and both pickup/drop-off field groups on regeneration."""
+    def before(marker, html):
+        nonlocal doc
+        if doc.count(marker) != 1:
+            raise ValueError(f"Не найден однозначный элемент страницы КМУ {marker}")
+        doc = doc.replace(marker, html + marker)
+
+    before('</head>', '<link rel="stylesheet" href="/assets/cargo-list.css?v=1">\n')
+    before('</body>', '<script src="/assets/cargo-list.js?v=2"></script>\n')
+    form = (TEMPLATES / 'manipulator-form.html.inc').read_text('utf8').strip()
+    toc = '<li><a href="#massa-partii">Масса партии и одного места</a></li>'
+    marker = 'href="tel:+79055535869">+7 (905) 553-58-69</a></div>\n</div></section>'
+    doc = doc.replace(marker, marker.replace('</a>', '</a><a href="#massa-partii" class="btn btn--ghost">Посчитать массу партии</a>'))
+    listing = cargo_markup([("Поддоны с плиткой", 6, 650)] if three else None)
+    cargo = """<h2 id="massa-partii">Расчёт массы партии и самого тяжёлого места</h2>
+<p>Для перевозки сложите массу всех мест с упаковкой. Для стрелы укажите отдельно массу каждого подъёма с оснасткой и вылет на обоих адресах. Если поднимают несколько мест вместе, сообщите их состав в описании задачи.</p>
+""" + listing
+    if three:
+        doc = re.sub(r'<p class="lead">.*?</p>', '<p class="lead">В каталоге КРАН365 3 т — класс стрелы. Если нужно перевезти 3 тонны на борту, укажите массу партии и самого тяжёлого места. Для Москвы и области рассчитаем работу с оператором, подачу и перевозку по адресам.</p>', doc, count=1, flags=re.S)
+        savings = mass(rates[5] - rates[3])
+        before('<h2 id="tipovye-zadachi">', f"""<p>Почему поддон массой 910 кг нельзя считать допустимым по строке 930 кг? В <a href="https://uniccrane-global.com/cms/wp-content/uploads/2021/11/catalog_urv340_C-1918.pdf#page=3">примечании 2 к таблицам UNIC</a> указана масса крюка 30 кг. Поддон с крюком весит уже 940 кг, ещё до учёта стропов. На вылете 6 м это превышает приведённый предел для UR-V343. Для другого исполнения нужна его собственная диаграмма.</p><p>Если на объекте нужен другой вылет, сравните <a href="/manipulyatory/5-tonn/#kak-menyaetsya-nagruzka-s-vyletom">два исполнения PALFINGER класса 5 т</a>. Смена класса 3 т по опубликованному ориентиру дешевле на {savings} ₽. Подача и перевозка зависят от адресов.</p>""")
+        cargo += """<p>Пример для доставки плитки в Химки. Шесть поддонов по 650 кг весят 3 900 кг. Если их разгружают по одному, для подбора стрелы важны 650 кг плюс оснастка и расстояние до каждого места. Для борта проверяют все 3 900 кг и размеры шести поддонов.</p>
+<p>Если в задании указан грузовой момент, пришлите его вместе с единицей измерения.
+В каталоге есть <a href="/manipulyatory/#manipulyator-35-tonn">пример сравнения тонн и тонно-метров</a>.</p>"""
+        anchor = 'chto-ukazat-v-zayavke'
+    else:
+        doc = doc.replace('>3 тонн по стреле</a>', '>3 тонны по стреле</a>')
+        board = """<h3 id="bort-ili-strela">Как заказать манипулятор с бортом 5 т</h3><p>Напишите «нужен борт под 5 т груза» и укажите массу самого тяжёлого места. По этому запросу диспетчер проверит грузоподъёмность автомобиля с установленной КМУ и размеры платформы. Если нужен подъём одного груза массой 5 т, сообщите также вылет и высоту в обеих точках.</p><p>Для рейса из Москвы в область уточните, как считают подачу, километры за МКАД и обратный путь. Согласуйте минимум часов, ожидание, разгрузку, переработку и НДС. В таблице выше указана работа за смену без расчёта маршрута.</p>"""
+        heavy = (TEMPLATES / 'manipulator-heavy.html.inc').read_text('utf8').strip()
+        cargo = board + heavy + cargo + """<p>Четыре поддона по 850 кг и ящик 1 100 кг весят вместе 4 500 кг. Если выгружать места по одному, самое тяжёлое весит 1 100 кг до учёта оснастки. Для расчёта рейсов ещё нужны размеры каждого места и схема размещения на борту.</p>"""
+        toc = '<li><a href="#manipulyator-35-tonn">Манипулятор 35 т и КМУ 35 т·м</a></li>' + toc
+        anchor = 'kak-zakazat-manipulyator-v-moskve-i-oblasti'
+        form = form.replace('<option>Масса одного места</option>', '<option>Масса одного места</option>'
+                            '<option>Масса всей партии</option><option>Грузовой момент КМУ</option>')
+        field = '<div class="field" style="margin-top:8px"><label for="f-cargo-total">'
+        form = form.replace(field, '<div class="field" style="margin-top:8px">'
+                            '<label for="f-machine-need">Требования к технике, если известны</label>'
+                            '<input class="input" id="f-machine-need" maxlength="160" placeholder="Например, КМУ 35 т·м" '
+                            'data-lift-detail="Требования к технике"></div>' + field)
+    before(f'<li><a href="#{anchor}">', toc)
+    before(f'<h2 id="{anchor}">', cargo)
+    return re.sub(r'<aside [^>]*id="order".*?</aside>', lambda _: form, doc, count=1, flags=re.S)
+
+
 def enhance_five(doc, price):
     """Сохраняем сравнение PALFINGER и расчёт нескольких грузовых мест на 5 т."""
     desc = re.search(r'<meta name="description" content="(.*?)"', doc)[1]
@@ -180,12 +237,12 @@ def enhance_five(doc, price):
                       'за смену с оператором. Подбор борта и расчёт по двум адресам. Подача отдельно.')
     doc = re.sub(r'<p class="lead">.*?</p>', '<p class="lead">Нужен борт на 5 тонн или стрела класса 5 т? В КРАН365 цена на этой странице относится к стреле. Для перевозки по Москве и области укажите массу партии и размеры груза. Для подъёма нужны масса одного места с оснасткой и вылет на каждом адресе.</p>', doc, count=1)
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/cargo-list.css?v=1">\n</head>')
-    doc = doc.replace('</body>', '<script src="/assets/cargo-list.js?v=1"></script>\n</body>')
+    doc = doc.replace('</body>', '<script src="/assets/cargo-list.js?v=2"></script>\n</body>')
     marker = 'href="tel:+79055535869">+7 (905) 553-58-69</a></div>\n</div></section>'
     doc = doc.replace(marker, marker.replace('</a>', '</a><a href="#massa-partii" class="btn btn--ghost">Посчитать массу партии</a>'))
     marker = '<li><a href="#chto-ukazat-v-zayavke">'
     doc = doc.replace(marker, '<li><a href="#massa-partii">Масса партии и одного места</a></li>' + marker)
-    listing = (TEMPLATES / "manipulator-list.html.inc").read_text("utf8").strip()
+    listing = cargo_markup([("Ящики", 5, 900)])
     cargo = f"""<h2 id="massa-partii">Расчёт массы партии и самого тяжёлого места</h2>
 <p>Для перевозки сложите массу всех мест с упаковкой. Для стрелы укажите отдельно массу каждого подъёма с оснасткой и вылет на обоих адресах. Если поднимают несколько мест вместе, сообщите их состав в описании задачи.</p>
 {listing}<p>Пять ящиков по 900 кг дают 4 500 кг на борт. Один станок такой же общей массы потребует уже одного подъёма на 4 500 кг плюс оснастка. Стоимость и возможность перевозки этих грузов на одной и той же машине нужно проверять отдельно.</p>"""

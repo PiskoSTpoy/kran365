@@ -677,7 +677,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                           'id="order-copy-text" rows="5" readonly></textarea></div></div>'
                           '<div data-order-next hidden style="margin-top:12px"><a class="btn btn--primary" href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Открыть Telegram</a><p style="margin:10px 0">Или позвоните <a href="tel:+79055535869">+7 (905) 553-58-69</a>. Копирование не отправляет заявку.</p></div></div>')
     card = re.fullmatch(r"manipulyatory/(\d+)-tonn/index.html", rel_path)
-    if card and card[1] == "5":
+    if rel_path in ("manipulyatory/index.html", "manipulyatory/3-tonn/index.html"):
+        doc = manipulator_order.enhance_catalog_or_three(doc, bool(card), dict(MANIP))
+    elif card and card[1] == "5":
         doc = manipulator_order.enhance_five(doc, dict(MANIP)[5])
     elif card and int(card[1]) in manipulator_order.EXAMPLES:
         n = int(card[1])
