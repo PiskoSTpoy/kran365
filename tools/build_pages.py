@@ -22,6 +22,7 @@ import fix_schema
 import fix_sitemap_lastmod
 import video_sitemap
 import crane_brands
+import crane_comparisons
 import crane_quote
 import crane_ballast
 import manipulator_order
@@ -294,7 +295,11 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       </div>
     </details>"""
     if crane_models:
-        options = "".join(f"<option>{esc(model)}</option>" for model in crane_models)
+        options = "".join(
+            f'<option value="{esc(model[0])}">{esc(model[1])}</option>'
+            if isinstance(model, tuple) else f"<option>{esc(model)}</option>"
+            for model in crane_models
+        )
         fields += f'''
     <div class="field" style="margin-top:12px">
       <label for="f-crane-model">Модель крана (необязательно)</label>
@@ -601,7 +606,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                           '<div class="actions">', 1)
         doc = doc.replace('Рассчитать аренду и подачу <span', 'Запросить смету <span', 1)
         doc = doc.replace('Часы на объекте, число смен', 'Две смены, нужна повторная подача')
-    if re.fullmatch(r'avtokrany/strela-(28|30|40|50|60|70)-metrov/index.html', rel_path):
+    if (re.fullmatch(r'avtokrany/strela-\d+-metrov/index.html', rel_path)
+            or (rel_path.startswith("blog/") and ('id="reach-plan"' in doc or 'id="f-crane-model"' in doc))):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
     if rel_path == "geo/moskovskaya-oblast/index.html":
@@ -856,6 +862,10 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "avtokran-16-ili-25-tonn": "Автокран 16 или 25 тонн для объекта в Москве и области. Сравните стрелы, габариты и опоры двух «Ивановцев». Запросите обе сметы по одной схеме.",
+    "avtokran-16-tonn-4x2-ili-6x6-chto-vybrat": "Сравните автокраны Ивановец 16 т на шасси 4×2 и 6×6 по высоте проезда, массе и условиям подъезда. Как запросить расчёт на один адрес.",
+    "avtokran-25-ili-32-tonny": "Автокран 25 или 32 т в Москве и области. Сравните два «Галичанина» серии «Графит» по стреле, размерам, стоимости одной и двух смен.",
+    "avtokran-32-ili-50-tonn-chto-vybrat": "Автокран 32 или 50 т для монтажа в Москве и области. Сравнение двух моделей по вылету, месту для опор и ставкам за одну и две смены.",
     "skolko-vesit-armatura-12-metrov-kakoy-kran-nuzhen": "Как узнать массу одного стержня по диаметру и длине, посчитать вес пачки и передать параметры груза для заказа крана в Москве и области.",
     "skolko-vesit-dorozhnaya-plita-2p30-18-30-kakoy-kran-nuzhen": "Размеры и масса одной плиты 2П30.18-30. Что уточнить для перевозки партии и подачи плиты с машины на место укладки.",
     "skolko-vesit-dvutavr-12-metrov-kakoy-kran-nuzhen": "Как по номеру балки и массе метра рассчитать вес двутавра длиной 12 м. Примеры для 40Б1 и 50Б1 и данные для разгрузки.",
@@ -873,7 +883,7 @@ BLOG_META_DESCRIPTION = {
     "skolko-vesit-ugolok-12-metrov-kakoy-kran-nuzhen": "Расчёт веса одного уголка по размеру полок и толщине. Как посчитать партию и уточнить массу самой тяжёлой пачки для разгрузки.",
     "skolko-vesit-zhelezobetonnaya-svaya-kakoy-kran-nuzhen": "Как по марке и длине определить массу забивной железобетонной сваи. Расчёт партии и данные для разгрузки длинномерных изделий.",
     "montazh-lestnichnyh-marshey-kranom": "Как проверить массу марша и площадки, указать точки подачи и запросить смету на монтаж ЖБИ в Москве и области. Пример партии для одного рейса.",
-    "gruzovaya-harakteristika-avtokrana": "Как читать грузовую таблицу автокрана. На примере Liebherr LTM 1070-4.2 сравниваем два противовеса на вылете 20 м. Что проверить перед арендой.",
+    "gruzovaya-harakteristika-avtokrana": "Как читать грузовую таблицу автокрана. Сравнение «Галичанина» на вылете 10 м и двух вариантов противовеса Liebherr LTM 1070-4.2 на вылете 20 м.",
     "bashennyy-kran-arenda-montazh-demontazh": "Как проверить смету на аренду башенного крана в Москве. Пример на три месяца для Liebherr 40 K с монтажом, демонтажом и 480 часами работы машиниста.",
     "kak-vybrat-avtokran": "Как выбрать автокран по массе груза, высоте и вылету. Пример расчёта по плану, проверка нагрузки по таблице и параметры для заявки в Москве и области.",
     "arenda-na-mesyac": "Когда выгоднее арендовать спецтехнику на месяц в Москве и области. Как сравнить ставки за смену и за месяц с учётом простоев и подачи.",
@@ -2436,6 +2446,8 @@ def marka_prose(slug, name):
         rows = tonnage_model_rows(rows)
     if slug not in {"galichanin", "klincy"}:
         h += brand_model_table(d, name, slug)
+        if slug == "liebherr":
+            h += crane_comparisons.liebherr(dict(AVTOKRAN), money)
     else:
         h += spec_table(rows,
                         (["Модель", "Паспортный максимум", "Основная стрела", "Особенности"]
@@ -2468,9 +2480,11 @@ def marka_prose(slug, name):
         h += "<h2>Ориентиры по грузоподъёмности</h2>"
         h += "<p>Таблица показывает опубликованные ориентиры по классам автокранов. Итоговая смета зависит от модели, комплектации и адреса объекта.</p>"
     if slug == "liebherr":
+        rates = dict(AVTOKRAN)
+        difference = f"{2 * (rates[100] - rates[90]):,}".replace(",", " ")
         h += ('<p>Если по проекту подходят обе машины, сравните стоимость двух смен с оператором и топливом. '
-              'Для 90 т это от 216 560 ₽, для 100 т — от 266 720 ₽. Разница за две смены составит 50 160 ₽ '
-              'до учёта подачи и перевозки противовеса.</p>')
+              f'Для 90 т это {money(rates[90] * 2)}, для 100 т — {money(rates[100] * 2)}. '
+              f'Разница за две смены составит {difference} ₽ до учёта подачи и перевозки противовеса.</p>')
     h += tonnage_table(classes=classes) + price_terms(estimate=True)
     if slug == "ivanovec":
         h += ('<p>Например, для разгрузки на складе в Химках запланированы две смены крана 25 т. '
@@ -4421,6 +4435,8 @@ def build():
         verified_lineup = bool(d.get("price_classes"))
         sany = slug == "sany"
         crane_models = crane_brands.model_names(slug, name, d)
+        if slug == "liebherr":
+            crane_models += ((crane_comparisons.LTM_REQUEST, "Сравнить три LTM 1100"),)
         crumbs = [home, ("Автокраны","/avtokrany/"), (name, "/avtokrany/marki/%s/" % slug)]
         h1 = MARKA_H1_OVERRIDE.get(slug, "Аренда автокрана %s" % name)
         lead = d["intro"][0]
@@ -4449,7 +4465,7 @@ def build():
         if slug == "liebherr":
             title = "Аренда автокрана Liebherr LTM в Москве — цены за смену | КРАН365"
             description = ("Аренда автокрана Либхер в Москве и области с оператором. Сравните 11 моделей LTM от 50 до 250 т. "
-                           "Ориентир за смену 50 т — от 51 950 ₽. Подача отдельно.")
+                           f"Смена 50 т {money(dict(AVTOKRAN)[50])}, 100 т {money(dict(AVTOKRAN)[100])}. Подача отдельно.")
         if slug == "ivanovec":
             title = "Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365"
             description = ("Автокраны «Ивановец» с оператором в Москве и области. Для класса 25 т смена от 23 880 ₽. "
@@ -4715,6 +4731,14 @@ def build():
                              'style="width:100%%;height:auto;border-radius:14px">'
                              '<figcaption style="margin-top:8px;color:var(--muted);font-size:.9rem">%s</figcaption>'
                              '</figure>' % (esc(path), esc(alt), width, height, esc(caption)))
+        pair_models = crane_comparisons.choices(s)
+        local_plan = s in {"arenda-avtokrana-50-tonn", "gruzovaya-harakteristika-avtokrana", "kak-vybrat-avtokran"}
+        if pair_models:
+            parts.append(crane_comparisons.comparison(s, dict(AVTOKRAN), PRICE_UPDATED_HUMAN, money, spec_table))
+        if local_plan:
+            if s == "kak-vybrat-avtokran":
+                parts = [part.replace('href="/avtokrany/#raschet-vyleta"', 'href="#raschet-vyleta"') for part in parts]
+            parts.append(reach_plan_html())
         content = "".join(parts) + BLOG_CROSSLINK.get(s, "")
         # лид уже выведен в шапке страницы — в тексте его не повторяем
         prose = content
@@ -4738,7 +4762,7 @@ def build():
               local_business_ld()]
         if article_cover:
             ld[1]["image"] = [SITE + article_cover[0]]
-        lift_guide = s in BLOG_LIFT_GUIDES or s.startswith("skolko-vesit-")
+        lift_guide = s in BLOG_LIFT_GUIDES or s.startswith("skolko-vesit-") or bool(pair_models)
         sheet_target = {"montazh-metallokonstrukciy-avtokranom": "montazh-metallokonstrukciy",
                         "kran-dlya-montazha-angara": "montazh-angara"}.get(s)
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
@@ -4750,8 +4774,10 @@ def build():
             sheet_link = ("/uslugi/podem-na-kryshu/#vedomost", "Ведомость для кровли")
         if s == "skolko-stoit-arenda-krana":
             sheet_link = ("#sravnit-smety", "Сравнить две сметы")
-        elif s == "kak-vybrat-avtokran":
-            sheet_link = ("/avtokrany/#raschet-vyleta", "Рассчитать вылет")
+        elif pair_models:
+            sheet_link = ("#sravnit-varianty", "Сравнить стоимость")
+        elif local_plan:
+            sheet_link = ("#raschet-vyleta", "Рассчитать вылет")
         elif s == "arenda-na-mesyac":
             sheet_link = ("/blog/skolko-stoit-arenda-krana/#sravnit-smety", "Сравнить две сметы")
         hero_html = hero("Блог", t, lead, None, comparison_link=sheet_link,
@@ -4782,9 +4808,11 @@ def build():
              hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES,
                              bath_lift=s == "podyom-vanny-kranom-na-etazh",
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
-                             two_points=s in MASS_CALCULATORS or s in {"kak-vybrat-avtokran", "montazh-lestnichnyh-marshey-kranom", "montazh-ktp-kranom"},
+                             crane_models=pair_models,
+                             two_points=bool(pair_models) or local_plan or s in MASS_CALCULATORS
+                             or s in {"montazh-lestnichnyh-marshey-kranom", "montazh-ktp-kranom"},
                              steel_schedule=s == "montazh-ktp-kranom",
-                             access_details=s in {"montazh-ktp-kranom", "kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
+                             access_details=bool(pair_models) or local_plan or s in {"montazh-ktp-kranom", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
              ld, article_cover=article_cover)
         pages += 1
 
