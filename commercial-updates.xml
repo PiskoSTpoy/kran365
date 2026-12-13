@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T11:19:21Z</updated>
+  <updated>2026-12-13T11:31:47Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -157,5 +157,23 @@
     <title>Аренда автокрана в Щёлково — подача по адресу | КРАН365</title>
     <updated>2026-12-12T23:01:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/shchelkovo/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/manipulyatory/</id>
+    <title>Аренда манипулятора в Москве и области | КРАН365</title>
+    <updated>2026-12-13T11:31:47Z</updated>
+    <link rel="alternate" href="https://kran365.ru/manipulyatory/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/manipulyatory/3-tonn/</id>
+    <title>Аренда манипулятора 3 тонны в Москве | КРАН365</title>
+    <updated>2026-12-13T11:31:47Z</updated>
+    <link rel="alternate" href="https://kran365.ru/manipulyatory/3-tonn/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/manipulyatory/5-tonn/</id>
+    <title>Аренда манипулятора 5 тонн в Москве | КРАН365</title>
+    <updated>2026-12-13T11:31:47Z</updated>
+    <link rel="alternate" href="https://kran365.ru/manipulyatory/5-tonn/" type="text/html" />
   </entry>
 </feed>
