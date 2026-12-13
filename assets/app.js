@@ -246,6 +246,7 @@
       copyDraft.hidden = true;
       if (nextStep) {
         nextStep.hidden = true;
+        if (nextStep.nextElementSibling === copyDraft) copyDraft.after(nextStep);
         if (orderFallback) orderFallback.hidden = false;
       }
       copyText.value = '';
@@ -273,6 +274,21 @@
           copyText.value = message;
           copyDraft.hidden = false;
           nextStep.hidden = false;
+          // После копирования статус и ссылка могут оказаться под мобильной панелью.
+          var chatLink = nextStep.querySelector('a');
+          if (chatLink) {
+            var statusTop = copyStatus.getBoundingClientRect().top;
+            var chatBottom = chatLink.getBoundingClientRect().bottom;
+            if (chatBottom - statusTop > window.innerHeight - 170) {
+              // На невысоком экране показываем ссылку перед уже скопированным текстом.
+              copyDraft.before(nextStep);
+              statusTop = copyStatus.getBoundingClientRect().top;
+              chatBottom = chatLink.getBoundingClientRect().bottom;
+            }
+            if (statusTop < 80 || chatBottom > window.innerHeight - 90) {
+              window.scrollBy({top: (statusTop + chatBottom - window.innerHeight) / 2, behavior: 'instant'});
+            }
+          }
         }
       } catch {
         if (revision !== copyRevision) return;

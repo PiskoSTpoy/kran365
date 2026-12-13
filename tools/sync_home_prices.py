@@ -11,7 +11,7 @@ index.html — статичный файл, его не генерирует bui
      с единицей и пометкой об ориентире из страницы-источника;
   2. цены в мини-блоке героя (<a class="hero__price">);
   3. сменные ориентиры в калькуляторе;
-  4. дату «Ориентиры опубликованы …» — по PRICE_UPDATED из build_pages.py.
+  4. даты прайса на первом экране и в каталоге — по PRICE_UPDATED из build_pages.py.
 
 Карточки со ссылкой на страницу без плашки («смотреть →») не трогаются.
 Идемпотентен; код выхода 1, если не найдено ни одной карточки (разметка главной
@@ -55,7 +55,6 @@ def page_badge(href):
 
 def main():
     html = io.open(INDEX, encoding="utf-8").read()
-    html0 = html
     changed = []
     seen = 0
 
@@ -91,23 +90,46 @@ def main():
     html = re.sub(r'(<a class="hero__price" href="(/[^"]+)"><span>[^<]*</span>)<b>[^<]*</b><i>[^<]*</i></a>',
                   hero, html)
 
-    # Ориентиры калькулятора — по сменным плашкам тех же страниц.
+    # В карточках ряда КМУ цена есть только во вступлении. Ищем именно класс стрелы.
+    def shift_rate(href):
+        badge = page_badge(href)
+        if badge and (badge[1] == "/ смена" or badge[1].startswith("ориентир за смену")):
+            return str(badge[0])
+        capacity = re.fullmatch(r"/manipulyatory/([0-9]+)-tonn/", href)
+        if capacity:
+            path = os.path.join(ROOT, href.strip("/"), "index.html")
+            with io.open(path, encoding="utf-8") as source:
+                lead = re.search(r'<p class="lead">(.*?)</p>', source.read(), re.S)
+            rate = re.search(
+                r"Ориентир за смену с оператором для стрелы %s т — ([\d\s]+)₽" % capacity[1],
+                lead[1] if lead else ""
+            )
+            if rate:
+                return re.sub(r"\D", "", rate[1])
+        return ""
+
+    # Проверяем все варианты, в том числе ставки по запросу.
     def calculator(match):
         def update_rate(option):
             href = option.group(2)
-            badge = page_badge(href)
-            is_shift_rate = badge and (badge[1] == "/ смена" or badge[1].startswith("ориентир за смену"))
-            rate = str(badge[0]) if is_shift_rate else ""
+            rate = shift_rate(href)
+            if not rate and option.group(3):
+                raise ValueError("Не удалось подтвердить прежнюю ставку за смену для " + href)
             if rate != option.group(3):
                 changed.append((href, rate))
             return option.group(1) + rate + '"'
 
-        return re.sub(
-            r'(<option value="(/[^"]+/)" data-rate=")([^"]*)"',
+        updated, matched = re.subn(
+            r'(<option\b[^>]*?\svalue="(/[^"]+/)" data-rate=")([^"]*)"',
             update_rate, match.group(0)
         )
+        if not matched or matched != match.group(0).count("data-rate="):
+            raise ValueError("Не все ставки калькулятора удалось сверить")
+        return updated
 
-    html = re.sub(r'<select id="kk-type">.*?</select>', calculator, html, count=1, flags=re.S)
+    html, found = re.subn(r'<select id="kk-type">.*?</select>', calculator, html, count=1, flags=re.S)
+    if not found:
+        raise ValueError("Не найден калькулятор на главной")
 
     # дата прайса — из build_pages.py
     src = io.open(BUILD, encoding="utf-8").read()
@@ -115,15 +137,21 @@ def main():
     if iso:
         y, mo, d = (int(x) for x in iso.group(1).split("-"))
         human = "%d %s %d" % (d, MONTHS[mo - 1], y)
-        html, n = re.subn(r'(Ориентиры опубликованы\s+<time datetime=")[\d-]+(">)[^<]+(</time>)',
-                          r"\g<1>%s\g<2>%s\g<3>" % (iso.group(1), human), html)
-        if n and ('datetime="%s"' % iso.group(1)) not in html0:
+        dated, n = re.subn(r'(<time data-price-date datetime=")[\d-]+(">)[^<]+(</time>)',
+                           lambda m: m[1] + iso[1] + m[2] + human + m[3], html)
+        if n != 2:
+            raise ValueError("Проверьте даты прайса в первом экране и каталоге")
+        if dated != html:
             changed.append(("дата прайса", human))
+        html = dated
+    else:
+        raise ValueError("Не найдена дата прайса")
 
     if not seen:
         print("sync_home_prices: карточки с ценами не найдены — разметка главной изменилась", file=sys.stderr)
         return 1
-    io.open(INDEX, "w", encoding="utf-8").write(html)
+    with io.open(INDEX, "w", encoding="utf-8", newline="\n") as output:
+        output.write(html)
     print("sync_home_prices: карточек с ценой %d, обновлено %d" % (seen, len(changed)))
     return 0
 

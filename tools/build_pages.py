@@ -2797,7 +2797,7 @@ def mo_delivery_prose():
         'Проспект Андропова, 10 в Москве — <a href="/kontakty/#adres">адрес офиса КРАН365</a>. '
         'Время визита согласуйте по телефону.</p>'
         '<p>Заявки принимаем круглосуточно. <a href="/kontakty/#zayavki-i-dokumenty">Документы оформляем по будням</a>. '
-        'Перед оплатой сверьте <a href="/kontakty/#proverka-ispolnitelya">реквизиты исполнителя</a> с данными в счёте.</p>'
+        f'Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. Перед оплатой сверьте реквизиты исполнителя с данными в счёте.</p>'
         '<h2>Города и направления подачи</h2><ul>' + city_rows + '</ul>'
         '<p>На северо-востоке уточняйте <a href="/geo/shchelkovo/#chto-proverit-pri-podezde-k-obektu">'
         'проезд через мост и рабочие КПП в Щёлкове</a>, а на Ярославском направлении '
@@ -2834,7 +2834,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     if d.get("quote"):
         out += '<h2>Что указать при заказе</h2><p>%s</p>' % esc(d["quote"])
         if slug == "moskva":
-            out += ('<p>Перед заказом можно <a href="/kontakty/#proverka-ispolnitelya">сверить реквизиты исполнителя</a> '
+            out += (f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. Перед заказом можно сверить реквизиты исполнителя '
                     f'и <a href="{fix_schema.YANDEX_MAPS_URL}reviews/">почитать отзывы о КРАН365 на Яндекс Картах</a>.</p>')
         out += '<p><a href="#order">Перейти к заявке</a></p>'
     if d.get("guides"):
@@ -4855,7 +4855,7 @@ def build():
                "Подтвердим доступную модель и согласуем маршрут до площадки.")
     mo_crumbs = [home, ("Автокраны", "/avtokrany/"), ("Московская область", MO_DELIVERY_PATH)]
     mo_service = service_ld(mo_h1, mo_lead, None, area="Московская область")
-    mo_ld = [breadcrumb_ld(mo_crumbs), mo_service, faq_ld(MO_DELIVERY_FAQS), local_business_ld()]
+    mo_ld = [breadcrumb_ld(mo_crumbs), mo_service, faq_ld(MO_DELIVERY_FAQS), local_business_ld(include_registration=True)]
     page(MO_DELIVERY_PATH.strip('/') + "/index.html",
          seo_title("Аренда автокрана в Московской области", None, "подача по адресу"),
          seo_desc("Подача автокрана за МКАД в Московской области",
@@ -4911,7 +4911,7 @@ def build():
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
-        ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
+        ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=slug == "moskva")]
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,
                   cta_label="Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
