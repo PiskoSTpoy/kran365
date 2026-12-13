@@ -119,13 +119,14 @@ def comparison(rates, date):
 <p>Ориентиры КРАН365 от {date} года. Для сравнения предложений запросите длительность смены, минимальный заказ, доплаты и условия по НДС. В <a href="#stoimost-arendy-za-smenu">расчёте по сменам</a> можно распечатать лист с полями для этих условий.</p>'''
 
 
-def enhance(doc, tn):
+def enhance(doc, tn=None):
+    """Общая форма расчёта подачи. Без фиксированного класса — выбор на странице области."""
     doc = doc.replace('Уезжает после смены и возвращается', 'Уезжает и возвращается')
     doc = doc.replace('Выберите при необходимости', 'Пока не решено')
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
-    version = 1 if tn in (25, 32, 50) else 2
+    version = 4 if tn is None else (1 if tn in (25, 32, 50) else 2)
     doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={version}"></script>\n'
                       '<script src="/assets/shift-sheet.js?v=2"></script>\n</body>')
     doc = doc.replace('Укажите технику, адрес и дату работ.', 'Укажите адрес и дату работ. Наличие машины подтвердит диспетчер.')

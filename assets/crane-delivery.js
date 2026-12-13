@@ -7,6 +7,7 @@
   if (!plan || !get('plan-sync')) return;
   const type = get('kk-type');
   const catalog = get('catalog-model');
+  const multiClass = type.options.length > 1;
   let previousClass = type.value;
   const priced = () => !!panel && Number(type.selectedOptions[0]?.dataset.rate) > 0;
   const shifts = get('kk-shifts');
@@ -64,7 +65,7 @@
     if (panel) panel.hidden = !priced();
     if (catalog) get('kk-details').href = type.value && type.value !== '/avtokrany/'
       ? type.value : '#arenda-avtokrana-po-gruzopodyomnosti';
-    if (catalog && !priced()) {
+    if (multiClass && panel && !priced()) {
       total.hidden = true;
       total.textContent = '';
       travel.textContent = '';
@@ -91,11 +92,11 @@
       description += ', смен: ' + count;
       if (count > 1 && overnight.value) description += '; между сменами: ' + overnight.selectedOptions[0].textContent.trim();
     }
-    get('rental-plan').hidden = !!catalog && !description && !manual;
+    get('rental-plan').hidden = multiClass && !description && !manual;
     note.hidden = !manual && !(usingCalculator && problem);
     note.textContent = manual
       ? 'В заявке ваш текст. Чтобы заменить его расчётом, нажмите «Перенести в заявку».'
-      : (catalog ? problem || '' : (priced() ? 'Проверьте расчёт. Сумма подачи в заявку не добавлена.' : 'Укажите от 1 до 60 полных смен.'));
+      : (multiClass ? problem || '' : (priced() ? 'Проверьте расчёт. Сумма подачи в заявку не добавлена.' : 'Укажите от 1 до 60 полных смен.'));
     if (!manual && plan.value !== description) {
       writing = true;
       plan.value = description;
@@ -165,9 +166,9 @@
     });
   }
   function recalculate() {
-    if (catalog && previousClass !== type.value) {
+    if (multiClass && previousClass !== type.value) {
       if (previousClass) resetRoute();
-      if (model.value && model.dataset.path !== type.value) selectModel('', false);
+      if (catalog && model.value && model.dataset.path !== type.value) selectModel('', false);
       previousClass = type.value;
     }
     usingCalculator = true;
@@ -211,7 +212,7 @@
   }
 
   window.addEventListener('pageshow', () => {
-    if (catalog && type.value !== previousClass) recalculate();
+    if (multiClass && type.value !== previousClass) recalculate();
     else refresh();
   });
   refresh();

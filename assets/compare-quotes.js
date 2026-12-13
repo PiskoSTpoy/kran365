@@ -34,15 +34,22 @@
     section.querySelector('[data-hourly]').hidden = !hourly;
     const rate = number(key + '-base', 100, 100000000, 0.01);
     const included = number(key + '-hours', 60, 24, hourly ? 0 : 1 / 60);
+    const road = hourly ? number(key + '-road', 60, included === null ? 24 : included / 60) : 0;
+    const separateDays = hourly && road > 0 && days > 1;
+    section.querySelector('[data-road-days]').hidden = !separateDays;
+    const roadDays = separateDays && get(key + '-road-days').value.trim()
+      ? number(key + '-road-days', 1, days, 1) : days;
     const travel = number(key + '-travel', 100, 100000000);
     const fees = number(key + '-fees', 100, 100000000);
     const extra = hourly ? rate : number(key + '-extra', 100, 100000000);
     const step = Number(get(key + '-step').value);
-    const overtime = time !== null && included !== null && time > included;
+    const overtime = time !== null && included !== null && time + road > included;
     const hints = [];
     if (rate === null) hints.push(hourly ? 'цену часа' : 'цену смены');
     if (included === null) hints.push(hourly ? 'минимум часов' : 'часы работы в смене');
     if (!hourly && extra === null && (overtime || get(key + '-extra').value.trim())) hints.push('ставку переработки');
+    if (road === null) hints.push('часы подачи в пределах минимума');
+    if (separateDays && roadDays === null) hints.push('число дней с подачей от 1 до ' + days);
     if (overtime && !step) hints.push('округление');
     if (travel === null) hints.push('подачу');
     if (fees === null) hints.push('доплаты');
@@ -50,13 +57,23 @@
       detail.textContent = hints.length ? 'Уточните ' + hints.join(', ') + '.' : 'Заполните график.';
       return null;
     }
-    const additional = overtime ? Math.ceil((time - included) / step) * step : 0;
+    // Превышение минимума округляется отдельно для дней с дорогой и без неё.
+    function billed(minutes) {
+      return minutes <= included ? included : included + Math.ceil((minutes - included) / step) * step;
+    }
+    const regular = billed(time);
+    const withRoad = billed(time + road);
+    const additional = regular - included;
     const above = additional ? Math.round(additional * extra / 60) : 0;
-    const perDay = hourly ? Math.round((included + additional) * rate / 60) : rate + above;
-    const total = perDay * days + travel + fees;
-    detail.textContent = (hourly ? 'К оплате за день — ' + duration(included + additional)
+    const work = hourly
+      ? Math.round(withRoad * rate / 60) * roadDays + Math.round(regular * rate / 60) * (days - roadDays)
+      : (rate + above) * days;
+    const total = work + travel + fees;
+    const billable = withRoad * roadDays + regular * (days - roadDays);
+    detail.textContent = (hourly ? 'К оплате за все дни — ' + duration(billable) +
+      (road ? ', из них на подачу — ' + duration(road * roadDays) : '')
       : 'Переработка за день — ' + duration(additional) + ' (' + money(above) + ')') +
-      '. Работа за все дни — ' + money(perDay * days) + '. Подача и доплаты — ' + money(travel + fees) +
+      '. По тарифу за все дни — ' + money(work) + '. Сверх тарифа — ' + money(travel + fees) +
       '. Итого ' + money(total) + ', за час на объекте — ' + money(Math.round(total * 60 / (time * days))) + '.';
     return total;
   }
@@ -90,13 +107,39 @@
     lastPlan = update();
     if (lastPlan) updatePlan(lastPlan);
   });
-  box.addEventListener('input', update);
+  // Цена смены и ставка за час имеют разные единицы. Не переносим их между режимами.
+  box.addEventListener('change', event => {
+    if (!['qa-mode', 'qb-mode'].includes(event.target.id)) return;
+    const key = event.target.id.slice(0, 2);
+    for (const field of ['base', 'hours', 'extra', 'step', 'road', 'road-days']) {
+      const el = get(key + '-' + field);
+      el.value = el.defaultValue || '';
+    }
+    origin.hidden = true;
+  });
+  box.addEventListener('input', () => {
+    if (!origin.hidden) origin.textContent = 'Пример изменён. Проверьте ставки и условия обеих смет.';
+    update();
+  });
   box.addEventListener('change', update);
   function preset(example) {
     box.querySelectorAll('input, select').forEach(el => { el.value = el.defaultValue || ''; });
     get('qa-mode').value = 'shift';
     get('qb-mode').value = 'shift';
-    if (example) {
+    if (example === 'road') {
+      get('qc-time').value = '8';
+      get('qa-mode').value = 'hour';
+      get('qa-base').value = '3500';
+      get('qa-hours').value = '8';
+      get('qa-road').value = '1';
+      get('qb-base').value = '30000';
+      get('qb-hours').value = '8';
+      for (const key of ['qa', 'qb']) {
+        get(key + '-step').value = '60';
+        get(key + '-travel').value = '0';
+        get(key + '-fees').value = '0';
+      }
+    } else if (example) {
       get('qc-time').value = '8,5';
       for (const [key, values] of [['qa', ['shift', '28000', '7', '4000', '60', '0', '0']],
                                    ['qb', ['hour', '3500', '8', '', '30', '5000', '0']]]) {
@@ -106,9 +149,13 @@
       }
     }
     origin.hidden = !example;
+    origin.textContent = example === 'road'
+      ? 'Условные ставки для проверки. В смете А один час минимума уходит на подачу. Для восьми часов на объекте оплачивают девять. В смете Б все восемь часов отведены работе.'
+      : 'Учебные числа из примера выше. Ставки по вашему адресу нужно уточнить.';
     update();
   }
   box.querySelector('[data-example]').addEventListener('click', () => preset(true));
+  box.querySelector('[data-road-example]').addEventListener('click', () => preset('road'));
   box.querySelector('[data-clear]').addEventListener('click', () => preset(false));
   update();
   box.hidden = false;

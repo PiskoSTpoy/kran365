@@ -1,4 +1,5 @@
 """Регрессия заказа с /avtokrany/. Требуются Playwright и Chromium. Сеть отключена."""
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -78,6 +79,49 @@ def test_order(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def test_delivery(page):
+    """Подача не переносится в ставку другой машины. Неполную смету не печатаем."""
+    page.goto(HOST + "/geo/moskovskaya-oblast/")
+    q = page.locator
+    q("#kk-type").select_option("/avtokrany/25-tonn/")
+    rate = int(q("#kk-type option:checked").get_attribute("data-rate"))
+    q("#kk-shifts").fill("2")
+    q("#kk-mode").select_option("km")
+    assert q("#kk-print").is_disabled()
+    for field, value in (("out", "18"), ("back", "22"), ("trips", "2"), ("rate", "100")):
+        q("#kk-" + field).fill(value)
+    assert re.sub(r"\D", "", q("#kk-total").inner_text()) == str(2 * rate + 8000)
+    q("#kk-request").click()
+    assert str(2 * rate + 8000) in re.sub(r"\D", "", q("#f-delivery").input_value())
+    q("#kk-type").select_option("/avtokrany/16-tonn/")
+    assert not q("#f-delivery").input_value() and not q("#kk-mode").input_value()
+    assert q("#kk-delivery").is_hidden()
+
+
+def test_quote_hours(page):
+    """При одинаковом времени работы учитываем число дней с часом на подачу."""
+    page.goto(HOST + "/blog/skolko-stoit-arenda-krana/#sravnit-smety")
+    q = page.locator
+
+    def totals():
+        text = q("#qc-result").inner_text()
+        return [int(n) for n in re.findall(r"(\d+)₽", re.sub(r"\s", "", text))]
+
+    q("[data-road-example]").click()
+    assert totals() == [31500, 30000, 1500]
+    q("#qc-days").fill("2")
+    assert totals() == [63000, 60000, 3000]
+    q("#qa-road-days").fill("1")
+    assert totals() == [59500, 60000, 500]
+    q("#qa-road").fill("9")
+    assert not totals() and q("#qa-road").get_attribute("aria-invalid") == "true"
+    q("[data-example]").click()
+    assert totals() == [36000, 34750, 1250]
+    q("#qa-mode").select_option("hour")
+    assert not q("#qa-base").input_value() and not q("#qa-hours").input_value()
+    assert not totals()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -85,6 +129,8 @@ if __name__ == "__main__":
             tab = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
             tab.set_default_timeout(5000)
             test_order(tab)
+            test_delivery(tab)
+            test_quote_hours(tab)
             tab.close()
             print(f"{width}px OK")
         browser.close()

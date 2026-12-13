@@ -642,6 +642,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
             doc = city_estimate.add_controls(doc, city_slug, city_prep, money(dict(AVTOKRAN)[25]))
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = moscow_quote.add_location_fields(doc)
+        doc = crane_quote.enhance(doc)
         doc = doc.replace('/assets/pages.css"', '/assets/pages.css?v=2"')
         doc = re.sub(r'/assets/app\.js\?v=\d+', '/assets/app.js?v=15', doc)
     if rel_path == "geo/moskva/index.html":
@@ -1613,13 +1614,15 @@ def tonnage_table(active=None, *, classes=None, request_links=False):
             f'<th>{heading}</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
-def autocrane_shift_calculator(fixed=None):
+def autocrane_shift_calculator(fixed=None, *, regional=False):
     options = [] if fixed else ['<option value="">Выберите автокран</option>']
     options.extend(
         f'<option value="/avtokrany/{tonnage}-tonn/" data-rate="{rate or ""}">Автокран {tonnage} т</option>'
         for tonnage, rate in AVTOKRAN if fixed is None or fixed == tonnage
     )
     compare = '' if fixed else ' · <a id="kk-details" href="#arenda-avtokrana-po-gruzopodyomnosti">Условия аренды</a>'
+    if regional:
+        compare = compare.replace('href="#', 'href="/avtokrany/#')
     label = f'Количество смен автокрана {fixed} т' if fixed else 'Количество смен'
     type_field = 'hidden' if fixed else 'class="field"'
     note = '<small>Подачу, ожидание и дополнительные работы согласуем отдельно.</small>' if fixed else ''
@@ -1964,7 +1967,18 @@ def compare_quotes_html():
                 <input id="{key}-extra" class="input" inputmode="decimal" maxlength="16">
               </div>
             </div>
-            <div data-hourly hidden style="padding:9px 0;min-height:76px;font-size:.9rem">Часы сверх минимума оплачиваются по той же ставке.</div>
+            <div data-hourly hidden>
+              <div class="field">
+                <label for="{key}-road">Из минимума на подачу, ч</label>
+                <input id="{key}-road" class="input" value="0" maxlength="5" aria-describedby="{key}-road-note">
+                <small id="{key}-road-note">Оставьте 0, если минимум целиком отведён работе. Часы сверх минимума оплачиваются по той же ставке.</small>
+              </div>
+              <div class="field" data-road-days hidden>
+                <label for="{key}-road-days">Дней с такой подачей</label>
+                <input id="{key}-road-days" class="input" inputmode="numeric" maxlength="3" placeholder="Все дни" aria-describedby="{key}-days-note">
+                <small id="{key}-days-note">Если кран приехал один раз и остался на объекте, введите 1. Пустое поле означает все дни.</small>
+              </div>
+            </div>
             <div class="field">
               <label for="{key}-step">Округление сверх минимума</label>
               <select id="{key}-step" class="input">
@@ -1976,7 +1990,7 @@ def compare_quotes_html():
               </select>
             </div>
             <div class="field">
-              <label for="{key}-travel">Подача за весь заказ, ₽</label>
+              <label for="{key}-travel">Подача сверх тарифа за все дни, ₽</label>
               <input id="{key}-travel" class="input" inputmode="decimal" maxlength="16">
             </div>
             <div class="field">
@@ -1990,10 +2004,13 @@ def compare_quotes_html():
     <section class="price-terms" id="compare-quotes" aria-label="Сравнение двух смет на автокран" hidden>
       <p>Укажите один и тот же график для обеих смет. Один день здесь равен одному выезду или смене.
       Учитывайте только часы работы на объекте. Например, 8 ч 30 мин можно записать как 8,5 или 8:30.</p>
-      <p>Введите подачу за все дни, включая обратную дорогу, если её оплачивают.
-      Если доплат нет, укажите 0. Приведите суммы к одинаковым условиям по НДС.</p>
+      <p>Если за смену оплачивают 7 часов работы и час подачи, в поле «Часов работы в смене» укажите 7.
+      Для почасового минимума 8 часов с одним часом на дорогу укажите минимум 8 и подачу 1.</p>
+      <p>Отдельно внесите только доплаты за подачу сверх тарифа, включая оплачиваемый пробег за МКАД и возврат.
+      Если доплат нет, укажите 0. Сравнивайте суммы на одинаковых условиях по НДС.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn--ghost" type="button" data-example>Заполнить пример</button>
+        <button class="btn btn--ghost" type="button" data-road-example>Пример с часом подачи</button>
         <button class="btn btn--ghost" type="button" data-clear>Очистить</button>
       </div>
       <p data-origin class="small" hidden>Учебные числа из примера выше. Ставки по вашему адресу нужно уточнить.</p>
@@ -2011,7 +2028,7 @@ def compare_quotes_html():
       <div class="price-terms__note" style="font-size:1rem;font-weight:700;color:inherit" role="status" aria-atomic="true" id="qc-result"></div>
       <p><a href="#order" id="qc-plan" hidden>Перенести в заявку только график</a></p>
     </section>
-    <script defer src="/assets/compare-quotes.js?v=1"></script>"""
+    <script defer src="/assets/compare-quotes.js?v=2"></script>"""
 
 
 
@@ -2843,10 +2860,22 @@ def mo_delivery_prose():
         'дате, маршруту и комплектации машины. Смену и подачу показываем отдельно. Если расчёт идёт за километр, '
         'ставку умножают на согласованный пробег. В смете уточняем обратный выезд, платные участки и отдельную '
         'перевозку противовеса. Для нескольких объектов учитываем перебазировку между адресами.</p>'
-        '<p>Для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> ориентир по '
-        f'<a href="/pricing.md">прайсу КРАН365 от {PRICE_UPDATED_HUMAN} года</a> составляет '
-        f'{money(dict(AVTOKRAN)[25])} за смену с крановщиком и топливом. Подача в Московскую область в эту сумму '
-        'не входит. Для точного расчёта уточним ставку и длительность смены на дату работ.</p>'
+        '<h2 id="raschet-za-mkad">Сколько стоит автокран 25 т с подачей за МКАД</h2>'
+        f'<div class="price-terms"><p>Ориентир для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> в Московской области — '
+        f'<strong>{money(dict(AVTOKRAN)[25])} за смену</strong> с крановщиком и топливом по '
+        f'<a href="/pricing.md">прайсу КРАН365 от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time></a>. '
+        'Подачу, возврат и переработку считаем отдельно. Ставку и длительность смены подтверждаем на дату работ. Это ориентир для сметы, не публичная оферта.</p></div>'
+        '<p>Например, за два дня кран может приехать один раз и остаться на объекте либо приехать дважды. '
+        'При 18 оплачиваемых километрах туда и 22 обратно это 40 или 80 км за заказ. '
+        f'К ориентиру {money(dict(AVTOKRAN)[25] * 2)} за две смены прибавьте стоимость согласованного пробега.</p>'
+        '<p>Выберите 25 т или другой класс. Если стоимость подачи известна, укажите сумму за весь заказ или вашу ставку за километр. '
+        'Если её ещё нет, оставьте «Уточнить подачу» и укажите рабочие ворота в <a href="#order">заявке</a>.</p>'
+        + autocrane_shift_calculator(regional=True) +
+        '<h3>Входит ли пробег за МКАД в час подачи?</h3>'
+        '<p>Это два разных условия. Если в смете «7+1» означает семь часов на площадке и один на подачу, '
+        'для восьми часов работы на объекте нужно уточнить ставку за дополнительный рабочий час. '
+        'Пробег за МКАД может оплачиваться отдельно. Сверьте точку отсчёта, обратный путь и число выездов. '
+        '<a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">Сравните два предложения на одинаковое время работы</a>.</p>'
         '<h3>Архивный пример расчёта за МКАД</h3>'
         '<p>Сравним дорожный автокран 25 т и вездеход за одну смену и 10 оплачиваемых километров за МКАД в одну сторону. '
         'По <a href="/arkona-price-list-2026-03-19.md">архивному КП «Арконы» от 19 марта 2026 года</a> '
@@ -5030,10 +5059,10 @@ def build():
     mo_ld = [breadcrumb_ld(mo_crumbs), mo_service, faq_ld(MO_DELIVERY_FAQS), local_business_ld(include_registration=True)]
     page(MO_DELIVERY_PATH.strip('/') + "/index.html",
          seo_title("Аренда автокрана в Московской области", None, "подача по адресу"),
-         seo_desc("Подача автокрана за МКАД в Московской области",
-                  "Расчёт по адресу рабочего въезда. Согласуем обратный выезд, платные участки и доставку противовеса"),
+         seo_desc("Аренда автокрана в Московской области",
+                  f"Ориентир для 25 т — {money(dict(AVTOKRAN)[25])} за смену. Рассчитайте подачу за МКАД и возврат по вашей смете."),
          mo_crumbs, hero("Московская область", mo_h1, mo_lead, None, cta_label="Рассчитать подачу по адресу"),
-         body(mo_delivery_prose(), "", lift_details=True, two_points=True, access_details=True), mo_ld)
+         body(mo_delivery_prose(), "", lift_details=True, two_points=True, access_details=True, accepts_rental_plan=True), mo_ld)
     pages += 1
 
     # --- гео-страницы
