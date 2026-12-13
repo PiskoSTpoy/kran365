@@ -50,6 +50,8 @@ BOILERPLATE_TAGS = ("header", "footer", "aside", "nav")
 # коммит, который её вписал, делает страницу «обновлённой», следующая сборка
 # пишет новую дату «обновлено», и так на всех 200 страницах разом.
 BOILERPLATE_BLOCKS = (('section', 'class="cta"'), ('div', 'class="fab"'),
+                      # Общая географическая навигация до перехода с div на nav.
+                      ('div', 'class="related"><h3>Аренда в других районах и городах</h3>'),
                       ('div', 'class="trust"'), ('form', 'id="orderForm"'),
                       ('p', 'id="orderFallback"'), ('p', 'class="small muted meta-row"'))
 

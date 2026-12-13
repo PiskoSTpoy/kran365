@@ -1649,7 +1649,13 @@ def related_tonnages(active):
     return '<div class="related"><h3>Другие грузоподъёмности</h3><div class="related-grid">%s</div></div>' % links
 
 def related_geo(active_slug=None):
-    links = "".join('<a href="/geo/%s/">%s</a>' % (g[0], esc(g[2])) for g in GEO if g[0]!=active_slug)
+    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug]
+    if active_slug is None:
+        cities.insert(1, ("moskovskaya-oblast", "Московская область"))
+    links = "".join(f'<a href="/geo/{slug}/">{esc(name)}</a>' for slug, name in cities)
+    if active_slug is None:
+        return ('<nav class="related" aria-label="География подачи"><h3>Подача техники в Москве и области</h3>'
+                f'<div class="related-grid">{links}</div></nav>')
     return '<div class="related"><h3>Аренда в других районах и городах</h3><div class="related-grid">%s</div></div>' % links
 
 def parameter_unit(value, unit):
