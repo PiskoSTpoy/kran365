@@ -1163,6 +1163,11 @@ def title_price(p, *, estimate=False):
         return ["ориентир " + money(p), "стоимость смены"]
     return ["цена " + money(p).lower(), money(p).lower()] if p else ["цена под запрос"]
 
+def shift_title_options(price):
+    if not price:
+        return title_price(price)
+    return [*title_price(price, estimate=True), "цена смены", "цены"]
+
 def hour_price(p):
     """Оценочная цена за час — из расчёта 8-часовой смены (мин. заказ всё равно смена)."""
     if not p: return None
@@ -4736,7 +4741,7 @@ def build():
                          'отдельно указаны самосвал с водителем и фронтальный погрузчик с экипажем. '
                          'Для <a href="/uslugi/vyvoz-snega/">расчёта вывоза снега</a> уточните, есть ли своя техника для погрузки.</p>'
                          '<h2>Частые вопросы</h2>%s') % (
-                         len(items), tbl, faq_html(faqs))
+                         len(items), tbl + price_terms(estimate=True), faq_html(faqs))
             rel = ('<div class="related"><h3>Модели</h3><div class="related-grid">%s</div></div>' %
                    "".join('<a href="%s%s/">%s</a>' % (base, s2, esc(n2)) for s2, n2, _, _ in items)) + related_blog(*BLOG_FOR_TYPE.get(t["slug"], ())) + related_tasks() + related_types(t["slug"]) + related_geo()
         elif t["slug"] in HUBS_DATA:
@@ -4758,6 +4763,12 @@ def build():
         is_autocrane_hub = t["slug"] == "avtokrany"
         is_manip_hub = t["slug"] == "manipulyatory"
         is_tower_hub = t["slug"] == "bashennye-krany"
+        # Расчётные суммы из прайса не являются действующими предложениями.
+        estimate_class = {
+            "avtovyshki": "18 м",
+            "samosvaly": "10–14 м³",
+            "ekskavatory": "мини 1,5–3 т",
+        }.get(t["slug"])
         if market:
             displayed_price = None
             extra_title = "цена за месяц" if _month else "цена смены"
@@ -4773,26 +4784,33 @@ def build():
             desc = seo_desc("Аренда манипулятора с оператором в Москве и области",
                             f"{money(displayed_price, estimate=True)} — ориентир за смену класса 3 т по стреле",
                             "Подача по адресу")
+        elif estimate_class:
+            displayed_price = t["price"]
+            extra_title = shift_title_options(displayed_price)
+            desc = seo_desc(h1, f"Ориентир за смену ({estimate_class}) {money(displayed_price)}",
+                            "Работа и топливо включены. Подача отдельно")
         else:
             displayed_price = t["price"]
             extra_title = title_price(displayed_price)
             desc = seo_desc("Аренда %s в Москве и области: %s" % (t["one"], t["meta"]),
                             ("Цена %s/месяц, монтаж и демонтаж отдельно" if _month else "Цена %s/смена, оператор и топливо включены") % money(t["price"]).lower(),
-                            ("Уточните подачу и наличие на дату" if t["slug"] in ("avtokrany", "avtovyshki", "manipulyatory", "ekskavatory") else "Срок подачи согласуем по адресу и дате"))
+                            "Срок подачи согласуем по адресу и дате")
         if is_autocrane_hub:
             title = seo_title("Аренда автокрана с оператором", "в Москве и области")
         else:
             title = (seo_title("Аренда " + t["one"], "в Москве", extra_title) if market else
                      seo_title(h1, None, extra_title))
-        price_estimate = t["slug"] in ("avtokrany", "avtovyshki", "manipulyatory", "ekskavatory")
+        price_estimate = is_autocrane_hub or is_manip_hub or bool(estimate_class)
         service_name = "Аренда автокрана с оператором" if is_autocrane_hub else "Аренда " + t["one"]
-        service = service_ld(service_name, t["lead"], None if is_autocrane_hub or is_manip_hub else displayed_price,
+        service = service_ld(service_name, t["lead"], None if price_estimate else displayed_price,
                              unit_code="MON" if _month else None)
         price_unit = "/ месяц" if _month else "/ смена"
         if is_autocrane_hub:
             price_unit = "ориентир за смену (25 т)"
         elif is_manip_hub:
             price_unit = "ориентир за смену (3 т по стреле)"
+        elif estimate_class:
+            price_unit = f"ориентир за смену ({estimate_class})"
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market else TRUST
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=is_autocrane_hub)]
         comparison_link = (
@@ -4801,7 +4819,7 @@ def build():
         page("%s/index.html" % t["slug"], title, desc, crumbs,
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать",
-                  comparison_link=comparison_link),
+                  comparison_link=comparison_link, from_price=bool(estimate_class)),
              body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub,
                   quote_documents=is_autocrane_hub, access_details=is_autocrane_hub, tower_schedule=is_tower_hub,
                   two_points=is_autocrane_hub,
@@ -4851,7 +4869,7 @@ def build():
         lead = d["intro"][0]
         prose = vyshka_prose(h, pr)
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
-        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, pr), faq_ld(d["faqs"]), local_business_ld()]
+        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, None), faq_ld(d["faqs"]), local_business_ld()]
         if h == 50:
             desc = seo_desc("Аренда автовышки 50 м с оператором в Москве и области",
                             "Рабочая высота, высота пола люльки и вылет. Смена и подача по заявке")
@@ -4859,9 +4877,9 @@ def build():
             desc = seo_desc("Аренда автовышки %d м в Москве и области" % h,
                             "Ориентир %s за смену" % money(pr), d["focus"])
         page("avtovyshki/%d-metrov/index.html" % h,
-             seo_title(h1, "в Москве", title_price(pr)), desc, crumbs,
+             seo_title(h1, "в Москве", shift_title_options(pr)), desc, crumbs,
              hero("Автовышки · %d м" % h, h1, lead, pr,
-                  price_unit="ориентир за смену", show_hour=False,
+                  price_unit="ориентир за смену", show_hour=False, from_price=True,
                   cta_label="Рассчитать стоимость и подачу"),
              body(prose, rel, platform=h), ld)
         pages += 1
@@ -5139,13 +5157,13 @@ def build():
             prose = zemlya_prose(group, s, n, p, table)
             rel = ('<div class="related"><h3>Другая техника этого класса</h3><div class="related-grid">%s</div></div>' %
                    "".join('<a href="%s%s/">%s</a>' % (base, s2, esc(n2)) for s2, n2, _, _ in items if s2 != s)) + related_tasks() + related_geo()
-            ld = [breadcrumb_ld(crumbs), service_ld(n, lead, p), faq_ld(dd["faqs"]), local_business_ld()]
+            ld = [breadcrumb_ld(crumbs), service_ld(n, lead, None), faq_ld(dd["faqs"]), local_business_ld()]
             page("%s/%s/index.html" % (group, s),
-                 seo_title(n, "в Москве", title_price(p)),
+                 seo_title(n, "в Москве", shift_title_options(p)),
                  seo_desc("%s в аренду в Москве и области: %s" % (n, d_),
                           dd["focus"],
                           "Ориентир %s за смену" % money(p).lower()),
-                 crumbs, hero(kicker, h1, lead, p, show_hour=False,
+                 crumbs, hero(kicker, h1, lead, p, price_unit="ориентир за смену", from_price=True, show_hour=False,
                               cta_label="Рассчитать аренду и подачу"), body(prose, rel), ld)
             pages += 1
 
