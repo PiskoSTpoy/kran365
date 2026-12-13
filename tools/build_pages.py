@@ -238,7 +238,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
                crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False,
-               equipment_route=False, platform=False, two_points=False):
+               equipment_route=False, platform=False, two_points=False, steel_schedule=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if platform:
         heights = "".join(
@@ -304,6 +304,8 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         reach_label = "Вылет при установке" if two_points else "Рабочий вылет"
         mass_unit = "кг" if equipment_route else "т"
         lift_caption = "Параметры подъёма, если известны"
+        if steel_schedule:
+            lift_caption = "Для одного подъёма без ведомости. Если заполнили ведомость, повторять данные не нужно."
         if equipment_route:
             lift_caption = "Параметры одного груза, если известны"
             if access_details:
@@ -426,6 +428,9 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
 
 def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, article_cover=None):
     page_path = "/" + rel_path.rsplit("index.html", 1)[0]
+    if page_path == "/blog/kran-dlya-ustanovki-gazgoldera/":
+        from data_blog_daily_20260905 import tank_order_form
+        body_html = tank_order_form(body_html, HONEYPOT)
     canonical = SITE + page_path
     feed_discovery = ""
     if page_path in COMMERCIAL_PATHS:
@@ -545,7 +550,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), METRIKA_NOSCRIPT + "\n" + SPRITE,
               NAV % (menu_order, PHONE_TEL, PHONE_DISP), crumbs_html, hero_html, body_html,
-              cta_band(), FOOTER, FAB, max(APP_VERSION, 14) if rel_path in {"avtokrany/25-tonn/index.html", "avtokrany/50-tonn/index.html"} else APP_VERSION, calculator_revision)
+              cta_band(), FOOTER, FAB, max(APP_VERSION, 14) if rel_path in {"avtokrany/25-tonn/index.html", "avtokrany/32-tonn/index.html", "avtokrany/50-tonn/index.html"} else APP_VERSION, calculator_revision)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
     # правит уже лежащие на диске страницы. Генератор не знает, аренда на этой
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
@@ -582,7 +587,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if card and int(card[1]) in manipulator_order.EXAMPLES:
         n = int(card[1])
         doc = manipulator_order.enhance(doc, n, dict(MANIP)[n])
-    crane = re.fullmatch(r"avtokrany/(25|50)-tonn/index.html", rel_path)
+    crane = re.fullmatch(r"avtokrany/(25|32|50)-tonn/index.html", rel_path)
     if crane:
         doc = crane_quote.enhance(doc, int(crane[1]))
     out = os.path.join(ROOT, rel_path)
@@ -789,6 +794,7 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "bashennyy-kran-arenda-montazh-demontazh": "Как проверить смету на аренду башенного крана в Москве. Пример на три месяца для Liebherr 40 K с монтажом, демонтажом и 480 часами работы машиниста.",
     "kak-vybrat-avtokran": "Как выбрать автокран по массе груза, высоте и вылету. Пример расчёта по плану, проверка нагрузки по таблице и параметры для заявки в Москве и области.",
     "arenda-na-mesyac": "Когда выгоднее арендовать спецтехнику на месяц в Москве и области. Как сравнить ставки за смену и за месяц с учётом простоев и подачи.",
     "montazh-kryshnogo-ventilyatora-avtokranom": "Масса двух исполнений ВКР-8, схема кровли и место приёмки. Что указать при заказе автокрана для замены крышного вентилятора.",
@@ -1231,7 +1237,7 @@ TASKS = [
    [("Какие параметры нужны для выбора крана?",
      "Для каждого подъёма нужны масса элемента с оснасткой, его габариты, рабочий вылет и высота в точках "
      "забора и установки. Проверьте, где может стоять кран и что мешает перемещению груза."),
-    ("Кто готовит проект производства работ?",
+    ("Что уточнить по проекту производства работ до заказа?",
      'До расчёта уточните, кто ведёт монтаж, какая документация нужна на объекте и какие чертежи уже готовы. '
      'Перечень документов по выбранному крану согласуем при заказе. '
      '<a href="/blog/ppr-na-kran-kto-sostavlyaet/">Подробнее о ППР на кран</a>.'),
@@ -1484,7 +1490,7 @@ def autocrane_shift_calculator(fixed=None):
     label = f'Количество смен автокрана {fixed} т' if fixed else 'Количество смен'
     type_field = 'hidden' if fixed else 'class="field"'
     note = '<small>Подачу, ожидание и дополнительные работы согласуем отдельно.</small>' if fixed else ''
-    actions = crane_quote.delivery_fields() if fixed in (25, 50) else (
+    actions = crane_quote.delivery_fields() if fixed in (25, 32, 50) else (
         f'<p><a href="#order" id="kk-request">Перенести в заявку</a>{compare}</p>{note}')
     if fixed is None:
         actions += '<div><button type="button" id="kk-print" class="btn btn--ghost" hidden>Распечатать расчёт или сохранить в PDF</button></div>'
@@ -1657,7 +1663,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
-         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False):
+         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False, steel_schedule=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -1666,7 +1672,7 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
                                       boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading,
-                                      equipment_route=equipment_route, platform=platform, two_points=two_points))
+                                      equipment_route=equipment_route, platform=platform, two_points=two_points, steel_schedule=steel_schedule))
 
 
 def model_request(model, tonnes, url):
@@ -1946,7 +1952,11 @@ def tonnage_prose(tn, pr):
         h += "<p>Ставку за смену и стоимость подачи рассчитываем по модели, адресу и задаче.</p>"
     if tn == 25:
         h += video_sitemap.WATCH_LINK
-    if tn in (25, 50):
+    if tn == 32:
+        h += ('<p>Планируете подачу колонн и ферм? <a href="/uslugi/montazh-metallokonstrukciy/#vedomost">Заполните ведомость подъёмов</a> '
+              'с отдельной строкой для каждого маршрута. Для <a href="/uslugi/montazh-angara/#ot-chego-zavisit-stoimost-montazha-angara">монтажа ангара</a> '
+              'можно посчитать смены на разгрузку комплекта и сборку рам раздельно.</p>')
+    if tn in (25, 32, 50):
         if tn == 50:
             h += ('<p>Проверьте условия для <a href="/geo/moskva/#avtokran-na-proezzhey-chasti">работы с проезжей части в Москве</a> '
                   'и <a href="/geo/moskovskaya-oblast/#kak-proveryaem-marshrut-i-platnye-uchastki">платных участков маршрута по области</a>.</p>')
@@ -2000,7 +2010,7 @@ def tonnage_prose(tn, pr):
         h += ("<p><small>Значения ориентировочные. Для работ используют грузовую характеристику "
               "конкретного крана и фактическую конфигурацию.</small></p>")
     else:
-        if tn in (25, 50):
+        if tn in (25, 32, 50):
             h += crane_quote.models(tonnage_model_rows(d["models"]), tn)
             h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
         else:
@@ -3025,6 +3035,50 @@ def roof_chiller_lift_html():
     )
 
 
+def steel_budget_html(slug, terms):
+    hangar = slug == "montazh-angara"
+    rates = dict(AVTOKRAN)
+    classes = (25, 32, 50)
+    suffix = "angara" if hangar else "metallokonstruktsiy"
+    task = "ангара" if hangar else "металлоконструкций"
+    rows = [
+        (f'<a href="/avtokrany/{t}-tonn/" target="_blank" rel="noopener" aria-label="Автокран {t} т, в новой вкладке">{t} т</a>',
+         money(rates[t]), money(rates[t] * 2))
+        for t in classes if rates.get(t)
+    ]
+    example = (
+        "Если разгрузка комплекта и сборка рам запланированы в разные дни, запросите два варианта подачи. "
+        "Уточните, где кран может остаться между сменами и сколько стоит повторный выезд."
+        if hangar else
+        "Если колонны и фермы подают за одну смену, учтите её один раз. "
+        "Когда для дальнего пролёта согласован другой кран, запросите подачу каждой машины отдельно."
+    )
+    options = ''.join(f'<option value="{rates[t]}">{t} т</option>' for t in classes if rates.get(t))
+    stages = ("Разгрузка комплекта", "Сборка рам") if hangar else ("Колонны и балки", "Фермы и связи")
+    controls = ''.join(f"""<fieldset data-stage style="border:0;padding:0;margin:16px 0;min-width:0">
+      <legend style="font-weight:700">{stage}</legend>
+      <div class="price-terms__cols">
+        <label class="field">Класс автокрана<select class="input"><option value="">Не выбран</option>{options}</select></label>
+        <label class="field">Полных смен<input class="input" inputmode="numeric" maxlength="3" placeholder="От 1 до 999"></label>
+      </div></fieldset>""" for stage in stages)
+    return (f'<h2 id="ot-chego-zavisit-stoimost-montazha-{suffix}">Сколько стоит аренда автокрана для монтажа {task}</h2>'
+            f'<p>В Москве и области смена автокрана 32 т с оператором и топливом стоит {money(rates[32])}. '
+            f'Две смены по той же ставке — {money(rates[32] * 2)} без подачи. '
+            'Это стоимость работы крана. Сборку и крепление конструкций в неё не включаем.</p>'
+            + spec_table(rows, ["Класс", "1 смена", "2 смены"]).replace('<th>', '<th scope="col">') +
+            f'<p><small>Ориентиры КРАН365 от {PRICE_UPDATED_HUMAN} года. Карточки классов открываются в новой вкладке. '
+            'Продолжительность смены, наличие техники и итоговую сумму уточняйте на дату заказа.</small></p>'
+            f'<p>{terms}</p><p>{example}</p>'
+            '<div id="steel-budget" class="price-terms" style="scroll-margin-top:100px" hidden><h3>Расчёт смен по этапам</h3>'
+            '<p>Заполните один или оба этапа. Для каждого укажите уже согласованный класс крана и число смен. '
+            'Расчёт не проверяет грузоподъёмность.</p>'
+            + controls +
+            '<p role="status" data-budget-result></p>'
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">'
+            '<a class="btn btn--primary" style="color:var(--ink);text-decoration:none" href="#order">К заявке</a>'
+            '<button class="btn btn--ghost" type="button" data-reset-budget>Очистить расчёт</button></div></div>')
+
+
 def steel_schedule_html():
     fields = [
         ("Элемент и марка", "Колонна К1"),
@@ -3046,11 +3100,11 @@ def steel_schedule_html():
     Если меняется стоянка крана, вылет или место приёмки, добавьте строку даже для той же марки.
     Неизвестные значения оставьте пустыми. Для проверки приложите к сообщению схему объекта.</p>
     <p>Ведомость нужна для предварительной сметы. Машину и условия подъёма проверяют по проекту
-    и характеристикам крана. <a href="/blog/montazh-metallokonstrukciy-avtokranom/#primer-vedomosti">Пример для колонн и ферм</a>.</p>
-    """ + schedule_form_html(fields)
+    и характеристикам крана. <a href="/blog/montazh-metallokonstrukciy-avtokranom/#primer-vedomosti" target="_blank" rel="noopener">Пример для колонн и ферм (в новой вкладке)</a>.</p>
+    """ + schedule_form_html(fields, script_version=2)
 
 
-def schedule_form_html(fields):
+def schedule_form_html(fields, script_version=1):
     inputs = [
         f'<label class="field"><span style="font-weight:600;font-size:.9rem">{esc(name)}</span>'
         f'<input class="input" maxlength="100" placeholder="{esc(example)}"></label>'
@@ -3079,7 +3133,7 @@ def schedule_form_html(fields):
       <p role="status" data-summary></p>
       <a href="#order">К заявке на расчёт</a>
     </div>
-    <script defer src="/assets/steel-list.js?v=1"></script>"""
+    <script defer src="/assets/steel-list.js?v={script_version}"></script>"""
 
 
 # Блоки для первичного расчёта идут до подробного описания услуги.
@@ -3108,6 +3162,10 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
     for p in (d["intro"][1:] if skip_intro0 else d["intro"]):
         out += "<p>%s</p>" % (p if "<a " in p else esc(p))
 
+    if slug in {"montazh-angara", "montazh-metallokonstrukciy"}:
+        suffix = "angara" if slug == "montazh-angara" else "metallokonstruktsiy"
+        out += (f'<p><a href="#ot-chego-zavisit-stoimost-montazha-{suffix}">Сравнить стоимость смен для кранов 25, 32 и 50 т</a>. '
+                'Заполненная ведомость останется на странице.</p>')
     if slug in TASK_TOP_BLOCK:
         out += TASK_TOP_BLOCK[slug]()
 
@@ -3125,7 +3183,11 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
         (" для" + of) if rod else "", needs_lead, "".join("<li>%s</li>" % esc(x) for x in d["need"]))
 
     mistakes_lead = "" if project_lift else "По опыту КРАН365, при заказе%s чаще всего ошибаются в одном. " % of
-    out += "<h2>Где ошибаются при заказе%s</h2><p>%s%s</p>" % (of, mistakes_lead, esc(d["mistake"]))
+    if slug in {"montazh-angara", "montazh-metallokonstrukciy"}:
+        anchor = "angara" if slug == "montazh-angara" else "metallokonstruktsiy"
+        out += f'<h2 id="gde-oshibayutsya-pri-zakaze-montazha-{anchor}">Частые ошибки при заказе крана для{of}</h2><p>{esc(d["mistake"])}</p>'
+    else:
+        out += "<h2>Где ошибаются при заказе%s</h2><p>%s%s</p>" % (of, mistakes_lead, esc(d["mistake"]))
 
     out += "<h2>Какая техника нужна%s</h2>" % ((" для" + of) if rod else "")
     tech_lead = "Техника для расчёта:" if slug == "takelazhnye-raboty" else "Под эту задачу КРАН365 обычно подаёт"
@@ -3136,8 +3198,11 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
         esc(TASK_TECH_NOTE.get(slug, "Точный выбор зависит от массы груза, высоты подъёма и подъезда "
                                      "к объекту — подберём бесплатно по фото или чертежу.")))
 
-    out += "<h2>От чего зависит стоимость%s</h2>" % of
-    if slug == "razgruzka-fur":
+    if not steel:
+        out += "<h2>От чего зависит стоимость%s</h2>" % of
+    if steel:
+        out += steel_budget_html(slug, d["price"])
+    elif slug == "razgruzka-fur":
         out += ('<p>Для <a href="/manipulyatory/3-tonn/">манипулятора со стрелой класса 3 т</a> опубликован '
                 'ориентир <strong>%s за смену с оператором и топливом</strong>. %s</p>'
                 % (money(dict(MANIP)[3], estimate=True), d["price"]))
@@ -4048,10 +4113,10 @@ def build():
                        local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
                 cta_label = "Рассчитать стоимость и подачу" if d.get("quote_note") else "Заказать"
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
-                     crane_quote.intro(tn, leadb, money(pr), PHONE_TEL, PHONE_DISP) if tn in (25, 50) else
+                     crane_quote.intro(tn, leadb, money(pr), PHONE_TEL, PHONE_DISP) if tn in (25, 32, 50) else
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
                           show_hour=False, cta_label=cta_label, from_price=True),
-                     body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=tn in (25, 50),
+                     body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=tn in (25, 32, 50),
                           crane_models=tuple(tonnage_model_name(row[0]) for row in d["models"])), ld2)
                 pages += 1
 
@@ -4176,7 +4241,7 @@ def build():
         )
         steel = slug in {"montazh-metallokonstrukciy", "montazh-angara"}
         if steel:
-            description = seo_desc(project_title + " в Москве и области", "Заполните ведомость подъёмов, скачайте CSV и запросите смету на смены и подачу")
+            description = seo_desc(project_title + " в Москве и области", "Сравните цены для 25, 32 и 50 т, рассчитайте аренду по этапам и скачайте ведомость подъёмов")
         if haulage:
             description = lead
         trust = TRUST
@@ -4202,7 +4267,7 @@ def build():
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
                           cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel or roof_lift else None),
              body(prose, rel, lift_details=lift_details, access_details=steel or roof_lift, loading=haulage,
-                  equipment_route=roof_lift) + trust, ld)
+                  equipment_route=roof_lift, two_points=steel, steel_schedule=steel) + trust, ld)
         pages += 1
 
     # --- хаб услуг
@@ -4360,7 +4425,9 @@ def build():
             h_, txt = b[0], b[1]
             anchor = b[3] if len(b) > 3 else None
             heading_id = ' id="%s"' % esc(anchor) if anchor else ""
-            parts.append('<h2%s>%s</h2><p>%s</p>' % (heading_id, esc(h_), esc(txt)))
+            parts.append('<h2%s>%s</h2>' % (heading_id, esc(h_)))
+            if txt:
+                parts.append('<p>%s</p>' % esc(txt))
             if len(b) > 2 and b[2]:
                 parts.append(b[2])   # готовая разметка: таблица или список
             if s == "skolko-stoit-arenda-krana" and anchor == "sravnit-smety":

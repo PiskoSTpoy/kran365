@@ -104,4 +104,68 @@
 
   appendRow();
   list.hidden = false;
+
+  // Расчёт хранится в этой вкладке. Поля ведомости и расчёта независимы.
+  const budget = document.getElementById('steel-budget');
+  if (!budget) return;
+  const stages = Array.from(budget.querySelectorAll('[data-stage]'), stage => ({
+    label: stage.querySelector('legend').textContent,
+    crane: stage.querySelector('select'),
+    shifts: stage.querySelector('input')
+  }));
+  const answer = budget.querySelector('[data-budget-result]');
+  const sheet = document.createElement('div');
+  const quote = document.createElement('textarea');
+  quote.className = 'input';
+  quote.rows = 4;
+  quote.readOnly = true;
+  quote.setAttribute('aria-label', 'Смены по этапам для проверки');
+  quote.setAttribute('data-lift-detail', 'Ориентир по сменам без подачи');
+  const back = document.createElement('a');
+  back.href = '#steel-budget';
+  back.textContent = 'Изменить расчёт смен';
+  sheet.append(quote, back);
+  preview.after(sheet);
+
+  function rub(x) {
+    return x.toLocaleString('ru-RU') + ' ₽';
+  }
+  function calculate() {
+    let total = 0;
+    let warning = '';
+    const lines = [];
+    stages.forEach(({ label, crane, shifts }) => {
+      const count = shifts.value.trim();
+      const used = !!(crane.value || count);
+      const valid = /^[1-9]\d{0,2}$/.test(count);
+      crane.setAttribute('aria-invalid', String(used && !crane.value));
+      shifts.setAttribute('aria-invalid', String(used && !valid));
+      if (!used) return;
+      if (!crane.value || !valid) {
+        if (!warning) warning = label + ' — ' + (!crane.value ? 'выберите класс крана.' : 'укажите от 1 до 999 полных смен.');
+        return;
+      }
+      const amount = Number(count) * Number(crane.value);
+      total += amount;
+      lines.push(label + ', ' + crane.selectedOptions[0].text + ' — ' + count + ' × ' + rub(Number(crane.value)) + ' = ' + rub(amount));
+    });
+    const ready = total > 0 && !warning;
+    const result = 'За смены от ' + rub(total) + ' без подачи и дополнительных работ.';
+    const message = ready ? lines.concat(result).join('\n') : '';
+    sheet.hidden = !ready;
+    if (quote.value !== message) {
+      quote.value = message;
+      quote.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    answer.textContent = ready ? result + ' Расчёт добавлен в заявку.' :
+      (warning ? warning + ' Пока расчёт не добавлен в заявку.' : 'Стоимость смен появится здесь и в заявке.');
+  }
+  budget.addEventListener('input', calculate);
+  budget.querySelector('[data-reset-budget]').addEventListener('click', () => {
+    stages.forEach(({ crane, shifts }) => { crane.value = ''; shifts.value = ''; });
+    calculate();
+    stages[0].crane.focus();
+  });
+  calculate();
+  budget.hidden = false;
 })();

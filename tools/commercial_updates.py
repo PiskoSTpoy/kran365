@@ -61,6 +61,8 @@ COMMERCIAL_PATHS = (
     "/avtokrany/marki/liebherr/",
     "/uslugi/",
     "/uslugi/podem-na-kryshu/",
+    "/uslugi/montazh-metallokonstrukciy/",
+    "/uslugi/montazh-angara/",
     "/geo/balashiha/",
     "/geo/domodedovo/",
     "/geo/krasnogorsk/",

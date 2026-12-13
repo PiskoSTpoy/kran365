@@ -1,4 +1,4 @@
-"""Cost, model and quote controls shared by the 25 t and 50 t pages."""
+"""Cost, model and quote controls shared by the 25 t, 32 t and 50 t pages."""
 from html import escape
 from pathlib import Path
 import re
@@ -9,8 +9,9 @@ def delivery_fields():
 
 
 def intro(tonnes, lead, price, phone, display):
+    weight = f"{tonnes} тонны" if tonnes == 32 else f"{tonnes} тонн"
     return f'''<section class="page-hero crane-intro"><div class="wrap">
-  <span class="eyebrow">Автокраны · {tonnes} тонн</span><h1>Аренда автокрана {tonnes} тонн в Москве</h1>
+  <span class="eyebrow">Автокраны · {weight}</span><h1>Аренда автокрана {weight} в Москве</h1>
   <div class="crane-options">
   <div class="price-badge"><b>{price}</b><span>ориентир за смену</span></div>
   <div class="actions"><a class="btn btn--primary btn--lg" href="#order">Подготовить заявку <span class="arr">→</span></a>
@@ -91,6 +92,7 @@ def enhance(doc, tn):
     else:
         doc = doc.replace('График работы</label>', 'Часы работы на объекте по дням</label>')
         doc = doc.replace('Часы на объекте, число смен', 'Например, 2 дня с 9:00 до 17:00')
+    if tn == 50:
         doc = doc.replace('>Шесть моделей автокранов 50 т и длина стрелы</a></li>',
                           '>Шесть моделей и длина стрелы</a></li><li><a href="#transportnye-gabarity-galichanin-50-t">Габариты для въезда</a></li>')
         doc = doc.replace('<li><a href="#chto-vhodit-v-smetu-po-adresu">',

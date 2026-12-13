@@ -490,25 +490,26 @@ _TABLE_RE = re.compile(
     r'<tbody>(.*?)</tbody></table></div>',
     re.S,
 )
-_CELL_RE = re.compile(r"<t[hd]>(.*?)</t[hd]>", re.S)
+_CELL_RE = re.compile(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", re.S)
 _ROW_RE = re.compile(r"<tr>(.*?)</tr>", re.S)
 
 
 def table_to_dzen(block_html):
-    """<table> → <ul><li>·</li></ul>: те же цифры, разметка, которую Дзен понимает."""
-    m = _TABLE_RE.match(block_html.strip())
-    if not m:
-        return block_html  # не таблица (напр. уже готовый <ul> из _ul()) — не трогаем
+    """Заменить таблицы внутри блока, сохранив соседние абзацы и ссылки."""
+    return _TABLE_RE.sub(_table_list, block_html)
+
+
+def _table_list(m):
     headers = _CELL_RE.findall(m.group(1))
     items = []
     for row in _ROW_RE.findall(m.group(2)):
         cells = _CELL_RE.findall(row)
-        if not cells:
-            continue
+        if len(cells) != len(headers) or len(cells) < 2:
+            raise ValueError("feed_gen: не удалось сопоставить ячейки с заголовками: " + row[:120])
         label = cells[0]
-        pairs = ", ".join("%s: %s" % (headers[i], cells[i]) for i in range(1, len(cells)) if i < len(headers))
+        pairs = ", ".join("%s: %s" % (headers[i], cells[i]) for i in range(1, len(cells)))
         items.append("<li><b>%s</b> — %s</li>" % (label, pairs))
-    return "<ul>%s</ul>%s" % ("".join(items), m.string[m.end():])
+    return "<ul>%s</ul>" % "".join(items)
 
 
 def render_content(slug, blocks, article_url):
@@ -518,7 +519,9 @@ def render_content(slug, blocks, article_url):
         blocks = [autocrane_price_block(), *blocks]
     for b in blocks:
         h_, txt = b[0], b[1]
-        parts.append("<h2>%s</h2><p>%s</p>" % (esc(h_), esc(txt)))
+        parts.append("<h2>%s</h2>" % esc(h_))
+        if txt:
+            parts.append("<p>%s</p>" % esc(txt))
         if len(b) > 2 and b[2]:
             markup = table_to_dzen(b[2])
             # Относительные ссылки и якоря относятся к оригиналу статьи.
