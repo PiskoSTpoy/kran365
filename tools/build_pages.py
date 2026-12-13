@@ -633,6 +633,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
             or (rel_path.startswith("blog/") and ('id="reach-plan"' in doc or 'id="f-crane-model"' in doc))):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
+    if rel_path in {"pnevmokolesnye-krany/index.html", "krany-na-spetsshassi-all-terrain/index.html"}:
+        doc = wheel_order(doc)
     if rel_path == "kozlovye-krany/index.html":
         doc = doc.replace('id="order">', 'id="order" style="position:static">', 1)
         doc = doc.replace('Укажите технику, адрес и дату работ.',
@@ -4282,6 +4284,61 @@ def grove_grt655_access_html():
     )
 
 
+def wheel_cost(pneumatic):
+    if pneumatic:
+        intro = (
+            '<h2 id="smena-i-dostavka">Сколько стоит аренда пневмоколёсного крана с доставкой?</h2>'
+            '<p>КРАН365 рассчитывает стоимость по смете. Умножьте ставку за смену на число смен и прибавьте '
+            'подачу, возврат и разовые работы, если они оплачиваются отдельно. Сравнивайте одинаковые условия '
+            'по длительности смены, работе машиниста, топливу и НДС.</p>'
+            '<p>Если в проекте указан КС-4361А или КС-5363, впишите полный индекс в поле «Техника и задача» '
+            'и уточните, можно ли предложить замену. Наличие конкретной машины проверим на дату работ.</p>'
+            '<p><strong>Пример сравнения.</strong> В смете А доставка туда и обратно дороже на 30 000 ₽, '
+            'а смена дешевле на 6 000 ₽. При одной смене смета Б выгоднее на 24 000 ₽. '
+            'При пяти сменах суммы равны. С шестой смены выгоднее А, если повторных выездов нет. '
+            'Это условные разницы для расчёта, а не ставки аренды.</p>')
+    else:
+        intro = (
+            '<h2 id="smena-i-dostavka">Как сравнить сметы на All Terrain с перевозкой противовеса</h2>'
+            '<p>Сравните две сметы для одной задачи и одинаковой продолжительности смены. '
+            'Уточните, где учтены работа машиниста, топливо и НДС. К стоимости всех смен добавьте '
+            'подачу и возврат крана, доставку секций противовеса в обе стороны и сборку, если они оплачиваются отдельно.</p>'
+            '<p>Например, кран остаётся на площадке на три смены. Если за все перевозки оборудования в обе стороны '
+            'начислили 45 000 ₽ один раз, на смену приходится 15 000 ₽ сверх ставки. '
+            'Это пример деления затрат. При повторных рейсах сложите их стоимость за весь срок.</p>')
+    return intro + (Path(__file__).parent / 'templates' / 'wheel-quotes.html.inc').read_text(encoding='utf-8').strip()
+
+
+def wheel_order(doc):
+    doc = moscow_quote.add_location_fields(doc, area=False)
+    doc = doc.replace('Модель крана (необязательно)', 'Тип или модель для проверки')
+    doc = doc.replace('data-lift-detail="Модель крана"', 'data-lift-detail="Тип или модель для проверки"')
+    doc = doc.replace('Укажите технику, адрес и дату работ.', 'Заполните известные параметры. Если модели нет в списке, впишите её в поле «Техника и задача».')
+    marker = '<label for="f-crane-access">'
+    extra = """<label for="f-replacement">Можно предложить аналог?</label>
+      <select class="input" id="f-replacement" data-lift-detail="Замена крана">
+        <option value="">Уточним при расчёте</option>
+        <option>Только модель по проекту</option>
+        <option>Можно предложить аналог для согласования</option>
+      </select>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="f-wheel-size">Габариты груза, м</label>
+      <input class="input" id="f-wheel-size" data-lift-detail="Габариты груза (м)" maxlength="80" placeholder="Длина × ширина × высота">
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="f-wheel-route">Маршрут на площадке</label>
+      <input class="input" id="f-wheel-route" data-lift-detail="Маршрут на площадке" maxlength="240" placeholder="Перемещение с грузом, покрытие, повороты">
+    </div>
+    <div class="field" style="margin-top:12px">
+      """
+    assert doc.count(marker) == 1
+    doc = doc.replace(marker, extra + marker)
+    doc = doc.replace('/assets/app.js?v=9', '/assets/app.js?v=15')
+    doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/wheel-quotes.css?v=1">\n</head>')
+    return doc.replace('</body>', '<script src="/assets/wheel-quotes.js?v=1"></script>\n</body>')
+
+
 def gantry_template(part):
     return (Path(__file__).parent / "templates" / f"gantry-{part}.html.inc").read_text(encoding="utf-8").rstrip()
 
@@ -5606,7 +5663,7 @@ def build():
         "korotkobaznye-gorodskie-krany": ("Короткобазный кран в Москве и области. Сравните заводские габариты и опорный контур. "
                                           "Подачу рассчитываем по адресу и схеме площадки."),
         "gusenichnye-ekskavatory": ("Гусеничные экскаваторы 20–36 т с оператором в Москве и области. Сравните паспортные примеры и условия доставки тралом. Смета по объекту."),
-        "pnevmokolesnye-krany": ("Аренда пневмоколёсного крана в Москве и области. Сравните RT, All Terrain и краны для перемещения с грузом. Подача и аренда по смете."),
+        "pnevmokolesnye-krany": ("Аренда пневмоколёсного крана в Москве и области по смете. Сравните стоимость смен с доставкой и возвратом. Укажите модель по проекту и условия въезда."),
         "krany-na-spetsshassi-all-terrain": ("Аренда крана All Terrain на спецшасси в Москве и области. Паспортные модели, расчёт маршрута, противовеса и стоимости подъёма."),
         "mini-krany-paukoobraznye": ("Аренда паукообразных мини-кранов в Москве и области. Заводские параметры Maeda и UNIC, проверка проезда, складского пола и условий подъёма."),
     }
@@ -5703,7 +5760,10 @@ def build():
         spider_crane = c["slug"] == "mini-krany-paukoobraznye"
         pneumatic = c["slug"] == "pnevmokolesnye-krany"
         wheeled_project = pneumatic or c["slug"] == "krany-na-spetsshassi-all-terrain"
-        access_details = pneumatic or rough_terrain or compact or spider_crane
+        access_details = wheeled_project or rough_terrain or compact or spider_crane
+        wheel_models = ()
+        if wheeled_project:
+            wheel_models = tuple(it["name"] for it in c["items"]) + tuple(row[0] for row in c["model_examples"])
         model_table = CAT_MODEL_TABLES.get(c["slug"])
         stationary_check = stationary_crane_checks.get(c["slug"])
         by_project = tower or bool(model_table) or stationary_check is not None
@@ -5713,8 +5773,11 @@ def build():
         elif model_table and not c["items"]:
             table = ""
         elif model_table:
-            table = spec_table([(it["name"], " · ".join(it["specs"])) for it in c["items"]],
-                               ["Класс", "Что проверить"])
+            classes = [(it["name"], " · ".join(it["specs"])) for it in c["items"]]
+            table = spec_table(tonnage_model_rows(classes) if wheeled_project else classes, ["Класс", "Что проверить"])
+            if wheeled_project:
+                table = ('<p><a href="#smena-i-dostavka">Сравнить стоимость смен и доставки</a></p>' + table
+                         + wheel_cost(pneumatic))
         else:
             for it in c["items"]:
                 specs = " · ".join(esc(s) for s in it["specs"])
@@ -5771,10 +5834,22 @@ def build():
         if model_table:
             model_heading, model_note, model_columns = model_table
             examples = "<h2>%s</h2><p>%s</p>" % (esc(model_heading), esc(model_note))
-            examples += spec_table(c["model_examples"], model_columns)
+            models = c["model_examples"]
+            if wheeled_project:
+                examples += '<p>Это примеры из каталогов производителей. Наличие и ставку проверим по адресу и дате.</p>'
+                models = tonnage_model_rows(models)
+            examples += spec_table(models, model_columns)
             if gantry:
                 examples = gantry_template("mobile") + gantry_template("rail") + examples + gantry_wheel_load_html()
             if pneumatic:
+                examples += (
+                    '<h2 id="dostavka-lrt-1090">Что входит в доставку Liebherr LRT 1090-2.1 на трале</h2>'
+                    '<p>По <a href="https://www.liebherr.com/en-us/n/liebherr-presents-rough-terrain-crane-lrt-1090-2-1-at-minexpo-in-las-vegas-22052-3782185">данным Liebherr</a>, '
+                    'ширина LRT 1090-2.1 составляет 3,3 м, высота — 3,87 м. Масса с оборудованием и противовесом '
+                    'менее 55 т, без них — менее 40 т. Для дорог общего пользования завод указывает низкорамный трал.</p>'
+                    '<p>Это размеры крана. Габариты автопоезда после погрузки уточняют у перевозчика. '
+                    'Запросите <a href="/traly/">смету на трал</a> в обе стороны и уточните, '
+                    'понадобится ли отдельный рейс для оборудования и противовеса.</p>')
                 examples += grove_grt655_access_html()
             if loader:
                 examples = (
@@ -5887,6 +5962,7 @@ def build():
                              "Рассчитать работу на пути" if railway else "Запросить смету" if gantry else "Заказать"),
                   comparison_link=("#mobilnye-kozlovye-krany-bez-relsov", "Мини-краны с талью 1 и 2 т") if gantry else None),
              body(prose, rel, lift_details=portal or railway or tower or access_details, gantry_details=gantry,
+                  crane_models=wheel_models, two_points=wheeled_project,
                   access_details=access_details, loading=loader, freight=c["slug"] == "bortovye-dlinnomery") + trust, ld)
         pages += 1
 

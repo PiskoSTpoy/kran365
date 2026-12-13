@@ -49,6 +49,7 @@ COMMERCIAL_PATHS = (
     "/kozlovye-krany/",
     "/avtokrany/marki/sany/",
     "/pnevmokolesnye-krany/",
+    "/krany-na-spetsshassi-all-terrain/",
     "/avtokrany/strela-21-metrov/",
     "/avtokrany/strela-28-metrov/",
     "/avtokrany/strela-30-metrov/",

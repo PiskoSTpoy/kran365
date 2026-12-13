@@ -1,0 +1,19 @@
+#wheel-quotes[hidden] { display:none }
+#wheel-quotes .wheel-pair {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));
+  gap:14px;
+  margin:16px 0;
+}
+#wheel-quotes fieldset {
+  min-width:0;
+  padding:0 14px 14px;
+  border:1px solid #cad3de;
+  border-radius:12px;
+}
+#wheel-quotes label { display:block; margin-top:10px }
+#wheel-quotes legend { padding:0 6px; font-weight:700 }
+#wheel-quotes input { display:block; margin-top:4px; scroll-margin-block:105px 145px }
+#wheel-quotes output { display:block; font-weight:600; margin:16px 0 }
+#wheel-quotes p { margin:12px 0 0 }
+#order #f-crane-model { width:100%; min-width:0; text-overflow:ellipsis }
