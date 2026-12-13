@@ -1,0 +1,14 @@
+#cargo-list [hidden], #order [hidden][data-cargo-preview], #order .field[hidden] { display:none !important; }
+#cargo-list fieldset { border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; min-width:0; }
+#cargo-list legend { padding:0 6px; font-weight:700; }
+#cargo-list .cargo-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:10px 14px; }
+#cargo-list .cargo-grid label { font-size:.9rem; min-width:0; }
+#cargo-list .input { margin-top:4px; }
+#cargo-list [aria-invalid=true] { border-color:#b04b12; }
+#cargo-list button { font:inherit; white-space:normal; cursor:pointer; padding:8px 12px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--ink); }
+#cargo-list button:disabled { opacity:.55; cursor:default; }
+#cargo-list fieldset button { font-size:.86rem; padding:6px 0; border:0; background:none; text-decoration:underline; margin-top:6px; }
+#cargo-list .cargo-tools { display:flex; gap:8px; flex-wrap:wrap; }
+#cargo-list [role=status] { margin:12px 0; font-weight:700; }
+#cargo-list [data-transfer] { display:inline-block; padding:8px 0; }
+#cargo-list [data-sample-info] { margin:0 0 10px; }

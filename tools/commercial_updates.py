@@ -40,6 +40,9 @@ COMMERCIAL_PATHS = (
     "/geo/krasnogorsk/",
     "/geo/pushkino/",
     "/geo/shchelkovo/",
+    "/manipulyatory/",
+    "/manipulyatory/3-tonn/",
+    "/manipulyatory/5-tonn/",
 )
 
 
