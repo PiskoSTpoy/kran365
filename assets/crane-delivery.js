@@ -15,6 +15,7 @@
   const model = get('f-crane-model');
   const drive = get('f-drive');
   const mode = get('kk-mode');
+  const ballast = get('kk-ballast');
   const travel = get('kk-travel');
   const total = get('kk-total');
   const note = get('plan-sync');
@@ -37,6 +38,17 @@
   }
 
   function quote() {
+    const crane = routeQuote();
+    if (!crane || crane.error || !ballast) return crane;
+    if (!ballast.value.trim()) {
+      return {...crane, text:crane.text + '. Перевозка противовеса не учтена'};
+    }
+    const extra = hundredths('kk-ballast', 99999999);
+    if (extra === null) return {error:'Проверьте сумму за перевозку противовеса. Введите от 0 до 99 999 999 ₽ с точностью до копеек.'};
+    return {cost:crane.cost + extra, text:crane.text + '. Доставка и вывоз противовеса за весь заказ — ' + rub(extra)};
+  }
+
+  function routeQuote() {
     if (mode.value === 'flat') {
       const cost = hundredths('kk-flat', 99999999);
       if (cost === null) return {error:'Укажите сумму за заказ от 0 до 99 999 999 ₽ с точностью до копеек.'};
@@ -72,6 +84,7 @@
       travel.textContent = '';
     }
     if (priced()) {
+      if (ballast) get('kk-ballast-panel').hidden = !mode.value;
       get('kk-flat-panel').hidden = mode.value !== 'flat';
       get('kk-km-panel').hidden = mode.value !== 'km';
     }
@@ -134,6 +147,7 @@
   // Тариф на пробег из сметы одной машины не переносим на другой класс.
   function resetRoute() {
     mode.value = '';
+    if (ballast) ballast.value = '';
     for (const id of ['kk-flat', 'kk-out', 'kk-back', 'kk-trips', 'kk-rate']) get(id).value = '';
   }
   function selectModel(label, listed) {
@@ -222,6 +236,35 @@
       changed(drive);
       drive.dispatchEvent(new Event('change', {bubbles:true}));
     });
+  }
+
+  // При первом выборе модели можно оставить общую смету класса.
+  // При замене уже выбранной машины или шасси нужен новый расчёт.
+  if (!multiClass && model && panel) {
+    let selected = model.value || drive?.value || '';
+    const resetInfo = document.createElement('p');
+    resetInfo.setAttribute('role', 'status');
+    resetInfo.hidden = true;
+    model.after(resetInfo);
+    function syncMachine() {
+      const next = model.value || drive?.value || '';
+      if (selected && selected !== next) {
+        const hadQuote = !!mode.value;
+        resetRoute();
+        if (hadQuote) {
+          resetInfo.textContent = 'Выбор техники изменился. Прежняя сумма подачи снята. Уточните стоимость для новой машины.';
+          resetInfo.hidden = false;
+        }
+        refresh();
+        // Разблокировать печать смен, даже если прежний расчёт был неполным.
+        changed(mode);
+      }
+      selected = next;
+    }
+    model.addEventListener('change', syncMachine);
+    drive?.addEventListener('change', syncMachine);
+    mode.addEventListener('change', () => { if (mode.value) resetInfo.hidden = true; });
+    window.addEventListener('pageshow', syncMachine);
   }
 
   window.addEventListener('pageshow', () => {

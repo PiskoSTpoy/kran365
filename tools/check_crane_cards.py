@@ -68,9 +68,16 @@ def run():
                 assert any(("55713-1В-4" if tn == 25 else "65721") in m for m in models), path
             if tn == 70:
                 assert "gabarity-70-t" in ids, path
-            if tn == 70 or tn >= 100:
+            if tn >= 70:
                 assert {"f-ballast-delivery", "f-unloading"} <= set(ids), path
-            if tn in (150, 250):
+            if rates[tn]:
+                assert soup.select_one('script[src="/assets/crane-delivery.js?v=6"]'), path
+            assert ("kk-ballast" in ids) == (tn in (90, 150, 250)), path
+            if tn == 90:
+                assert "gabarity-gmk4090" in ids and "18,3 т" in soup.main.text, path
+            if tn == 250:
+                assert "80 − 21 = 59 т" in soup.main.text and "58,5 т" not in soup.main.text, path
+            if tn in (90, 150, 250):
                 assert "dostavka-protivovesa" in ids, path
             if tn == 150:
                 assert "gabarity-ltm-1150-5-3" in ids, path

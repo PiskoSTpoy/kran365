@@ -130,7 +130,17 @@ def enhance(doc, tn=None):
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
-    version = 4 if tn is None else (1 if tn in (25, 32, 50) else 2)
+    version = 4 if tn is None else (6 if 'id="kk-delivery"' in doc else 2)
+    if tn in (90, 150, 250):
+        # Доставка плит за весь заказ не зависит от числа выездов самого крана.
+        marker = '<div role="status" aria-atomic="true">\n    <p id="kk-travel">'
+        assert marker in doc
+        doc = doc.replace(marker, """<div class="field" id="kk-ballast-panel" hidden>
+    <label for="kk-ballast">Доставка и вывоз противовеса за весь заказ, ₽</label>
+    <input class="input" id="kk-ballast" inputmode="decimal" aria-describedby="kk-ballast-note">
+    <small id="kk-ballast-note">Введите сумму из сметы, если перевозка оплачивается отдельно. Если она включена или не нужна, укажите 0. Оставьте поле пустым, если стоимость неизвестна.</small>
+  </div>
+  """ + marker)
     doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={version}"></script>\n'
                       '<script src="/assets/shift-sheet.js?v=2"></script>\n</body>')
     doc = doc.replace('Укажите технику, адрес и дату работ.', 'Укажите адрес и дату работ. Наличие машины подтвердит диспетчер.')
@@ -216,7 +226,7 @@ def site_examples(tn, rates):
             70: (60, 'Для дальнего пролёта приложите схему стоянки. '
                      'Сначала проверьте <a href="#liebherr-1070-4-2-na-vylete-20-m">условия подъёма на заданном вылете</a>.'),
             90: (100, 'Для установки оборудования за зданием важна вся траектория. '
-                      'К заявке приложите план с высотой препятствий и <a href="#liebherr-1090-4-2-na-vylete-40-m">вылетом до места установки</a>.')
+                      'Согласуйте время въезда, оформление пропусков, оплату ожидания и итог с учётом НДС. К заявке приложите план с высотой препятствий и <a href="#liebherr-1090-4-2-na-vylete-40-m">вылетом до места установки</a>.')
         }[tn]
         if not rates.get(other):
             return f'<p>{task}</p>'
@@ -225,7 +235,7 @@ def site_examples(tn, rates):
                 f'Разница между {tn} т и <a href="/avtokrany/{other}-tonn/#stoimost-arendy-za-smenu">{other} т</a> '
                 f'по опубликованным ставкам составляет {delta} ₽ без подачи и доплат.</p>')
     if tn in (150, 250):
-        return ('<p>В расчёт ниже внесите только согласованную подачу крана. Если противовес едет '
+        return ('<p>Укажите подачу крана и отдельно стоимость перевозки плит за весь заказ. Если противовес едет '
                 'отдельно, уточните стоимость его перевозки в <a href="#dostavka-protivovesa">смете на комплект</a>. '
                 'При сравнении с <a href="/avtokrany/200-tonn/#podacha-komplekta-200-t">краном 200 т</a> '
                 'запросите расчёт по той же схеме объекта и графику.</p>')
