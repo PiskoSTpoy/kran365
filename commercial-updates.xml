@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T14:59:12Z</updated>
+  <updated>2026-12-13T15:16:22Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
-    <updated>2026-12-13T14:33:26Z</updated>
+    <updated>2026-12-13T15:16:22Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -83,7 +83,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/70-tonn/</id>
     <title>Аренда автокрана 70 тонн в Москве | КРАН365</title>
-    <updated>2026-12-13T14:59:12Z</updated>
+    <updated>2026-12-13T15:16:22Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/70-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -191,7 +191,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/sany/</id>
     <title>Аренда автокрана SANY в Москве — модели | КРАН365</title>
-    <updated>2026-12-13T13:34:51Z</updated>
+    <updated>2026-12-13T15:16:22Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/sany/" type="text/html" />
   </entry>
   <entry>
@@ -263,7 +263,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/xcmg/</id>
     <title>Аренда автокрана XCMG в Москве — модели и цены | КРАН365</title>
-    <updated>2026-12-13T13:34:51Z</updated>
+    <updated>2026-12-13T15:16:22Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/xcmg/" type="text/html" />
   </entry>
   <entry>
