@@ -81,7 +81,7 @@ def enhance(doc, rate, date):
     return add_location_fields(doc)
 
 
-def add_location_fields(doc):
+def add_location_fields(doc, city=""):
     """Общие поля Москвы и области. Город можно изменить, сохранив адрес и время."""
     def replace_once(marker, replacement):
         nonlocal doc
@@ -92,6 +92,9 @@ def add_location_fields(doc):
     doc = doc.replace('<aside class="aside reveal" id="order">',
                       '<aside class="aside reveal" id="order" style="position:static">')
     marker = '<div class="field" style="margin-top:12px"><label for="f-comment">'
-    replace_once(marker + "Что нужно и на какой объект", _LOCATION + "\n    " + marker + "Техника и задача")
+    fields = _LOCATION
+    if city:
+        fields = fields.replace('id="f-order-area"', f'id="f-order-area" value="{escape(city)}"')
+    replace_once(marker + "Что нужно и на какой объект", fields + "\n    " + marker + "Техника и задача")
     replace_once('placeholder="Техника или задача, адрес и дата"', 'placeholder="Например, разгрузить фуру"')
     return doc

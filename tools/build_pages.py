@@ -27,6 +27,7 @@ import crane_quote
 import crane_ballast
 import manipulator_order
 import moscow_quote
+import city_estimate
 import fix_geo2026
 import brand_voice
 from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
@@ -632,6 +633,13 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         ]:
             heading = f'<h2 id="{new}"'
             doc = doc.replace(heading, f'<span id="{old}"></span>' + heading)
+    if rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES:
+        city_slug = rel_path.split("/")[1]
+        city_prep, city_name = next(g[1:3] for g in GEO if g[0] == city_slug)
+        doc = moscow_quote.add_location_fields(doc, city_name)
+        doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=15', doc)
+        if city_slug in city_estimate.ENTRIES:
+            doc = city_estimate.add_controls(doc, city_slug, city_prep, money(dict(AVTOKRAN)[25]))
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = moscow_quote.add_location_fields(doc)
         doc = doc.replace('/assets/pages.css"', '/assets/pages.css?v=2"')
@@ -2781,7 +2789,7 @@ def zemlya_prose(group, slug, name, price, table):
 
 
 LOCAL_AUTOCRANE_PAGES = {
-    "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
+    "odincovo", "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
     "mytishchi", "himki", "balashiha", "krasnogorsk", "domodedovo",
 }
 LOCAL_CRANE_PRICE_PAGES = {"shchelkovo", "pushkino", "domodedovo"}
@@ -2958,6 +2966,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         if slug == "moskva":
             out += (f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. Перед заказом можно сверить реквизиты исполнителя '
                     f'и <a href="{fix_schema.YANDEX_MAPS_URL}reviews/">почитать отзывы о КРАН365 на Яндекс Картах</a>.</p>')
+        if d.get("entrance_example"):
+            out += "<p>%s</p>" % d["entrance_example"]
         out += '<p><a href="#order">Перейти к заявке</a></p>'
     if d.get("guides"):
         out += "<h2>Техника для этих задач</h2><ul>%s</ul>" % "".join(
@@ -2967,8 +2977,10 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     local = d["local"]
     local_html = "".join("<p>%s</p>" % p for p in local) if isinstance(local, list) else "<p>%s</p>" % local
     if slug in LOCAL_AUTOCRANE_PAGES:
-        out += "<h2>Для каких задач подбираем технику</h2><ul>%s</ul>" % tasks
-        out += "<h2>Что проверить при подъезде к объекту</h2>%s" % local_html
+        task_id = ' id="chto-chasche-vsego-zakazyvayut"' if slug == "odincovo" else ""
+        access_id = ' id="mestnaya-osobennost"' if slug == "odincovo" else ""
+        out += f"<h2{task_id}>Для каких задач подбираем технику</h2><ul>{tasks}</ul>"
+        out += f"<h2{access_id}>Что проверить при подъезде к объекту</h2>{local_html}"
     else:
         out += "<h2>Что чаще всего заказывают</h2><p>В %s под кран, манипулятор и другую технику берут несколько типовых задач:</p><ul>%s</ul>" % (
             esc(prep), tasks)
@@ -3035,6 +3047,14 @@ def geo_mo_prose(slug, prep, neigh, faqs):
                 '<p><a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">Сравнить классы автокранов в каталоге</a> · '
                 '<a href="#order">Запросить смету по адресу</a></p></div>'
                 % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25], estimate=True)))
+    elif d.get("estimate_note"):
+        out += (
+            f'<h2 id="tehnika-i-tseny">Стоимость аренды автокрана в {esc(prep)}</h2>'
+            '<div class="price-terms"><p>По <a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">каталогу КРАН365</a> '
+            f'от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time> смена автокрана 25 т с оператором и топливом стоит '
+            f'<strong>{money(dict(AVTOKRAN)[25])}</strong>. Ставку и длительность смены подтвердим на дату работ.</p>'
+            f'<p>{esc(d["estimate_note"])}</p></div>'
+        )
     elif slug in LOCAL_CRANE_PRICE_PAGES:
         rate_25 = money(dict(AVTOKRAN)[25], estimate=True)
         out += (
@@ -3047,7 +3067,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
             '<p><a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">Сравнить автокраны по тоннажу</a> · '
             '<a href="#order">Запросить смету с подачей</a></p></div>'
         )
-        out += price_table_types(show_hour=False)
+        if slug not in city_estimate.ENTRIES:
+            out += price_table_types(show_hour=False)
     else:
         out += "<h2>Техника и цены</h2>"
         out += ("<p>В таблице указаны стартовые ориентиры по видам техники. "
@@ -3056,6 +3077,10 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         out += ('<div class="price-terms"><p class="price-terms__note">Итоговая стоимость и состав оплаты '
                 'зависят от модели, даты и задачи. Срок и цену подачи подтвердим по адресу.</p></div>')
 
+    if slug in city_estimate.ENTRIES:
+        out += city_estimate.calculator(AVTOKRAN)
+        out += '<h3>Цены на спецтехнику за смену</h3>'
+        out += price_table_types(show_hour=False).replace('class="ptable"', 'class="ptable city-rates"')
     if slug == "moskva":
         out += (
             '<p>Для заказа в Москве <a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">рассчитайте ориентир за смены '
@@ -5055,15 +5080,24 @@ def build():
                      f"По каталогу КРАН365 от {PRICE_UPDATED_HUMAN} года расчётный ориентир составляет "
                      f"{rate_25} за смену с оператором и топливом. Ставку и длительность смены подтверждаем в смете. "
                      "Подачу рассчитываем отдельно по рабочему въезду и дате.")] + faqs
+        if slug in city_estimate.ENTRIES:
+            title = f"{h1} — цены за смену и подача | КРАН365"
+            hero_lead = desc = city_estimate.lead(slug, prep, money(dict(AVTOKRAN)[25]))
+            faqs = [(question, answer.format(rate_25=money(dict(AVTOKRAN)[25]), price_date=PRICE_UPDATED_HUMAN))
+                    for question, answer in faqs]
         prose = geo_mo_prose(slug, prep, neigh, faqs)
+        if slug == "himki":
+            prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>, Лобня')
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=slug == "moskva")]
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,
-                  cta_label="Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
+                  cta_label="Запросить смету" if slug in city_estimate.ENTRIES else
+                            "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
-                  access_details=slug in {"krasnogorsk", "balashiha", "moskva"}) + TRUST, ld)
+                  accepts_rental_plan=slug in city_estimate.ENTRIES,
+                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)
