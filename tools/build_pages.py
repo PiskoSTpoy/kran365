@@ -2533,12 +2533,75 @@ def boom_class_prices(length):
     )
 
 
+# Classes in the same order as the factory examples on each boom page.
+BOOM_MODEL_CLASSES = {
+    30: (32, 25, 25),
+    50: (70, 80),
+    60: (100, 100, 90, 80, 150, 250),
+    70: (120, 250, 230),
+}
+
+
+def boom_quote_option(length):
+    limits = {30: '25 и 32 т', 50: '70 и 80 т', 60: '90 и 100 т', 70: '120, 230 и 250 т'}
+    pair = limits[length]
+    return (
+        f'Сравнить подходящие варианты {pair} по одной схеме. Указать оплачиваемые часы, подачу, '
+        'возврат, доставку противовеса и итог с указанием НДС.',
+        f'Сравнить {pair} с подачей',
+    )
+
+
+def boom_model_prices(length):
+    rates = dict(AVTOKRAN)
+    examples = STRELA_DATA[length]['model_examples']
+    by_class = {}
+    for row, tonnes in zip(examples, BOOM_MODEL_CLASSES[length], strict=True):
+        by_class.setdefault(tonnes, []).append(esc(tonnage_model_name(row[0])))
+    def shift_cell(amount):
+        if amount is None:
+            return 'По запросу'
+        return f'<span>от <span style="white-space:nowrap">{money(amount, estimate=True)}</span></span>'
+
+    rows = []
+    for tonnes, models in sorted(by_class.items()):
+        rate = rates.get(tonnes)
+        label = (f'<a href="/avtokrany/{tonnes}-tonn/">{tonnes} т</a>' if rate
+                 else f'<strong>{tonnes} т</strong>')
+        rows.append((label + '<br>' + '<br>'.join(models),
+                     shift_cell(rate), shift_cell(rate * 2 if rate else None)))
+    notes = {
+        30: 'В смете на монтаж секций уточните, входит ли перестановка крана между точками в рабочее время.',
+        50: 'Ставка класса 70 т относится к примеру с Liebherr. Для Grove GMK4080-3 класса 80 т стоимость рассчитываем отдельно.',
+        60: 'Для сравнения возьмите одну схему подъёма. Уточните массу противовеса для каждого предложения и сколько стоит его перевозка.',
+        70: 'Из трёх классов ориентир в прайсе есть только для 250 т. В смете на 120 или 230 т нужна ставка за выбранную машину.',
+    }
+    if length in (30, 60):
+        a, b = (25, 32) if length == 30 else (90, 100)
+        delta = money(2 * (rates[b] - rates[a]), estimate=True)
+        extra = f'Разница за две смены между классами {a} и {b} т по этим ставкам составляет {delta}. '
+    else:
+        extra = ''
+    request, label = boom_quote_option(length)
+    return (
+        f'<p>Ориентиры по классу из <a href="/pricing.md">прайса КРАН365 от {PRICE_UPDATED_HUMAN} года</a>. '
+        'Две смены посчитаны по одной ставке. Цену и наличие конкретной модели подтверждаем по заявке.</p>'
+        + spec_table(rows, ['Класс и примеры моделей', 'Одна смена', 'Две смены'])
+        + f'<p>{extra}{notes[length]}</p>'
+        '<p>В сравнении учтены крановщик и топливо. Подачу, возврат и перевозку оснастки и противовеса считаем по адресу и маршруту. '
+        'Уточните число рабочих часов в смене, минимальную оплату, цену переработки и условия по НДС.</p>'
+        f'<p hidden><a href="#order" data-request-model="{esc(request)}">{esc(label)}</a></p>'
+        '<p><a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">Сравнить две сметы с подачей</a> · '
+        '<a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta">Посчитать выезды за МКАД</a></p>'
+    )
+
+
 def boom_directory():
     """Сводка по заводским примерам из data_strela и ставкам по классам."""
     classes = {
-        21: (25,), 28: (25,), 30: (25, 32), 34: (32, 40, 50),
-        40: (50,), 46: (60, 70), 50: (70, 80), 56: (90, 100),
-        60: (90, 100), 70: (120, 230, 250),
+        21: (25,), 28: (25,), 34: (32, 40, 50),
+        40: (50,), 46: (60, 70), 56: (90, 100),
+        **{length: sorted(set(values)) for length, values in BOOM_MODEL_CLASSES.items()},
     }
     rates = dict(AVTOKRAN)
     rows = []
@@ -2633,6 +2696,15 @@ def strela_prose(m_, pr, tn):
             h += '<p>Модели приведены для сравнения. Доступность, комплектацию и цену проверим на дату работ.</p>'
             rows = tonnage_model_rows(d["model_examples"])
             h += spec_table(rows, ["Модель", "Длина основной стрелы", "Что учитывать"])
+    if m_ == 60:
+        h += ('<h3 id="indeks-krana-60-m">Почему важен полный индекс крана</h3>'
+              '<p>В <a href="https://www.liebherr.com/CMS/downloads/Gesamtprogramm_DEFISR04.2010.pdf#page=2">каталоге Liebherr</a> '
+              'обе версии LTM 1100 относятся к классу 100 т. У 1100-4.2 основная стрела до 60 м, у 1100-5.2 до 52 м. '
+              'Если в предложении написано только «Либхер 1100», попросите указать модификацию. '
+              '<a href="/avtokrany/marki/liebherr/#liebherr-100-tonn">Сравнить три версии LTM 1100</a>.</p>')
+    if m_ == 50:
+        h += ('<p>У <a href="/avtokrany/strela-60-metrov/#zavodskie-primery-avtokranov">Grove GMK4080L со стрелой до 60 м</a> '
+              'тот же класс 80 т, что у GMK4080-3 со стрелой до 51 м. Укажите в заявке полный индекс или нужную длину.</p>')
     h += boom_access(m_)
     h += d.get("load_example_html", "")
     h += "<h2>Параметры стрелы %d м</h2>" % m_
@@ -2684,10 +2756,8 @@ def strela_prose(m_, pr, tn):
               '<p><a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">Сравните две сметы</a> '
               'или <a href="#order">укажите размеры въезда и параметры груза для расчёта</a>.</p>')
         h += price_terms(estimate=True)
-    elif m_ == 70:
-        h += ('<div class="price-terms"><p class="price-terms__note">Стоимость аренды автокрана со стрелой 70 м '
-              'рассчитываем по конкретной машине, адресу и задаче. В смете учитываем смены, подачу и отдельную перевозку '
-              'противовеса и оснастки, если она нужна. Маршрут и условия установки согласуем перед выездом.</p></div>')
+    elif m_ in BOOM_MODEL_CLASSES:
+        h += boom_model_prices(m_)
     elif m_ == 34:
         h += ("<p>Для стрелы около 34 м сравните ориентиры за смену по трём классам. "
               "Ставку конкретной машины и подачу рассчитываем по адресу, дате и параметрам подъёма.</p>")
@@ -4996,6 +5066,15 @@ def build():
         crumbs = [home, ("Автокраны","/avtokrany/"), ("стрела %d м" % m_, "/avtokrany/strela-%d-metrov/" % m_)]
         h1 = "Аренда автокрана со стрелой %d м" % m_
         lead = d["intro"][0]
+        if m_ in BOOM_MODEL_CLASSES:
+            rates = dict(AVTOKRAN)
+            highlights = {
+                30: f'Смена крана 25 т — {money(rates[25])}, 32 т — {money(rates[32])}',
+                50: f'Смена крана 70 т — {money(rates[70])}. Для 80 т цену уточняем по запросу',
+                60: f'Смена крана 90 т — {money(rates[90])}, 100 т — {money(rates[100])}',
+                70: f'Смена крана 250 т — {money(rates[250])}. Для 120 и 230 т цену уточняем по запросу',
+            }
+            lead += f' {highlights[m_]}. Подачу рассчитываем отдельно.'
         prose = strela_prose(m_, pr, tn)
         rel = related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),m_,"Другие длины стрелы") + related_tonnages(-1) + related_geo()
         class_rate = bool(pr and tn)
@@ -5022,20 +5101,23 @@ def build():
         if m_ == 28:
             description = seo_desc("Аренда автокрана со стрелой 28 м в Москве и области",
                                    "Четыре модели 25 т на шасси 6×4 и 6×6, габариты, расчёт вылета и условия смены")
-        if m_ in {30, 40, 50, 60}:
-            detail = {30: "Высота здания и вылет от оси крана", 40: "Подача на крышу, расчёт вылета",
-                      50: "Стрела и рабочий вылет у Liebherr", 60: "Нагрузки Grove при разных вылетах"}
+        if m_ == 40:
             description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области",
-                                   f"Класс {tn} т {money(pr).lower()} за смену", detail[m_])
-        if m_ == 70:
-            description = seo_desc("Аренда автокрана со стрелой 70 м в Москве и области",
-                                   "Модели Grove, Liebherr и SANY",
-                                   "Расчёт по высоте, вылету и адресу")
+                                   f"Класс {tn} т {money(pr).lower()} за смену", "Подача на крышу, расчёт вылета")
+        if m_ in BOOM_MODEL_CLASSES:
+            models += (boom_quote_option(m_),)
+            details = {
+                30: "Галичанин 25 и 32 т, цены за одну и две смены, расчёт высоты и вылета",
+                50: "Ставка за смену для 70 т, расчёт по запросу для 80 т, вылет и подача",
+                60: "Шесть моделей Grove и Liebherr, стоимость одной и двух смен по классам, доставка противовеса",
+                70: "Сравнение SANY, Grove и Liebherr, ориентир для 250 т, расчёт по вылету и адресу",
+            }
+            description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области", details[m_])
         page("avtokrany/strela-%d-metrov/index.html" % m_,
              seo_title(h1, "в Москве", title_detail),
-             description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, price_unit=price_unit,
+             description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, None if m_ in BOOM_MODEL_CLASSES else pr, price_unit=price_unit,
                                        show_hour=False, cta_label="Рассчитать стоимость и подачу",
-                                       comparison_link=("#stoimost", "Стоимость смены") if m_ == 28 else
+                                       comparison_link=("#stoimost", "Стоимость смены") if m_ == 28 or m_ in BOOM_MODEL_CLASSES else
                                                        ("#raschet-vyleta", "Расчёт вылета")),
              body(prose, rel, lift_details=True, two_points=True, boom_dimension=m_,
                   access_details=True, crane_models=models), ld)

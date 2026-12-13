@@ -1,4 +1,5 @@
 """Регрессия заказа с /avtokrany/. Требуются Playwright и Chromium. Сеть отключена."""
+import csv
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -122,6 +123,43 @@ def test_quote_hours(page):
     assert not totals()
 
 
+def test_boom_quotes(page):
+    with (ROOT / "kran365-avtokrany.csv").open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f, delimiter=";")
+        next(reader)
+        rates = {int(row[1].split()[1]): int(row[2]) for row in reader if row[2]}
+
+    models = {
+        30: {25: ["55713-1В-4", "Графит"], 32: ["55729-5В"]},
+        50: {70: ["1070-4.2"], 80: ["4080-3"]},
+        60: {80: ["4080L"], 90: ["1090-4.2"], 100: ["4100L-2", "1100-4.2"],
+             150: ["5150L"], 250: ["1250-5.1"]},
+        70: {120: ["1200T5"], 230: ["1230-5.1"], 250: ["5250L-1"]},
+    }
+    q = page.locator
+    for length, classes in models.items():
+        page.goto(f"{HOST}/avtokrany/strela-{length}-metrov/")
+        rows = q("#stoimost + p + .ptable-wrap tbody tr")
+        assert len(classes) == rows.count()
+        for row, (tonnes, names) in zip(rows.all(), classes.items(), strict=True):
+            label, first, second = row.locator("td").all_text_contents()
+            assert label.startswith(f"{tonnes} т") and all(name in label for name in names)
+            if tonnes in rates:
+                for count, value in enumerate([first, second], 1):
+                    assert int(re.sub(r"[^0-9]", "", value)) == count * rates[tonnes]
+            else:
+                assert first == second == "По запросу"
+        q("#f-phone").fill("70000000000")
+        q("#f-consent").evaluate("e => e.checked=true")
+        for link in q("[data-request-model]").all():
+            assert link.is_visible()
+            page.evaluate("window.draft = null")
+            link.evaluate("e => e.click()")
+            q("#orderForm button[type=submit]").evaluate("e => e.click()")
+            assert link.get_attribute("data-request-model") in page.evaluate("window.draft")
+        assert "НДС" in page.evaluate("window.draft")
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -131,6 +169,7 @@ if __name__ == "__main__":
             test_order(tab)
             test_delivery(tab)
             test_quote_hours(tab)
+            test_boom_quotes(tab)
             tab.close()
             print(f"{width}px OK")
         browser.close()
