@@ -32,6 +32,8 @@ COMMERCIAL_PATHS = (
     "/avtokrany/100-tonn/",
     "/avtokrany/200-tonn/",
     "/avtokrany/marki/ivanovec/",
+    "/avtokrany/marki/galichanin/",
+    "/avtokrany/marki/klincy/",
     "/avtokrany/marki/grove/",
     "/avtokrany/marki/kato/",
     "/avtokrany/marki/zoomlion/",
