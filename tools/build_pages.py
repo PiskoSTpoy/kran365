@@ -234,7 +234,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
                crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False,
-               equipment_route=False, platform=False):
+               equipment_route=False, platform=False, two_points=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if platform:
         fields += """
@@ -271,6 +271,7 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       </select>
     </div>'''
     if lift_details:
+        reach_label = "Вылет при установке" if two_points else "Рабочий вылет"
         mass_unit = "кг" if equipment_route else "т"
         lift_caption = "Параметры подъёма, если известны"
         if equipment_route:
@@ -282,10 +283,27 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">{lift_caption}</legend>
       <div class="field"><label for="f-lift-mass">Масса с оснасткой, {mass_unit}</label><input class="input" id="f-lift-mass" name="lift-mass" inputmode="decimal" maxlength="20" data-lift-detail="Масса с оснасткой ({mass_unit})"></div>
       <div class="field" style="margin-top:8px"><label for="f-lift-height">Высота подъёма, м</label><input class="input" id="f-lift-height" name="lift-height" inputmode="decimal" maxlength="20" data-lift-detail="Высота подъёма (м)"></div>
-      <div class="field" style="margin-top:8px"><label for="f-lift-reach">Рабочий вылет, м</label><input class="input" id="f-lift-reach" name="lift-reach" inputmode="decimal" maxlength="20" aria-describedby="lift-reach-help" data-lift-detail="Рабочий вылет (м)">
+      <div class="field" style="margin-top:8px"><label for="f-lift-reach">{reach_label}, м</label><input class="input" id="f-lift-reach" name="lift-reach" inputmode="decimal" maxlength="20" aria-describedby="lift-reach-help" data-lift-detail="{reach_label} (м)">
         <small id="lift-reach-help">По горизонтали от оси вращения крана до груза.</small>
       </div>
     </fieldset>'''
+        if two_points:
+            fields += """
+    <fieldset style="border:0;padding:0;margin:8px 0 0;min-width:0">
+      <legend style="font-size:.82rem;color:var(--muted-2)">Рабочие точки и график, если известны</legend>
+      <div class="field">
+        <label for="f-lift-pickup">Вылет при заборе, м</label>
+        <input class="input" id="f-lift-pickup" inputmode="decimal" maxlength="20" data-lift-detail="Вылет при заборе (м)">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-lift-barrier">Препятствие и его высота</label>
+        <input class="input" id="f-lift-barrier" maxlength="120" data-lift-detail="Препятствие и высота" placeholder="Например, пристройка 5 м">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-lift-window">График работы</label>
+        <input class="input" id="f-lift-window" maxlength="120" data-lift-detail="График работы" placeholder="Часы на объекте, число смен">
+      </div>
+    </fieldset>"""
     if loading:
         fields += """
     <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
@@ -391,7 +409,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         image_alt = '<meta property="og:image:alt" content="%s">' % esc(alt)
     image_url = SITE + image_path
     calculator_revision = "&amp;calc=2" if rel_path == "avtokrany/index.html" else ""
-    if re.fullmatch(r"avtokrany/[0-9]+-tonn/index.html", rel_path):
+    if rel_path in {"avtokrany/marki/galichanin/index.html", "avtokrany/marki/klincy/index.html",
+                    "avtokrany/strela-28-metrov/index.html"} or re.fullmatch(r"avtokrany/[0-9]+-tonn/index.html", rel_path):
         calculator_revision = "&amp;calc=3"
     page_type = "article" if article_cover else "website"
 
@@ -706,6 +725,7 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "kak-vybrat-avtokran": "Как выбрать автокран по массе груза, высоте и вылету. Пример расчёта по плану, проверка нагрузки по таблице и параметры для заявки в Москве и области.",
     "arenda-na-mesyac": "Когда выгоднее арендовать спецтехнику на месяц в Москве и области. Как сравнить ставки за смену и за месяц с учётом простоев и подачи.",
     "montazh-kryshnogo-ventilyatora-avtokranom": "Масса двух исполнений ВКР-8, схема кровли и место приёмки. Что указать при заказе автокрана для замены крышного вентилятора.",
     "podem-ventilyacionnoy-ustanovki-avtokranom": "Как подготовить секции вентиляционной установки к подаче на кровлю. Ведомость грузовых мест, очерёдность подъёма и расчёт смены автокрана.",
@@ -1569,7 +1589,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
-         tower_schedule=False, loading=False, equipment_route=False, platform=False):
+         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -1578,7 +1598,7 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
                                       boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading,
-                                      equipment_route=equipment_route, platform=platform))
+                                      equipment_route=equipment_route, platform=platform, two_points=two_points))
 
 
 def model_request(model, tonnes, url):
@@ -1597,6 +1617,46 @@ def spec_table(rows, headers):
     for row in rows:
         tr += "<tr>" + "".join("<td>%s</td>" % (c if c.startswith("<") else "<br>".join(esc(line) for line in c.split("\n"))) for c in row) + "</tr>"
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (th, tr)
+
+
+def reach_plan_html():
+    """Расстояния по плану для предварительной заявки, без подбора грузоподъёмности."""
+    def point(key, label):
+        return f"""
+        <fieldset style="padding:0;border:0;min-width:0;margin:12px 0">
+          <legend style="font-weight:800">{label}</legend>
+          <div class="field">
+            <label for="rp-{key}-x">Вдоль оси X, м</label>
+            <input id="rp-{key}-x" class="input" inputmode="decimal" maxlength="7">
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label for="rp-{key}-y">Вдоль оси Y, м</label>
+            <input id="rp-{key}-y" class="input" inputmode="decimal" maxlength="7">
+          </div>
+          <p data-radius="{key}" style="margin-top:8px;font-weight:700"></p>
+        </fieldset>"""
+
+    return f"""
+    <h3 id="raschet-vyleta">Как рассчитать вылет крана по плану</h3>
+    <p>Отметьте на виде сверху ось вращения крана и центр груза. Измерьте от оси два
+    перпендикулярных расстояния до точки груза. Вылет равен √(X² + Y²).
+    Например, при смещениях 6 и 8 м вылет составляет 10 м. Высоту измеряют отдельно.</p>
+    <section hidden id="reach-plan" aria-label="Расчёт вылета в двух точках" class="price-terms">
+      <p>Укажите расстояния без знака. Для точки на одной оси введите 0 по второй.
+      Для обеих точек используйте одно положение крана.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="btn btn--ghost" type="button" data-plan-example>Показать пример</button>
+        <button class="btn btn--ghost" type="button" data-plan-clear>Очистить</button>
+      </div>
+      <p data-plan-hint hidden>Учебные размеры. Замените их размерами своего объекта.</p>
+      <div class="price-terms__cols">{point("start", "Забор груза")}{point("end", "Установка груза")}</div>
+      <div class="price-terms__note" role="status" aria-atomic="true" id="rp-summary"></div>
+      <p><a href="#order" id="rp-transfer" hidden>Перенести вылеты в заявку</a></p>
+    </section>
+    <script defer src="/assets/reach-plan.js?v=1"></script>
+    <p>Два расстояния описывают только начало и конец перемещения. На пути груза вылет может быть больше.
+    Для подбора машины нужны схема всей траектории, препятствия, высота и масса с оснасткой.
+    Допустимую нагрузку проверяют по документам конкретного крана.</p>"""
 
 
 def compare_quotes_html():
@@ -1836,6 +1896,10 @@ def tonnage_prose(tn, pr):
               '<a href="%s" target="_blank" rel="noopener">Отправить фото и план в Telegram</a></p>') % TG
     if tn == 25:
         h += offroad_25t_html()
+        h += ('<p>Для въезда под арку сравните <a href="/avtokrany/strela-28-metrov/#zavodskie-primery-avtokranov">'
+              'четыре модели 25 т со стрелой 28 м</a>. При одинаковой ширине 2,55 м их транспортная высота '
+              'составляет от 3,76 до 3,915 м. Чтобы уточнить параметры для заявки, '
+              '<a href="/avtokrany/#raschet-vyleta">посчитайте вылет в двух точках по плану</a>.</p>')
         h += ('<p>Сравните также <a href="/avtokrany/marki/sany/#sany-25-t-6x4-i-6x6">автокраны SANY 25 т на шасси 6×4 и 6×6</a> '
               'по транспортной высоте и длине основной стрелы.</p>')
     for p in d["intro"][1:]:
@@ -1944,7 +2008,21 @@ def strela_prose(m_, pr, tn):
 
     if d.get("model_examples"):
         h += "<h2>Заводские примеры автокранов</h2>"
-        h += spec_table(d["model_examples"], ["Модель", "Длина основной стрелы", "Что учитывать"])
+        if m_ == 28:
+            h += ('<p><a href="#raschet-vyleta">Рассчитать вылет по плану</a> · '
+                  '<a href="/uslugi/podem-na-kryshu/#vedomost">Составить ведомость для подъёма на кровлю</a></p>'
+                  '<p>У четырёх моделей 25 т основная стрела выдвигается от 9,5 до 28 м. '
+                  'В каталогах у всех четырёх транспортная длина 11,8 м и ширина 2,55 м. '
+                  'Высота различается на 15,5 см между самой низкой и самой высокой машиной. '
+                  'Это архивные примеры для сравнения. Доступность конкретной машины проверим по заявке.</p>')
+            h += spec_table(tonnage_model_rows(d["model_examples"]), ["Модель и источник", "Шасси", "Высота при перевозке"])
+            h += ('<p>У <a href="/avtokrany/marki/galichanin/#galichanin-28-i-28-5">Галичанина</a> '
+                  'версии 5В и 5В-1 различаются стрелой и габаритами. У '
+                  '<a href="/avtokrany/marki/klincy/#klincy-25t-21-28">Клинцов</a> проверьте последнюю цифру '
+                  'в обозначении 5К-1 или 5К-3. Укажите ширину и высоту ворот, размеры поворота и тип покрытия. '
+                  'Габариты проезда и место под опоры сверяют для назначенной машины.</p>')
+        else:
+            h += spec_table(d["model_examples"], ["Модель", "Длина основной стрелы", "Что учитывать"])
     h += d.get("load_example_html", "")
     h += "<h2>Параметры стрелы %d м</h2>" % m_
     h += spec_table(d["geometry"], ["Параметр", "Значение"])
@@ -1956,6 +2034,8 @@ def strela_prose(m_, pr, tn):
           "Для подбора сверяют вылеты в точках забора и установки груза и по всей траектории.</p>")
     h += "<h3>%s</h3><p>%s</p>" % (esc(d["example_title"]), esc(d["example"]))
 
+    if m_ == 28:
+        h += reach_plan_html()
     h += "<h2>Типовые работы</h2><p>Автокран со стрелой %d м чаще всего берут под такие типовые работы:</p><ul>%s</ul>" % (
          m_, "".join("<li>%s</li>" % esc(s) for s in d["scenarios"]))
 
@@ -1968,8 +2048,8 @@ def strela_prose(m_, pr, tn):
     elif m_ == 28:
         h += (f'<p>В <a href="/pricing.md">прайсе КРАН365</a> для класса 25 т ориентир за смену '
               f'начинается {money(dict(AVTOKRAN)[tn])}. Ставку именно за стрелу 28 м рассчитываем '
-              'по комплектации и адресу. КС-55713-1В приведён как пример из архива завода. '
-              'Наличие машины с нужной стрелой проверим на дату работ.</p>'
+              'по комплектации и адресу. Если нужен полный привод, сообщите об этом при заказе. '
+              'Укажите график работы и возможность ночной стоянки между сменами.</p>'
               '<p>Почему важно уточнить длину стрелы? В <a href="/arkona-price-list-2026-03-19.md">'
               'архивном предложении «Арконы» от 19 марта 2026 года</a> смена машины 25 т со стрелой 22 м '
               'стоила 24 000 ₽, а со стрелой 28 м — 25 600 ₽. Разница составляла 1 600 ₽ до оплаты подачи. '
@@ -2032,7 +2112,10 @@ def marka_prose(slug, name):
 
     h += "<h2>Примеры моделей %s</h2>" % esc(name)
     h += "<p>Характеристики помогают сравнить модели. Доступность и комплектацию проверяем на дату заказа.</p>"
-    h += spec_table([(m[0], m[1], m[2], m[3]) for m in d["lineup"]],
+    rows = [tuple(m[:4]) for m in d["lineup"]]
+    if slug in {"galichanin", "klincy"}:
+        rows = tonnage_model_rows(rows)
+    h += spec_table(rows,
                     (["Модель", "Паспортный максимум", "Основная стрела", "Особенности"]
                      if classes else ["Модель", "Грузоподъёмность", "Стрела", "Где применяется"]))
     h += d.get("load_example_html", "")
@@ -2973,7 +3056,7 @@ ROOF_GUIDES = {
 }
 
 BLOG_LIFT_GUIDES = ROOF_GUIDES | {
-    "skolko-stoit-arenda-krana", "arenda-na-mesyac",
+    "kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac",
     "montazh-metallokonstrukciy-avtokranom",
     "kran-dlya-montazha-angara",
     "montazh-ktp-kranom",
@@ -3454,7 +3537,8 @@ def build():
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
                      '<p><a href="#raschyot-odnoy-ili-neskolkih-smen">Посчитать несколько смен</a> · '
-                     '<a href="#primer-smeny-i-podachi-za-mkad">Пример сметы за МКАД</a></p>'
+                     '<a href="#primer-smeny-i-podachi-za-mkad">Пример сметы за МКАД</a> · '
+                     '<a href="#raschet-vyleta">Рассчитать вылет по плану</a></p>'
                      f'<p>Если кран нужен сегодня, <a href="tel:{PHONE_TEL}">позвоните и уточните наличие</a>. '
                      '<a href="/blog/avtokran-srochno-segodnya-moskva/">Что сообщить для срочной подачи</a>.</p>'
                      '<h2>Аренда автокрана по грузоподъёмности</h2>'
@@ -3504,7 +3588,7 @@ def build():
                      'и допустимую нагрузку по всей траектории, учитывая массу груза, подвески и оснастки.</p>%s'
                      '<p>На примере <a href="/avtokrany/40-tonn/#gruzopodyomnost-ivanovtsa-40-t-na-vylete">'
                      'Ивановца 40 т на вылете 10 м</a> можно сравнить нагрузку с противовесом и без него.</p>'
-                     '<p>Если вылет неизвестен, оставьте поле пустым. На плане отметьте стоянку крана, точки забора и установки '
+                     '%s<p>Если вылет неизвестен, оставьте поле пустым. На плане отметьте стоянку крана, точки забора и установки '
                      'груза и препятствия. <a href="#order">Укажите известные размеры в заявке</a> или <a href="%s" target="_blank" rel="noopener">пришлите план в Telegram</a>.</p>'
                      '<h2>Габариты автокрана для въезда и установки</h2>'
                      '<p>У трёх 25-тонных моделей транспортная ширина 2,55 м, а высота — от 3,76 до 3,936 м. '
@@ -3573,7 +3657,7 @@ def build():
                      tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      autocrane_shift_calculator(), grafit_25t_request_html(),
-                     model_examples, reach_examples, TG, city_examples, TG, autocrane_business_quote_html(),
+                     model_examples, reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
                                  show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
@@ -3744,6 +3828,7 @@ def build():
                   comparison_link=comparison_link),
              body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub,
                   quote_documents=is_autocrane_hub, access_details=is_autocrane_hub, tower_schedule=is_tower_hub,
+                  two_points=is_autocrane_hub,
                   platform=t["slug"] == "avtovyshki") + trust, ld)
         pages += 1
 
@@ -3769,7 +3854,7 @@ def build():
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
                           show_hour=False, cta_label=cta_label, from_price=True),
-                     body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True,
+                     body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=tn == 25,
                           crane_models=tuple(tonnage_model_name(row[0]) for row in d["models"])), ld2)
                 pages += 1
 
@@ -3826,6 +3911,8 @@ def build():
         verified_lineup = bool(d.get("price_classes"))
         sany = slug == "sany"
         crane_models = d.get("order_models", ())
+        if slug in {"galichanin", "klincy"}:
+            crane_models = tuple(tonnage_model_name(row[0]) for row in d["lineup"])
         if slug in {"liebherr", "sany", "xcmg"}:
             model_indices = [row[0] for row in d["lineup"]]
             model_indices.extend(d.get("other_models", ()))
@@ -3860,7 +3947,8 @@ def build():
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
                           cta_label="Рассчитать аренду и подачу" if verified_lineup else "Заказать"),
              body(prose, rel, lift_details=slug in {"liebherr", "xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove", "sany", "terex"},
-                  crane_models=crane_models, access_details=slug == "terex"), ld)
+                  crane_models=crane_models, access_details=slug in {"terex", "galichanin", "klincy"},
+                  two_points=slug in {"galichanin", "klincy"}), ld)
         pages += 1
 
     # --- страницы под задачи клиента
@@ -4003,7 +4091,7 @@ def build():
             price_unit = "ориентир за смену"
         if m_ == 28:
             description = seo_desc("Аренда автокрана со стрелой 28 м в Москве и области",
-                                   "Пример модели 25 т, разница между стрелами 22 и 28 м, расчёт смены и подачи по адресу")
+                                   "Четыре модели 25 т на шасси 6×4 и 6×6, габариты, расчёт вылета и условия смены")
         if m_ == 70:
             description = seo_desc("Аренда автокрана со стрелой 70 м в Москве и области",
                                    "Модели Grove, Liebherr и SANY",
@@ -4011,10 +4099,12 @@ def build():
         page("avtokrany/strela-%d-metrov/index.html" % m_,
              seo_title(h1, "в Москве", title_detail),
              description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, price_unit=price_unit,
-                                       show_hour=False, cta_label="Рассчитать стоимость и подачу"),
-             body(prose, rel, lift_details=m_ != 21, boom_dimension=m_ == 70,
+                                       show_hour=False, cta_label="Рассчитать стоимость и подачу",
+                                       comparison_link=("#stoimost", "Стоимость смены") if m_ == 28 else None),
+             body(prose, rel, lift_details=m_ != 21, two_points=m_ == 28, boom_dimension=m_ == 70,
                   access_details=m_ in (28, 34),
-                  crane_models=tuple(row[0] for row in d["model_examples"]) if m_ == 34 else ()), ld)
+                  crane_models=tuple(tonnage_model_name(row[0]) for row in d["model_examples"])
+                  if m_ in (28, 34) else ()), ld)
         pages += 1
 
     # --- экскаваторы и самосвалы по моделям/параметрам
@@ -4109,6 +4199,8 @@ def build():
             sheet_link = ("/uslugi/podem-na-kryshu/#vedomost", "Ведомость для кровли")
         if s == "skolko-stoit-arenda-krana":
             sheet_link = ("#sravnit-smety", "Сравнить две сметы")
+        elif s == "kak-vybrat-avtokran":
+            sheet_link = ("/avtokrany/#raschet-vyleta", "Рассчитать вылет")
         elif s == "arenda-na-mesyac":
             sheet_link = ("/blog/skolko-stoit-arenda-krana/#sravnit-smety", "Сравнить две сметы")
         hero_html = hero("Блог", t, lead, None, comparison_link=sheet_link,
@@ -4137,7 +4229,8 @@ def build():
         page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
              hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES,
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
-                             access_details=s in {"skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
+                             two_points=s == "kak-vybrat-avtokran",
+                             access_details=s in {"kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
              ld, article_cover=article_cover)
         pages += 1
 
