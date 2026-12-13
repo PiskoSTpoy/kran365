@@ -589,9 +589,9 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 указан тот же рабочий телефон, что и на этой странице.</p>
 <h3>Опубликованные сведения о договорах</h3>
 <ul>
-  <li><a href="https://tenderdata.net/contract/2772581512326000073">Контракт № 2772581512326000073</a>
+  <li id="dogovor-pogruzchik-sneg"><a href="https://tenderdata.net/contract/2772581512326000073">Контракт № 2772581512326000073</a>
       от <time datetime="2026-10-29">29 октября 2026 года</time> с ГБУ «Жилищник Донского района».
-      Предмет — аренда погрузчика с экипажем и самосвала с водителем для <a href="/uslugi/vyvoz-snega/">вывоза снега</a> в Москве.</li>
+      Предмет — аренда <a href="/frontalnye-pogruzchiki/">колёсного фронтального погрузчика с экипажем</a> и <a href="/samosvaly/">самосвала с водителем</a> для <a href="/uslugi/vyvoz-snega/">вывоза снега</a> в Москве.</li>
   <li id="dogovor-ekskavator-pogruzchik"><a href="https://tenderdata.net/contract/3503221096226000082">Контракт № 3503221096226000082</a>
       от <time datetime="2026-09-24">24 сентября 2026 года</time> с МКУ «ГХ Рублёво-Успенское».
       Предмет закупки — <a href="/ekskavatory/">аренда экскаватора-погрузчика с водителем</a> для нужд учреждения в 2027 году.</li>
