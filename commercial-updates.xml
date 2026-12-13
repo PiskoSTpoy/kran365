@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T22:48:01Z</updated>
+  <updated>2026-12-13T23:00:45Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
-    <updated>2026-12-13T21:48:44Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — цена за смену | КРАН365</title>
-    <updated>2026-12-13T21:48:44Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -101,31 +101,31 @@
   <entry>
     <id>https://kran365.ru/avtokrany/200-tonn/</id>
     <title>Аренда автокрана 200 тонн в Москве | КРАН365</title>
-    <updated>2026-12-13T14:59:12Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/200-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/marki/ivanovec/</id>
     <title>Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365</title>
-    <updated>2026-12-13T18:18:57Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/ivanovec/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/marki/galichanin/</id>
     <title>Аренда автокрана «Галичанин» в Москве — модели | КРАН365</title>
-    <updated>2026-12-13T19:25:51Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/galichanin/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/marki/klincy/</id>
     <title>Аренда автокрана «Клинцы» в Москве — модели | КРАН365</title>
-    <updated>2026-12-13T10:51:03Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/klincy/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/marki/grove/</id>
     <title>Аренда автокрана Grove в Москве — модели | КРАН365</title>
-    <updated>2026-12-13T13:34:51Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/grove/" type="text/html" />
   </entry>
   <entry>
@@ -203,7 +203,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/sany/</id>
     <title>Аренда автокрана SANY в Москве — модели | КРАН365</title>
-    <updated>2026-12-13T16:09:28Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/sany/" type="text/html" />
   </entry>
   <entry>
@@ -311,7 +311,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/liebherr/</id>
     <title>Аренда автокрана Liebherr LTM в Москве — цены за смену | КРАН365</title>
-    <updated>2026-12-13T16:30:00Z</updated>
+    <updated>2026-12-13T23:00:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/liebherr/" type="text/html" />
   </entry>
   <entry>
