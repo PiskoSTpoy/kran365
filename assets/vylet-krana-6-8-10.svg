@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 490" width="580" height="490" role="img" aria-labelledby="title desc">
+  <title id="title">Как измерить вылет крана на плане</title>
+  <desc id="desc">От оси вращения до центра груза по горизонтали 6 метров, по вертикали 8 метров. Расстояние по прямой составляет 10 метров. Одна клетка соответствует метру на плане.</desc>
+  <defs>
+    <pattern id="grid" x="160" y="81" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" stroke="#c1d3db" fill="none" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="580" height="490" rx="18" fill="#f1f6f8"/>
+  <g font-family="Arial, sans-serif" fill="#112f44" font-size="26" font-weight="bold">
+    <text x="25" y="39">Вид сверху</text>
+    <text x="555" y="39" text-anchor="end" font-weight="normal" font-size="23">Клетка 1 × 1 м</text>
+    <rect x="39" y="62" width="502" height="359" fill="url(#grid)"/>
+    <path d="M160 401H400V81Z" fill="#005b80" fill-opacity=".08"/>
+    <path d="M160 401H400V81" stroke="#23506c" stroke-width="4" stroke-dasharray="11 7" fill="none"/>
+    <path d="M380 401V381H400" fill="none" stroke="#23506c" stroke-width="3"/>
+    <text x="280" y="439" text-anchor="middle">X = 6 м</text>
+    <rect x="411" y="218" width="118" height="44" rx="9" fill="#f1f6f8"/>
+    <text x="470" y="249" text-anchor="middle">Y = 8 м</text>
+    <path d="M160 401L400 81" stroke="#c64505" stroke-width="7"/>
+    <g transform="translate(280 241) rotate(-53.130102)">
+      <rect x="-108" y="-57" width="216" height="43" rx="9" fill="#112f44"/>
+      <text y="-26" text-anchor="middle" fill="#fff">Вылет 10 м</text>
+    </g>
+    <g stroke="#112f44" stroke-width="4" fill="#fff">
+      <circle cx="160" cy="401" r="12"/>
+      <path d="M141 401h38m-19-19v38"/>
+      <circle cx="400" cy="81" r="11" fill="#ffad38"/>
+    </g>
+    <text x="372" y="90" text-anchor="end" stroke="#f1f6f8" stroke-width="7" paint-order="stroke">Центр груза</text>
+    <path d="M153 320L160 380" fill="none" stroke="#23506c" stroke-width="2"/>
+    <text x="26" y="310" stroke="#f1f6f8" stroke-width="7" paint-order="stroke">Ось вращения</text>
+    <text x="26" y="471" font-size="20" letter-spacing="2">КРАН365</text>
+    <text x="555" y="471" font-size="21" text-anchor="end" font-weight="normal">kran365.ru</text>
+  </g>
+</svg>

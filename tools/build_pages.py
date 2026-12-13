@@ -1810,6 +1810,14 @@ def reach_plan_html(example_end=21):
     <p>Отметьте на виде сверху ось вращения крана и центр груза. Измерьте от оси два
     перпендикулярных расстояния до точки груза. Вылет равен √(X² + Y²).
     Например, при смещениях 6 и 8 м вылет составляет 10 м. Высоту измеряют отдельно.</p>
+    <figure style="max-width:550px;margin:22px auto">
+      <a href="/assets/vylet-krana-6-8-10.svg" target="_blank" rel="noopener">
+        <img loading="lazy" decoding="async" src="/assets/vylet-krana-6-8-10.svg" width="580" height="490"
+             style="display:block;width:100%;height:auto" alt="План сверху. От оси вращения до центра груза 6 м по X и 8 м по Y. Вылет 10 м. Открыть схему крупнее">
+      </a>
+      <figcaption style="margin-top:9px">Каждая клетка на плане соответствует одному метру. Диагональ показывает вылет.
+      Допустимую массу груза на этом вылете проверяют по грузовой характеристике конкретного крана.</figcaption>
+    </figure>
     <section hidden id="reach-plan" aria-label="Расчёт вылета в двух точках" class="price-terms">
       <p>Укажите расстояния без знака. Для точки на одной оси введите 0 по второй.
       Для обеих точек используйте одно положение крана.</p>
@@ -2089,6 +2097,7 @@ def tonnage_prose(tn, pr, faqs):
     else:
         h += "<p>Ставку за смену и стоимость подачи рассчитываем по модели, адресу и задаче.</p>"
     if tn == 25:
+        h += '<p><a href="#avtokran-na-2-ili-4-chasa">Как сравнить заказ на несколько часов и целую смену</a></p>'
         h += video_sitemap.WATCH_LINK
     if tn == 32:
         h += ('<p>Планируете подачу колонн и ферм? <a href="/uslugi/montazh-metallokonstrukciy/#vedomost">Заполните ведомость подъёмов</a> '
@@ -2110,6 +2119,8 @@ def tonnage_prose(tn, pr, faqs):
               'Для разной стоимости рейсов укажите сумму за весь заказ.</p>')
     h += crane_quote.site_examples(tn, dict(AVTOKRAN))
     h += autocrane_shift_calculator(tn)
+    if tn == 25:
+        h += crane_quote.short_order(money(pr, estimate=True))
     if tn == 50:
         h += crane_quote.comparison(dict(AVTOKRAN), PRICE_UPDATED_HUMAN)
     if tn in {25, 32, 50, 100}:
@@ -2931,6 +2942,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
             '<p>Если кран нужен на несколько часов, <a href="/blog/skolko-stoit-arenda-krana/#kak-sravnit-tsenu-za-chas-i-za-smenu">'
             'сравните сметы на короткий заказ</a> с учётом минимального времени и подачи.</p>'
         )
+        out += crane_quote.SHORT_LINK + video_sitemap.WATCH_LINK
         out += ('<p>Ориентир в строке «Манипуляторы» относится к классу стрелы 3 т. Для '
                 '<a href="/manipulyatory/5-tonn/#stoimost-smeny-i-perevozki">манипулятора со стрелой 5 т</a> '
                 'смотрите ориентир за смену и условия подачи и перевозки.</p>'
@@ -4165,7 +4177,7 @@ def build():
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
                      tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
-                     video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
+                     crane_quote.SHORT_LINK + video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
                      model_examples, crane_brands.directory(MARKI, MARKI_DATA), reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
                                  show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))

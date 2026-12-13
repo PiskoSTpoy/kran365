@@ -4,6 +4,14 @@ from pathlib import Path
 import re
 
 
+SHORT_LINK = '<p><a href="/avtokrany/25-tonn/#avtokran-na-2-ili-4-chasa">Автокран 25 т на 2 или 4 часа. Сравнить стоимость со сменой</a></p>'
+
+
+def short_order(shift_price):
+    template = Path(__file__).parent / 'templates' / 'short-order.html.inc'
+    return template.read_text('utf-8').format(shift_price=escape(shift_price))
+
+
 def delivery_fields():
     return (Path(__file__).parent / 'templates' / 'crane-delivery.html.inc').read_text('utf-8')
 
