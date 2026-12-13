@@ -130,39 +130,72 @@
   function rub(x) {
     return x.toLocaleString('ru-RU') + ' ₽';
   }
+  const joint = budget.querySelector('[data-joint-shift]');
+  const jointPanel = budget.querySelector('[data-joint-panel]');
+  const jointCrane = jointPanel && jointPanel.querySelector('select');
+
   function calculate() {
+    const together = !!(joint && joint.checked);
+    if (jointPanel) jointPanel.hidden = !together;
+    for (const stage of stages) stage.crane.closest('fieldset').hidden = together;
+    const items = together ? [{
+      label: 'Общая смена (' + stages.map(s => s.label).join(' и ') + ')',
+      crane: jointCrane,
+      shifts: null
+    }] : stages;
     let total = 0;
-    let warning = '';
+    const warnings = [];
     const lines = [];
-    stages.forEach(({ label, crane, shifts }) => {
-      const count = shifts.value.trim();
+    items.forEach(({ label, crane, shifts }) => {
+      const count = shifts ? shifts.value.trim() : '1';
       const used = !!(crane.value || count);
       const valid = /^[1-9]\d{0,2}$/.test(count);
       crane.setAttribute('aria-invalid', String(used && !crane.value));
-      shifts.setAttribute('aria-invalid', String(used && !valid));
+      if (shifts) shifts.setAttribute('aria-invalid', String(used && !valid));
       if (!used) return;
+      const model = crane.value ? crane.selectedOptions[0].text : 'класс крана уточнить';
+      const time = valid ? 'полных смен — ' + count : 'число смен уточнить';
+      const line = label + ', ' + model;
       if (!crane.value || !valid) {
-        if (!warning) warning = label + ' — ' + (!crane.value ? 'выберите класс крана.' : 'укажите от 1 до 999 полных смен.');
+        const missing = [];
+        if (!crane.value) missing.push('выберите класс крана');
+        if (!valid) missing.push('укажите от 1 до 999 полных смен');
+        warnings.push(label + ' — ' + missing.join(', ') + '.');
+        lines.push({ draft: line + ', ' + time });
         return;
       }
       const amount = Number(count) * Number(crane.value);
       total += amount;
-      lines.push(label + ', ' + crane.selectedOptions[0].text + ' — ' + count + ' × ' + rub(Number(crane.value)) + ' = ' + rub(amount));
+      lines.push({
+        draft: line + ', ' + time,
+        priced: line + ' — ' + count + ' × ' + rub(Number(crane.value)) + ' = ' + rub(amount)
+      });
     });
-    const ready = total > 0 && !warning;
-    const result = 'За смены от ' + rub(total) + ' без подачи и дополнительных работ.';
-    const message = ready ? lines.concat(result).join('\n') : '';
-    sheet.hidden = !ready;
+    const ready = total > 0 && !warnings.length;
+    const result = (together ? 'За общую смену от ' : 'За смены от ') + rub(total) + ' без подачи и дополнительных работ.';
+    const message = ready ? lines.map(x => x.priced).concat(result).join('\n') :
+      lines.map(x => x.draft).join('\n');
+    sheet.hidden = !message;
+    quote.setAttribute('data-lift-detail', ready ? 'Ориентир по сменам без подачи' : 'Этапы для уточнения');
     if (quote.value !== message) {
       quote.value = message;
       quote.dispatchEvent(new Event('input', { bubbles: true }));
     }
     answer.textContent = ready ? result + ' Расчёт добавлен в заявку.' :
-      (warning ? warning + ' Пока расчёт не добавлен в заявку.' : 'Стоимость смен появится здесь и в заявке.');
+      (warnings.length ? warnings.join(' ') + ' Этапы добавлены в заявку без итоговой цены.' :
+        'Стоимость смен появится здесь и в заявке.');
   }
-  budget.addEventListener('input', calculate);
+  budget.addEventListener('input', event => {
+    if (event.target === joint && joint.checked && !jointCrane.value) {
+      const selected = new Set(stages.map(s => s.crane.value).filter(Boolean));
+      jointCrane.value = selected.size === 1 ? [...selected][0] : '';
+    }
+    calculate();
+  });
   budget.querySelector('[data-reset-budget]').addEventListener('click', () => {
     stages.forEach(({ crane, shifts }) => { crane.value = ''; shifts.value = ''; });
+    if (joint) joint.checked = false;
+    if (jointCrane) jointCrane.value = '';
     calculate();
     stages[0].crane.focus();
   });

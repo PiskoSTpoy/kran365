@@ -1996,7 +1996,7 @@ def related_geo_rf(active_slug=None, limit=10):
     links = "".join('<a href="/geo/%s/">%s</a>' % (g[0], esc(g[2])) for g in items)
     return '<div class="related"><h3>Другие города России</h3><div class="related-grid">%s</div></div>' % links
 
-def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, cta_label="Заказать", comparison_link=None, from_price=False):
+def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, cta_label="Заказать", comparison_link=None, from_price=False, cta_href="#order"):
     badge = ""
     if price:
         badge = '  <div class="price-badge"><b>%s</b><span>%s</span>%s</div>' % (
@@ -2009,9 +2009,9 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
     return '''<section class="page-hero"><div class="wrap">
   <span class="eyebrow">%s</span><h1>%s</h1><p class="lead">%s</p>
 %s
-  <div class="actions"><a class="btn btn--primary btn--lg" href="#order">%s <span class="arr">→</span></a>%s
+  <div class="actions"><a class="btn btn--primary btn--lg" href="%s">%s <span class="arr">→</span></a>%s
   <a class="btn btn--ghost btn--lg" href="tel:%s">%s</a></div>
-</div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
+</div></section>''' % (esc(kicker), esc(h1), esc(lead), badge, esc(cta_href), esc(cta_label), comparison, PHONE_TEL, PHONE_DISP)
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
@@ -3725,7 +3725,7 @@ def roof_schedule_html():
         '<p>Для каждого агрегата или секции с отдельным маршрутом добавьте строку. '
         'В ведомости масса одного места указана в килограммах. Оснастку запишите отдельно. '
         'Если кран подаёт груз сразу на основание, точки приёмки и установки совпадают.</p>'
-        + schedule_form_html(fields, script_version=2)
+        + schedule_form_html(fields)
     )
 
 
@@ -3806,13 +3806,35 @@ def stage_calculator(classes, stages):
         <label class="field">Полных смен<input class="input" inputmode="numeric" maxlength="3" placeholder="От 1 до 999"></label>
       </div></fieldset>""" for stage in stages)
     return ('<div id="steel-budget" class="price-terms" style="scroll-margin-top:100px" hidden><h3>Расчёт смен по этапам</h3>'
-            '<p>Заполните один или оба этапа. Для каждого укажите уже согласованный класс крана и число смен. '
+            '<p>Выберите согласованный класс крана. Если смены разные, заполните этапы по отдельности. '
             'Расчёт не проверяет грузоподъёмность.</p>'
+            '<label style="display:flex;align-items:baseline;gap:10px;font-weight:600;cursor:pointer">'
+            '<input type="checkbox" data-joint-shift style="flex:none;width:18px;height:18px">'
+            'Один кран, одна смена на оба этапа</label>'
+            '<div data-joint-panel hidden style="margin-top:14px">'
+            f'<label class="field">Класс крана на общую смену<select class="input"><option value="">Не выбран</option>{options}</select></label>'
+            '<p>Учитываем одну смену. Снимите отметку, чтобы вернуться к отдельным этапам.</p></div>'
             + controls +
             '<p role="status" data-budget-result></p>'
             '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">'
             '<a class="btn btn--primary" style="color:var(--ink);text-decoration:none" href="#order">К заявке</a>'
             '<button class="btn btn--ghost" type="button" data-reset-budget>Очистить расчёт</button></div></div>')
+
+
+def roof_shift_examples():
+    rates = dict(AVTOKRAN)
+    unload, lift = rates[25], rates[50]
+    return (
+        '<p>Сколько стоит работа крана, если разгрузку и подъём согласовали на один день? '
+        'Сравним два варианта по ставкам КРАН365 без подачи и оснастки.</p>'
+        '<ul><li><strong>Одна общая смена.</strong> Если <a href="/avtokrany/50-tonn/">автокран 50 т</a> '
+        f'выполнит обе работы за одну смену, ориентир за работу крана — {money(lift)}.</li>'
+        '<li><strong>Две отдельные смены.</strong> Если для разгрузки заказали '
+        f'<a href="/avtokrany/25-tonn/">кран 25 т</a> на смену, а для подъёма — 50 т ещё на смену, '
+        f'ориентир за обе смены — {money(unload + lift)} ({money(unload, estimate=True)} + {money(lift, estimate=True)}).</li></ul>'
+        '<p>Это пример расчёта стоимости. Возможность выполнить обе операции одним краном уточняют по массе груза, '
+        'вылетам в обеих точках, высоте крюка и доступному времени на объекте.</p>'
+    )
 
 
 def equipment_budget(roof=False):
@@ -3826,7 +3848,8 @@ def equipment_budget(roof=False):
     )
     return (
         '<h3 id="raschet-smen-na-obekte">Как учесть разгрузку и подъём в одной смете</h3>'
-        f'<p>{terms}</p>'
+        + (roof_shift_examples() if roof else "")
+        + f'<p>{terms}</p>'
         f'<p>Расчёт по <a href="/pricing.md" target="_blank" rel="noopener">ставкам КРАН365 от {PRICE_UPDATED_HUMAN} года</a> '
         'показывает стоимость полных смен с крановщиком и топливом. Ставку и длительность смены уточните на дату заказа. '
         'Подачу считаем отдельно по <a href="/geo/moskva/#podacha-tehniki-v-moskve" target="_blank" rel="noopener">въезду в Москве</a> '
@@ -3835,6 +3858,7 @@ def equipment_budget(roof=False):
         '<a href="/avtokrany/200-tonn/#podacha-komplekta-200-t" target="_blank" rel="noopener">200 т с доставкой комплекта</a> '
         'цену запрашивайте у диспетчера.</p>'
         + stage_calculator([t for t, rate in AVTOKRAN if rate], stages)
+        + ('<p><a href="#order">Запросить смету с подачей и оснасткой</a></p>' if roof else "")
     )
 
 
@@ -3856,7 +3880,7 @@ def ktp_schedule_html():
         '<p>Укажите массу каждого грузового места в тоннах. Если трансформатор уже входит в массу блока, '
         'достаточно одной строки с указанием комплектации. Для отдельной поставки добавьте строку с массой и точками '
         'подъёма трансформатора. Передайте данные оснастки отдельно от массы блока.</p>'
-        + schedule_form_html(fields, script_version=2)
+        + schedule_form_html(fields)
     )
 
 
@@ -3882,10 +3906,10 @@ def steel_schedule_html():
     Неизвестные значения оставьте пустыми. Для проверки приложите к сообщению схему объекта.</p>
     <p>Ведомость нужна для предварительной сметы. Машину и условия подъёма проверяют по проекту
     и характеристикам крана. <a href="/blog/montazh-metallokonstrukciy-avtokranom/#primer-vedomosti" target="_blank" rel="noopener">Пример для колонн и ферм (в новой вкладке)</a>.</p>
-    """ + schedule_form_html(fields, script_version=2)
+    """ + schedule_form_html(fields)
 
 
-def schedule_form_html(fields, script_version=1):
+def schedule_form_html(fields):
     inputs = [
         f'<label class="field"><span style="font-weight:600;font-size:.9rem">{esc(name)}</span>'
         f'<input class="input" maxlength="100" placeholder="{esc(example)}"></label>'
@@ -3914,7 +3938,7 @@ def schedule_form_html(fields, script_version=1):
       <p role="status" data-summary></p>
       <a href="#order">К заявке на расчёт</a>
     </div>
-    <script defer src="/assets/steel-list.js?v={script_version}"></script>"""
+    <script defer src="/assets/steel-list.js?v=3"></script>"""
 
 
 # Блоки для первичного расчёта идут до подробного описания услуги.
@@ -5049,7 +5073,7 @@ def build():
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         description = (
             "Подъём чиллеров и вентиляции автокраном на кровлю в Москве и области. "
-            "Заполните ведомость грузовых мест и запросите смету на подачу и подъём."
+            "Сравните стоимость одной и двух смен крана, заполните ведомость грузов и запросите смету."
             if roof_lift else seo_desc("%s в Москве и области: %s" % (name, lc_first(TASKS_DATA[slug]["angle"])),
                                       "Как проходит работа и что подготовить",
                                       "Расчёт с учётом адреса и вылета" if estimate else "Оператор в стоимости, подача от 1 дня")
@@ -5070,7 +5094,7 @@ def build():
             trust = trust.replace("Оператор входит в стоимость", "Состав работ по смете")
         cta_label = {
             "ustanovka-bytovki": "Рассчитать перевозку и установку",
-            "podem-na-kryshu": "Рассчитать подъём",
+            "podem-na-kryshu": "Рассчитать стоимость смен",
             "razgruzka-fur": "Рассчитать разгрузку",
             "vyvoz-grunta": "Рассчитать вывоз грунта",
             "vyvoz-snega": "Рассчитать вывоз снега",
@@ -5085,7 +5109,8 @@ def build():
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
                           price_unit=("ориентир за смену · " + tech) if single_machine else "/ смена",
-                          cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel or roof_lift else None),
+                          cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel or roof_lift else None,
+                          cta_href="#raschet-smen-na-obekte" if roof_lift else "#order"),
              body(prose, rel, lift_details=lift_details, access_details=steel or roof_lift, loading=haulage,
                   equipment_route=roof_lift, two_points=steel or roof_lift, steel_schedule=steel) + trust, ld)
         pages += 1
