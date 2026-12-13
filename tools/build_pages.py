@@ -621,6 +621,14 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
             or (rel_path.startswith("blog/") and ('id="reach-plan"' in doc or 'id="f-crane-model"' in doc))):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
+    if rel_path == "blog/peremeshchenie-gruza-nad-perekrytiem-lyudi-vnizu-fnp-461-p-128/index.html":
+        # Сохраняем переходы по закладкам после исправления заголовка и обновления источников.
+        for old, new in [
+            ("kak-oboyti-zapreschyonnuyu-zonu-bez-ostanovki-rabot", "kak-izmenenie-shemy-vliyaet-na-stoimost-arendy"),
+            ("istochniki-provereno-13-10-2026", "istochniki-provereno-14-12-2026"),
+        ]:
+            heading = f'<h2 id="{new}"'
+            doc = doc.replace(heading, f'<span id="{old}"></span>' + heading)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = moscow_quote.add_location_fields(doc)
         doc = doc.replace('/assets/pages.css"', '/assets/pages.css?v=2"')
@@ -673,6 +681,9 @@ AI_SEARCH_BOTS = [
     "YandexAdditional",
 ]
 
+import fleet_estimate
+
+
 def pricing_md():
     """/pricing.md — машиночитаемый прайс для AI-агентов (ChatGPT/Claude/
     Perplexity и т.п., см. скилл ai-seo). Генерируется из тех же таблиц, что
@@ -688,7 +699,9 @@ def pricing_md():
 
     def task_row(slug, name, machine, note=""):
         t = TASK_BY_SLUG[slug]
-        price_cell = rub(t[5]) + (" " + note if note else "")
+        if not name.startswith("["):
+            name = f"[{name}](/uslugi/{slug}/)"
+        price_cell = rub(t[5]) + (" за смену машины" if t[5] else "") + (" " + note if note else "")
         return "| %s | %s | %s |" % (name, machine, price_cell)
 
     lines = []
@@ -781,7 +794,9 @@ def pricing_md():
     lines.append("[Короткобазные городские краны](/korotkobaznye-gorodskie-krany/): аренду и подачу рассчитываем по выбранной модели, маршруту и месту установки.\n")
     lines.append("[Паукообразные мини-краны](/mini-krany-paukoobraznye/): цену подтверждаем после проверки проезда, площадки, рабочего вылета и способа доставки.\n")
     lines.append("## Услуги под задачу\n")
-    lines.append("| Услуга | Техника | Цена от |")
+    lines.append("[Расчёт по сменам сразу для нескольких машин](/uslugi/#smeta-na-tehniku). "
+                 "Подача, доплаты и итог за работы по объекту рассчитываются отдельно.\n")
+    lines.append("| Услуга | Техника | Условия расчёта |")
     lines.append("|---|---|---|")
     lines.append(task_row("montazh-angara", "[Монтаж ангара](/uslugi/montazh-angara/)", "автокран с оператором",
                           "(смены, подача и согласованный состав работ)"))
@@ -795,7 +810,7 @@ def pricing_md():
                           "автокран с оператором", "(смены, подача и согласованный состав работ)"))
     lines.append(task_row("ustanovka-septika", "[Подача и установка септика](/uslugi/ustanovka-septika/)",
                           "манипулятор или автокран", "(перевозка и подъём по согласованной задаче)"))
-    lines.append(task_row("ustanovka-stolbov", "Установка столбов и опор", "ямобур на базе КМУ"))
+    lines.append(task_row("ustanovka-stolbov", "Установка столбов и опор", "вездеход с КМУ, шнек 150–250 мм"))
     lines.append(task_row("takelazhnye-raboty", "[Такелажные работы](/uslugi/takelazhnye-raboty/)",
                           "кран и такелажная оснастка по маршруту", "(по этапам и согласованному составу работ)"))
     lines.append(task_row("demontazh-zdaniy", "Демонтаж зданий", "экскаватор + самосвалы"))
@@ -838,6 +853,8 @@ def robots_txt():
 # оборванная мысль. Для таких статей <title> задан вручную и собран из тех же
 # слов, что и заголовок, без новых утверждений. <h1> остаётся полным.
 BLOG_TITLE_SHORT = {
+    "peremeshchenie-gruza-nad-perekrytiem-lyudi-vnizu-fnp-461-p-128": "Груз над перекрытием и люди внизу — п. 128 ФНП № 461",
+    "jcb-3cx-ili-4cx-chto-vybrat": "JCB 3CX или 4CX — сравнение и цены за смену",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen": "Вес плиты перекрытия ПК и выбор крана",
     "skolko-vesit-armatura-12-metrov-kakoy-kran-nuzhen": "Вес арматуры 12 метров и расчёт пачки",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": "Сколько весит блок ФБС и как выбрать кран",
@@ -873,6 +890,8 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "peremeshchenie-gruza-nad-perekrytiem-lyudi-vnizu-fnp-461-p-128": "Пункт 128 ФНП № 461 о перемещении грузов над перекрытиями. Что проверить до заказа крана и какие сведения нужны для сметы.",
+    "jcb-3cx-ili-4cx-chto-vybrat": "Сравнение JCB 3CX и 4CX по высоте выгрузки, габаритам и ориентиру за смену. Какие данные уточнить для аренды в Москве и области.",
     "avtokran-16-ili-25-tonn": "Автокран 16 или 25 тонн для объекта в Москве и области. Сравните стрелы, габариты и опоры двух «Ивановцев». Запросите обе сметы по одной схеме.",
     "avtokran-16-tonn-4x2-ili-6x6-chto-vybrat": "Сравните автокраны Ивановец 16 т на шасси 4×2 и 6×6 по высоте проезда, массе и условиям подъезда. Как запросить расчёт на один адрес.",
     "avtokran-25-ili-32-tonny": "Автокран 25 или 32 т в Москве и области. Сравните два «Галичанина» серии «Графит» по стреле, размерам, стоимости одной и двух смен.",
@@ -1367,10 +1386,10 @@ TASKS = [
      "Подбор техники и дополнительные работы считаем по согласованному составу заказа.")]),
   ("ustanovka-stolbov","Установка столбов и опор","установки столбов",
    "Бурение и установка опор освещения, ЛЭП, столбов ограждения и рекламных конструкций. Ямобур на базе крана-манипулятора бурит и сразу ставит опору.",
-   "ямобур / манипулятор", 45400,
-   [("Что входит в смену ямобура?","В стоимость смены входит 20 метров бурения глубиной до 5 метров. Метры сверх нормы считаются отдельно."),
-    ("Какие диаметры бурите?","Шнеки от 150 до 1200 мм. Диаметр подбираем под сечение опоры и тип грунта."),
-    ("Ставите опоры сразу после бурения?","Да, ямобур на базе крана-манипулятора бурит скважину и сразу устанавливает опору — за один выезд.")]),
+   "вездеход с КМУ, шнек 150–250 мм", 45400,
+   [("Что входит в смену ямобура?","Согласуйте диаметр шнека и глубину скважин, включённый метраж, доплату за дополнительные метры и установку опор. Подачу рассчитываем по адресу."),
+    ("Какие диаметры бурите?","Ориентир на странице относится к шнеку 150–250 мм. Для другого диаметра укажите размеры скважин по проекту и тип грунта, чтобы проверить оборудование и ставку."),
+    ("Ставите опоры сразу после бурения?","Возможность установки за один выезд уточняем по массе и длине опоры, требуемому вылету, условиям подъезда и объёму бурения.")]),
   ("takelazhnye-raboty","Такелажные работы","такелажных работ",
    "Такелажные работы и перемещение станков в Москве и Московской области. "
    "Согласуем кран, оснастку и состав работ от разгрузки до согласованной точки передачи.",
@@ -1390,7 +1409,7 @@ TASKS = [
      "крепит его на месте и выполняет подключение. Эти работы учитываются при согласовании сметы.")]),
   ("demontazh-zdaniy","Демонтаж зданий","демонтажа зданий",
    "Снос и демонтаж зданий, ангаров и промышленных сооружений. Экскаваторы с гидромолотом и крашером, вывоз строительного мусора самосвалами.",
-   "экскаватор + самосвалы", 19600,
+   "экскаватор + самосвалы", None,
    [("Какая техника нужна для сноса?","Экскаватор с гидромолотом или крашером для разрушения, погрузчик для сбора и самосвалы для вывоза. Комплект подбираем по объёму объекта: для небольших зданий — колёсный экскаватор <a href=\"/ekskavatory/kolesnyj-160/\">160 серии</a>, для крупных — <a href=\"/ekskavatory/kolesnyj-200/\">200 серии</a> с гидромолотом."),
     ("Вывозите мусор?","Да, вывозим строительный мусор самосвалами на лицензированные полигоны, с документами о размещении отходов."),
     ("Считаете объём заранее?","Да, по площади и материалу здания рассчитаем количество рейсов и итоговую стоимость до начала работ.")]),
@@ -3557,6 +3576,15 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
         out += "<h2>От чего зависит стоимость%s</h2>" % of
     if steel:
         out += steel_budget_html(slug, d["price"])
+    elif slug == "demontazh-zdaniy":
+        out += ('<p>Демонтаж рассчитываем по смете для конкретного здания. Ставка за смену одного экскаватора '
+                'покрывает только работу этой машины на согласованных условиях. Отдельно уточните стоимость навесного '
+                'оборудования, погрузки, вывоза и приёма отходов.</p>'
+                '<p><a href="/uslugi/#smeta-na-tehniku">Сравнить затраты на смены экскаватора и самосвалов</a>.</p>')
+    elif slug in {"ustanovka-stolbov", "uborka-snega-mtz"}:
+        out += (f'<p>{d["price"]}</p>'
+                f'<p>Ориентир опубликован {PRICE_UPDATED_HUMAN} года. '
+                '<a href="/uslugi/#smeta-na-tehniku">Рассчитать смены техники для объекта</a>.</p>')
     elif slug == "razgruzka-fur":
         out += ('<p>Для <a href="/manipulyatory/3-tonn/">манипулятора со стрелой класса 3 т</a> опубликован '
                 'ориентир <strong>%s за смену с оператором и топливом</strong>. %s</p>'
@@ -4158,6 +4186,7 @@ def build():
                      'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
                      'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>%s%s'
                      f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. '
+                     '<a href="/uslugi/#smeta-na-tehniku">Рассчитать автокран вместе с другой техникой</a>. '
                      'В <a href="/pricing.md">прайсе КРАН365 по классам</a> приведены расчётные ориентиры на основе <a href="/arkona-price-list-2026-03-19.md">архивного КП «Арконы»</a>. '
                      'Сравнение комплектаций и пример подачи за МКАД есть в <a href="/blog/skolko-stoit-arenda-krana/">разборе сметы</a>.</p>'
                      '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
@@ -4596,9 +4625,10 @@ def build():
         roof_lift = slug == "podem-na-kryshu"
         unloading = slug == "razgruzka-fur"
         haulage = slug in {"vyvoz-grunta", "vyvoz-snega"}
-        estimate = cabin or roof_lift or unloading or project_title is not None or haulage
+        single_machine = slug in {"ustanovka-stolbov", "uborka-snega-mtz"}
+        estimate = cabin or roof_lift or unloading or project_title is not None or haulage or slug == "demontazh-zdaniy" or single_machine
         rel = related_tasks(slug) + related_types() + related_geo()
-        service = service_ld(project_title or name, lead, pr)
+        service = service_ld(project_title or name, lead, None if single_machine else pr)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         description = (
             "Подъём чиллеров и вентиляции автокраном на кровлю в Москве и области. "
@@ -4612,6 +4642,10 @@ def build():
             description = seo_desc(project_title + " в Москве и области", "Сравните цены для 25, 32 и 50 т, рассчитайте аренду по этапам и скачайте ведомость подъёмов")
         if haulage:
             description = lead
+        if slug == "demontazh-zdaniy":
+            description = "Демонтаж зданий в Москве и области. Расчёт по объекту с учётом техники, погрузки и вывоза. Что передать для сметы."
+        if single_machine:
+            description = f"{name} в Москве и области. Ориентир за смену машины, условия подачи и расчёт по адресу. Техника — {tech}."
         trust = TRUST
         if cabin or roof_lift or project_title:
             trust = trust.replace("Подбираем технику под задачу", "Подбираем кран под объект")
@@ -4630,9 +4664,10 @@ def build():
         }.get(slug, "Заказать")
         lift_details = cabin or roof_lift or project_title is not None or slug == "razgruzka-fur"
         page("uslugi/%s/index.html" % slug,
-             seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", title_price(pr)),
+             seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", ["ставка за смену"] if single_machine else title_price(pr)),
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
+                          price_unit=("ориентир за смену · " + tech) if single_machine else "/ смена",
                           cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel or roof_lift else None),
              body(prose, rel, lift_details=lift_details, access_details=steel or roof_lift, loading=haulage,
                   equipment_route=roof_lift, two_points=steel or roof_lift, steel_schedule=steel) + trust, ld)
@@ -4641,16 +4676,18 @@ def build():
     # --- хаб услуг
     crumbs = [home, ("Услуги","/uslugi/")]
     cards = "".join('<tr><td><a href="/uslugi/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td><b>%s</b></td></tr>' % (
-        s, esc(n), esc(t), money(p)) for s, n, _, _, t, p, _ in TASKS)
+        s, esc(n), esc(t), (money(p, estimate=True) + " за смену машины") if p else "По смете") for s, n, _, _, t, p, _ in TASKS)
     prose = (
         '<p>Заказчику редко нужен «автокран 32 тонны» — ему нужно поставить ангар, поднять оборудование '
         'на крышу или вывезти грунт. КРАН365 подбирает технику, рассчитывает подачу по адресу '
         'и согласует состав работ.</p>'
-        '<p>На страницах услуг указано, какие данные подготовить и что влияет на итоговую смету.</p>'
+        '<p><a href="#ceny-za-smenu">Прайс по видам техники</a> · '
+        '<a href="#smeta-na-tehniku">Рассчитать смены нескольких машин</a></p>'
         '<p>Подъём оборудования на кровлю рассчитываем по объекту. В смете отдельными строками '
         'указываем подачу и смены автокрана, согласованную оснастку и дополнительные работы. '
         '<a href="/uslugi/podem-na-kryshu/#ot-chego-zavisit-stoimost-podyoma-oborudovaniya-na-krovlyu">Из чего складывается смета на подъём</a>.</p>'
         '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Услуга</th><th>Техника</th><th>Ориентир</th></tr></thead><tbody>%s</tbody></table></div>' % cards)
+    prose += fleet_estimate.price_section(AVTOKRAN, VYSHKI, MANIP, EKSK, SAMOSVAL, TASKS, PRICE_UPDATED, PRICE_UPDATED_HUMAN)
     prose += (
         '<h2>Что мы спрашиваем при заявке</h2>'
         '<p>Для расчёта нужны адрес и параметры задачи. Для вывоза грунта или снега укажите объём, способ погрузки и пункт приёма. '
@@ -4686,14 +4723,12 @@ def build():
     prose += "<h2>Частые вопросы</h2>" + faq_html(faqs_u)
     services = service_ld("Услуги спецтехники", "Аренда спецтехники под конкретные задачи в Москве и области", None)
     ld = [breadcrumb_ld(crumbs), services, faq_ld(faqs_u), local_business_ld()]
-    page("uslugi/index.html", seo_title("Услуги спецтехники", "в Москве",
-                                        ["монтаж, подъём, вывоз", "монтаж и подъём"]),
-         seo_desc("Монтаж ангаров и металлоконструкций, установка бытовок, подъём на крышу, разгрузка фур, вывоз грунта",
-                  "Техника с оператором, подача по согласованию"),
+    page("uslugi/index.html", "Услуги спецтехники в Москве и области — цены за смену | КРАН365",
+         "Прайс на аренду спецтехники в Москве и области. Сравните ставки и рассчитайте смены автокрана, манипулятора, автовышки и другой техники в одной заявке.",
          crumbs, hero("Услуги", "Услуги спецтехники под вашу задачу",
                       "Подбираем технику под монтаж, разгрузку, подъём оборудования и земляные работы в Москве "
                       "и Московской области. Для расчёта сообщите адрес, дату и параметры задачи.", None),
-         body(prose, related_tasks() + related_types()) + TRUST, ld)
+         fleet_estimate.attach_order(body(prose, related_tasks() + related_types())) + TRUST, ld)
     pages += 1
 
     # --- автокраны по длине стрелы
