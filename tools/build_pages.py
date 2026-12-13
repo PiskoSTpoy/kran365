@@ -683,6 +683,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         n = int(card[1])
         doc = manipulator_order.enhance(doc, n, dict(MANIP)[n])
     if crane:
+        doc = moscow_quote.add_location_fields(doc, area=False)
         doc = crane_quote.enhance(doc, int(crane[1]))
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -3330,7 +3331,10 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     else:
         out += "<h2>Что чаще всего заказывают</h2><p>В %s под кран, манипулятор и другую технику берут несколько типовых задач:</p><ul>%s</ul>" % (
             esc(prep), tasks)
-        out += "<h2>Местная особенность</h2><p>У работы в %s есть местная специфика, которую стоит учесть до заказа техники.</p>%s" % (esc(prep), local_html)
+        if slug == "moskva":
+            out += moscow_quote.courtyard() + local_html
+        else:
+            out += "<h2>Местная особенность</h2><p>У работы в %s есть местная специфика, которую стоит учесть до заказа техники.</p>%s" % (esc(prep), local_html)
 
     if slug == "moskva":
         out += (

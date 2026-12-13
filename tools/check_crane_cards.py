@@ -43,7 +43,8 @@ def run():
             ids = [tag["id"] for tag in soup.select("[id]")]
             assert len(ids) == len(set(ids)), path
             for key in ("kk-print", "kk-shifts", "f-crane-model", "f-lift-window", "f-lift-pickup",
-                        "f-lift-reach", "f-lift-barrier", "orderFallback", "plan-sync"):
+                        "f-lift-reach", "f-lift-barrier", "orderFallback", "plan-sync",
+                        "f-order-address", "f-order-window"):
                 assert key in ids, (path, key)
             assert all(a["href"][1:] in ids for a in soup.select('a[href^="#"]') if a["href"] != "#"), path
             models = {t["data-request-model"] for t in soup.select("[data-request-model]")}
