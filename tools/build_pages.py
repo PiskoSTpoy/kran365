@@ -783,6 +783,7 @@ def robots_txt():
 # оборванная мысль. Для таких статей <title> задан вручную и собран из тех же
 # слов, что и заголовок, без новых утверждений. <h1> остаётся полным.
 BLOG_TITLE_SHORT = {
+    "gruzovaya-harakteristika-avtokrana": "Грузовая характеристика автокрана на примерах",
     "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — ведомость и смета",
     "arenda-manipulyatora-gruzopodemnost-borta-i-strely": "Грузоподъёмность манипулятора: борт, стрела и вылет",
     "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве",
@@ -797,6 +798,7 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "gruzovaya-harakteristika-avtokrana": "Как читать грузовую таблицу автокрана. На примере Liebherr LTM 1070-4.2 сравниваем два противовеса на вылете 20 м. Что проверить перед арендой.",
     "bashennyy-kran-arenda-montazh-demontazh": "Как проверить смету на аренду башенного крана в Москве. Пример на три месяца для Liebherr 40 K с монтажом, демонтажом и 480 часами работы машиниста.",
     "kak-vybrat-avtokran": "Как выбрать автокран по массе груза, высоте и вылету. Пример расчёта по плану, проверка нагрузки по таблице и параметры для заявки в Москве и области.",
     "arenda-na-mesyac": "Когда выгоднее арендовать спецтехнику на месяц в Москве и области. Как сравнить ставки за смену и за месяц с учётом простоев и подачи.",
@@ -1928,7 +1930,7 @@ def tonnage_model_rows(rows):
         yield ((cell if cell.startswith("<") else f"<span>{esc(cell)}</span>") + link, *spec)
 
 
-def tonnage_prose(tn, pr):
+def tonnage_prose(tn, pr, faqs):
     """Условия аренды и параметры выбора автокрана по грузоподъёмности."""
     d = TONNAGE[tn]
     h = "<h2>Стоимость аренды за смену</h2>"
@@ -1991,6 +1993,9 @@ def tonnage_prose(tn, pr):
                   '<a href="https://transport.mos.ru/gruzoviki/ovnesenii">Порядок оформления пропусков '
                   'для грузового транспорта в Москве</a>.</p>')
 
+    if tn == 70:
+        h += ('<p>Для въезда через КПП сравните <a href="#gabarity-70-t">габариты четырёх моделей 70 т</a>. '
+              'Если в задании указана длина стрелы, смотрите <a href="/avtokrany/strela-70-metrov/">краны со стрелой 70 м</a>.</p>')
     h += crane_ballast.content(tn, "delivery")
     if d.get("quote_note"):
         h += '<h2>Что сообщить для расчёта</h2><p>%s</p>' % esc(d["quote_note"])
@@ -2071,7 +2076,7 @@ def tonnage_prose(tn, pr):
     h += d.get("site_example_html", "")
     h += "<h2>Типовые задачи</h2><ul>%s</ul>" % (d.get("tasks_html") or "".join("<li>%s</li>" % esc(t) for t in d["tasks"]))
     h += "<h2>Когда нужен другой тоннаж</h2><p>%s</p>" % d["compare"]
-    h += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
+    h += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
     return h
 
 
@@ -3306,6 +3311,7 @@ ROOF_GUIDES = {
 }
 
 BLOG_LIFT_GUIDES = ROOF_GUIDES | {
+    "arenda-avtokrana-50-tonn",
     "kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac",
     "montazh-metallokonstrukciy-avtokranom",
     "kran-dlya-montazha-angara",
@@ -4107,9 +4113,10 @@ def build():
                 if tn == 50:
                     leadb = ("Аренда автокрана 50 т в Москве и Московской области включает работу крановщика и топливо. "
                              "Подачу считаем отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
-                prose2 = tonnage_prose(tn, pr)
+                faqs = [(question, answer.replace("{shift_rate}", money(pr))) for question, answer in d["faqs"]]
+                prose2 = tonnage_prose(tn, pr, faqs)
                 rel2 = related_tonnages(tn) + related_geo()
-                ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, None), faq_ld(d["faqs"]),
+                ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, None), faq_ld(faqs),
                        local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
                 if tn == 150:
                     desc2 = (f"Аренда автокрана 150 тонн в Москве и области {money(pr)} за смену. "
@@ -4182,12 +4189,12 @@ def build():
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         description = (seo_desc("Аренда автокранов SANY в Москве и области",
-                                "Сравнение шасси 6×4 и 6×6 на 25 т, модели 50 и 60 т",
+                                "Сравнение шасси 6×4 и 6×6 на 25 т, модели 50, 60 и 70 т",
                                 "Смета по адресу и дате") if sany else
                        seo_desc("Аренда автокранов Terex Demag в Москве и области",
                                 "Модели AC 100-4L и AC 250-5, обозначения Tadano, габариты и расчёт подачи") if slug == "terex" else
                        seo_desc("Аренда автокранов XCMG в Москве и области",
-                                "Модели 25, 50 и 100 т. Габариты XCT50G5-1S для расчёта подачи",
+                                "Модели 25, 50, 70 и 100 т. Габариты XCT50G5-1S и XCT70_S",
                                 "Укажите модель в заявке") if slug == "xcmg" else
                        seo_desc("Аренда автокранов Liebherr в Москве и области",
                                 "Модели LTM, в том числе LTM 1160-5.2 класса 180 т",

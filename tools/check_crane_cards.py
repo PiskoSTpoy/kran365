@@ -53,7 +53,10 @@ def run():
             assert ("kk-delivery" in ids) == bool(rates[tn]), path
             if not rates[tn]:
                 assert "Цена по запросу" in soup.select_one(".price-badge").text and "₽" not in soup.main.text, path
-            if tn >= 100:
+            assert "{shift_rate}" not in html, path
+            if tn == 70:
+                assert "gabarity-70-t" in ids, path
+            if tn == 70 or tn >= 100:
                 assert {"f-ballast-delivery", "f-unloading"} <= set(ids), path
             if tn in (150, 250):
                 assert "dostavka-protivovesa" in ids, path
