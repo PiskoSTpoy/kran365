@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T19:10:12Z</updated>
+  <updated>2026-12-13T19:25:51Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — цена за смену | КРАН365</title>
-    <updated>2026-12-13T18:48:57Z</updated>
+    <updated>2026-12-13T19:25:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -76,8 +76,8 @@
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/60-tonn/</id>
-    <title>Аренда автокрана 60 тонн в Москве | КРАН365</title>
-    <updated>2026-12-13T14:59:12Z</updated>
+    <title>Аренда автокрана 60 тонн в Москве — цена за смену | КРАН365</title>
+    <updated>2026-12-13T19:25:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/60-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -215,7 +215,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/strela-30-metrov/</id>
     <title>Аренда автокрана со стрелой 30 м в Москве | КРАН365</title>
-    <updated>2026-12-13T18:30:35Z</updated>
+    <updated>2026-12-13T19:25:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/strela-30-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -227,7 +227,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/strela-40-metrov/</id>
     <title>Аренда автокрана со стрелой 40 м в Москве | КРАН365</title>
-    <updated>2026-12-13T17:02:30Z</updated>
+    <updated>2026-12-13T19:25:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/strela-40-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -251,7 +251,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/strela-60-metrov/</id>
     <title>Аренда автокрана со стрелой 60 м в Москве | КРАН365</title>
-    <updated>2026-12-13T18:30:35Z</updated>
+    <updated>2026-12-13T19:25:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/strela-60-metrov/" type="text/html" />
   </entry>
   <entry>
