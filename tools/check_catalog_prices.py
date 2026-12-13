@@ -36,6 +36,13 @@ def check(url, rate, date):
 def run():
     with (ROOT / "kran365-prices.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f, delimiter=";"))
+    catalog = BeautifulSoup((ROOT / "uslugi/index.html").read_text("utf-8"), "html.parser")
+    rates = catalog.select(".rate-list tr[data-shift-rate]")
+    assert len(rates) == len(rows), "Fleet calculator and CSV differ in size"
+    calculator = {
+        "https://kran365.ru" + tr.a["href"]: (tr.a.get_text(strip=True), tr["data-shift-rate"])
+        for tr in rates
+    }
     seen = set()
     quoted = 0
     for row in rows:
@@ -44,6 +51,7 @@ def run():
         seen.add(url)
         rate = row["Ориентир за смену от, ₽"]
         assert row["Статус цены"] == ("Ориентир" if rate else "По запросу"), url
+        assert calculator.get(url) == (row["Техника"], rate), url
         check(url, rate, row["Дата прайса"])
         quoted += bool(rate)
     assert quoted and quoted < len(rows)

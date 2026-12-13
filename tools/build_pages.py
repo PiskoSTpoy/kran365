@@ -746,7 +746,7 @@ def pricing_md():
         "Суммы помогают оценить бюджет. Ставку на дату заказа, длительность смены, подачу и доплаты "
         "подтверждаем в смете по адресу и задаче.\n"
     )
-    lines.append("[Таблица для Excel по всей технике](/kran365-prices.csv) и [отдельно по автокранам](/kran365-avtokrany.csv). "
+    lines.append("[Прайс для Excel по основным группам техники](/kran365-prices.csv) и [отдельно по автокранам](/kran365-avtokrany.csv). "
                  "В CSV пустое поле ставки означает расчёт по запросу.\n")
     lines.append("## Автокраны\n")
     lines.append(
@@ -3641,7 +3641,7 @@ def hub_prose(slug, lead):
         out += (
             '<h2 id="skolko-eto-stoit">Сколько стоит перевозка крана на трале</h2>'
             '<div class="price-terms">'
-            f'<p>По <a href="/pricing.md">прайсу КРАН365 от {PRICE_UPDATED_HUMAN} года</a> ориентир за смену '
+            f'<p>По <a href="/pricing.md">прайсу КРАН365 от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time></a> ориентир за смену '
             f'низкорамного трала грузоподъёмностью 20 т — {money(t["price"])}. '
             'Для тралов 30 и 40 т запрашивайте отдельные ставки. Стоимость рейса уточняем по маршруту.</p>'
             '<p>Основа расчёта — <a href="/arkona-price-list-2026-03-19.md">архивный прайс Арконы</a>. '
@@ -5255,7 +5255,7 @@ def build():
         'указываем подачу и смены автокрана, согласованную оснастку и дополнительные работы. '
         '<a href="/uslugi/podem-na-kryshu/#ot-chego-zavisit-stoimost-podyoma-oborudovaniya-na-krovlyu">Из чего складывается смета на подъём</a>.</p>'
         '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Услуга</th><th>Техника</th><th>Ориентир</th></tr></thead><tbody>%s</tbody></table></div>' % cards)
-    prose += fleet_estimate.price_section(AVTOKRAN, VYSHKI, MANIP, EKSK, SAMOSVAL, TASKS, PRICE_UPDATED, PRICE_UPDATED_HUMAN)
+    prose += fleet_estimate.price_section(AVTOKRAN, VYSHKI, MANIP, EKSK, SAMOSVAL, TASKS, PRICE_UPDATED, PRICE_UPDATED_HUMAN, TYPE_BY_SLUG["traly"]["price"])
     prose += (
         '<h2>Что мы спрашиваем при заявке</h2>'
         '<p>Для расчёта нужны адрес и параметры задачи. Для вывоза грунта или снега укажите объём, способ погрузки и пункт приёма. '
@@ -6168,7 +6168,7 @@ def build():
         f.write(robots_txt())
     with open(os.path.join(ROOT,"pricing.md"),"w",encoding="utf-8") as f:
         f.write(pricing_md())
-    groups = fleet_estimate.price_groups(AVTOKRAN, VYSHKI, MANIP, EKSK, SAMOSVAL, TASKS)
+    groups = fleet_estimate.price_groups(AVTOKRAN, VYSHKI, MANIP, EKSK, SAMOSVAL, TASKS, TYPE_BY_SLUG["traly"]["price"])
     for name, rows in (("kran365-prices.csv", groups), ("kran365-avtokrany.csv", groups[:1])):
         with open(os.path.join(ROOT, name), "wb") as csv_file:
             csv_file.write(fleet_estimate.price_csv(rows, PRICE_UPDATED, SITE, PHONE_DISP))

@@ -4,7 +4,7 @@ from html import escape
 from io import StringIO
 
 
-def price_groups(cranes, lifts, loaders, excavators, trucks, tasks):
+def price_groups(cranes, lifts, loaders, excavators, trucks, tasks, trailer):
     task_rates = {row[0]: row[5] for row in tasks}
     groups = [
         ('Автокраны', [(f'Автокран {t} т', p, f'/avtokrany/{t}-tonn/') for t, p in cranes]),
@@ -16,6 +16,7 @@ def price_groups(cranes, lifts, loaders, excavators, trucks, tasks):
             ('Вездеход с КМУ, шнек 150–250 мм', task_rates['ustanovka-stolbov'], '/uslugi/ustanovka-stolbov/'),
             ('МТЗ со щёткой', task_rates['uborka-snega-mtz'], '/uslugi/uborka-snega-mtz/'),
         ]),
+        ('Перевозка техники', [('Низкорамный трал 20 т', trailer, '/traly/')]),
     ]
     return groups
 
@@ -30,6 +31,8 @@ def price_csv(groups, date, site, phone):
         for label, price, url in items:
             note = ("Оператор и топливо включены. Подача отдельно. " if group == "Автокраны"
                     else "Состав смены и подачу уточнить. ")
+            if url == "/traly/":
+                note = "Трал до 20 т. Рейс с грузом, ожидание и обратный пробег уточнить по маршруту. "
             note += "Длительность смены, доплаты и НДС по смете."
             if price is not None and (not isinstance(price, int) or price <= 0):
                 raise ValueError(f"Проверьте цену для {label}")
@@ -41,8 +44,8 @@ def price_csv(groups, date, site, phone):
     return output.getvalue().encode("utf-8-sig")
 
 
-def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human):
-    groups = price_groups(cranes, lifts, loaders, excavators, trucks, tasks)
+def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human, trailer):
+    groups = price_groups(cranes, lifts, loaders, excavators, trucks, tasks, trailer)
     markup = ''
     for title, rows in groups:
         markup += f'<details class="rate-list"><summary style="cursor:pointer;padding:12px 0"><strong>{title}</strong></summary>'
@@ -62,12 +65,12 @@ def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human
     <p>Расчётные ориентиры КРАН365 от <time datetime="{date}">{human}</time> года.
     Откройте нужную группу, чтобы посмотреть ставку и условия конкретной машины.
     Для манипуляторов указан номинал стрелы. Грузоподъёмность борта уточняйте отдельно.</p>
-    <p><a href="/kran365-prices.csv" download>Скачать прайс на всю технику (CSV)</a>.
+    <p><a href="/kran365-prices.csv" download>Скачать прайс по этим группам техники (CSV)</a>.
     Файл можно открыть в Excel. Пустая ячейка цены означает, что нужен расчёт по заявке.</p>
     {markup}
     <p>У автокрана в смену входят работа оператора и топливо. Ставки относятся к классам техники.
     Длительность смены, подачу каждой машины, оснастку, переработку и НДС уточняйте в смете.
-    Стоимость работ по объекту зависит от их состава. <a href="/pricing.md">Прайс в текстовом формате</a>.</p>
+    Для <a href="/traly/#skolko-eto-stoit">трала 20 т</a> указана смена. Стоимость перевозки крана или другой техники зависит от массы и габаритов груза, маршрута и обратного пробега. <a href="/pricing.md">Прайс в текстовом формате</a>.</p>
     <h2 id="smeta-na-tehniku">Как посчитать аренду нескольких машин на один объект</h2>
     <p>Например, автокран 25 т нужен на одну смену для разгрузки, а автовышка 18 м на две смены для монтажа.
     По ставкам из таблицы это {rub(base)} + 2 × {rub(lift)} = <strong>{rub(base + 2 * lift)}</strong>
