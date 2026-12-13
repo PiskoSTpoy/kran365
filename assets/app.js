@@ -345,8 +345,21 @@
       });
     });
   }
-  if (!type || !details) return;
-  var defaultDetails = details.getAttribute('href');
+  var modelInput = document.getElementById('f-crane-model');
+  if (modelInput) {
+    document.querySelectorAll('[data-request-model]').forEach(function (link) {
+      var model = link.getAttribute('data-request-model');
+      if (!Array.from(modelInput.options).some(function (opt) { return opt.value === model; })) return;
+      link.parentElement.hidden = false;
+      link.addEventListener('click', function () {
+        modelInput.value = model;
+        modelInput.dispatchEvent(new Event('input', { bubbles: true }));
+        modelInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+  }
+  if (!type || !shiftsInput || !price || !note) return;
+  var defaultDetails = details && details.getAttribute('href');
 
   function updateEstimate() {
     var selected = type.options[type.selectedIndex];
@@ -354,7 +367,7 @@
     var rate = selectedPath ? Number(selected.dataset.rate) : 0;
     var shifts = shiftsInput.valueAsNumber;
     var validShifts = validShiftCount();
-    details.href = selectedPath || defaultDetails;
+    if (details) details.href = selectedPath || defaultDetails;
     if (overnightField) overnightField.hidden = !validShifts || shifts <= 1;
 
     if (calculatorPlan && (!selectedPath || !validShifts || calculatorPlan !== estimatePlan(selected, shifts))) {
