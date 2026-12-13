@@ -49,9 +49,10 @@ def courtyard():
 Одного сравнения с таблицей для подтверждения проезда и установки недостаточно.</p>"""
 
 
-def enhance(doc, rate, date):
+def enhance(doc, rate, date, rate50):
     """Дополняет HTML после формирования оглавления и разметки FAQ."""
     price = f"{rate:,}".replace(",", " ") + " ₽"
+    price50 = f"{rate50:,}".replace(",", " ") + " ₽"
     date = escape(date)
 
     def replace_once(marker, replacement):
@@ -65,8 +66,9 @@ def enhance(doc, rate, date):
     if lead is None:
         raise ValueError("Москва: не найден вводный абзац")
     replace_once(lead[0], (
-        '<p class="lead">Автокран 25 т в Москве с крановщиком и топливом — '
-        f'<strong>от {price} за смену</strong> по <a href="/pricing.md">прайсу КРАН365 '
+        '<p class="lead">В Москве смена автокрана 25 т с крановщиком и топливом — '
+        f'<strong>от {price}</strong>, <a href="/avtokrany/50-tonn/#podacha-i-smeny">автокрана 50 т</a> — '
+        f'<strong>от {price50}</strong> по <a href="/pricing.md">прайсу КРАН365 '
         f'от {date} года</a>. Подачу рассчитываем отдельно по адресу и времени въезда. '
         '<a href="/avtokrany/#autocrane-estimate">Рассчитать несколько смен</a>.</p>'
     ))

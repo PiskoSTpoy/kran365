@@ -395,8 +395,8 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <option>Нужен подбор по схеме</option>
       </select>
     </div>'''
-        if boom_dimension in (21, 46):
-            fields += '''
+    if boom_dimension in (21, 46) or crane_class == 50:
+        fields += '''
     <div class="field" style="margin-top:12px">
       <label for="f-jib">Какую комплектацию рассчитать?</label>
       <select class="input" id="f-jib" data-lift-detail="Комплектация для сметы">
@@ -661,7 +661,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('/assets/pages.css"', '/assets/pages.css?v=2"')
         doc = re.sub(r'/assets/app\.js\?v=\d+', '/assets/app.js?v=15', doc)
     if rel_path == "geo/moskva/index.html":
-        doc = moscow_quote.enhance(doc, dict(AVTOKRAN)[25], PRICE_UPDATED_HUMAN)
+        doc = moscow_quote.enhance(doc, dict(AVTOKRAN)[25], PRICE_UPDATED_HUMAN, dict(AVTOKRAN)[50])
     if rel_path == "avtokrany/index.html":
         doc = crane_quote.catalog_order(doc)
     if rel_path in {"avtokrany/index.html", "geo/moskva/index.html"}:
@@ -2369,6 +2369,11 @@ def tonnage_prose(tn, pr, faqs):
         else:
             h += "<p>Опубликованный ориентир для автокрана %d т — %s за смену.</p>" % (tn, money(pr))
         h += price_terms(estimate=True)
+        if tn == 50:
+            h += ('<p>Для <a href="/avtokrany/#arenda-avtokrana-dlya-organizacii">аренды по договору</a> '
+                  'укажите <a href="#f-quote-documents">требования к счёту и документам</a>. '
+                  'Если в проекте нужен удлинитель стрелы, сравните '
+                  '<a href="#gusek-i-protivoves-50-t">условия перевозки гуська и противовесов</a>.</p>')
         if tn in CRANE_PRICING_REGISTRATION_CLASSES:
             h += f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}.</p>'
     else:
@@ -2519,8 +2524,10 @@ def tonnage_prose(tn, pr, faqs):
             h += ('<p>Например, в пачке из десяти листов 1500×6000×6 мм расчётно 4 239 кг стали. '
                   'Это на 239 кг больше указанного предела для стрелы 28 м ещё до учёта упаковки и оснастки. '
                   '<a href="/blog/skolko-vesit-stalnoy-list-1500-6000-kakoy-kran-nuzhen/#raschet-massy">Рассчитать массу пачки по размерам листа</a>.</p>')
+        if tn == 50:
+            h += '<p><a href="%s">Заводская таблица грузоподъёмности Liebherr LTM 1050-3.1, стр. 12</a></p>' % esc(d["load_chart"])
         h += d.get("load_example_html", "")
-        if d.get("load_chart"):
+        if tn != 50 and d.get("load_chart"):
             h += '<p><a href="%s">Заводская таблица грузоподъёмности</a></p>' % esc(d["load_chart"])
 
     h += crane_ballast.content(tn, "dimensions")
@@ -3173,6 +3180,10 @@ def mo_delivery_prose():
         'дате, маршруту и комплектации машины. Смену и подачу показываем отдельно. Если расчёт идёт за километр, '
         'ставку умножают на согласованный пробег. В смете уточняем обратный выезд, платные участки и отдельную '
         'перевозку противовеса. Для нескольких объектов учитываем перебазировку между адресами.</p>'
+        f'<p>Для <a href="/avtokrany/50-tonn/#podacha-i-smeny">автокрана 50 т с подачей в область</a> '
+        f'ориентир за смену с крановщиком и топливом — {money(dict(AVTOKRAN)[50])} без подачи. '
+        'Если противовес или гусёк везут отдельно, уточните число рейсов до объекта и обратно. '
+        'В расчёте укажите согласованную сумму за все выезды.</p>'
         '<h2 id="raschet-za-mkad">Сколько стоит автокран 25 т с подачей за МКАД</h2>'
         f'<div class="price-terms"><p>Ориентир для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> в Московской области — '
         f'<strong>{money(dict(AVTOKRAN)[25])} за смену</strong> с крановщиком и топливом по '
@@ -5022,7 +5033,7 @@ def build():
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      crane_quote.intro(tn, leadb, money(pr) if pr else None, PHONE_TEL, PHONE_DISP),
                      body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=True,
-                          crane_class=tn,
+                          crane_class=tn, quote_documents=tn == 50,
                           crane_models=tuple(tonnage_model_name(row[0]) for row in d["models"])), ld2)
                 pages += 1
 
