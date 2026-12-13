@@ -240,12 +240,38 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
                equipment_route=False, platform=False, two_points=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if platform:
-        fields += """
-    <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
-      <legend style="font-size:.85rem;color:var(--muted-2)">Для подбора автовышки, если известно</legend>
+        heights = "".join(
+            f'<option data-rate="{rate or ""}"{" selected" if platform == h else ""}>{h} м</option>'
+            for h, rate in VYSHKI
+        )
+        fields += f"""
+    <div class="platform-plan">
       <div class="field">
-        <label for="f-platform-height">Высота точки работы или пола люльки</label>
-        <input class="input" id="f-platform-height" maxlength="100" data-lift-detail="Высота для автовышки" placeholder="Например, пол люльки на 20 м">
+        <label for="f-platform-class">Класс автовышки</label>
+        <select class="input" id="f-platform-class" data-lift-detail="Класс автовышки">
+          <option value="Подобрать по задаче">Нужен подбор</option>{heights}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-platform-shifts">Сколько смен нужно</label>
+        <input class="input" id="f-platform-shifts" data-lift-detail="Число смен" inputmode="numeric" placeholder="Например, 2" aria-describedby="platform-total">
+      </div>
+      <label class="platform-short"><input type="checkbox" id="f-platform-short" value="Несколько часов, уточните минимальную оплату">Нужно на несколько часов</label>
+      <output id="platform-total" for="f-platform-class f-platform-shifts f-platform-short"></output>
+    </div>
+    <div class="field">
+      <label for="f-platform-time">Дата и время работы</label>
+      <input class="input" id="f-platform-time" maxlength="120" data-lift-detail="Дата и время" placeholder="Дни и часы доступа на объект">
+    </div>
+    <details>
+      <summary>Высота, люлька и подъезд</summary>
+      <div class="field">
+        <label for="f-platform-height">Высота точки работы, м</label>
+        <input class="input" id="f-platform-height" maxlength="60" inputmode="decimal" data-lift-detail="Высота точки работы (м)">
+      </div>
+      <div class="field">
+        <label for="f-platform-floor">Нужная высота пола люльки, м</label>
+        <input class="input" id="f-platform-floor" maxlength="60" inputmode="decimal" data-lift-detail="Высота пола люльки (м)">
       </div>
       <div class="field" style="margin-top:8px">
         <label for="f-platform-offset">Расстояние от стоянки до точки по горизонтали, м</label>
@@ -263,7 +289,7 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <label for="f-platform-access">Площадка и препятствия</label>
         <input class="input" id="f-platform-access" maxlength="180" data-lift-detail="Площадка и препятствия" placeholder="Размеры въезда, выступ козырька">
       </div>
-    </fieldset>"""
+    </details>"""
     if crane_models:
         options = "".join(f"<option>{esc(model)}</option>" for model in crane_models)
         fields += f'''
@@ -523,6 +549,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
+    if rel_path.startswith("avtovyshki/"):
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=1"></script>\n</body>')
+        doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
     if rel_path == "avtokrany/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/brand-index.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=1"></script>\n</body>')
@@ -2249,19 +2279,46 @@ def vyshka_prose(h_, pr):
     out += "<p>%s</p>" % esc(d["range_note"])
     out += crane_sources_html(d["sources"])
 
-    out += "<h2>Для каких работ подходит</h2><p>Автовышка %s подходит на объекте для таких типовых работ и задач:</p><ul>%s</ul>" % (
-           height, "".join("<li>%s</li>" % esc(x) for x in d["works"]))
+    out += "<h2>Для каких работ подходит</h2><ul>%s</ul>" % ( "".join("<li>%s</li>" % esc(x) for x in d["works"]))
 
-    out += "<h2>Что важно знать</h2><p>При заказе автовышки %s важно учесть детали. %s</p>" % (height, d["note"])
+    out += "<h2>Что важно знать</h2><p>%s</p>" % d["note"]
+    if h_ == 21:
+        out += ('<h3>Замена вывески над входом</h3><p>Если крепёж находится на отметке 20 м, '
+                'в заявке укажите 20 м в поле «Высота точки работы». Высоту пола люльки заполняйте, '
+                'только если она задана отдельно. Укажите глубину козырька и отступ стоянки от фасада. '
+                'По одной отметке крепежа нельзя подтвердить, что MX 210 подойдёт.</p>'
+                '<p><a href="/blog/avtovyshka-arenda-vysota-teleskop-ili-kolenchataya/#kolenchataya-kogda-nuzhno-oboyti-prepyatstvie">'
+                'Как учитывают препятствия при выборе стрелы</a></p>')
+    elif h_ == 32:
+        out += ('<h3>Как посчитать нагрузку для ремонта фасада</h3>'
+                '<p>Допустим, два работника в экипировке весят 85 и 90 кг. С инструментом массой 15 кг '
+                'получается 190 кг. Если на второй участок нужны ещё 20 кг материалов, для него укажите '
+                '210 кг. Обе нагрузки выше 120 кг, поэтому ориентироваться на табличный вылет 24,7 м нельзя. '
+                'Пришлите высоту и расстояние до каждого участка для проверки.</p>'
+                '<p><a href="/blog/avtovyshka-arenda-vysota-teleskop-ili-kolenchataya/#vylet-v-storonu-vtoroy-reshayuschiy-parametr">'
+                'Как измерить расстояние до фасада</a></p>')
+    elif h_ == 40:
+        out += ('<h3>Как проверить подъезд во двор</h3>'
+                '<p>Для Horyong SKY400VK-A40V0 ширина машины в пути составляет 2,48 м, а ширина выдвижения '
+                'опор на месте достигает 7,89 м. Измерьте отдельно проём ворот и свободное место у фасада. '
+                'На схеме отметьте, куда будет обращена кабина. Полная масса машины не показывает нагрузку '
+                'на одну опору.</p>'
+                '<p><a href="/blog/avtovyshka-arenda-vysota-teleskop-ili-kolenchataya/#opory-ploschadka-i-chto-sprosit-do-zakaza">'
+                'Какие сведения о площадке передать диспетчеру</a></p>')
 
     out += "<h2>Стоимость аренды автовышки %d м</h2>" % h_
     if pr is None:
-        out += "<p>Стоимость смены с оператором и подачу рассчитываем по модели, адресу и дате работ.</p>"
+        out += ('<p>Для 50 м ставку за смену с оператором и подачу считаем по модели, адресу и дате. '
+                '<a href="#order">Запросить цену на нужные даты</a>.</p>')
     else:
-        out += ("<p>Ориентир за смену автовышки %d м — %s. Для расчёта <a href="#order">укажите "
-                "параметры рабочей точки</a>. Уточните время на месте, учёт перестановок и оплату "
-                "дополнительных часов.</p>" % (h_, money(pr)))
-        out += price_terms(estimate=True)
+        out += (f'<p>Ориентир за смену автовышки {h_} м — {money(pr)}. '
+                f'При той же ставке две смены обойдутся в {money(2 * pr, estimate=True)}, '
+                f'пять смен — в {money(5 * pr, estimate=True)} без подачи и доплат. '
+                'Если машина выезжает каждый день, уточните стоимость повторной подачи.</p>'
+                '<p>Для расчёта <a href="#order">укажите число смен и параметры рабочей точки</a>. '
+                'Для короткой работы отметьте «Нужно на несколько часов» и укажите время доступа. '
+                'Минимальную оплату и стоимость дополнительных часов согласуем отдельно.</p>')
+    out += price_terms(estimate=True)
     out += param_table(VYSHKI, "/avtovyshki/", ("метров", "metrov"), active=h_, show_hour=False,
                        estimate=True)
 
@@ -3509,6 +3566,7 @@ HUB_FAQS = {
      "Стропальщиков и оснастку уточняем отдельно при расчёте заявки."),
   ],
   "avtovyshki": [
+    ("Можно ли арендовать автовышку на несколько часов?", "Укажите адрес, дату и время работ. КРАН365 проверит возможность короткого заказа и уточнит минимальную оплату с подачей. Опубликованные ставки относятся к смене, почасовую стоимость согласуем отдельно."),
     ("Как выбрать телескопическую или коленчатую автовышку?", "КРАН365 сравнит доступ к рабочей точке по диаграмме выбранной модели. Пришлите высоту, расстояние по горизонтали и фото препятствий между машиной и местом работ."),
     ("Как проверить нагрузку и количество людей в люльке?", "Сообщите КРАН365 число работников, общую массу людей, инструмента и материалов. Допустимую нагрузку и положение люльки сверяем по документам выбранной машины."),
     ("Что указать о подъезде и площадке?", "Для расчёта КРАН365 нужны ширина и высота проезда, фото покрытия, место для опор и график доступа на объект. Отметьте провода и другие препятствия."),
@@ -3746,6 +3804,11 @@ def build():
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p>В каталоге классы 18, 21, 28, 32, 40, 45 и 50 м. Опубликованные ориентиры относятся к смене. '
                      'Подачу, условия работы и наличие машины подтверждаем по заявке.</p>%s%s'
+                     '<h2 id="raschet-smen">Сколько стоят две смены автовышки</h2>'
+                     '<p>Без подачи и доплат две смены по одной ставке стоят %s. '
+                     'Если техника уезжает на ночь, уточните цену второго выезда. '
+                     'Для короткой работы укажите часы доступа и запросите минимальную стоимость.</p>'
+                     '<p><a href="#order">Рассчитать свой срок аренды</a></p>'
                      '<h2 id="rabochaya-vysota-i-pol-lyulki">На какой высоте будет пол люльки</h2>'
                      '<p>Для подбора укажите, где должны находиться ноги работника и на какой высоте он будет работать. '
                      'Например, для вывески с точкой крепления на высоте 21 м и для задачи с полом люльки на 21 м '
@@ -3766,7 +3829,9 @@ def build():
                      'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
                      '<h2>Для каких работ</h2><ul><li>Монтаж и обслуживание освещения</li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li>Обрезка деревьев, клининг высотных объектов</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (param_table(VYSHKI,"/avtovyshki/",("метров","metrov"), show_hour=False, estimate=True),
-                                                     price_terms(estimate=True), faq_html(faqs))
+                                                     price_terms(estimate=True),
+                                                     ", ".join(f'{money(pr*2, estimate=True)} для <a href="/avtovyshki/{h}-metrov/">{h} м</a>'
+                                                               for h, pr in VYSHKI if h in (32, 40, 45)), faq_html(faqs))
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
         elif t["slug"] == "manipulyatory":
@@ -3958,7 +4023,7 @@ def build():
              hero("Автовышки · %d м" % h, h1, lead, pr,
                   price_unit="ориентир за смену", show_hour=False,
                   cta_label="Рассчитать стоимость и подачу"),
-             body(prose, rel, platform=True), ld)
+             body(prose, rel, platform=h), ld)
         pages += 1
 
     # --- манипуляторы по грузоподъёмности стрелы

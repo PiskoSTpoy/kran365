@@ -1,0 +1,54 @@
+// Ставки берём из того же прайса, что и статическая таблица.
+(() => {
+  const form = document.getElementById('orderForm');
+  const height = document.getElementById('f-platform-class');
+  const count = document.getElementById('f-platform-shifts');
+  const hourly = document.getElementById('f-platform-short');
+  const result = document.getElementById('platform-total');
+  if (!form || !height || !count || !hourly || !result) return;
+
+  function update() {
+    const rate = Number(height.selectedOptions[0]?.dataset.rate);
+    const shifts = count.value.trim();
+    const valid = /^[1-9][0-9]{0,3}$/.test(shifts);
+    const short = hourly.checked;
+    count.disabled = short;
+    count.setAttribute('aria-invalid', String(!short && !!shifts && !valid));
+    // app.js читает значения всех полей с data-lift-detail, включая скрытые.
+    count.removeAttribute('data-lift-detail');
+    hourly.removeAttribute('data-lift-detail');
+    if (short) {
+      hourly.dataset.liftDetail = 'Срок';
+      result.textContent = 'Укажите время начала и окончания. Уточним минимальную оплату и подачу.';
+    } else if (shifts && !valid) {
+      result.textContent = 'Введите целое число смен от 1 до 9999 или оставьте поле пустым.';
+    } else {
+      if (valid) count.dataset.liftDetail = 'Число смен';
+      if (!height.selectedOptions[0]?.hasAttribute("data-rate")) {
+        result.textContent = 'Выберите высоту для расчёта или запросите подбор.';
+      } else if (!rate) {
+        result.textContent = 'Для 50 м стоимость смены и подачу уточним по заявке.';
+      } else {
+        const rub = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+        result.textContent = valid
+          ? 'Ориентир без подачи и доплат — ' + rub(rate) + '\u00a0₽ × ' + shifts + ' = ' + rub(rate * Number(shifts)) + '\u00a0₽.'
+          : 'За смену от ' + rub(rate) + '\u00a0₽ без подачи и доплат.';
+      }
+    }
+  }
+  for (const field of [height, count, hourly]) {
+    field.addEventListener('input', update);
+    field.addEventListener('change', update);
+  }
+  // Проверяем до обработчика копирования. Остальные поля по-прежнему необязательны.
+  form.addEventListener('submit', event => {
+    update();
+    if (count.getAttribute('aria-invalid') === 'true') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      count.focus();
+    }
+  }, true);
+  window.addEventListener('pageshow', update);
+  update();
+})();
