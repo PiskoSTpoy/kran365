@@ -1,0 +1,21 @@
+#kk-print { white-space:normal; max-width:100%; margin:0 0 10px; line-height:1.35; padding:10px 16px; }
+#kk-print[hidden] { display:none; }
+#kk-print:disabled { opacity:.6; cursor:default; transform:none; }
+@media print {
+  body.printing-shifts { background:white; margin:0; padding:0; }
+  .printing-shifts > :not(#shift-sheet) { display:none !important; }
+  #shift-sheet[hidden] { display:block !important; margin:0 auto; max-width:178mm; font:11pt/1.35 Arial,sans-serif; color:#182739; }
+  #shift-sheet header, #shift-sheet footer { display:flex; justify-content:space-between; align-items:baseline; border-top:2pt solid #1d3045; padding:3mm 0; font-size:10pt; }
+  #shift-sheet header b { font-size:16pt; letter-spacing:.5pt; }
+  #shift-sheet h1 { font:700 20pt/1.15 Arial,sans-serif; margin:2mm 0 3mm; }
+  #shift-sheet h2 { font:700 14pt/1.2 Arial,sans-serif; margin:6mm 0 2mm; }
+  #shift-sheet p { font-size:10pt; margin:3mm 0; }
+  #shift-sheet table { border-collapse:collapse; width:100%; }
+  #shift-sheet th, #shift-sheet td { border:1px solid #a1acb6; padding:2.4mm; text-align:left; }
+  #shift-sheet th { width:40%; }
+  #shift-sheet .subtotal { font-weight:700; font-size:12pt; }
+  #shift-sheet dl { margin:0; }
+  #shift-sheet dl div { display:grid; grid-template-columns:40% 60%; min-height:15mm; padding:2mm 0; border-bottom:1px solid #a1acb6; break-inside:avoid; }
+  #shift-sheet dt { font-weight:700; }
+  #shift-sheet dd { margin:0; color:#354257; font-size:9pt; }
+}
