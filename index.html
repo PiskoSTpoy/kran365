@@ -345,27 +345,27 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
           <label class="calc__field calc__field--wide"><span>Техника</span>
             <select id="kk-type">
               <option value="">Выберите технику…</option>
-              <option value="/avtokrany/16-tonn/" data-rate="">Автокран 16 т</option>
-              <option value="/avtokrany/25-tonn/" data-rate="23880">Автокран 25 т</option>
-              <option value="/avtokrany/32-tonn/" data-rate="27870">Автокран 32 т</option>
-              <option value="/avtokrany/40-tonn/" data-rate="45180">Автокран 40 т</option>
-              <option value="/avtokrany/50-tonn/" data-rate="51950">Автокран 50 т</option>
-              <option value="/avtokrany/60-tonn/" data-rate="67870">Автокран 60 т</option>
-              <option value="/avtokrany/70-tonn/" data-rate="81210">Автокран 70 т</option>
-              <option value="/avtokrany/90-tonn/" data-rate="108280">Автокран 90 т</option>
-              <option value="/avtokrany/100-tonn/" data-rate="133360">Автокран 100 т</option>
-              <option value="/avtokrany/150-tonn/" data-rate="173360">Автокран 150 т</option>
-              <option value="/avtokrany/200-tonn/" data-rate="">Автокран 200 т</option>
-              <option value="/avtokrany/250-tonn/" data-rate="262330">Автокран 250 т</option>
-              <option value="/avtovyshki/" data-rate="19110">Автовышка</option>
-              <option value="/manipulyatory/3-tonn/" data-rate="20200">Манипулятор 3 т по стреле</option>
-              <option value="/manipulyatory/5-tonn/" data-rate="22190">Манипулятор 5 т по стреле</option>
-              <option value="/manipulyatory/7-tonn/" data-rate="25480">Манипулятор 7 т по стреле</option>
-              <option value="/manipulyatory/8-tonn/" data-rate="30350">Манипулятор 8 т по стреле</option>
-              <option value="/manipulyatory/10-tonn/" data-rate="36520">Манипулятор 10 т по стреле</option>
-              <option value="/ekskavatory/" data-rate="19510">Экскаватор</option>
-              <option value="/samosvaly/" data-rate="19900">Самосвал</option>
-              <option value="/traly/" data-rate="47770">Трал</option>
+              <option data-order-type="Автокран" value="/avtokrany/16-tonn/" data-rate="">Автокран 16 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/25-tonn/" data-rate="23880">Автокран 25 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/32-tonn/" data-rate="27870">Автокран 32 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/40-tonn/" data-rate="45180">Автокран 40 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/50-tonn/" data-rate="51950">Автокран 50 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/60-tonn/" data-rate="67870">Автокран 60 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/70-tonn/" data-rate="81210">Автокран 70 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/90-tonn/" data-rate="108280">Автокран 90 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/100-tonn/" data-rate="133360">Автокран 100 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/150-tonn/" data-rate="173360">Автокран 150 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/200-tonn/" data-rate="">Автокран 200 т</option>
+              <option data-order-type="Автокран" value="/avtokrany/250-tonn/" data-rate="262330">Автокран 250 т</option>
+              <option data-order-type="Автовышка" value="/avtovyshki/" data-rate="19110">Автовышка</option>
+              <option data-order-type="Манипулятор" value="/manipulyatory/3-tonn/" data-rate="20200">Манипулятор 3 т по стреле</option>
+              <option data-order-type="Манипулятор" value="/manipulyatory/5-tonn/" data-rate="22190">Манипулятор 5 т по стреле</option>
+              <option data-order-type="Манипулятор" value="/manipulyatory/7-tonn/" data-rate="25480">Манипулятор 7 т по стреле</option>
+              <option data-order-type="Манипулятор" value="/manipulyatory/8-tonn/" data-rate="30350">Манипулятор 8 т по стреле</option>
+              <option data-order-type="Манипулятор" value="/manipulyatory/10-tonn/" data-rate="36520">Манипулятор 10 т по стреле</option>
+              <option data-order-type="Экскаватор / погрузчик" value="/ekskavatory/" data-rate="19510">Экскаватор</option>
+              <option data-order-type="Самосвал" value="/samosvaly/" data-rate="19900">Самосвал</option>
+              <option data-order-type="Трал / негабарит" value="/traly/" data-rate="47770">Трал</option>
             </select>
           </label>
           <label class="calc__field calc__field--wide"><span>Количество смен</span>
@@ -543,6 +543,10 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
           <label for="f-comment">Задача, объект, сроки</label>
           <input class="input" id="f-comment" name="comment" type="text" placeholder="Напр.: монтаж на 30 июля, ЮАО, груз 8 тонн на высоту 12 м">
         </div>
+        <div id="picker-plan" hidden style="margin-top:12px"><div class="field">
+            <label for="f-picker">Параметры из подбора</label>
+            <textarea class="input" id="f-picker" rows="3" data-lift-detail="Параметры подъёма"></textarea>
+          </div></div>
         <div id="rental-plan" hidden style="margin-top:12px"><div class="field">
             <label for="f-rental-plan">Техника и число смен</label>
             <input class="input" id="f-rental-plan" name="rental-plan" type="text">
@@ -622,6 +626,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   </a>
 </div>
 
-<script src="assets/app.js?v=11&amp;calc=2"></script>
+<script src="assets/app.js?v=12&amp;calc=2"></script>
 </body>
 </html>

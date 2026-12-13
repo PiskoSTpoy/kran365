@@ -294,3 +294,9 @@
    под героем читалась бы как дубль. Прячем только его; --mid картинки — это
    другие снимки в других местах текста, дубля нет, показываем на любой ширине. */
 @media (max-width:760px){ .blog-body-img:not(.blog-body-img--mid){ display:none; } }
+
+/* Ссылка целиком реагирует на нажатие между строками. */
+a[data-order-crane], a[data-order-area] {
+  display: inline-block;
+  max-width: 100%;
+}

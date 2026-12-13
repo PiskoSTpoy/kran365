@@ -92,6 +92,17 @@
     var fComment = document.getElementById('f-comment');
     var rentalPlan = document.getElementById('f-rental-plan');
 
+    var area = document.getElementById('f-order-area');
+    if (area) {
+      document.querySelectorAll('[data-order-area]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          area.value = link.dataset.orderArea;
+          document.getElementById('order-area').hidden = false;
+          area.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      });
+    }
+
     var phoneError = document.createElement('small');
     phoneError.id = 'f-phone-error';
     phoneError.setAttribute('role', 'alert');
@@ -273,7 +284,17 @@
     var pickerResult = document.getElementById('pk-result');
     var pickerDetails = document.getElementById('pk-details');
     var pickerRequest = document.getElementById('pk-request');
+    var pickerPlan = document.getElementById('picker-plan');
+    var pickerText = document.getElementById('f-picker');
     var previousDetails = '';
+
+    function transferPicker() {
+      if (!pickerText || !pickerPlan) return;
+      previousDetails = pickerDetails.textContent;
+      pickerText.value = previousDetails;
+      pickerPlan.hidden = !previousDetails;
+      pickerText.dispatchEvent(new Event('input', { bubbles: true }));
+    }
 
     function updatePicker() {
       var values = pickerFields.map(function (field) { return field.value; });
@@ -283,21 +304,11 @@
       pickerDetails.textContent = complete
         ? 'Масса: ' + values[0] + ' · высота: ' + values[1] + ' · вылет: ' + values[2]
         : '';
+      if (previousDetails && pickerText.value === previousDetails) transferPicker();
     }
 
     pickerFields.forEach(function (field) { field.addEventListener('change', updatePicker); });
-    pickerRequest.addEventListener('click', function () {
-      var comment = document.getElementById('f-comment');
-      var details = pickerDetails.textContent;
-      if (!comment || !details || comment.value.includes(details)) return;
-      if (previousDetails && comment.value.includes(previousDetails)) {
-        comment.value = comment.value.replace(previousDetails, details);
-      } else {
-        comment.value = [comment.value.trim(), details].filter(Boolean).join(' · ');
-      }
-      previousDetails = details;
-      comment.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    pickerRequest.addEventListener('click', transferPicker);
     updatePicker();
   }
 
@@ -395,6 +406,15 @@
   if (overnight) overnight.addEventListener('change', updateEstimate);
 
   if (request && rentalPlan && rentalPlanContainer) {
+    var orderType = document.getElementById('f-type');
+    if (orderType) {
+      orderType.addEventListener('change', function () {
+        if (calculatorPlan && orderType.value !== type.options[type.selectedIndex].dataset.orderType) {
+          calculatorPlan = '';
+          setRentalPlan('');
+        }
+      });
+    }
     rentalPlan.addEventListener('input', function () {
       if (rentalPlan.value !== calculatorPlan) calculatorPlan = '';
     });
@@ -407,6 +427,7 @@
         return;
       }
       calculatorPlan = estimatePlan(selected, shiftsInput.valueAsNumber);
+      if (orderType && selected.dataset.orderType) orderType.value = selected.dataset.orderType;
       setRentalPlan(calculatorPlan);
     });
   }
