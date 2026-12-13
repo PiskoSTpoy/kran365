@@ -39,9 +39,9 @@
   function update() {
     const values = [point('start'), point('end')];
     const complete = values.every(Boolean);
-    if (copied && values.some((v, i) => v !== copied[i])) {
+    if (copied && values.some((v, i) => copied[i] !== null && v !== copied[i])) {
       targets.forEach((t, i) => {
-        if (t.value === copied[i]) write(t, '');
+        if (copied[i] !== null && t.value === copied[i]) write(t, '');
       });
       copied = null;
     }
@@ -53,16 +53,21 @@
     return values;
   }
 
-  function preset(example) {
-    inputs.forEach((el, i) => { el.value = example ? ['6', '8', '21', '0'][i] : ''; });
-    hint.hidden = !example;
+  // Пример отделён от полей клиента. Его открытие не меняет размеры и заявку.
+  const example = plan.querySelector('[data-plan-example]');
+  example.addEventListener('click', () => {
+    hint.hidden = !hint.hidden;
+    example.setAttribute('aria-expanded', String(!hint.hidden));
+    example.textContent = hint.hidden ? 'Показать пример' : 'Скрыть пример';
+  });
+  plan.querySelector('[data-plan-clear]').addEventListener('click', () => {
+    inputs.forEach(el => { el.value = ''; });
     update();
-  }
-
-  plan.querySelector('[data-plan-example]').addEventListener('click', () => preset(true));
-  plan.querySelector('[data-plan-clear]').addEventListener('click', () => preset(false));
+    inputs[0].focus();
+  });
   plan.addEventListener('input', update);
-  targets.forEach(t => t.addEventListener('input', () => {
+  targets.forEach((t, i) => t.addEventListener('input', event => {
+    if (copied && event.isTrusted) copied[i] = null;
     transfer.textContent = targets.some(t => t.value) ? 'Заменить оба вылета в заявке' : 'Перенести вылеты в заявку';
   }));
   transfer.addEventListener('click', event => {

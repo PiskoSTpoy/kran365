@@ -1,0 +1,19 @@
+.page-cols .aside#order { position:static; }
+#reach-plan, #raschet-vyleta, #order, #order :is(select,input,button) { scroll-margin-block:96px; }
+#reach-plan .field label, #order .field label, #order legend, #order #order-help, #lift-reach-help { color:var(--muted) !important; }
+#reach-plan #rp-transfer, .prose [data-request-model], .prose .ptable a:not([style]), .prose p a:not([class]) { color:#983d00; }
+#reach-plan .btn { min-height:44px; padding:10px 16px; }
+#reach-plan [aria-invalid="true"] { border-color:#a62d12; }
+#rp-example { margin-top:14px; padding:14px 16px; border-left:3px solid var(--orange); background:var(--paper); }
+#rp-example p:last-child { margin-bottom:0; }
+#rp-summary { font-size:.96rem; color:var(--ink); }
+#reach-plan .price-terms__cols { grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+#f-boom-dimension, #f-crane-model { text-overflow:ellipsis; padding-right:32px; }
+body:has(#f-boom-dimension) .page-cols .ptable { min-width:0; }
+@media (max-width:460px), (min-width:901px) and (max-width:1000px) {
+  body:has(#f-boom-dimension) .page-cols .ptable :is(th,td) { padding:10px 6px; overflow-wrap:anywhere; hyphens:auto; }
+  body:has(#f-boom-dimension) .page-cols .ptable th { text-transform:none; letter-spacing:normal; }
+}
+@media (max-width:900px) {
+  body:has(#orderForm:focus-within,#reach-plan:focus-within) .fab { display:none; }
+}

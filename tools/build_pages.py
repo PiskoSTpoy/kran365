@@ -346,14 +346,15 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <input class="input" id="f-loading-access" name="loading-access" maxlength="100" data-lift-detail="Проезд и борт" placeholder="Укажите размеры в метрах"></div>
     </fieldset>"""
     if boom_dimension:
-        fields += '''
+        fields += f'''
     <div class="field" style="margin-top:12px">
-      <label for="f-boom-dimension">Что в задаче означает 70 м? (необязательно)</label>
-      <select class="input" id="f-boom-dimension" name="boom-dimension" data-lift-detail="Требование к 70 м">
-        <option value="">Выберите параметр</option>
+      <label for="f-boom-dimension">Что в задаче означает {boom_dimension} м?</label>
+      <select class="input" id="f-boom-dimension" name="boom-dimension" data-lift-detail="Требование к {boom_dimension} м">
+        <option value="Уточнить при подборе">Уточнить при подборе</option>
         <option>Длина основной стрелы</option>
         <option>Высота крюка</option>
         <option>Горизонтальный рабочий вылет</option>
+        <option>Отметка места установки</option>
         <option>Нужен подбор по схеме</option>
       </select>
     </div>'''
@@ -555,6 +556,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=1"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
     if rel_path == "avtokrany/index.html":
+        doc = doc.replace('/assets/pages.css"', '/assets/pages.css?v=2"')
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/shift-sheet.js?v=2"></script>\n</body>')
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/brand-index.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=1"></script>\n</body>')
     if rel_path.startswith("avtokrany/marki/") and rel_path.split("/")[2] not in {"galichanin", "klincy"}:
@@ -570,6 +575,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                           '<div class="actions">', 1)
         doc = doc.replace('Рассчитать аренду и подачу <span', 'Запросить смету <span', 1)
         doc = doc.replace('Часы на объекте, число смен', 'Две смены, нужна повторная подача')
+    if re.fullmatch(r'avtokrany/strela-(28|30|40|50|60|70)-metrov/index.html', rel_path):
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
     card = re.fullmatch(r"manipulyatory/(\d+)-tonn/index.html", rel_path)
     if card and int(card[1]) in manipulator_order.EXAMPLES:
@@ -1479,6 +1486,8 @@ def autocrane_shift_calculator(fixed=None):
     note = '<small>Подачу, ожидание и дополнительные работы согласуем отдельно.</small>' if fixed else ''
     actions = crane_quote.delivery_fields() if fixed in (25, 50) else (
         f'<p><a href="#order" id="kk-request">Перенести в заявку</a>{compare}</p>{note}')
+    if fixed is None:
+        actions += '<div><button type="button" id="kk-print" class="btn btn--ghost" hidden>Распечатать расчёт или сохранить в PDF</button></div>'
     return f'''<div class="price-terms" id="autocrane-estimate" hidden>
   <div class="price-terms__cols">
     <div {type_field}><label for="kk-type">Грузоподъёмность</label>
@@ -1704,15 +1713,20 @@ def reach_plan_html():
       <p>Укажите расстояния без знака. Для точки на одной оси введите 0 по второй.
       Для обеих точек используйте одно положение крана.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <button class="btn btn--ghost" type="button" data-plan-example>Показать пример</button>
+        <button class="btn btn--ghost" type="button" data-plan-example aria-controls="rp-example" aria-expanded="false">Показать пример</button>
         <button class="btn btn--ghost" type="button" data-plan-clear>Очистить</button>
       </div>
-      <p data-plan-hint hidden>Учебные размеры. Замените их размерами своего объекта.</p>
+      <div id="rp-example" data-plan-hint hidden>
+        <strong>Пример для одной стоянки</strong>
+        <p>Забор с машины при X = 6 м и Y = 8 м даёт вылет 10 м.
+        Для установки при X = 21 м и Y = 0 м вылет составит 21 м.</p>
+        <p>Пример не попадёт в заявку. Введите свои размеры ниже.</p>
+      </div>
       <div class="price-terms__cols">{point("start", "Забор груза")}{point("end", "Установка груза")}</div>
       <div class="price-terms__note" role="status" aria-atomic="true" id="rp-summary"></div>
       <p><a href="#order" id="rp-transfer" hidden>Перенести вылеты в заявку</a></p>
     </section>
-    <script defer src="/assets/reach-plan.js?v=1"></script>
+    <script defer src="/assets/reach-plan.js?v=2"></script>
     <p>Два расстояния описывают только начало и конец перемещения. На пути груза вылет может быть больше.
     Для подбора машины нужны схема всей траектории, препятствия, высота и масса с оснасткой.
     Допустимую нагрузку проверяют по документам конкретного крана.</p>"""
@@ -2083,6 +2097,10 @@ def strela_prose(m_, pr, tn):
     for p in d["intro"][1:]:
         h += "<p>%s</p>" % esc(p)
 
+    if d.get("question_html"):
+        h += d["question_html"]
+        h += ('<p><a href="#raschet-vyleta">Рассчитать вылет в двух точках</a> · '
+              '<a href="#zavodskie-primery-avtokranov">Выбрать модель для заявки</a></p>')
     if d.get("model_examples"):
         h += "<h2>Заводские примеры автокранов</h2>"
         if m_ == 28:
@@ -2099,7 +2117,11 @@ def strela_prose(m_, pr, tn):
                   'в обозначении 5К-1 или 5К-3. Укажите ширину и высоту ворот, размеры поворота и тип покрытия. '
                   'Габариты проезда и место под опоры сверяют для назначенной машины.</p>')
         else:
-            h += spec_table(d["model_examples"], ["Модель", "Длина основной стрелы", "Что учитывать"])
+            rows = d["model_examples"]
+            if d.get("question_html"):
+                h += '<p>Модели приведены для сравнения. Доступность, комплектацию и цену проверим на дату работ.</p>'
+                rows = tonnage_model_rows(rows)
+            h += spec_table(rows, ["Модель", "Длина основной стрелы", "Что учитывать"])
     h += d.get("load_example_html", "")
     h += "<h2>Параметры стрелы %d м</h2>" % m_
     if m_ == 21:
@@ -2115,8 +2137,12 @@ def strela_prose(m_, pr, tn):
           "Для подбора сверяют вылеты в точках забора и установки груза и по всей траектории.</p>")
     h += "<h3>%s</h3><p>%s</p>" % (esc(d["example_title"]), esc(d["example"]))
 
-    if m_ == 28:
+    if m_ == 28 or d.get("question_html"):
         h += reach_plan_html()
+    if m_ == 30:
+        h += '<p>Для серии подъёмов смотрите <a href="/blog/kran-dlya-montazha-opor-osveshheniya/">пример сметы на шесть опор освещения</a>.</p>'
+    if m_ == 40:
+        h += '<p>При замене рекламного щита <a href="/blog/kran-dlya-ustanovki-bilborda/">сравните массу и вылет для демонтажа и монтажа</a>.</p>'
     h += "<h2>Типовые работы</h2><p>Автокран со стрелой %d м чаще всего берут под такие типовые работы:</p><ul>%s</ul>" % (
          m_, "".join("<li>%s</li>" % esc(s) for s in d["scenarios"]))
 
@@ -4240,6 +4266,7 @@ def build():
     # --- автокраны по длине стрелы
     for m_, pr, tn in STRELA:
         d = STRELA_DATA[m_]
+        with_plan = m_ == 28 or bool(d.get("question_html"))
         crumbs = [home, ("Автокраны","/avtokrany/"), ("стрела %d м" % m_, "/avtokrany/strela-%d-metrov/" % m_)]
         h1 = "Аренда автокрана со стрелой %d м" % m_
         lead = d["intro"][0]
@@ -4263,6 +4290,11 @@ def build():
         if m_ == 28:
             description = seo_desc("Аренда автокрана со стрелой 28 м в Москве и области",
                                    "Четыре модели 25 т на шасси 6×4 и 6×6, габариты, расчёт вылета и условия смены")
+        if m_ in {30, 40, 50, 60}:
+            detail = {30: "Высота здания и вылет от оси крана", 40: "Подача на крышу, расчёт вылета",
+                      50: "Стрела и рабочий вылет у Liebherr", 60: "Нагрузки Grove при разных вылетах"}
+            description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области",
+                                   f"Класс {tn} т {money(pr).lower()} за смену", detail[m_])
         if m_ == 70:
             description = seo_desc("Аренда автокрана со стрелой 70 м в Москве и области",
                                    "Модели Grove, Liebherr и SANY",
@@ -4271,11 +4303,12 @@ def build():
              seo_title(h1, "в Москве", title_detail),
              description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, price_unit=price_unit,
                                        show_hour=False, cta_label="Рассчитать стоимость и подачу",
-                                       comparison_link=("#stoimost", "Стоимость смены") if m_ == 28 else None),
-             body(prose, rel, lift_details=m_ != 21, two_points=m_ == 28, boom_dimension=m_ == 70,
-                  access_details=m_ in (28, 34),
+                                       comparison_link=("#stoimost", "Стоимость смены") if m_ == 28 else
+                                                       (("#raschet-vyleta", "Расчёт вылета") if with_plan else None)),
+             body(prose, rel, lift_details=m_ != 21, two_points=with_plan, boom_dimension=m_ if with_plan else None,
+                  access_details=with_plan or m_ == 34,
                   crane_models=tuple(tonnage_model_name(row[0]) for row in d["model_examples"])
-                  if m_ in (28, 34) else ()), ld)
+                  if with_plan or m_ == 34 else ()), ld)
         pages += 1
 
     # --- экскаваторы и самосвалы по моделям/параметрам
