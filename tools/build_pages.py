@@ -681,6 +681,7 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "arenda-na-mesyac": "Когда выгоднее арендовать спецтехнику на месяц в Москве и области. Как сравнить ставки за смену и за месяц с учётом простоев и подачи.",
     "montazh-kryshnogo-ventilyatora-avtokranom": "Масса двух исполнений ВКР-8, схема кровли и место приёмки. Что указать при заказе автокрана для замены крышного вентилятора.",
     "podem-ventilyacionnoy-ustanovki-avtokranom": "Как подготовить секции вентиляционной установки к подаче на кровлю. Ведомость грузовых мест, очерёдность подъёма и расчёт смены автокрана.",
     "razgruzka-chillera-avtokranom": "Что запросить у поставщика чиллера для разгрузки автокраном. Как разделить в смете снятие с машины, подачу на кровлю и перемещение до рамы.",
@@ -702,8 +703,7 @@ BLOG_META_DESCRIPTION = {
         "и условиям на площадке."
     ),
     "skolko-stoit-arenda-krana": (
-        "Из чего складывается стоимость аренды автокрана в Москве и области. "
-        "Смена с оператором, подача за МКАД, оплачиваемый пробег, переработка и НДС."
+        "Цены на аренду автокрана в Москве и области. Сравните две сметы в калькуляторе с учётом подачи за МКАД, минимума часов и переработки."
     ),
     "propusk-avtokrana-v-moskvu-mkad-ttk": (
         "Когда автокрану нужен пропуск на МКАД и ТТК. "
@@ -1573,6 +1573,85 @@ def spec_table(rows, headers):
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (th, tr)
 
 
+def compare_quotes_html():
+    """Сравнение предложений на одинаковую продолжительность работы по данным заказчика."""
+    def column(key, name):
+        return f"""
+          <fieldset data-quote="{key}" style="margin:0;min-width:0;padding:0;border:0">
+            <legend style="font-weight:800;font-size:1.12rem;padding:16px 0 0">Смета {name}</legend>
+            <div class="field">
+              <label for="{key}-mode">Условия оплаты</label>
+              <select id="{key}-mode" class="input">
+                <option value="shift">Смена</option>
+                <option value="hour">Почасовая ставка</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="{key}-base">Цена смены, ₽</label>
+              <input id="{key}-base" class="input" inputmode="decimal" maxlength="16">
+            </div>
+            <div class="field">
+              <label for="{key}-hours">Часов работы в смене</label>
+              <input id="{key}-hours" class="input" maxlength="5">
+            </div>
+            <div data-overtime>
+              <div class="field">
+                <label for="{key}-extra">Час переработки, ₽</label>
+                <input id="{key}-extra" class="input" inputmode="decimal" maxlength="16">
+              </div>
+            </div>
+            <div data-hourly hidden style="padding:9px 0;min-height:76px;font-size:.9rem">Часы сверх минимума оплачиваются по той же ставке.</div>
+            <div class="field">
+              <label for="{key}-step">Округление сверх минимума</label>
+              <select id="{key}-step" class="input">
+                <option value="">Уточнить в смете</option>
+                <option value="1">По минутам</option>
+                <option value="15">Вверх до 15 минут</option>
+                <option value="30">Вверх до 30 минут</option>
+                <option value="60">Вверх до часа</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="{key}-travel">Подача за весь заказ, ₽</label>
+              <input id="{key}-travel" class="input" inputmode="decimal" maxlength="16">
+            </div>
+            <div class="field">
+              <label for="{key}-fees">Все остальные доплаты, ₽</label>
+              <input id="{key}-fees" class="input" inputmode="decimal" maxlength="16">
+            </div>
+            <p data-breakdown style="font-size:.92rem;overflow-wrap:anywhere"></p>
+          </fieldset>"""
+
+    return f"""
+    <section class="price-terms" id="compare-quotes" aria-label="Сравнение двух смет на автокран" hidden>
+      <p>Укажите один и тот же график для обеих смет. Один день здесь равен одному выезду или смене.
+      Учитывайте только часы работы на объекте. Например, 8 ч 30 мин можно записать как 8,5 или 8:30.</p>
+      <p>Введите подачу за все дни, включая обратную дорогу, если её оплачивают.
+      Если доплат нет, укажите 0. Приведите суммы к одинаковым условиям по НДС.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn--ghost" type="button" data-example>Заполнить пример</button>
+        <button class="btn btn--ghost" type="button" data-clear>Очистить</button>
+      </div>
+      <p data-origin class="small" hidden>Учебные числа из примера выше. Ставки по вашему адресу нужно уточнить.</p>
+      <div class="price-terms__cols">
+        <div class="field">
+          <label for="qc-time">Работа в день, ч</label>
+          <input class="input" id="qc-time" maxlength="5">
+        </div>
+        <div class="field">
+          <label for="qc-days">Дней с таким графиком</label>
+          <input class="input" id="qc-days" inputmode="numeric" maxlength="3" value="1">
+        </div>
+      </div>
+      <div class="price-terms__cols">{column("qa", "А")}{column("qb", "Б")}</div>
+      <div class="price-terms__note" style="font-size:1rem;font-weight:700;color:inherit" role="status" aria-atomic="true" id="qc-result"></div>
+      <p><a href="#order" id="qc-plan" hidden>Перенести в заявку только график</a></p>
+    </section>
+    <script defer src="/assets/compare-quotes.js?v=1"></script>"""
+
+
+
+
 def autocrane_price_block():
     """Одна таблица цен для статьи и её публикации в RSS."""
     rates = dict(AVTOKRAN)
@@ -1712,6 +1791,9 @@ def tonnage_prose(tn, pr):
               f'{money(pr * 2, estimate=True)} без подачи и доплат. Если кран нельзя оставить '
               'на ночь, укажите это в расчёте для согласования повторной подачи.</p>')
     h += autocrane_shift_calculator(tn)
+    if tn in {25, 32, 50, 100}:
+        h += (f'<p>Получили два предложения на автокран {tn} т? <a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">'
+              'Сравните полную стоимость с подачей и переработкой</a>.</p>')
     h += '<p><a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">Сравнить цены по грузоподъёмности</a></p>'
 
     if d.get("estimate_breakdown"):
@@ -2856,6 +2938,7 @@ ROOF_GUIDES = {
 }
 
 BLOG_LIFT_GUIDES = ROOF_GUIDES | {
+    "skolko-stoit-arenda-krana", "arenda-na-mesyac",
     "montazh-metallokonstrukciy-avtokranom",
     "kran-dlya-montazha-angara",
     "montazh-ktp-kranom",
@@ -3363,7 +3446,8 @@ def build():
                      'Подачу рассчитываем по маршруту. Для разового подъёма укажите рабочее окно, а для нескольких смен — '
                      'график, перестановки крана и возможное ожидание. Для короткого заказа '
                      '<a href="/blog/skolko-stoit-arenda-krana/#kak-sravnit-tsenu-za-chas-i-za-smenu">'
-                     'сравните итог почасовой и сменной сметы</a>.</p>'
+                     'сверьте минимальное время заказа</a>. Затем <a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">'
+                     'сравните две сметы с подачей и переработкой</a>.</p>'
                      '<p>Например, две смены автокрана 25 т по опубликованному ориентиру %s за смену дают %s за работу. Если кран '
                      'остаётся на объекте, укажите место стоянки. Если уезжает между сменами, сообщите, когда нужна повторная подача. '
                      'Смены и согласованные выезды указываем в смете отдельными строками.</p>'
@@ -3937,6 +4021,8 @@ def build():
             parts.append('<h2%s>%s</h2><p>%s</p>' % (heading_id, esc(h_), esc(txt)))
             if len(b) > 2 and b[2]:
                 parts.append(b[2])   # готовая разметка: таблица или список
+            if s == "skolko-stoit-arenda-krana" and anchor == "sravnit-smety":
+                parts.append(compare_quotes_html())
             if index == 0 and article_cover:
                 path, width, height, alt, caption = article_cover
                 parts.append('<figure class="article-cover" style="margin:24px 0">'
@@ -3973,6 +4059,10 @@ def build():
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
         if s in ROOF_GUIDES:
             sheet_link = ("/uslugi/podem-na-kryshu/#vedomost", "Ведомость для кровли")
+        if s == "skolko-stoit-arenda-krana":
+            sheet_link = ("#sravnit-smety", "Сравнить две сметы")
+        elif s == "arenda-na-mesyac":
+            sheet_link = ("/blog/skolko-stoit-arenda-krana/#sravnit-smety", "Сравнить две сметы")
         hero_html = hero("Блог", t, lead, None, comparison_link=sheet_link,
                          cta_label="Рассчитать аренду и подачу" if lift_guide else "Заказать")
         if extra:
@@ -3997,7 +4087,9 @@ def build():
             hero_html = hero_html[:j] + '<p class="small muted meta-row">%s</p>' % " · ".join(row) + hero_html[j:]
         desc = seo_desc(BLOG_META_DESCRIPTION.get(s, lead))
         page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
-             hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES),
+             hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES,
+                             accepts_rental_plan=s == "skolko-stoit-arenda-krana",
+                             access_details=s in {"skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
              ld, article_cover=article_cover)
         pages += 1
 
