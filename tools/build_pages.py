@@ -1648,7 +1648,7 @@ def tonnage_model_name(cell):
 def tonnage_model_rows(rows):
     for cell, *spec in rows:
         model = esc(tonnage_model_name(cell))
-        link = (f'<span hidden><br><a href="#order" data-request-model="{model}" '
+        link = (f'<span hidden><br><a href="#order" style="display:inline-block;padding:6px 0" data-request-model="{model}" '
                 f'aria-label="Указать в заявке {model}">Указать в заявке</a></span>')
         yield ((cell if cell.startswith("<") else f"<span>{esc(cell)}</span>") + link, *spec)
 
