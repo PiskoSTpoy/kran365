@@ -410,7 +410,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         image_alt = '<meta property="og:image:alt" content="%s">' % esc(alt)
     image_url = SITE + image_path
     calculator_revision = "&amp;calc=2" if rel_path == "avtokrany/index.html" else ""
-    if rel_path in {"avtokrany/marki/ivanovec/index.html", "avtokrany/marki/galichanin/index.html", "avtokrany/marki/klincy/index.html",
+    if rel_path in {"avtokrany/marki/liebherr/index.html",
+                    "avtokrany/marki/ivanovec/index.html", "avtokrany/marki/galichanin/index.html", "avtokrany/marki/klincy/index.html",
                     "avtokrany/strela-28-metrov/index.html"} or re.fullmatch(r"avtokrany/[0-9]+-tonn/index.html", rel_path):
         calculator_revision = "&amp;calc=3"
     page_type = "article" if article_cover else "website"
@@ -521,11 +522,12 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path == "avtokrany/marki/ivanovec/index.html":
+    if rel_path in {"avtokrany/marki/ivanovec/index.html", "avtokrany/marki/liebherr/index.html"}:
+        brand_anchor = "liebherr" if "/liebherr/" in rel_path else "ivanovets"
         doc = doc.replace('<table class="ptable">', '<table class="ptable" style="min-width:0">')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n</head>')
         doc = doc.replace('<div class="actions">', '<nav class="crane-links" aria-label="Быстрые переходы">'
-                          '<a href="#primery-modeley-ivanovets">Выбрать модель</a>'
+                          f'<a href="#primery-modeley-{brand_anchor}">Выбрать модель</a>'
                           '<a href="#orientiry-po-sopostavimym-klassam">Условия смены</a></nav>'
                           '<div class="actions">', 1)
         doc = doc.replace('Рассчитать аренду и подачу <span', 'Запросить смету <span', 1)
@@ -1927,7 +1929,7 @@ def tonnage_prose(tn, pr):
               "конкретного крана и фактическую конфигурацию.</small></p>")
     else:
         h += "<h2>Паспортные характеристики моделей</h2>"
-        h += IVANOVEC_LINKS.get(tn, "")
+        h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
         h += ("<p>В таблице приведены примеры из каталогов производителей. "
               "Комплектацию и доступность машины подтверждаем на дату заказа.</p>")
         h += spec_table(tonnage_model_rows(d["models"]), ["Модель и источник", "Макс. грузоподъёмность", "Основная стрела", "Особенности"])
@@ -2040,6 +2042,8 @@ def strela_prose(m_, pr, tn):
     h += "<h2>Параметры стрелы %d м</h2>" % m_
     if m_ == 21:
         h += IVANOVEC_LINKS["boom21"]
+    if m_ == 70:
+        h += LIEBHERR_LINKS["boom70"]
     h += spec_table(d["geometry"], ["Параметр", "Значение"])
     h += ("<p><small>Высоту крюка и рабочий вылет проверяют вместе по заводской диаграмме "
           "для выбранной конфигурации крана.</small></p>")
@@ -2121,14 +2125,26 @@ IVANOVEC_LINKS = {
 }
 
 
-def ivanovec_table(data):
-    sources = {label.split(",")[0]:url for label, url in data["sources"]}
-    headers = ["Модель и источник", "Макс. груз", "Основная стрела", "Шасси и размеры"]
-    parts = ['<div class="ptable-wrap"><table class="ptable model-list" role="table" aria-labelledby="primery-modeley-ivanovets">',
+LIEBHERR_LINKS = {
+    90: '<p>Если сравниваете LTM 1090-4.2 с LTM 1100, проверьте <a href="/avtokrany/marki/liebherr/#orientiry-po-sopostavimym-klassam">разницу ставок за одну и две смены</a> и стоимость доставки балласта.</p>',
+    250: '<p>Если в задании указано «Liebherr со стрелой 70 м», уточните индекс. У LTM 1250-5.1 основная стрела до 60 м, а у <a href="/avtokrany/marki/liebherr/#ltm-1350-i-mk-80">LTM 1350-6.1 — до 70 м</a>.</p>',
+    "boom70": '<p>У Liebherr длина стрелы 70 м встречается и в другом классе. Посмотрите, <a href="/avtokrany/marki/liebherr/#ltm-1350-i-mk-80">что указать в заявке по LTM 1350-6.1</a>, если эта модель предусмотрена проектом.</p>',
+}
+
+
+def brand_model_table(data, name, anchor):
+    sources = {}
+    for label, url in data["sources"]:
+        for model, *_ in data["lineup"]:
+            if model in label:
+                sources[model] = url
+    headers = ["Модель и источник", "Макс. груз", "Основная стрела",
+               "Шасси" if name == "Liebherr" else "Шасси и размеры"]
+    parts = [f'<div class="ptable-wrap"><table class="ptable model-list" role="table" aria-labelledby="primery-modeley-{anchor}">',
              '<thead role="rowgroup"><tr role="row">']
     parts.extend(f'<th role="columnheader" scope="col">{label}</th>' for label in headers)
     parts.append('</tr></thead><tbody role="rowgroup">')
-    rows = [(f'<a href="{esc(sources[model])}">Ивановец {esc(model)}</a>', *spec)
+    rows = [(f'<a href="{esc(sources[model])}">{esc(name)} {esc(model)}</a>', *spec)
             for model, *spec in data["lineup"]]
     for model, *spec in tonnage_model_rows(rows):
         parts.append(f'<tr role="row"><td role="cell">{model}</td>')
@@ -2157,7 +2173,9 @@ def marka_prose(slug, name):
     if slug in {"galichanin", "klincy"}:
         rows = tonnage_model_rows(rows)
     if slug == "ivanovec":
-        h += ivanovec_table(d)
+        h += brand_model_table(d, "Ивановец", "ivanovets")
+    elif slug == "liebherr":
+        h += brand_model_table(d, name, "liebherr")
     else:
         h += spec_table(rows,
                         (["Модель", "Паспортный максимум", "Основная стрела", "Особенности"]
@@ -2188,6 +2206,10 @@ def marka_prose(slug, name):
         h += "<h2>Кому подходит</h2><p>Кран %s чаще всего берут под такие задачи. %s</p>" % (esc(name), esc(d["who"]))
         h += "<h2>Ориентиры по грузоподъёмности</h2>"
         h += "<p>Таблица показывает опубликованные ориентиры по классам автокранов. Итоговая смета зависит от модели, комплектации и адреса объекта.</p>"
+    if slug == "liebherr":
+        h += ('<p>Если по проекту подходят обе машины, сравните стоимость двух смен с оператором и топливом. '
+              'Для 90 т это от 216 560 ₽, для 100 т — от 266 720 ₽. Разница за две смены составит 50 160 ₽ '
+              'до учёта подачи и перевозки противовеса.</p>')
     h += tonnage_table(classes=classes) + price_terms(estimate=True)
     if slug == "ivanovec":
         h += ('<p>Например, для разгрузки на складе в Химках запланированы две смены крана 25 т. '
@@ -3992,6 +4014,10 @@ def build():
                                 "Расчёт техники и подачи по адресу"))
         title = (seo_title("Аренда автокранов KATO (Като)", "в Москве") if slug == "kato" else
                  seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"))
+        if slug == "liebherr":
+            title = "Аренда автокрана Liebherr LTM в Москве — цены за смену | КРАН365"
+            description = ("Аренда автокрана Либхер в Москве и области с оператором. Сравните 11 моделей LTM от 50 до 250 т. "
+                           "Ориентир за смену 50 т — от 51 950 ₽. Подача отдельно.")
         if slug == "ivanovec":
             title = "Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365"
             description = ("Автокраны «Ивановец» с оператором в Москве и области. Для класса 25 т смена от 23 880 ₽. "
@@ -4001,8 +4027,8 @@ def build():
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
                           cta_label="Рассчитать аренду и подачу" if verified_lineup else "Заказать"),
              body(prose, rel, lift_details=slug in {"liebherr", "xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove", "sany", "terex"},
-                  crane_models=crane_models, access_details=slug in {"terex", "galichanin", "klincy", "ivanovec"},
-                  two_points=slug in {"galichanin", "klincy", "ivanovec"}), ld)
+                  crane_models=crane_models, access_details=slug in {"terex", "galichanin", "klincy", "ivanovec", "liebherr"},
+                  two_points=slug in {"galichanin", "klincy", "ivanovec", "liebherr"}), ld)
         pages += 1
 
     # --- страницы под задачи клиента
