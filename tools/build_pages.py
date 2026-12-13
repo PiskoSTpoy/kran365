@@ -242,7 +242,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
                crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False,
-               equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False):
+               equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False, freight=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if platform:
         heights = "".join(
@@ -415,6 +415,20 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       <input class="input" id="f-crane-access" name="crane-access" type="text" maxlength="160"
              data-lift-detail="Габариты въезда и площадки" placeholder="Например, проём 3,1 × 4 м, площадка 7 × 8 м">
     </div>'''
+    if freight:
+        fields += """
+    <div class="field" style="margin-top:12px">
+      <label for="f-freight-route">Откуда и куда везти (необязательно)</label>
+      <input class="input" id="f-freight-route" maxlength="220" data-lift-detail="Маршрут" placeholder="Адреса погрузки и разгрузки">
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label for="f-freight-items">Груз, масса и размеры каждой части</label>
+      <textarea class="input" id="f-freight-items" rows="3" maxlength="650" data-lift-detail="Состав груза" placeholder="Если известны, укажите модель, число мест, тонны и габариты в метрах"></textarea>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label for="f-freight-handling">Погрузка, разгрузка и обратный рейс</label>
+      <input class="input" id="f-freight-handling" maxlength="200" data-lift-detail="Условия перевозки" placeholder="Что включить в смету">
+    </div>"""
     if crane_class:
         fields += crane_ballast.fields(crane_class)
     if tower_schedule:
@@ -770,7 +784,7 @@ def pricing_md():
     lines.append("- Подробнее: %s/samosvaly/\n" % SITE)
 
     lines.append("## Тралы и негабарит\n")
-    lines.append("- Перевозка 20–40 тонн — от %s/смена" % rub(TYPE_BY_SLUG["traly"]["price"]))
+    lines.append("- Низкорамный трал 20 т — ориентир от %s за смену. Перевозку крана рассчитываем по транспортной ведомости и маршруту." % rub(TYPE_BY_SLUG["traly"]["price"]))
     lines.append("- Подробнее: %s/traly/\n" % SITE)
 
     lines.append("## Гусеничные краны\n")
@@ -1208,8 +1222,8 @@ TYPES = [
        meta="10 – 20 м³, вывоз грунта и мусора",
        lead="КРАН365 подбирает самосвалы с водителем для вывоза грунта, строительного мусора и снега в Москве и Московской области. Для расчёта рейсов укажите объём и тип груза, адрес погрузки и место приёма."),
   dict(slug="traly", name="Тралы и негабарит", one="трала", price=48000,
-       meta="перевозка 20 – 40 тонн",
-       lead="Низкорамные тралы для перевозки спецтехники и негабаритных грузов массой 20–40 тонн. Погрузка, крепление, сопровождение и оформление негабарита; низкорамник берёт экскаваторы, катки и краны, которые не идут по дорогам своим ходом."),
+       meta="ориентир для трала 20 т",
+       lead="Для перевозки крана или экскаватора в Москве и Московской области КРАН365 подбирает трал по массе и габаритам техники в транспортном положении. Стоимость зависит от маршрута, числа рейсов и условий погрузки."),
 ]
 # Гусеничные и башенные краны: собственного прайса (Аркона, Спецкар) на них нет. Цена «от» —
 # нижняя граница открытых прайсов арендодателей Москвы на 14.10.2026, по решению владельца
@@ -1771,6 +1785,8 @@ def price_table_types(active=None, *, show_hour=True):
         month = t.get("unit") == "месяц"
         if t.get("market"):
             amount = "<b>По смете</b>"
+        elif t["slug"] == "traly":
+            amount = "<b>%s</b> за смену" % money(t["price"])
         elif not show_hour and t["slug"] == "avtokrany":
             crane_rate = dict(AVTOKRAN)[25]
             amount = "<b>%s</b>" % money(crane_rate)
@@ -1997,7 +2013,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
-         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False):
+         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False, freight=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -2006,7 +2022,7 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
                                       boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading,
-                                      equipment_route=equipment_route, platform=platform, two_points=two_points, steel_schedule=steel_schedule, crane_class=crane_class, bath_lift=bath_lift))
+                                      equipment_route=equipment_route, platform=platform, two_points=two_points, steel_schedule=steel_schedule, crane_class=crane_class, bath_lift=bath_lift, freight=freight))
 
 
 def model_request(model, tonnes, url):
@@ -3481,7 +3497,7 @@ def crawler_transport_html():
         '<p>При расчёте перебазировки учитывают базовую машину, секции стрелы, противовесы и отдельно перевозимые '
         'гусеничные рамы. Тралы и маршрут подбирают по габаритам загруженного автопоезда, полной массе и нагрузкам '
         'на оси. В смете запросите количество рейсов, разгрузку, сборку, разборку и вывоз. '
-        '<a href="/traly/">Как подбирают трал</a>.</p>'
+        '<a href="/traly/#skolko-eto-stoit">Как рассчитать перевозку крана на трале</a>.</p>'
     )
 
 
@@ -3523,7 +3539,29 @@ def hub_prose(slug, lead):
     out += "<h2>Типовые задачи</h2><ul>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in d["points"])
     out += "<h2>Что советуем перед заказом</h2><p>%s</p>" % d["advice"]
 
-    if not market:
+    if slug == "traly":
+        out += (
+            '<h2 id="skolko-eto-stoit">Сколько стоит перевозка крана на трале</h2>'
+            '<div class="price-terms">'
+            f'<p>По <a href="/pricing.md">прайсу КРАН365 от {PRICE_UPDATED_HUMAN} года</a> ориентир за смену '
+            f'низкорамного трала грузоподъёмностью 20 т — {money(t["price"])}. '
+            'Для тралов 30 и 40 т запрашивайте отдельные ставки. Стоимость рейса уточняем по маршруту.</p>'
+            '<p>Основа расчёта — <a href="/arkona-price-list-2026-03-19.md">архивный прайс Арконы</a>. '
+            'При заказе согласуем продолжительность смены, подачу, ожидание и обратный пробег.</p></div>'
+            '<h3>Почему ставку для 20 т нельзя применять к любому крану</h3>'
+            '<p>У гусеничного крана XCMG XGC85 класса 85 т масса базовой машины по '
+            '<a href="https://robinsonequipment.com/Product_Photo/files/XGC85%281%29.pdf#page=14">чертежу XCMG, стр. 14 PDF</a> '
+            'составляет 41,2 т в первой схеме перевозки и 23 т во второй. В обоих случаях для одной только базы '
+            'грузоподъёмности 20 т недостаточно. В первой схеме масса базы превышает и 40 т.</p>'
+            '<p>В ведомость включите все части, которые едут отдельно. Например, у XGC85 каждая из двух снятых '
+            'гусеничных рам весит 9,5 т. Для сметы нужны размеры и масса каждой единицы, включая секции стрелы и противовесы. '
+            '<a href="/gusenichnye-krany/#transportnye-bloki-gusenichnyh-kranov">Сравнить транспортные схемы трёх кранов</a>.</p>'
+            '<p>Сложите согласованные цены всех рейсов к объекту и обратно. Прибавьте только те расходы на погрузку, '
+            'согласования и ожидание, которые не включены в ставки. Для отдельных секций можно запросить расчёт '
+            '<a href="/bortovye-dlinnomery/">бортового длинномера</a> после проверки габаритов.</p>'
+            '<p><a href="#order">Указать маршрут и состав груза для расчёта</a></p>'
+        )
+    elif not market:
         out += ("<h2>Сколько это стоит</h2>"
                 "<p>Стоимость зависит от срока работ, схемы доставки и подготовки площадки. "
                 "Пришлите адреса и параметры груза для расчёта. "
@@ -4768,6 +4806,7 @@ def build():
             "avtovyshki": "18 м",
             "samosvaly": "10–14 м³",
             "ekskavatory": "мини 1,5–3 т",
+            "traly": "трал 20 т",
         }.get(t["slug"])
         if market:
             displayed_price = None
@@ -4784,6 +4823,10 @@ def build():
             desc = seo_desc("Аренда манипулятора с оператором в Москве и области",
                             f"{money(displayed_price, estimate=True)} — ориентир за смену класса 3 т по стреле",
                             "Подача по адресу")
+        elif t["slug"] == "traly":
+            displayed_price = t["price"]
+            desc = seo_desc(f"Перевозка кранов и спецтехники в Москве и области. Трал 20 т — ориентир {money(displayed_price)} за смену",
+                            "Расчёт по маршруту и числу рейсов")
         elif estimate_class:
             displayed_price = t["price"]
             extra_title = shift_title_options(displayed_price)
@@ -4795,7 +4838,9 @@ def build():
             desc = seo_desc("Аренда %s в Москве и области: %s" % (t["one"], t["meta"]),
                             ("Цена %s/месяц, монтаж и демонтаж отдельно" if _month else "Цена %s/смена, оператор и топливо включены") % money(t["price"]).lower(),
                             "Срок подачи согласуем по адресу и дате")
-        if is_autocrane_hub:
+        if t["slug"] == "traly":
+            title = seo_title("Аренда трала в Москве", None, "перевозка кранов и техники")
+        elif is_autocrane_hub:
             title = seo_title("Аренда автокрана с оператором", "в Москве и области")
         else:
             title = (seo_title("Аренда " + t["one"], "в Москве", extra_title) if market else
@@ -4811,7 +4856,7 @@ def build():
             price_unit = "ориентир за смену (3 т по стреле)"
         elif estimate_class:
             price_unit = f"ориентир за смену ({estimate_class})"
-        trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market else TRUST
+        trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market or t["slug"] == "traly" else TRUST
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=is_autocrane_hub)]
         comparison_link = (
             ("#arenda-avtokrana-po-gruzopodyomnosti", "Сравнить цены по тоннажу") if is_autocrane_hub else None
@@ -4820,7 +4865,8 @@ def build():
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать",
                   comparison_link=comparison_link, from_price=bool(estimate_class)),
-             body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub,
+             body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub or t["slug"] == "gusenichnye-krany",
+                  freight=t["slug"] in ("traly", "gusenichnye-krany"), accepts_rental_plan=is_autocrane_hub,
                   quote_documents=is_autocrane_hub, access_details=is_autocrane_hub, tower_schedule=is_tower_hub,
                   two_points=is_autocrane_hub,
                   platform=t["slug"] == "avtovyshki") + trust, ld)
@@ -5557,9 +5603,30 @@ def build():
             ["Модель", "Паспортный максимум и вылет", "Транспортная ширина", "Параметры выбранной версии"],
         ),
     }
+    # Keep each starting estimate tied to a specific row, including mixed catalogues.
+    shift_examples = {
+        "avtobetononasosy": ("Автобетононасос 24 м", "стрела 24 м"),
+        "avtobetonosmesiteli": ("Мини-миксер 2–4 м³", "мини-миксер 2–4 м³"),
+        "avtogreidery": ("Автогрейдер ДЗ-122", "ДЗ-122"),
+        "bortovye-dlinnomery": ("Среднетоннажник борт 5–8 т, 8 м", "борт 5–8 т, 8 м"),
+        "buldozery": ("Бульдозер ЧТЗ Б10М", "ЧТЗ Б10М"),
+        "dorozhnye-katki": ("Каток тандемный малый ~1,5 т", "малый каток 1,5 т"),
+        "mini-pogruzchiki": ("Мини-погрузчик МКСМ-800", "МКСМ-800"),
+        "teleskopicheskie-pogruzchiki": ("Телескопический погрузчик Manitou MT 625 (2.5 т / 6 м)", "Manitou MT 625"),
+        "vilochnye-pogruzchiki": ("Toyota 8FG15 (газ/бензин 1.5 т)", "Toyota 8FG15"),
+        "yamobury": ("Малогабаритный ямобур", "малогабаритный ямобур"),
+    }
+    shift_answers = {
+        ("avtobetononasosy", "Оператор входит в стоимость?"):
+            "Смену считают с оператором и топливом. Уточните в смете подачу, дополнительный бетоновод, промывку, простой и переработку.",
+        ("avtobetonosmesiteli", "Водитель входит в стоимость?"):
+            "Да, в смену включены работа водителя и топливо. Уточните дальность доставки, время ожидания и ставку за рейс. Смесь и работу бетононасоса рассчитывают отдельно.",
+        ("yamobury", "Оператор входит в стоимость?"):
+            "Да. При заказе уточните, как считают бурение, сколько стоит подача и что входит в ставку. Если потребуется обсадка, согласуйте её стоимость отдельно.",
+    }
     for c in CATS:
         crumbs = [home, (c["name_nom"], "/%s/" % c["slug"])]
-        faqs = [(f[0], f[1]) for f in c["faqs"]]
+        faqs = [(q, shift_answers.get((c["slug"], q), a)) for q, a in c["faqs"]]
         rows = ""
         tower = c["slug"] in tower_specializations
         rough_terrain = c["slug"] == "vezdehodnye-krany"
@@ -5587,11 +5654,20 @@ def build():
         else:
             for it in c["items"]:
                 specs = " · ".join(esc(s) for s in it["specs"])
-                rows += '<tr><td>%s</td><td>%s</td><td><b>%s</b>%s</td></tr>' % (esc(it["name"]), specs, money(it.get("price")), price_hour_html(it.get("price")))
+                rows += '<tr><td>%s</td><td>%s</td><td><b>%s</b></td></tr>' % (esc(it["name"]), specs, money(it.get("price")))
             table = ('<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Модель</th><th>Характеристики</th>'
-                     '<th>Цена</th></tr></thead><tbody>%s</tbody></table></div>') % rows
+                     '<th>Ориентир за смену</th></tr></thead><tbody>%s</tbody></table></div>') % rows
         # intro (>=25 слов) выносим в hero-lead (intro-ответ); в теле не повторяем.
-        _price = c.get("price_from")
+        _price = None
+        unit = "/ смена"
+        if c["slug"] in shift_examples:
+            model, label = shift_examples[c["slug"]]
+            _price = {item["name"]: item["price"] for item in c["items"]}[model]
+            unit = f"ориентир за смену ({label})"
+            if not _price:
+                raise ValueError(f"Missing catalogue estimate for {model}")
+        elif c.get("price_from") and not by_project:
+            raise ValueError(f"Choose a reference model for {c['slug']}")
         if tower:
             _mp = "Модели приведены для сравнения. Комплектацию, доступность и стоимость работ уточняем по заявке."
         elif rough_terrain:
@@ -5611,7 +5687,18 @@ def build():
         elif stationary_check:
             _mp = "В таблице приведены варианты для подбора. Стоимость оборудования, доставки и монтажа рассчитываем по проекту."
         elif _price:
-            _mp = "Ставки в таблице — ориентиры за смену."
+            _mp = "Суммы помогают сравнить бюджет аренды. Для заказа укажите модель, дату и адрес объекта."
+            if c["slug"] == "avtobetononasosy":
+                _mp = "Для подачи смеси по стреле сравните автобетононасосы от 24 м. Прицепной насос работает с отдельным бетоноводом, его ставка указана отдельно."
+            elif c["slug"] == "vilochnye-pogruzchiki":
+                _mp = "Самоходный штабелёр и вилочный погрузчик одного класса стоят по-разному. Для расчёта укажите тип машины, массу поддона и высоту стеллажа."
+            elif c["slug"] == "teleskopicheskie-pogruzchiki":
+                _mp = "Для сравнения стоимости Manitou MT 625 и JCB 531-70 укажите массу груза, высоту и рабочий вылет. Грузоподъёмность на нужном вылете проверяют по диаграмме конкретной машины."
+            elif c["slug"] == "bortovye-dlinnomery":
+                _mp = ("Для доставки секций стрелы <a href='/gusenichnye-krany/#transportnye-bloki-gusenichnyh-kranov'>"
+                       "гусеничного крана</a> укажите длину, ширину и массу каждой секции. "
+                       "Для базовой машины запросите <a href='/traly/#skolko-eto-stoit'>расчёт перевозки тралом</a>. "
+                       "По Москве борт рассчитывают за смену, межгород — по маршруту. Погрузку и разгрузку согласуют отдельно.")
             terms = separate_costs.get(c["slug"], "Состав смены и расходы на подачу уточняем перед заказом.")
             table += ('<div class="price-terms"><p class="price-terms__note">%s '
                       'Действующую ставку подтверждаем по адресу, дате и задаче.</p></div>' % esc(terms))
@@ -5665,6 +5752,9 @@ def build():
                           "Технику этого класса подаём по отработанной схеме из 4 шагов:")
         if _price and not by_project:
             delivery_step = "По адресу и дате подтверждаем наличие, подачу и условия смены"
+            if c["slug"] == "bortovye-dlinnomery":
+                selection_step = "Сверяем длину платформы и грузоподъёмность с габаритами и массой груза"
+                workflow_intro = "Для подбора борта укажите оба адреса, дату и условия разгрузки."
         if stationary_check:
             workflow_intro = "Для расчёта пришлите план площадки и параметры груза."
             selection_step = stationary_check
@@ -5714,7 +5804,7 @@ def build():
         rel = related_cats(c["slug"]) + related_types() + related_tasks()
         if compact:
             rel = related_blog("paukoobraznyy-mini-kran-ili-avtokran-dlya-uzkogo-dvora", limit=1) + rel
-        service = service_ld(c["h1"], c["lead"], None if by_project else c.get("price_from"))
+        service = service_ld(c["h1"], CAT_DESC[c["slug"]] if _price else c["lead"], None)
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if by_project else TRUST
         if _price and not by_project:
             trust = trust.replace("Оператор входит в стоимость", "Условия смены по смете")
@@ -5722,17 +5812,19 @@ def build():
             trust = trust.replace("Подбираем технику под задачу", "Подбираем модель под площадку")
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         title_core = "Аренда крана All Terrain на спецшасси" if c["slug"] == "krany-na-spetsshassi-all-terrain" else c["h1"]
-        title = seo_title(title_core, "в Москве", title_price(c.get("price_from")))
+        title = seo_title(title_core, "в Москве", shift_title_options(_price))
+        if c["slug"] == "avtobetononasosy":
+            title = seo_title("Аренда автобетононасоса 24–52 м", "в Москве")
         desc = (seo_desc(CAT_DESC[c["slug"]]) if c["slug"] in CAT_DESC else
                 seo_desc(c["h1"], "Подбор техники по задаче и условиям площадки", "Стоимость по смете"))
         page("%s/index.html" % c["slug"], title, desc, crumbs,
-             hero("Спецтехника", c["h1"], c["intro"], c.get("price_from"),
+             hero("Спецтехника", c["h1"], c["intro"], _price, price_unit=unit, show_hour=False, from_price=True,
                   cta_label=("Рассчитать аренду и монтаж" if tower else
                              "Рассчитать аренду и доставку" if loader or rough_terrain or compact or tracked_excavator or wheeled_project or spider_crane else
                              "Рассчитать поставку" if portal or stationary_check else
                              "Рассчитать работу на пути" if railway else "Рассчитать проект" if gantry else "Заказать")),
              body(prose, rel, lift_details=portal or railway or tower or access_details, gantry_details=gantry,
-                  access_details=access_details, loading=loader) + trust, ld)
+                  access_details=access_details, loading=loader, freight=c["slug"] == "bortovye-dlinnomery") + trust, ld)
         pages += 1
 
     # --- страница о редакции и методологии (пункт DoD скилла seo-2026-playbook:
