@@ -123,6 +123,58 @@ def test_quote_hours(page):
     assert not totals()
 
 
+def test_short_order(page):
+    page.goto(HOST + "/avtokrany/25-tonn/#short-order")
+    q = page.locator
+    q("#short-order").wait_for(state="visible")
+    if page.viewport_size["width"] <= 760:
+        original = page.viewport_size
+        page.set_viewport_size(dict(original, height=645))
+        page.add_style_tag(content="html {scroll-behavior:auto!important}")
+        q("#short-hours").focus()
+        for field in ("hours", "min", "road", "rate", "delivery", "shift"):
+            assert q("#short-" + field).evaluate("""e => document.activeElement === e &&
+                e.getBoundingClientRect().bottom <= document.querySelector('.fab').getBoundingClientRect().top""")
+            page.keyboard.press("Tab")
+        page.set_viewport_size(original)
+
+
+    def set_value(field, value):
+        q("#short-" + field).fill(str(value))
+
+    def result():
+        return " ".join(q("#short-result").inner_text().split())
+
+    set_value("min", 8)
+    set_value("rate", 3500)
+    set_value("delivery", 0)
+    set_value("shift", 30000)
+    set_value("hours", 8)
+    set_value("road", 0)
+    assert "К оплате 8 ч." in result() and "дешевле на 2 000 ₽" in result()
+    set_value("road", 1)
+    assert "К оплате 9 ч." in result() and "Смена дешевле на 1 500 ₽" in result()
+    set_value("hours", 7)
+    assert "К оплате 8 ч." in result() and "28 000 ₽" in result()
+    set_value("delivery", 2000)
+    assert "Суммы совпадают." in result()
+    for invalid in ("", 9, -1, 0.5):
+        set_value("road", invalid)
+        assert "Укажите часы подачи" in result() and "₽" not in result()
+    set_value("road", 5)
+    set_value("min", 4)
+    assert "от 0 до 4" in result()
+    set_value("road", 0)
+    set_value("hours", 2)
+    assert "К оплате 4 ч." in result() and "16 000 ₽" in result()
+    set_value("hours", 5)
+    assert "К оплате 5 ч." in result() and "19 500 ₽" in result()
+    set_value("delivery", "")
+    assert "Укажите доплату" in result() and "дешевле" not in result()
+    set_value("hours", 2.5)
+    assert "в целых часах" in result() and "дешевле" not in result()
+
+
 def test_boom_quotes(page):
     with (ROOT / "kran365-avtokrany.csv").open(encoding="utf-8-sig", newline="") as f:
         reader = csv.reader(f, delimiter=";")
@@ -170,6 +222,7 @@ if __name__ == "__main__":
             test_delivery(tab)
             test_quote_hours(tab)
             test_boom_quotes(tab)
+            test_short_order(tab)
             tab.close()
             print(f"{width}px OK")
         browser.close()

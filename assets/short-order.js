@@ -11,26 +11,35 @@
     const rate = byId('short-rate');
     const delivery = byId('short-delivery');
     const shift = byId('short-shift');
-    const paid = Math.max(hours.valueAsNumber, minimum.valueAsNumber);
+    const road = byId('short-road');
+    road.max = minimum.validity.valid && minimum.value ? minimum.value : '24';
     if (![hours, minimum].every(field => field.validity.valid && field.value)) {
       result.textContent = 'Укажите время и минимум в целых часах от 1 до 24.';
       return;
     }
-    const time = 'К оплате ' + paid + ' ч. ';
+    if (!road.validity.valid || !road.value) {
+      result.textContent = 'Укажите часы подачи целым числом от 0 до ' + minimum.valueAsNumber + '.';
+      return;
+    }
+    const paid = Math.max(hours.valueAsNumber + road.valueAsNumber, minimum.valueAsNumber);
+    const excess = paid - minimum.valueAsNumber;
+    const time = 'К оплате ' + paid + ' ч. ' +
+      (road.valueAsNumber ? 'Из них на подачу — ' + road.valueAsNumber + ' ч. ' : '') +
+      (excess ? 'Сверх минимума — ' + excess + ' ч. ' : '');
     if (!rate.value || !rate.validity.valid) {
       result.textContent = time + 'Укажите цену часа целым числом от 1 до 1 000 000 ₽.';
       return;
     }
     const work = paid * rate.valueAsNumber;
     if (!delivery.validity.valid || !delivery.value) {
-      result.textContent = time + 'Работа без подачи — ' + rub(work) +
-        '. Укажите подачу от 0 до 10 000 000 ₽ в целых рублях.';
+      result.textContent = time + 'По часовому тарифу — ' + rub(work) +
+        '. Укажите доплату за подачу от 0 до 10 000 000 ₽ в целых рублях.';
       return;
     }
     const total = work + delivery.valueAsNumber;
     const cost = time + 'По часам с подачей — ' + rub(total) + '. ';
     if (!shift.validity.valid || !shift.value) {
-      result.textContent = cost + 'Для сравнения укажите полную цену смены с подачей от 1 до 10 000 000 ₽.';
+      result.textContent = cost + 'Для сравнения укажите полную цену смены с подачей и переработкой от 1 до 10 000 000 ₽.';
       return;
     }
     const diff = total - shift.valueAsNumber;

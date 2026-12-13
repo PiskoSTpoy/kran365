@@ -725,6 +725,8 @@ h1,h2{ hyphens:manual; -webkit-hyphens:manual; }
    не накрывает ничего и держит телефон на виду весь визит. */
 .fab__txt{ display:none; }
 @media (max-width:760px){
+  /* Keep focused fields above the fixed mobile contact bar when tabbing. */
+  html{ scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)); }
   body{ padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)); }
   .fab{
     left:0; right:0; bottom:0; flex-direction:row; align-items:center; gap:10px;
