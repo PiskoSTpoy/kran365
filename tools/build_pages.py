@@ -337,7 +337,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         image_path, image_width, image_height, alt, _ = article_cover
         image_alt = '<meta property="og:image:alt" content="%s">' % esc(alt)
     image_url = SITE + image_path
-    calculator_revision = "&amp;calc=1" if rel_path == "avtokrany/index.html" else ""
+    calculator_revision = "&amp;calc=2" if rel_path in {"avtokrany/index.html", "avtokrany/25-tonn/index.html"} else ""
     page_type = "article" if article_cover else "website"
 
     # На коммерческих страницах ставим условия под первой таблицей или перед FAQ.
@@ -1361,6 +1361,12 @@ def related_geo(active_slug=None):
     links = "".join('<a href="/geo/%s/">%s</a>' % (g[0], esc(g[2])) for g in GEO if g[0]!=active_slug)
     return '<div class="related"><h3>Аренда в других районах и городах</h3><div class="related-grid">%s</div></div>' % links
 
+def parameter_unit(value, unit):
+    if unit == "метров" and value % 10 in (1, 2, 3, 4) and value % 100 not in (11, 12, 13, 14):
+        return "м"
+    return unit
+
+
 def param_table(items, base, unit, active=None, *, show_hour=True, show_rate_class=False, estimate=False):
     """Таблица по параметру: [(значение, цена)] → строки со ссылками."""
     rows = ""
@@ -1371,12 +1377,12 @@ def param_table(items, base, unit, active=None, *, show_hour=True, show_rate_cla
         if p and show_rate_class:
             price += ' <span style="color:var(--muted-2);font-size:.82rem">· класс %d т</span>' % it[2]
         rows += '<tr%s><td><a href="%s%d-%s/" style="color:var(--ink)">%d %s</a></td><td>%s</td></tr>' % (
-            cls, base, v, unit[1], v, unit[0], price)
+            cls, base, v, unit[1], v, parameter_unit(v, unit[0]), price)
     price_heading = "Ориентир за смену" if show_rate_class or estimate else "Цена"
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Параметр</th><th>%s</th></tr></thead><tbody>%s</tbody></table></div>' % (price_heading, rows)
 
 def related_param(items, base, unit, active, title):
-    links = "".join('<a href="%s%d-%s/"><b>%d</b> %s</a>' % (base, it[0], unit[1], it[0], unit[0].split()[0]) for it in items if it[0] != active)
+    links = "".join('<a href="%s%d-%s/"><b>%d</b> %s</a>' % (base, it[0], unit[1], it[0], parameter_unit(it[0], unit[0].split()[0])) for it in items if it[0] != active)
     return '<div class="related"><h3>%s</h3><div class="related-grid">%s</div></div>' % (title, links)
 
 def related_marki(active=None):
@@ -1505,12 +1511,21 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                                       boom_dimension=boom_dimension, tower_schedule=tower_schedule))
 
 
+def model_request(model, tonnes, url):
+    request = f"Автокран {tonnes} т, {model}"
+    return (
+        f'<a href="{esc(url)}">{esc(model)}</a><br>'
+        f'<a href="#order" data-order-crane="{esc(request)}" '
+        f'aria-label="Уточнить наличие {esc(model)}">Уточнить наличие</a>'
+    )
+
+
 def spec_table(rows, headers):
     """Простая таблица характеристик из списка кортежей."""
     th = "".join("<th>%s</th>" % esc(h) for h in headers)
     tr = ""
     for row in rows:
-        tr += "<tr>" + "".join("<td>%s</td>" % (c if c.startswith("<") else esc(c)) for c in row) + "</tr>"
+        tr += "<tr>" + "".join("<td>%s</td>" % (c if c.startswith("<") else "<br>".join(esc(line) for line in c.split("\n"))) for c in row) + "</tr>"
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (th, tr)
 
 
@@ -1554,8 +1569,8 @@ def offroad_25t_html():
         'Если для работы нужны дополнительные противовесы или гусёк, согласуем способ их доставки в смете.</p>'
         '<p>Для расчёта пришлите адрес, дату, фото последнего участка дороги и размеры свободного места под опоры. '
         'Пригодность площадки и допустимую нагрузку на рабочем вылете проверяем отдельно для выбранной машины. '
-        'Ставку за смену и стоимость подачи подтверждаем по заявке. '
-        '<a href="#order">Рассчитать подачу автокрана 25 т 6×6</a>.</p>'
+        'Ставку за смену и стоимость подачи подтверждаем по заявке. По ссылке в заявку подставится шасси 6×6. Укажите ширину и высоту въезда, если проезд ограничен. '
+        '<a href="#order" data-order-crane="Автокран 25 т, вездеход 6×6">Рассчитать подачу автокрана 25 т 6×6</a>.</p>'
     )
 
 
@@ -1770,7 +1785,7 @@ def strela_prose(m_, pr, tn):
           "Для подбора сверяют вылеты в точках забора и установки груза и по всей траектории.</p>")
     h += "<h3>%s</h3><p>%s</p>" % (esc(d["example_title"]), esc(d["example"]))
 
-    h += "<h2>Типовые работы</h2><p>Автокран со стрелой %d метров чаще всего берут под такие типовые работы:</p><ul>%s</ul>" % (
+    h += "<h2>Типовые работы</h2><p>Автокран со стрелой %d м чаще всего берут под такие типовые работы:</p><ul>%s</ul>" % (
          m_, "".join("<li>%s</li>" % esc(s) for s in d["scenarios"]))
 
     h += "<h2>Стоимость</h2>"
@@ -1875,7 +1890,8 @@ def vyshka_prose(h_, pr):
     for p in d["intro"][1:]:
         out += "<p>%s</p>" % esc(p)
 
-    out += "<h2>Характеристики вышки %d метров</h2>" % h_
+    height = f"{h_} {parameter_unit(h_, 'метров')}"
+    out += f'<h2 id="harakteristiki-vyshki-{h_}-metrov">Характеристики вышки {height}</h2>'
     out += spec_table(d["specs"], ["Параметр", "Значение"])
     if d.get("sources"):
         out += "<p>%s</p>" % esc(d["range_note"])
@@ -1884,10 +1900,10 @@ def vyshka_prose(h_, pr):
         out += "<p><small>Высота и вылет связаны: полная высота достигается при работе почти вплотную "\
                "к объекту, а на максимальном боковом вылете фактическая точка работы оказывается ниже.</small></p>"
 
-    out += "<h2>Для каких работ подходит</h2><p>Автовышка %d метров подходит на объекте для таких типовых работ и задач:</p><ul>%s</ul>" % (
-           h_, "".join("<li>%s</li>" % esc(x) for x in d["works"]))
+    out += "<h2>Для каких работ подходит</h2><p>Автовышка %s подходит на объекте для таких типовых работ и задач:</p><ul>%s</ul>" % (
+           height, "".join("<li>%s</li>" % esc(x) for x in d["works"]))
 
-    out += "<h2>Что важно знать</h2><p>При заказе автовышки %d метров важно учесть детали. %s</p>" % (h_, d["note"])
+    out += "<h2>Что важно знать</h2><p>При заказе автовышки %s важно учесть детали. %s</p>" % (height, d["note"])
 
     out += "<h2>Стоимость аренды автовышки %d м</h2>" % h_
     if pr is None:
@@ -2047,9 +2063,14 @@ def mo_delivery_prose():
         'дате, маршруту и комплектации машины. Смену и подачу показываем отдельно. Если расчёт идёт за километр, '
         'ставку умножают на согласованный пробег. В смете уточняем обратный выезд, платные участки и отдельную '
         'перевозку противовеса. Для нескольких объектов учитываем перебазировку между адресами.</p>'
-        '<p>В <a href="/blog/skolko-stoit-arenda-krana/#kak-komplektatsiya-vliyaet-na-stavku-avtokrana-25-t">'
-        'архивном примере сметы</a> одинаковая смена двух автокранов 25 т дала разницу 400 ₽ на 10 оплачиваемых '
-        'километрах в одну сторону. Для заказа пришлите адрес или точку рабочих ворот, дату и число смен. '
+        '<p>Сравним дорожный автокран 25 т и вездеход за одну смену и 10 оплачиваемых километров за МКАД в одну сторону. '
+        'По <a href="/arkona-price-list-2026-03-19.md">архивному КП «Арконы» от 19 марта 2026 года</a> '
+        'пробег стоил 80 ₽/км для дорожного крана и 120 ₽/км для вездехода.</p>'
+        '<ul><li><a href="/blog/skolko-stoit-arenda-krana/#kak-komplektatsiya-vliyaet-na-stavku-avtokrana-25-t">Стрела 28 м</a>. '
+        'Смена обеих машин стоила по 25 600 ₽. С пробегом получалось 26 400 ₽ и 26 800 ₽. Разница в 400 ₽ возникла только за счёт пробега.</li>'
+        '<li><a href="/avtokrany/#primer-smeny-i-podachi-za-mkad">Стрела 31 м</a>. '
+        'Смена вездехода стоила на 1 000 ₽ больше. С пробегом получалось 29 000 ₽ и 30 400 ₽. Разница составила 1 400 ₽.</li></ul>'
+        '<p>Для текущей сметы пришлите адрес или точку рабочих ворот, дату и число смен. '
         'Укажите, остаётся ли кран на объекте после работы.</p>'
         '<p><a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">Рассчитать ориентир за смены</a> · '
         '<a href="#order">Запросить смету с подачей</a></p>'
@@ -3044,40 +3065,40 @@ def build():
             )
             model_examples = spec_table(
                 [
-                    ('<a href="/avtokrany/25-tonn/#pasportnye-harakteristiki-modeley">Галичанин КС-55713-1В Евро-5</a>',
+                    (model_request("Галичанин КС-55713-1В Евро-5", 25, "/avtokrany/25-tonn/#pasportnye-harakteristiki-modeley"),
                      "25 т при 3,2 м", "9,5–28 м"),
-                    ('<a href="/avtokrany/32-tonn/">Галичанин КС-55729-5В</a>', "32 т", "9,6–30,2 м"),
-                    ('<a href="/avtokrany/50-tonn/">SANY STC500T5</a>', "50 т при 3 м", "11,55–44,5 м"),
-                    ('<a href="/avtokrany/100-tonn/">Liebherr LTM 1100-5.2</a>', "100 т при 2,7 м", "11,5–52 м"),
-                    ('<a href="/avtokrany/150-tonn/#pasportnye-harakteristiki-modeley">Liebherr LTM 1150-5.3</a>',
+                    (model_request("Галичанин КС-55729-5В", 32, "/avtokrany/32-tonn/"), "32 т", "9,6–30,2 м"),
+                    (model_request("SANY STC500T5", 50, "/avtokrany/50-tonn/"), "50 т при 3 м", "11,55–44,5 м"),
+                    (model_request("Liebherr LTM 1100-5.2", 100, "/avtokrany/100-tonn/"), "100 т при 2,7 м", "11,5–52 м"),
+                    (model_request("Liebherr LTM 1150-5.3", 150, "/avtokrany/150-tonn/#pasportnye-harakteristiki-modeley"),
                      "150 т при 3 м", "12,3–66 м"),
-                    ('<a href="/avtokrany/250-tonn/#pasportnye-harakteristiki-modeley">Liebherr LTM 1250-5.1</a>',
+                    (model_request("Liebherr LTM 1250-5.1", 250, "/avtokrany/250-tonn/#pasportnye-harakteristiki-modeley"),
                      "250 т при 3 м", "13,1–60 м"),
                 ],
-                ["Пример модели", "Максимальная грузоподъёмность", "Длина основной стрелы"],
+                ["Заводской пример", "Максимальная грузоподъёмность", "Длина основной стрелы"],
             )
             reach_examples = spec_table(
                 [
                     ("10 м",
                      '<a href="/blog/gruzovaya-harakteristika-avtokrana/#primer-na-vylete-10-m-dlya-galichanina-ks-55713-1v">Галичанин КС-55713-1В, 25 т</a><br>'
                      'Режим «миди», основная стрела 20 м, опоры 4,9 × 6,1 м, противовес 1,67 т, запасовка 4 ветви.',
-                     '4,65 т в секторе 240° вокруг положения «стрела назад»<br>2,40 т при секторе 360°'),
+                     '4,65 т в секторе 240° вокруг положения «стрела назад».\n2,40 т при секторе 360°'),
                     ("12 м",
                      '<a href="/avtokrany/50-tonn/#sany-stc500t5-opory">SANY STC500T5, 50 т</a><br>'
                      'Основная стрела 32,1 м без развёрнутого гуська, противовес 4,8 т, сектор 360° с выставленной пятой опорой.',
-                     '10,6 т при полном выдвижении опор<br>4,6 т при половинном'),
+                     '10,6 т при полном выдвижении опор.\n4,6 т при выдвижении опор наполовину'),
                     ("20 м",
                      '<a href="/avtokrany/50-tonn/#grove-gmk3050-1-na-vylete-20-m">Grove GMK3050-1, 50 т</a><br>'
                      'Основная стрела 38 м без гуська, ширина опорного контура 6,2 м, сектор 360°.',
-                     '4,1 т с противовесом 11,6 т<br>2,7 т с противовесом 6,6 т'),
+                     '4,1 т с противовесом 11,6 т.\n2,7 т с противовесом 6,6 т'),
                     ("20 м",
                      '<a href="/avtokrany/70-tonn/#liebherr-1070-4-2-na-vylete-20-m">Liebherr LTM 1070-4.2, 70 т</a><br>'
                      'Основная стрела 39,7 м, гусёк снят, сектор 360°. Схема опор как в таблице Liebherr.',
-                     '6,0 т с противовесом 14,5 т<br>5,1 т с противовесом 10,7 т'),
+                     '6,0 т с противовесом 14,5 т.\n5,1 т с противовесом 10,7 т'),
                     ("20 м",
                      '<a href="/avtokrany/100-tonn/#liebherr-ltm-1100-5-3-protivoves">Liebherr LTM 1100-5.3, 100 т</a><br>'
                      'Основная стрела 26,5 м, сектор 360°, радиус противовеса 5,09 м. Схема опор как в таблице Liebherr.',
-                     '11,2 т с противовесом 22,5 т<br>10,1 т с противовесом 16,9 т'),
+                     '11,2 т с противовесом 22,5 т.\n10,1 т с противовесом 16,9 т'),
                 ],
                 ["Рабочий вылет", "Модель и конфигурация", "Табличная грузоподъёмность"],
             )
@@ -3108,7 +3129,9 @@ def build():
                      '<p>По <a href="/arkona-price-list-2026-03-19.md">архивному КП «Арконы» от <time datetime="2026-03-19">19 марта 2026 года</time></a> '
                      'посчитали одну смену 7+1 ч и условные 10 оплачиваемых километров за МКАД в одну сторону '
                      'для двух автокранов 25 т со стрелой 31 м. Суммы в примере включают НДС 22%%.</p>%s'
-                     '<p>В этом примере смена и пробег вездехода дороже на 1 400 ₽. Для заказа укажите рабочий въезд, дату и тип подъезда. '
+                     '<p>Для стрелы 31 м разница в 1 400 ₽ складывается из 1 000 ₽ за смену и 400 ₽ за пробег. '
+                     'У <a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta">автокранов 25 т со стрелой 28 м</a> '
+                     'в том же КП ставка за смену одинаковая. Для заказа укажите рабочий въезд, дату и тип подъезда. '
                      'Действующую ставку, маршрут и условия обратного выезда подтвердим в '
                      '<a href="#order">смете по адресу</a>.</p>'
                      '<h2>Расчёт одной или нескольких смен</h2>'
@@ -3122,7 +3145,7 @@ def build():
                      'Смены и согласованные выезды указываем в смете отдельными строками.</p>'
                      '%s%s'
                      '<h2>Как сравнить модели по грузу и длине стрелы</h2>'
-                     '<p>Заводские примеры показывают параметры конкретных исполнений. Максимум в таблице относится '
+                     '<p>Выберите «Уточнить наличие», чтобы перенести модель в заявку. Наличие и ставку проверим по адресу и дате. Максимум в таблице относится '
                      'к условиям производителя. Для груза на рабочем вылете смотрят полную грузовую характеристику машины.</p>%s'
                      '<p>Если в проекте задана марка, проверьте полный индекс в заводских каталогах. Примеры по маркам '
                      '<a href="/avtokrany/marki/ivanovec/">«Ивановец»</a>, <a href="/avtokrany/marki/galichanin/">«Галичанин»</a>, '
@@ -3359,7 +3382,7 @@ def build():
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать",
                   comparison_link=comparison_link),
              body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub,
-                  quote_documents=is_autocrane_hub, tower_schedule=is_tower_hub) + trust, ld)
+                  quote_documents=is_autocrane_hub, access_details=is_autocrane_hub, tower_schedule=is_tower_hub) + trust, ld)
         pages += 1
 
         # --- страницы автокранов по тоннажу
@@ -3384,14 +3407,15 @@ def build():
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
                           show_hour=False, cta_label=cta_label),
-                     body(prose2, rel2, lift_details=True), ld2)
+                     body(prose2, rel2, lift_details=True, accepts_rental_plan=tn == 25, access_details=tn == 25), ld2)
                 pages += 1
 
     # --- автовышки по высоте
     for h, pr in VYSHKI:
         d = VYSHKI_DATA[h]
-        crumbs = [home, ("Автовышки","/avtovyshki/"), ("%d метров" % h, "/avtovyshki/%d-metrov/" % h)]
-        h1 = "Аренда автовышки %d метров" % h
+        height = f"{h} {parameter_unit(h, 'метров')}"
+        crumbs = [home, ("Автовышки","/avtovyshki/"), (height, "/avtovyshki/%d-metrov/" % h)]
+        h1 = "Аренда автовышки " + height
         lead = d["intro"][0]
         prose = vyshka_prose(h, pr)
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")

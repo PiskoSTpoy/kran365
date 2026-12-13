@@ -92,20 +92,41 @@
     var fComment = document.getElementById('f-comment');
     var rentalPlan = document.getElementById('f-rental-plan');
 
-    // мягкая маска телефона
+    var phoneError = document.createElement('small');
+    phoneError.id = 'f-phone-error';
+    phoneError.setAttribute('role', 'alert');
+    phoneError.hidden = true;
+    phone.insertAdjacentElement('afterend', phoneError);
+    phone.setAttribute('aria-describedby', [phone.getAttribute('aria-describedby'), phoneError.id].filter(Boolean).join(' '));
+
+    // Разделитель появляется только перед следующей цифрой. При правке
+    // внутри номера оставляем курсор после того же количества цифр.
     phone.addEventListener('input', function () {
-      var d = phone.value.replace(/\D/g, '');
+      var raw = phone.value;
+      var before = raw.slice(0, phone.selectionStart).replace(/\D/g, '').length;
+      var d = raw.replace(/\D/g, '');
       if (d[0] === '8') d = '7' + d.slice(1);
-      if (d[0] !== '7') d = '7' + d;
+      if (d && d[0] !== '7') {
+        d = '7' + d;
+        if (before) before++;
+      }
       d = d.slice(0, 11);
-      var out = '+7';
+      var out = d ? '+7' : '';
       if (d.length > 1) out += ' (' + d.slice(1, 4);
-      if (d.length >= 4) out += ') ' + d.slice(4, 7);
-      if (d.length >= 7) out += '-' + d.slice(7, 9);
-      if (d.length >= 9) out += '-' + d.slice(9, 11);
+      if (d.length > 4) out += ') ' + d.slice(4, 7);
+      if (d.length > 7) out += '-' + d.slice(7, 9);
+      if (d.length > 9) out += '-' + d.slice(9, 11);
       phone.value = out;
+      var pos = 0;
+      while (pos < out.length && before > 0) {
+        if (/\d/.test(out[pos])) before--;
+        pos++;
+      }
+      phone.setSelectionRange(pos, pos);
       phone.classList.remove('err');
       phone.removeAttribute('aria-invalid');
+      phoneError.hidden = true;
+      phoneError.textContent = '';
     });
 
     // Согласие на обработку ПД. Форма помечена novalidate, поэтому браузер
@@ -131,6 +152,8 @@
       if (digits.length < 11) {
         phone.classList.add('err');
         phone.setAttribute('aria-invalid', 'true');
+        phoneError.hidden = false;
+        phoneError.textContent = 'Введите номер полностью — после +7 нужны 10 цифр.';
         phone.focus();
         return;
       }
@@ -285,7 +308,6 @@
 (function () {
   var type = document.getElementById('kk-type');
   var details = document.getElementById('kk-details');
-  if (!type || !details) return;
   var shiftsInput = document.getElementById('kk-shifts');
   var overnight = document.getElementById('kk-overnight');
   var overnightField = document.getElementById('kk-overnight-field');
@@ -295,7 +317,6 @@
   var request = document.getElementById('kk-request');
   var rentalPlan = document.getElementById('f-rental-plan');
   var rentalPlanContainer = document.getElementById('rental-plan');
-  var defaultDetails = details.getAttribute('href');
   var calculatorPlan = '';
 
   function validShiftCount() {
@@ -315,6 +336,17 @@
     rentalPlanContainer.hidden = !plan;
     rentalPlan.dispatchEvent(new Event('input', { bubbles: true }));
   }
+
+  if (rentalPlan && rentalPlanContainer) {
+    document.querySelectorAll('[data-order-crane]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        calculatorPlan = '';
+        setRentalPlan(link.getAttribute('data-order-crane'));
+      });
+    });
+  }
+  if (!type || !details) return;
+  var defaultDetails = details.getAttribute('href');
 
   function updateEstimate() {
     var selected = type.options[type.selectedIndex];
@@ -363,12 +395,6 @@
       }
       calculatorPlan = estimatePlan(selected, shiftsInput.valueAsNumber);
       setRentalPlan(calculatorPlan);
-    });
-    document.querySelectorAll('[data-order-crane]').forEach(function (link) {
-      link.addEventListener('click', function () {
-        calculatorPlan = '';
-        setRentalPlan(link.getAttribute('data-order-crane'));
-      });
     });
   }
 

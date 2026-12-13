@@ -239,7 +239,8 @@
   /* Две кнопки шли столбиком разной ширины: «Заказать» 155 px, телефон 210 px —
      ступенька по левому краю читается как недовёрстанный блок. Обе на всю
      ширину колонки: край один, палец попадает в любую точку строки. */
-  .page-hero .actions{ display:grid; grid-template-columns:1fr; gap:10px; }
+  .page-hero .actions{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+  .page-hero .actions .btn, .prose .btn{ max-width:100%; white-space:normal; text-align:center; }
   .page-hero .actions .btn{ width:100%; justify-content:center; }
 
   /* Пустота между героем и первым заголовком. На /kontakty/, где в герое нет
