@@ -91,7 +91,7 @@ BLOG_DAILY_20260926 = [
    'рабочий вылет и высоту подъёма. Эти сведения нужны для предварительного выбора машины и расчёта подачи.',
    _links([('/blog/prostoy-tehniki-na-obekte-kto-platit/', 'Простой техники на объекте и условия договора'),
            ('/blog/arenda-krana-zimoy/', 'Зимняя подача автокрана в Москве'),
-           ('/avtokrany/', 'Аренда автокранов 25–250 т')])),
+           ('/avtokrany/', 'Аренда автокранов 16–250 т')])),
  ]),
 
 ("teleskopicheskiy-ili-vilochnyy-pogruzchik",
@@ -201,7 +201,7 @@ BLOG_DAILY_20260926 = [
    _links([('/blog/gruzovaya-harakteristika-avtokrana/', 'Грузовая характеристика автокрана'),
            ('/blog/razreshenie-na-rabotu-krana-moskva/', 'Разрешение на работу крана в Москве'),
            ('/blog/podgotovka-ploshchadki/', 'Подготовка площадки под кран'),
-           ('/avtokrany/', 'Аренда автокранов 25–250 т')])),
+           ('/avtokrany/', 'Аренда автокранов 16–250 т')])),
  ]),
 
 ]

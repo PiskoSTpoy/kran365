@@ -134,7 +134,7 @@ BLOG_DAILY_20260925 = [
    'подробнее о том, кто такой стропальщик и зачем он нужен, в отдельной статье.',
    _links([('/blog/stropalshik-i-takelazh/', 'Стропальщик и такелаж: кто цепляет груз'),
            ('/blog/gruzovaya-harakteristika-avtokrana/', 'Грузовая характеристика автокрана'),
-           ('/avtokrany/', 'Аренда автокранов 25–250 т')])),
+           ('/avtokrany/', 'Аренда автокранов 16–250 т')])),
  ]),
 
 ("mini-ekskavator-ili-ekskavator-pogruzchik",

@@ -63,7 +63,8 @@ BLOG_DAILY_20260904 = [
                 '<p><a href="https://www.gakz.ru/upload/catalog/addfiles/Tablitsyi_gruzopodemnosti_krana_KS-55729-5V.pdf#page=9">'
                 'Заводская таблица ГАКЗ, стр. 9</a> · <a href="/avtokrany/32-tonn/">Карточка класса 32 т</a></p>'
                 '<p>Если въезд ограничен, <a target="_blank" rel="noopener" href="/avtokrany/marki/galichanin/#primery-modeley-galichanin">'
-                'сравните габариты моделей «Галичанин»</a>. Допустимую нагрузку для выбранной машины проверяют отдельно.</p>',
+                'сравните габариты моделей «Галичанин»</a> и <a href="/avtokrany/strela-34-metrov/#povorot-vo-dvor">длину машин для поворота во двор</a>. Для КС-55729-5В в заводском каталоге указана '
+                '<a href="/avtokrany/strela-30-metrov/#zavodskie-primery-avtokranov">основная стрела до 30,2 м</a>. Допустимую нагрузку для выбранной машины проверяют отдельно.</p>',
             ),
             (
                 "Сколько стоит аренда крана для монтажа КТП",

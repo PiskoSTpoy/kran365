@@ -383,6 +383,17 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <option>Нужен подбор по схеме</option>
       </select>
     </div>'''
+        if boom_dimension in (21, 46):
+            fields += '''
+    <div class="field" style="margin-top:12px">
+      <label for="f-jib">Какую комплектацию рассчитать?</label>
+      <select class="input" id="f-jib" data-lift-detail="Комплектация для сметы">
+        <option value="">Подобрать по схеме</option>
+        <option>Только основная стрела</option>
+        <option>Проверить наличие гуська и стоимость доставки и монтажа</option>
+        <option>Сравнить сметы с гуськом и без него</option>
+      </select>
+    </div>'''
     if equipment_route:
         fields += """
     <div class="field" style="margin-top:12px">
@@ -1779,13 +1790,17 @@ def model_request(model, tonnes, url):
     )
 
 
-def spec_table(rows, headers):
+def spec_table(rows, headers, *, widths=None):
     """Простая таблица характеристик из списка кортежей."""
     th = "".join("<th>%s</th>" % esc(h) for h in headers)
     tr = ""
     for row in rows:
         tr += "<tr>" + "".join("<td>%s</td>" % (c if c.startswith("<") else "<br>".join(esc(line) for line in c.split("\n"))) for c in row) + "</tr>"
-    return '<div class="ptable-wrap"><table class="ptable"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (th, tr)
+    cols = ''
+    if widths:
+        assert len(widths) == len(headers) and sum(widths) == 100
+        cols = '<colgroup>' + ''.join(f'<col style="width:{w}%">' for w in widths) + '</colgroup>'
+    return '<div class="ptable-wrap"><table class="ptable">%s<thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (cols, th, tr)
 
 
 def reach_plan_html(example_end=21):
@@ -2279,6 +2294,74 @@ def boom_class_prices(length):
     )
 
 
+def boom_directory():
+    """Сводка по заводским примерам из data_strela и ставкам по классам."""
+    classes = {
+        21: (25,), 28: (25,), 30: (25, 32), 34: (32, 40, 50),
+        40: (50,), 46: (60, 70), 50: (70, 80), 56: (90, 100),
+        60: (90, 100), 70: (120, 230, 250),
+    }
+    rates = dict(AVTOKRAN)
+    rows = []
+    for length, _, _ in STRELA:
+        options = []
+        for tonnes in classes[length]:
+            amount = rates.get(tonnes)
+            if amount:
+                options.append(f'<a href="/avtokrany/{tonnes}-tonn/">{tonnes} т</a> — {money(amount, estimate=True)}')
+            else:
+                options.append(f'<span>{tonnes} т — без ставки в прайсе</span>')
+        rows.append((f'<a href="/avtokrany/strela-{length}-metrov/">{length} м</a>',
+                     '<div>' + '<br>'.join(options) + '</div>'))
+    return spec_table(rows, ["Длина по заявке", "Примеры классов и ориентиры за смену"])
+
+
+def boom_access(length):
+    if length == 34:
+        return (
+            '<h3 id="povorot-vo-dvor">Какой кран короче для поворота во двор?</h3>'
+            '<p>У обеих моделей «Галичанин» одинаковая ширина 2,55 м. Длина КС-55729-1В-4 составляет 12 м, '
+            'а КС-65713-5 — 13,7 м. Разница в 1,7 м важна при повороте с узкой улицы в ворота. '
+            'К плану въезда приложите расстояние от ворот до противоположной стены и фото со стороны подъезда. '
+            'Для проверки поворота нужны также колёсная база и траектория конкретной машины.</p>'
+            '<p>У «Клинцов» КС-65719-1К завод указывает варианты отдельно перевозимых дополнительных '
+            'противовесов массой 1,5, 4 или 8 т. Уточните, какой комплект учтён в смете и сколько рейсов нужно до объекта.</p>'
+        )
+    if length == 46:
+        return (
+            '<h3 id="gabarity-sany">Габариты двух SANY для въезда и установки</h3>'
+            + spec_table([
+                ('Длина', '14,64 м', '14,36 м'),
+                ('Ширина', '2,80 м', '2,80 м'),
+                ('Высота', '3,76 м', '3,82 м'),
+                ('Между опорами вдоль', '6,42 м', '6,13 м'),
+                ('Между опорами поперёк', '8,00 м', '7,40 м'),
+            ], ['Размер', 'STC600T5', 'STC700T'], widths=(42, 29, 29))
+            + '<p>При одинаковой ширине STC700T на 28 см короче и на 6 см выше. Расстояние между опорами '
+            'поперёк машины у него на 60 см меньше. Размеры из заводских каталогов относятся к указанным '
+            'исполнениям. Для расчёта места на объекте нужны также размеры опорных плит и зона поворота.</p>'
+            '<p>Для обеих машин производитель указывает максимальную высоту подъёма 46,5 м с основной '
+            'стрелой и 62,5 м с гуськом. Высота зависит от вылета и комплектации. '
+            '<a href="#order">Запросить сравнение комплектаций</a>.</p>'
+        )
+    if length == 56:
+        return (
+            '<h3 id="shirina-na-kpp">Ширина автокрана на КПП</h3>'
+            + spec_table([
+                ('LTM 1090-4.2, шины 445/95 R 25', '2,55 × 4,00 м'),
+                ('LTM 1090-4.2, шины 525/80 R 25', '2,69 × 4,00 м'),
+                ('SANY STC1000S', '2,80 × 4,00 м'),
+            ], ['Исполнение', 'Ширина × высота'], widths=(56, 44))
+            + '<p>Две комплектации Liebherr отличаются по ширине на 14 см. SANY шире на 25 или 11 см '
+            'соответственно. Для заявки укажите фактическую ширину между стойками КПП, высоту до '
+            'перекладины и поворот за шлагбаумом. Заводские габариты машины не задают минимальный размер проёма.</p>'
+            '<p>Если в заявке 56 м обозначают высоту кровли, приложите план с отступом агрегата от края. '
+            'Уточните <a href="/uslugi/podem-na-kryshu/#vedomost">параметры подъёма на кровлю</a> '
+            'и согласуйте колёса и габариты назначенной машины до подачи.</p>'
+        )
+    return ''
+
+
 def strela_prose(m_, pr, tn):
     """Уникальный текст страницы по длине стрелы. Ось раскрытия — геометрия работы,
     чтобы не дублировать страницы по грузоподъёмности (это та же машина)."""
@@ -2311,6 +2394,7 @@ def strela_prose(m_, pr, tn):
             h += '<p>Модели приведены для сравнения. Доступность, комплектацию и цену проверим на дату работ.</p>'
             rows = tonnage_model_rows(d["model_examples"])
             h += spec_table(rows, ["Модель", "Длина основной стрелы", "Что учитывать"])
+    h += boom_access(m_)
     h += d.get("load_example_html", "")
     h += "<h2>Параметры стрелы %d м</h2>" % m_
     if m_ == 21:
@@ -2318,7 +2402,9 @@ def strela_prose(m_, pr, tn):
         h += ('<p>Если в заявке нужен вылет 21 м, уточните это сразу. По '
               f'<a href="{esc(d["sources"][0][1])}">данным завода</a>, у КС-45717К-1В '
               'с основной стрелой до 21 м предельный вылет составляет 19,7 м. '
-              'Для большего вылета потребуется другой вариант.</p>'
+              'С гуськом длиной 9 м завод указывает диапазон вылетов 9–28 м. Это отдельная комплектация. '
+              'Возможность подъёма на вылете 21 м зависит от массы груза, высоты и грузовой характеристики. '
+              '<a href="#order">Запросить расчёт с гуськом и без него</a>.</p>'
               '<p hidden><a href="#order" data-request-model="Ивановец КС-45717К-1В">'
               'Указать Ивановец КС-45717К-1В в заявке</a></p>')
     if m_ == 70:
@@ -2384,8 +2470,8 @@ def strela_prose(m_, pr, tn):
     else:
         h += ('<p>Подробнее о маршруте подачи и противовесах — в разделе '
               '<a href="/krany-na-spetsshassi-all-terrain/">краны All Terrain</a>.</p>')
-    h += param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"), active=m_,
-                     show_hour=False, show_rate_class=True)
+    h += ('<p><a href="/avtokrany/#arenda-avtokrana-po-dline-strely">'
+          'Сравнить классы и цены для других длин стрелы от 21 до 70 м</a>.</p>')
     if d.get("sources"):
         h += crane_sources_html(d["sources"])
 
@@ -3243,6 +3329,10 @@ def roof_chiller_lift_html():
         'доступную для крана точку приёмки на кровле и маршрут дальнейшего перемещения. '
         'Оба способа для холодильных центров описаны в '
         '<a href="https://gostassistent.ru/doc/8469636f-d824-423c-b59e-2cd687aed3b9">ГОСТ Р 71541‑2024, п. 6.2.1.7</a>.</p>'
+        '<p>Если пока известна только высота здания, посмотрите '
+        '<a href="/avtokrany/strela-40-metrov/#stroenie-40-m">пример для кровли на отметке 40 м</a>. '
+        'При узком въезде сравните <a href="/avtokrany/strela-56-metrov/#shirina-na-kpp">ширину Liebherr и SANY на КПП</a>. '
+        'Для стеснённой площадки сверьте <a href="/avtokrany/strela-46-metrov/#gabarity-sany">расстояния между опорами двух моделей SANY</a>.</p>'
         '<p>Передайте план с проектной рамой, возможной точкой приёмки и парапетом. '
         'До работ согласуйте допустимые нагрузки в точке приёмки и по маршруту, защиту покрытия, '
         'а также кто примет груз, переместит его и установит на раму. В смете уточните, какие операции входят в заказ. '
@@ -3315,7 +3405,9 @@ def equipment_budget(roof=False):
         'показывает стоимость полных смен с крановщиком и топливом. Ставку и длительность смены уточните на дату заказа. '
         'Подачу считаем отдельно по <a href="/geo/moskva/#podacha-tehniki-v-moskve" target="_blank" rel="noopener">въезду в Москве</a> '
         'или <a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta" target="_blank" rel="noopener">маршруту по области</a>. '
-        'Ссылки открываются в новой вкладке. Для 16 и 200 т цену запрашивайте у диспетчера.</p>'
+        'Ссылки открываются в новой вкладке. Для <a href="/avtokrany/16-tonn/" target="_blank" rel="noopener">16 т</a> и '
+        '<a href="/avtokrany/200-tonn/#podacha-komplekta-200-t" target="_blank" rel="noopener">200 т с доставкой комплекта</a> '
+        'цену запрашивайте у диспетчера.</p>'
         + stage_calculator([t for t, rate in AVTOKRAN if rate], stages)
     )
 
@@ -4144,7 +4236,8 @@ def build():
                      '<p><a href="#order">Указать параметры для расчёта</a> · '
                      '<a href="%s" target="_blank" rel="noopener">Отправить фото и план в Telegram</a></p>%s'
                      '<h2>Аренда автокрана по длине стрелы</h2>'
-                     '<p>В каталоге — варианты со стрелой от 21 до 70 метров. Цены в таблице относятся к классам автокранов. '
+                     '<p>В первой колонке выберите ближайшую длину из заявки. По ссылке указаны точные длины и варианты исполнения. '
+                     'Вторая колонка показывает ставки классов по прайсу КРАН365 без подачи. Цену конкретной машины уточняем по адресу и дате. '
                      'Для <a href="/avtokrany/strela-28-metrov/#stoimost">стрелы 28 м</a> показано, '
                      'почему у двух машин одного класса может различаться стоимость смены. '
                      'Допустимую нагрузку на нужном вылете проверяют по грузовой характеристике конкретной модели.</p>%s'
@@ -4179,8 +4272,7 @@ def build():
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      crane_quote.SHORT_LINK + video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
                      model_examples, crane_brands.directory(MARKI, MARKI_DATA), reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
-                     param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
-                                 show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))
+                     boom_directory(), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
                    + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
                    + related_types(t["slug"]))
@@ -4630,10 +4722,10 @@ def build():
             title_detail = title_price(pr, estimate=True)
             price_unit = "ориентир за смену"
         if m_ in {21, 34, 46, 56}:
-            detail = {21: "Ивановец КС-45717К-1В, размеры и расчёт вылета в двух точках",
+            detail = {21: "Ивановец КС-45717К-1В, вылет с гуськом и без него, габариты и условия заказа",
                       34: "Сравнение машин 32, 40 и 50 т по въезду, опорам и цене смены",
-                      46: "SANY STC600T5 и STC700T, стоимость одной и двух смен для классов 60 и 70 т",
-                      56: "Liebherr LTM 1090-4.2 и SANY STC1000S, ставки за смену для 90 и 100 т"}
+                      46: "SANY STC600T5 и STC700T, габариты, расстояния между опорами и стоимость смены",
+                      56: "Ширина Liebherr LTM 1090-4.2 и SANY STC1000S для въезда, цены смены 90 и 100 т"}
             description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области", detail[m_])
         if m_ == 28:
             description = seo_desc("Аренда автокрана со стрелой 28 м в Москве и области",
