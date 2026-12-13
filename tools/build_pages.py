@@ -714,6 +714,8 @@ def pricing_md():
         "Суммы помогают оценить бюджет. Ставку на дату заказа, длительность смены, подачу и доплаты "
         "подтверждаем в смете по адресу и задаче.\n"
     )
+    lines.append("[Таблица для Excel по всей технике](/kran365-prices.csv) и [отдельно по автокранам](/kran365-avtokrany.csv). "
+                 "В CSV пустое поле ставки означает расчёт по запросу.\n")
     lines.append("## Автокраны\n")
     lines.append(
         "В [каталоге автокранов с оператором](/avtokrany/) можно выбрать класс по грузоподъёмности. "
@@ -2914,6 +2916,10 @@ def mo_delivery_prose():
         'Время визита согласуйте по телефону.</p>'
         '<p>Заявки принимаем круглосуточно. <a href="/kontakty/#zayavki-i-dokumenty">Документы оформляем по будням</a>. '
         f'Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. Перед оплатой сверьте реквизиты исполнителя с данными в счёте.</p>'
+        '<p>Для заявки от компании проверьте <a href="/avtokrany/#arenda-avtokrana-dlya-organizacii">условия аренды по договору</a>. '
+        'Для сравнения ставок <a href="/kran365-avtokrany.csv" download>скачайте прайс на автокраны (CSV)</a>. '
+        'В таблице указаны ориентиры за смену без подачи за МКАД.</p>'
+        '<p><a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">Отзывы о КРАН365 на Яндекс Картах</a></p>'
         '<h2>Города и направления подачи</h2><ul>' + city_rows + '</ul>'
         '<p>На северо-востоке уточняйте <a href="/geo/shchelkovo/#chto-proverit-pri-podezde-k-obektu">'
         'проезд через мост и рабочие КПП в Щёлкове</a>, а на Ярославском направлении '
@@ -4195,7 +4201,9 @@ def build():
                      '<h2>Аренда автокрана по грузоподъёмности</h2>'
                      '<p>В таблице 12 классов от 16 до 250 т. Для десяти есть опубликованные ориентиры за смену, '
                      'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
-                     'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>%s%s'
+                     'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>'
+                     '<p><a href="/kran365-avtokrany.csv" download>Скачать прайс на 12 классов автокранов (CSV)</a>. '
+                     'В таблице для Excel есть ставки за смену и ссылки на условия аренды. Подачу считаем отдельно.</p>%s%s'
                      f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. '
                      '<a href="/uslugi/#smeta-na-tehniku">Рассчитать автокран вместе с другой техникой</a>. '
                      'В <a href="/pricing.md">прайсе КРАН365 по классам</a> приведены расчётные ориентиры на основе <a href="/arkona-price-list-2026-03-19.md">архивного КП «Арконы»</a>. '
@@ -5526,6 +5534,10 @@ def build():
         f.write(robots_txt())
     with open(os.path.join(ROOT,"pricing.md"),"w",encoding="utf-8") as f:
         f.write(pricing_md())
+    groups = fleet_estimate.price_groups(AVTOKRAN, VYSHKI, MANIP, EKSK, SAMOSVAL, TASKS)
+    for name, rows in (("kran365-prices.csv", groups), ("kran365-avtokrany.csv", groups[:1])):
+        with open(os.path.join(ROOT, name), "wb") as csv_file:
+            csv_file.write(fleet_estimate.price_csv(rows, PRICE_UPDATED, SITE, PHONE_DISP))
 
     print("OK: %d страниц + sitemap.xml (%d URL) + robots.txt + pricing.md" % (pages, len(urls)))
 

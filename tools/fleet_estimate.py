@@ -1,8 +1,10 @@
 """Прайс и состав заявки для нескольких машин на одном объекте."""
+import csv
 from html import escape
+from io import StringIO
 
 
-def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human):
+def price_groups(cranes, lifts, loaders, excavators, trucks, tasks):
     task_rates = {row[0]: row[5] for row in tasks}
     groups = [
         ('Автокраны', [(f'Автокран {t} т', p, f'/avtokrany/{t}-tonn/') for t, p in cranes]),
@@ -15,6 +17,32 @@ def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human
             ('МТЗ со щёткой', task_rates['uborka-snega-mtz'], '/uslugi/uborka-snega-mtz/'),
         ]),
     ]
+    return groups
+
+
+def price_csv(groups, date, site, phone):
+    """CSV с заголовками для русской локали Excel, числовыми ставками и пустыми ценами по запросу."""
+    output = StringIO(newline="")
+    writer = csv.writer(output, delimiter=";", lineterminator="\n")
+    writer.writerow(["Группа", "Техника", "Ориентир за смену от, ₽", "Статус цены", "Дата прайса",
+                     "Условия", "Карточка техники", "Диспетчер КРАН365"])
+    for group, items in groups:
+        for label, price, url in items:
+            note = ("Оператор и топливо включены. Подача отдельно. " if group == "Автокраны"
+                    else "Состав смены и подачу уточнить. ")
+            note += "Длительность смены, доплаты и НДС по смете."
+            if price is not None and (not isinstance(price, int) or price <= 0):
+                raise ValueError(f"Проверьте цену для {label}")
+            row = [group, label, price, "Ориентир" if price else "По запросу", date,
+                   note, site + url, f"Тел. {phone}"]
+            if any(str(cell).lstrip().startswith(("=", "-", "+", "@")) for cell in row):
+                raise ValueError(f"Недопустимое значение CSV для {label}")
+            writer.writerow(row)
+    return output.getvalue().encode("utf-8-sig")
+
+
+def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human):
+    groups = price_groups(cranes, lifts, loaders, excavators, trucks, tasks)
     markup = ''
     for title, rows in groups:
         markup += f'<details class="rate-list"><summary style="cursor:pointer;padding:12px 0"><strong>{title}</strong></summary>'
@@ -34,6 +62,8 @@ def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human
     <p>Расчётные ориентиры КРАН365 от <time datetime="{date}">{human}</time> года.
     Откройте нужную группу, чтобы посмотреть ставку и условия конкретной машины.
     Для манипуляторов указан номинал стрелы. Грузоподъёмность борта уточняйте отдельно.</p>
+    <p><a href="/kran365-prices.csv" download>Скачать прайс на всю технику (CSV)</a>.
+    Файл можно открыть в Excel. Пустая ячейка цены означает, что нужен расчёт по заявке.</p>
     {markup}
     <p>У автокрана в смену входят работа оператора и топливо. Ставки относятся к классам техники.
     Длительность смены, подачу каждой машины, оснастку, переработку и НДС уточняйте в смете.
