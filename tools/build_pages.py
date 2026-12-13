@@ -971,7 +971,7 @@ MARKI = [
   ("xcmg","XCMG","Дорожные автокраны XCMG XCT и All Terrain серии XCA. Сверяем модель и вылет по заводской документации."),
   ("kato","Kato","Японские автокраны 25–160 тонн. Компактные, точные в управлении, ценятся на монтаже в городе и на ограниченных площадках."),
   ("grove","Grove","Краны Grove GMK. Сверяем полный индекс, длину стрелы и рабочую нагрузку по заводской таблице."),
-  ("terex","Terex","Автокраны Terex 40–500 тонн для промышленного и инфраструктурного монтажа. Большие вылеты, работа с гуськом."),
+  ("terex","Terex","Terex Demag AC 100-4L и AC 250-5. Обозначения Tadano и габариты для расчёта подачи."),
   ("sany","SANY","Дорожные автокраны SANY STC. Сравниваем стрелу, опоры и условия подачи по версии."),
 ]
 
@@ -980,6 +980,7 @@ MARKI = [
 # показов — кириллическое «либхер» («аренда крана либхер», «кран либхер аренда»), а
 # на странице это написание не встречалось. Добавляем в H1/title, факты не меняем.
 MARKA_H1_OVERRIDE = {
+  "terex": "Аренда автокрана Terex Demag",
   "liebherr": "Аренда автокрана Liebherr (Либхер)",
   "xcmg": "Аренда автокрана XCMG в Москве",
   "kato": "Аренда автокрана KATO",
@@ -1808,6 +1809,10 @@ def strela_prose(m_, pr, tn):
         h += ('<div class="price-terms"><p class="price-terms__note">Стоимость аренды автокрана со стрелой 70 м '
               'рассчитываем по конкретной машине, адресу и задаче. В смете учитываем смены, подачу и отдельную перевозку '
               'противовеса и оснастки, если она нужна. Маршрут и условия установки согласуем перед выездом.</p></div>')
+    elif m_ == 34:
+        h += ("<p>Для стрелы около 34 м сравните ориентиры за смену по трём классам. "
+              "Ставку конкретной машины и подачу рассчитываем по адресу, дате и параметрам подъёма.</p>")
+        h += tonnage_table(classes=(32, 40, 50)) + price_terms(estimate=True)
     elif pr and tn:
         h += ('<p>Опубликованный ориентир для класса %d т — %s за смену. '
               'Ставку конкретной модели и подачу подтверждаем по адресу, дате и параметрам подъёма.</p>') % (tn, money(pr).lower())
@@ -1871,7 +1876,8 @@ def marka_prose(slug, name):
                   "<p>В таблице приведён общий ориентир каталога за смену этого класса.</p>" % classes[0])
             h += ("<p>Ставку выбранной модели, подачу и комплектацию КРАН365 подтверждает по заявке.</p>")
         else:
-            h += "<h2>Ориентиры по сопоставимым классам</h2>"
+            h += ('<h2 id="orientiry-po-gruzopodyomnosti">Ориентиры по классам 100 и 250 т</h2>'
+                  if slug == "terex" else "<h2>Ориентиры по сопоставимым классам</h2>")
             h += ("<p>В таблице приведены общие ориентиры каталога за смену для сопоставимых классов. "
                   "Ставку для конкретной модели %s, подачу и комплектацию КРАН365 подтверждает по заявке.</p>" % esc(name))
     else:
@@ -3501,7 +3507,7 @@ def build():
         d = MARKI_DATA[slug]
         verified_lineup = bool(d.get("price_classes"))
         sany = slug == "sany"
-        crane_models = ()
+        crane_models = d.get("order_models", ())
         if slug in {"liebherr", "sany", "xcmg"}:
             model_indices = [row[0] for row in d["lineup"]]
             model_indices.extend(d.get("other_models", ()))
@@ -3516,6 +3522,8 @@ def build():
         description = (seo_desc("Аренда автокранов SANY в Москве и области",
                                 "Сравнение шасси 6×4 и 6×6 на 25 т, модели 50 и 60 т",
                                 "Смета по адресу и дате") if sany else
+                       seo_desc("Аренда автокранов Terex Demag в Москве и области",
+                                "Модели AC 100-4L и AC 250-5, обозначения Tadano, габариты и расчёт подачи") if slug == "terex" else
                        seo_desc("Аренда автокранов XCMG в Москве и области",
                                 "Модели 25, 50 и 100 т. Габариты XCT50G5-1S для расчёта подачи",
                                 "Укажите модель в заявке") if slug == "xcmg" else
@@ -3533,8 +3541,8 @@ def build():
              title, description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
                           cta_label="Рассчитать аренду и подачу" if verified_lineup else "Заказать"),
-             body(prose, rel, lift_details=slug in {"liebherr", "xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove", "sany"},
-                  crane_models=crane_models), ld)
+             body(prose, rel, lift_details=slug in {"liebherr", "xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove", "sany", "terex"},
+                  crane_models=crane_models, access_details=slug == "terex"), ld)
         pages += 1
 
     # --- страницы под задачи клиента
@@ -3678,7 +3686,9 @@ def build():
              seo_title(h1, "в Москве", title_detail),
              description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, price_unit=price_unit,
                                        show_hour=False, cta_label="Рассчитать стоимость и подачу"),
-             body(prose, rel, lift_details=m_ != 21, boom_dimension=m_ == 70), ld)
+             body(prose, rel, lift_details=m_ != 21, boom_dimension=m_ == 70,
+                  access_details=m_ == 34,
+                  crane_models=tuple(row[0] for row in d["model_examples"]) if m_ == 34 else ()), ld)
         pages += 1
 
     # --- экскаваторы и самосвалы по моделям/параметрам
