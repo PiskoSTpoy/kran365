@@ -151,7 +151,7 @@ def cta_section():
 def cta_band():
     return '''<section class="cta"><div class="wrap"><div class="cta__grid">
     <div><span class="eyebrow">Нужна техника?</span><h2 style="margin-top:14px">Рассчитаем стоимость и согласуем подачу</h2>
-      <p>Оставьте заявку в форме выше или позвоните — расчёт и консультация бесплатны, приём заявок 24/7.</p>
+      <p>Скопируйте заявку из формы и отправьте в Telegram или позвоните. Расчёт и консультация бесплатны.</p>
       <a class="cta__phone" href="tel:%s"><b>%s</b><span>Приём заявок круглосуточно</span></a></div>
     <div style="display:flex;flex-direction:column;gap:12px;align-self:center">
       <a class="btn btn--primary btn--lg" href="#order">Оставить заявку <span class="arr">→</span></a>
@@ -240,7 +240,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
                crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False,
-               equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None):
+               equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if platform:
         heights = "".join(
@@ -302,6 +302,20 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <option value="">Нужен подбор</option>{options}
       </select>
     </div>'''
+    if bath_lift:
+        fields += """
+    <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
+      <legend>Данные о ванне и объекте, если известны</legend>
+      <div class="field"><label for="f-bath-weight">Масса в упаковке, кг</label>
+        <input class="input" id="f-bath-weight" inputmode="decimal" maxlength="20" data-lift-detail="Ванна в упаковке (кг)"></div>
+      <div class="field" style="margin-top:8px"><label for="f-bath-size">Длина × ширина × высота упаковки, см</label>
+        <input class="input" id="f-bath-size" maxlength="60" data-lift-detail="Габариты упаковки (см)"></div>
+      <div class="field" style="margin-top:8px"><label for="f-bath-floor">Этаж и место приёма</label>
+        <input class="input" id="f-bath-floor" maxlength="120" data-lift-detail="Этаж и место приёма"></div>
+      <div class="field" style="margin-top:8px"><label for="f-bath-opening">Свободная ширина × высота проёма, см</label>
+        <input class="input" id="f-bath-opening" maxlength="60" data-lift-detail="Проём (см)"></div>
+      <small>Фото двора и места приёма добавьте в чате.</small>
+    </fieldset>"""
     if lift_details:
         reach_label = "Вылет при установке" if two_points else "Рабочий вылет"
         mass_unit = "кг" if equipment_route else "т"
@@ -1728,7 +1742,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
-         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None):
+         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -1737,7 +1751,7 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
                                       boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading,
-                                      equipment_route=equipment_route, platform=platform, two_points=two_points, steel_schedule=steel_schedule, crane_class=crane_class))
+                                      equipment_route=equipment_route, platform=platform, two_points=two_points, steel_schedule=steel_schedule, crane_class=crane_class, bath_lift=bath_lift))
 
 
 def model_request(model, tonnes, url):
@@ -4538,6 +4552,22 @@ def build():
             parts.append('<h2>%s</h2><p>%s</p>%s' % (esc(heading), esc(summary), table))
             parts.append('<div class="price-terms"><p class="price-terms__note">'
                          'Источник расчётных ориентиров — <a href="/pricing.md">публикация КРАН365</a>.</p></div>')
+        if s == "podyom-vanny-kranom-na-etazh":
+            lead = (
+                "Цена подъёма ванны краном в Москве и области зависит от минимального заказа, подачи машины и переноса по этажу. Пример ставки за смену и запрос на расчёт."
+            )
+            parts.append(
+                '<h2>Сколько заложить на аренду техники</h2>'
+                '<p>По <a href="/pricing.md">прайсу КРАН365 от %s года</a> смена '
+                '<a href="/avtokrany/25-tonn/">автокрана 25 т</a> стоит %s с крановщиком и топливом. '
+                'Это пример ставки за машину. Подходит ли она для вашего двора, проверит подрядчик. '
+                'Подачу, работу бригады и перенос до ванной комнаты уточняйте отдельно.</p>'
+                '<p>Даже для одного подъёма уточните минимальный заказ. Если оплачивается целая смена, '
+                'делить её стоимость на часы для расчёта одного подъёма нельзя. '
+                'В Москве укажите <a href="/geo/moskva/#podacha-tehniki-v-moskve">рабочий въезд</a>, '
+                'для объекта за МКАД сверьте <a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta">расчёт подачи по маршруту</a>.</p>'
+                % (PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25]))
+            )
         article_cover = BLOG_COVERS.get(s)
         for index, b in enumerate(blocks):
             h_, txt = b[0], b[1]
@@ -4597,7 +4627,8 @@ def build():
         elif s == "arenda-na-mesyac":
             sheet_link = ("/blog/skolko-stoit-arenda-krana/#sravnit-smety", "Сравнить две сметы")
         hero_html = hero("Блог", t, lead, None, comparison_link=sheet_link,
-                         cta_label="Рассчитать аренду и подачу" if lift_guide else "Заказать")
+                         cta_label="Рассчитать подъём" if s == "podyom-vanny-kranom-na-etazh" else
+                         "Рассчитать аренду и подачу" if lift_guide else "Заказать")
         if extra:
             # Строка автора/дат своя, а не из fix_geo2026: в ней есть «факты
             # проверены» и время чтения. fix_geo2026 видит meta-row и не дублирует.
@@ -4621,6 +4652,7 @@ def build():
         desc = seo_desc(BLOG_META_DESCRIPTION.get(s, lead))
         page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
              hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES,
+                             bath_lift=s == "podyom-vanny-kranom-na-etazh",
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
                              two_points=s in MASS_CALCULATORS or s in {"kak-vybrat-avtokran", "montazh-lestnichnyh-marshey-kranom"},
                              access_details=s in {"kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),

@@ -29,9 +29,14 @@
   preview.append(label, field, remove);
   form.querySelector('button[type="submit"]').before(preview);
 
+  function setSummary(text) {
+    if (field.value === text) return;
+    field.value = text;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   function clear() {
     preview.hidden = true;
-    field.value = '';
+    setSummary('');
   }
   function value(id, whole = false) {
     const raw = byId(id).value.trim();
@@ -73,7 +78,7 @@
   apply.addEventListener('click', e => {
     const summary = calculate();
     if (!summary) { e.preventDefault(); return; }
-    field.value = summary;
+    setSummary(summary);
     preview.hidden = false;
   });
   remove.addEventListener('click', () => {

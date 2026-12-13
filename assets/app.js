@@ -220,6 +220,25 @@
 
     // Только локальная копия. Текст заявки и телефон не добавляем в URL.
     var nextStep = form.querySelector('[data-order-next]');
+    // На старых страницах берём те же контакты, что доступны без JavaScript.
+    if (!nextStep && orderFallback) {
+      var chat = orderFallback.querySelector('a[href="https://t.me/usdctrc2o"]');
+      var call = orderFallback.querySelector('a[href^="tel:"]');
+      if (chat && call) {
+        nextStep = document.createElement('div');
+        nextStep.setAttribute('data-order-next', '');
+        nextStep.hidden = true;
+        nextStep.style.marginTop = '12px';
+        var openChat = chat.cloneNode(false);
+        openChat.className = 'btn btn--primary';
+        openChat.textContent = 'Открыть Telegram';
+        var note = document.createElement('p');
+        note.style.margin = '10px 0';
+        note.append('Или позвоните ', call.cloneNode(true), '. Копирование не отправляет заявку.');
+        nextStep.append(openChat, note);
+        copy.append(nextStep);
+      }
+    }
     var copyRevision = 0;
     function resetCopy() {
       copyRevision += 1;
@@ -232,6 +251,11 @@
       copyText.value = '';
     }
     form.addEventListener('input', resetCopy);
+    // Поле телефона может потерять фокус при переходе к ручному копированию.
+    form.addEventListener('change', function (event) {
+      if (event.target.tagName === 'SELECT') resetCopy();
+    });
+    form.addEventListener('reset', resetCopy);
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -239,13 +263,13 @@
       if (!message) return;
 
       resetCopy();
-      if (nextStep && orderFallback) orderFallback.hidden = true;
       var revision = copyRevision;
       try {
         await navigator.clipboard.writeText(message);
         if (revision !== copyRevision) return;
         copyStatus.textContent = nextStep ? 'Текст скопирован. Вставьте его в чат и отправьте.' : 'Заявка скопирована.';
         if (nextStep) {
+          if (orderFallback) orderFallback.hidden = true;
           copyText.value = message;
           copyDraft.hidden = false;
           nextStep.hidden = false;
@@ -253,7 +277,10 @@
       } catch {
         if (revision !== copyRevision) return;
         copyStatus.textContent = 'Скопируйте текст вручную.';
-        if (nextStep) nextStep.hidden = false;
+        if (nextStep) {
+          if (orderFallback) orderFallback.hidden = true;
+          nextStep.hidden = false;
+        }
         copyText.value = message;
         copyDraft.hidden = false;
         copyText.focus();
