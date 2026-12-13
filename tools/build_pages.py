@@ -311,6 +311,14 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <option value="">Нужен подбор</option>{options}
       </select>
     </div>'''
+    if crane_class in (25, 60):
+        length = 31 if crane_class == 25 else 42
+        fields += f"""
+    <div class="field" style="margin-top:8px">
+      <label for="f-required-boom">Требование к стреле по проекту (необязательно)</label>
+      <input class="input" id="f-required-boom" maxlength="110" data-lift-detail="Требование к стреле"
+             placeholder="Например, основная стрела от {length} м">
+    </div>"""
     if bath_lift:
         fields += """
     <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
@@ -2441,6 +2449,31 @@ def tonnage_prose(tn, pr, faqs):
     else:
         h += crane_quote.models(tonnage_model_rows(d["models"]), tn)
         h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
+        if tn == 25:
+            h += (
+                '<h2 id="strela-31-m">Автокран 25 т со стрелой 31 метр</h2>'
+                '<p>Если в задании стоит «основная стрела не короче 31 м», разница в полметра меняет выбор. '
+                'У Ивановца КС-45717К-1Р стрела до 30,7 м. До требуемой длины не хватает 30 см. '
+                'У <a href="https://www.gakz.ru/rus/catalog/25tonn/ks-55713-1v-4_gr">Галичанина КС-55713-1В-4 «Графит»</a> '
+                'стрела до 31,2 м, на 20 см длиннее заданного минимума.</p>'
+                '<p>Для «Графита» завод отдельно указывает высоту крюка до 32 м и вылет до 29,6 м на основной стреле. '
+                'Эти максимумы достигаются в разных положениях. Если груз нужно поставить в 31 м от оси крана, '
+                'основной стрелы этой модели по вылету недостаточно.</p>'
+                '<p><a href="/avtokrany/strela-30-metrov/#zavodskie-primery-avtokranov">Сравнить версии на 31 и 31,2 м</a> · '
+                '<a href="#order">Указать требование к стреле</a></p>'
+            )
+        if tn == 60:
+            h += (
+                '<h2 id="strela-42-m">Автокран 60 т со стрелой 42 метра</h2>'
+                '<p>У <a href="https://www.gakz.ru/upload/catalog/prospects/ks_65721_gakz.pdf#page=1">Галичанина КС-65721 на Volvo FM 400</a> '
+                'основная стрела выдвигается с 11,7 до 42 м. Максимальная высота крюка на ней составляет 43,1 м, '
+                'а максимальный вылет — 34 м. Это отдельные предельные значения из проспекта завода.</p>'
+                '<p>Если 42 м — расстояние по горизонтали от оси крана до груза, вылет этой модели меньше требуемого на 8 м. '
+                'Если 42 м — отметка монтажа, для проверки высоты крюка нужны уровень стоянки, габариты груза и высота оснастки. '
+                'Допустимую нагрузку проверяют по диаграмме на рабочем вылете.</p>'
+                '<p><a href="#order">Указать требование к стреле</a> · '
+                '<a href="/avtokrany/strela-60-metrov/#zavodskie-primery-avtokranov">Если нужна стрела 60 м, сравнить другие модели</a></p>'
+            )
         if tn == 40:
             h += ('<p>Для «Клинцов» КС-65719-1К <a href="/avtokrany/strela-34-metrov/#zavodskie-primery-avtokranov">'
                   'сравните высоту машины и размеры опорного контура</a> с двумя «Галичанинами» со стрелой около 34 м.</p>')
@@ -2694,6 +2727,10 @@ def strela_prose(m_, pr, tn):
     for p in d["intro"][1:]:
         h += "<p>%s</p>" % esc(p)
 
+    if m_ == 60:
+        h += ('<p>Если 60 т — требуемая грузоподъёмность, '
+              '<a href="/avtokrany/60-tonn/#pasportnye-harakteristiki-modeley">сравните четыре автокрана 60 т со стрелами до 42, 46 и 48 м</a>. '
+              'На этой странице 60 м обозначают длину основной стрелы.</p>')
     if d.get("question_html"):
         h += d["question_html"]
         h += ('<p><a href="#raschet-vyleta">Рассчитать вылет в двух точках</a> · '
@@ -2717,6 +2754,13 @@ def strela_prose(m_, pr, tn):
             h += '<p>Модели приведены для сравнения. Доступность, комплектацию и цену проверим на дату работ.</p>'
             rows = tonnage_model_rows(d["model_examples"])
             h += spec_table(rows, ["Модель", "Длина основной стрелы", "Что учитывать"])
+    if m_ == 30:
+        h += ('<p>Если нужна основная стрела от 31 м, укажите полный индекс машины. '
+              '<a href="/avtokrany/25-tonn/#strela-31-m">Сравнить длину стрелы 30,7 и 31,2 м у двух автокранов 25 т</a>.</p>')
+    if m_ == 40:
+        h += ('<p>Для задания «основная стрела от 42 м» у XCT50G5-1S не хватает одного метра. '
+              'У STC500T5 максимальная длина 44,5 м. Ещё один вариант для проверки по грузовой таблице — '
+              '<a href="/avtokrany/60-tonn/#strela-42-m">Галичанин КС-65721 со стрелой 42 м</a> класса 60 т.</p>')
     if m_ == 60:
         h += ('<h3 id="indeks-krana-60-m">Почему важен полный индекс крана</h3>'
               '<p>В <a href="https://www.liebherr.com/CMS/downloads/Gesamtprogramm_DEFISR04.2010.pdf#page=2">каталоге Liebherr</a> '
@@ -4880,7 +4924,7 @@ def build():
                 crumbs2 = [home, ("Автокраны","/avtokrany/"), (weight, "/avtokrany/%d-tonn/" % tn)]
                 h1b = "Аренда автокрана " + weight
                 title2 = seo_title(h1b, "в Москве", title_price(pr, estimate=True))
-                if tn in (25, 50):
+                if tn in (25, 50, 60):
                     title2 = f"Аренда автокрана {tn} тонн в Москве — цена за смену | КРАН365"
                 summary = d.get("search_summary")
                 desc2 = seo_desc("Автокран %s с оператором в Москве и области" % weight,

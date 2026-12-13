@@ -60,6 +60,11 @@ def run():
             if not rates[tn]:
                 assert "Цена по запросу" in soup.select_one(".price-badge").text and "₽" not in soup.main.text, path
             assert "{shift_rate}" not in html, path
+            if tn in (25, 60):
+                length = 31 if tn == 25 else 42
+                assert f"strela-{length}-m" in ids, path
+                assert f"{length} м" in soup.select_one("#f-required-boom")["placeholder"], path
+                assert any(("55713-1В-4" if tn == 25 else "65721") in m for m in models), path
             if tn == 70:
                 assert "gabarity-70-t" in ids, path
             if tn == 70 or tn >= 100:
