@@ -867,6 +867,7 @@ def robots_txt():
 # оборванная мысль. Для таких статей <title> задан вручную и собран из тех же
 # слов, что и заголовок, без новых утверждений. <h1> остаётся полным.
 BLOG_TITLE_SHORT = {
+    "stropalshik-i-takelazh": "Кто предоставляет стропальщика и стропы при аренде крана",
     "peremeshchenie-gruza-nad-perekrytiem-lyudi-vnizu-fnp-461-p-128": "Груз над перекрытием и люди внизу — п. 128 ФНП № 461",
     "jcb-3cx-ili-4cx-chto-vybrat": "JCB 3CX или 4CX — сравнение и цены за смену",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen": "Вес плиты перекрытия ПК и выбор крана",
@@ -904,6 +905,7 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "stropalshik-i-takelazh": "Как согласовать работу стропальщика, доставку оснастки и документы при аренде автокрана. Разбираем смету и пример заявки на разгрузку в Химках.",
     "peremeshchenie-gruza-nad-perekrytiem-lyudi-vnizu-fnp-461-p-128": "Пункт 128 ФНП № 461 о перемещении грузов над перекрытиями. Что проверить до заказа крана и какие сведения нужны для сметы.",
     "jcb-3cx-ili-4cx-chto-vybrat": "Сравнение JCB 3CX и 4CX по высоте выгрузки, габаритам и ориентиру за смену. Какие данные уточнить для аренды в Москве и области.",
     "avtokran-16-ili-25-tonn": "Автокран 16 или 25 тонн для объекта в Москве и области. Сравните стрелы, габариты и опоры двух «Ивановцев». Запросите обе сметы по одной схеме.",
@@ -3762,7 +3764,8 @@ ROOF_GUIDES = {
     "razgruzka-chillera-avtokranom",
 }
 
-BLOG_LIFT_GUIDES = ROOF_GUIDES | {
+BLOG_CREW_DOCUMENTS = {"stropalshik-i-takelazh", "dokumenty-na-avtokran-chto-proverit-pered-arendoy"}
+BLOG_LIFT_GUIDES = ROOF_GUIDES | BLOG_CREW_DOCUMENTS | {
     "montazh-lestnichnyh-marshey-kranom",
     "arenda-avtokrana-50-tonn",
     "kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac",
@@ -5021,6 +5024,7 @@ def build():
              hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES,
                              bath_lift=s == "podyom-vanny-kranom-na-etazh",
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
+                             quote_documents=s in BLOG_CREW_DOCUMENTS,
                              crane_models=pair_models,
                              two_points=bool(pair_models) or local_plan or s in MASS_CALCULATORS
                              or s in {"montazh-lestnichnyh-marshey-kranom", "montazh-ktp-kranom"},
