@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://kran365.ru/video/arenda-avtokrana-25-tonn-na-dve-smeny/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://kran365.ru/assets/video/kran365-25t-shifts.jpg</video:thumbnail_loc>
+      <video:title>Как рассчитать аренду автокрана 25 т на две смены</video:title>
+      <video:description>Видео КРАН365 о расчёте двух смен в Москве и области. Как выбрать автокран 25 т, указать повторную подачу, сохранить сумму в PDF и перенести параметры в заявку.</video:description>
+      <video:content_loc>https://kran365.ru/assets/video/kran365-25t-shifts.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-13T20:51:23+08:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
+</urlset>

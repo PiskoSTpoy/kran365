@@ -20,6 +20,7 @@ from patch_forms_legal import (
 )
 import fix_schema
 import fix_sitemap_lastmod
+import video_sitemap
 import fix_geo2026
 import brand_voice
 from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
@@ -1876,6 +1877,8 @@ def tonnage_prose(tn, pr):
               f'При ставке {money(pr, estimate=True)} за смену работа крана обойдётся в '
               f'{money(pr * 2, estimate=True)} без подачи и доплат. Если кран нельзя оставить '
               'на ночь, укажите это в расчёте для согласования повторной подачи.</p>')
+    if tn == 25:
+        h += video_sitemap.WATCH_LINK
     h += autocrane_shift_calculator(tn)
     if tn in {25, 32, 50, 100}:
         h += (f'<p>Получили два предложения на автокран {tn} т? <a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">'
@@ -3656,7 +3659,7 @@ def build():
                      '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
                      tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
-                     autocrane_shift_calculator(), grafit_25t_request_html(),
+                     video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
                      model_examples, reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
                                  show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))
@@ -4762,6 +4765,8 @@ def build():
     # Страницы, которые этот генератор не собирает, но которые обязаны быть
     # в карте сайта: контакты и правовые документы (см. tools/make_legal_pages.py).
     urls += [CONTACTS_URL, POLICY_URL, CONSENT_URL]
+    urls.extend("/" + p.parent.relative_to(ROOT).as_posix() + "/"
+                for p in sorted((Path(ROOT) / "video").glob("*/index.html")))
     # lastmod здесь не проставляется: дата сборки — не дата изменения страницы.
     # Её подставляет fix_sitemap_lastmod по git-истории, отдельно для каждого
     # адреса. Страница, которой в истории ещё нет, останется без lastmod —
@@ -4784,6 +4789,8 @@ def build():
     sm += "</urlset>\n"
     sitemap_path = Path(ROOT) / "sitemap.xml"
     sitemap_path.write_text(sm, encoding="utf-8")
+    if (Path(ROOT) / "video").is_dir():
+        (Path(ROOT) / video_sitemap.FILE).write_bytes(video_sitemap.build_video_sitemap(Path(ROOT)))
     fix_sitemap_lastmod.apply(quiet=True, sitemap_path=sitemap_path)
     with open(os.path.join(ROOT,"robots.txt"),"w",encoding="utf-8") as f:
         f.write(robots_txt())
