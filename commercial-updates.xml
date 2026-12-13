@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T13:22:28Z</updated>
+  <updated>2026-12-13T13:34:51Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,19 +17,19 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
-    <updated>2026-12-13T12:52:15Z</updated>
+    <updated>2026-12-13T13:34:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/moskva/</id>
     <title>Аренда крана в Москве — подача по адресу | КРАН365</title>
-    <updated>2026-12-13T11:43:36Z</updated>
+    <updated>2026-12-13T13:34:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskva/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/moskovskaya-oblast/</id>
     <title>Аренда автокрана в Московской области | КРАН365</title>
-    <updated>2026-12-13T12:31:58Z</updated>
+    <updated>2026-12-13T13:34:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -113,8 +113,26 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/grove/</id>
     <title>Аренда автокрана Grove в Москве — модели | КРАН365</title>
-    <updated>2026-12-13T12:04:55Z</updated>
+    <updated>2026-12-13T13:34:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/grove/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/marki/kato/</id>
+    <title>Аренда автокранов KATO (Като) в Москве | КРАН365</title>
+    <updated>2026-12-13T13:34:51Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/marki/kato/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/marki/zoomlion/</id>
+    <title>Аренда автокрана Zoomlion в Москве — модели | КРАН365</title>
+    <updated>2026-12-13T13:34:51Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/marki/zoomlion/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/marki/terex/</id>
+    <title>Аренда автокрана Terex Demag в Москве — модели | КРАН365</title>
+    <updated>2026-12-13T13:34:51Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/marki/terex/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
@@ -143,7 +161,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/sany/</id>
     <title>Аренда автокрана SANY в Москве — модели | КРАН365</title>
-    <updated>2026-12-12T14:15:34Z</updated>
+    <updated>2026-12-13T13:34:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/sany/" type="text/html" />
   </entry>
   <entry>
@@ -185,7 +203,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/xcmg/</id>
     <title>Аренда автокрана XCMG в Москве — модели и цены | КРАН365</title>
-    <updated>2026-12-12T15:28:29Z</updated>
+    <updated>2026-12-13T13:34:51Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/xcmg/" type="text/html" />
   </entry>
   <entry>
