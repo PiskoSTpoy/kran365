@@ -1772,7 +1772,7 @@ def spec_table(rows, headers):
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (th, tr)
 
 
-def reach_plan_html():
+def reach_plan_html(example_end=21):
     """Расстояния по плану для предварительной заявки, без подбора грузоподъёмности."""
     def point(key, label):
         return f"""
@@ -1804,7 +1804,7 @@ def reach_plan_html():
       <div id="rp-example" data-plan-hint hidden>
         <strong>Пример для одной стоянки</strong>
         <p>Забор с машины при X = 6 м и Y = 8 м даёт вылет 10 м.
-        Для установки при X = 21 м и Y = 0 м вылет составит 21 м.</p>
+        Для установки при X = {example_end} м и Y = 0 м вылет составит {example_end} м.</p>
         <p>Пример не попадёт в заявку. Введите свои размеры ниже.</p>
       </div>
       <div class="price-terms__cols">{point("start", "Забор груза")}{point("end", "Установка груза")}</div>
@@ -2139,6 +2139,9 @@ def tonnage_prose(tn, pr, faqs):
     else:
         h += crane_quote.models(tonnage_model_rows(d["models"]), tn)
         h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
+        if tn == 40:
+            h += ('<p>Для «Клинцов» КС-65719-1К <a href="/avtokrany/strela-34-metrov/#zavodskie-primery-avtokranov">'
+                  'сравните высоту машины и размеры опорного контура</a> с двумя «Галичанинами» со стрелой около 34 м.</p>')
         if tn == 25:
             h += (
                 '<h2 id="massa-i-vysota-avtokrana-25-t">Сколько весит автокран 25 т и какова его высота</h2>'
@@ -2222,6 +2225,33 @@ def crane_sources_html(sources, heading="Заводские источники")
     return '<h2>%s</h2><ul>%s</ul>' % (esc(heading), links)
 
 
+def boom_class_prices(length):
+    """Сравнение одинакового графика по классам без стоимости подачи."""
+    classes = {46: (60, 70), 56: (90, 100)}[length]
+    rates = dict(AVTOKRAN)
+    rows = [(f'<a href="/avtokrany/{t}-tonn/">Автокран {t} т</a>',
+             money(rates[t]), money(2 * rates[t])) for t in classes]
+    difference = f"{2 * (rates[classes[1]] - rates[classes[0]]):,}".replace(",", " ")
+    intro = (
+        'Для SANY STC600T5 смотрите ориентиры класса 60 т, для STC700T — 70 т. '
+        'Если проезд ограничен, <a href="/avtokrany/marki/sany/#stc700t">сравните габариты двух машин</a>.'
+        if length == 46 else
+        'Для Liebherr LTM 1090-4.2 смотрите класс 90 т, для SANY STC1000S — 100 т. '
+        'Уточните в проекте, требуется ли конкретное положение стрелы или достаточно подобрать машину по схеме подъёма.'
+    )
+    return (
+        f'<p>{intro}</p>'
+        f'<p>Пример по <a href="/pricing.md">прайсу КРАН365 от {PRICE_UPDATED_HUMAN} года</a>. '
+        'Для двух смен используем одну и ту же ставку без скидок.</p>'
+        + spec_table(rows, ["Класс машины", "Одна смена", "Две смены"])
+        + f'<p>Разница в стоимости двух смен по этим ставкам составит {difference} ₽. '
+        'В расчёт входят крановщик и топливо. Подачу и отдельную доставку противовеса, если она нужна, '
+        'рассчитываем по адресу. Модель и ставку подтверждаем после проверки задачи.</p>'
+        '<p><a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">Сравнить сметы с подачей и доплатами</a></p>'
+        + price_terms(estimate=True)
+    )
+
+
 def strela_prose(m_, pr, tn):
     """Уникальный текст страницы по длине стрелы. Ось раскрытия — геометрия работы,
     чтобы не дублировать страницы по грузоподъёмности (это та же машина)."""
@@ -2251,15 +2281,19 @@ def strela_prose(m_, pr, tn):
                   'в обозначении 5К-1 или 5К-3. Укажите ширину и высоту ворот, размеры поворота и тип покрытия. '
                   'Габариты проезда и место под опоры сверяют для назначенной машины.</p>')
         else:
-            rows = d["model_examples"]
-            if d.get("question_html"):
-                h += '<p>Модели приведены для сравнения. Доступность, комплектацию и цену проверим на дату работ.</p>'
-                rows = tonnage_model_rows(rows)
+            h += '<p>Модели приведены для сравнения. Доступность, комплектацию и цену проверим на дату работ.</p>'
+            rows = tonnage_model_rows(d["model_examples"])
             h += spec_table(rows, ["Модель", "Длина основной стрелы", "Что учитывать"])
     h += d.get("load_example_html", "")
     h += "<h2>Параметры стрелы %d м</h2>" % m_
     if m_ == 21:
         h += IVANOVEC_LINKS["boom21"]
+        h += ('<p>Если в заявке нужен вылет 21 м, уточните это сразу. По '
+              f'<a href="{esc(d["sources"][0][1])}">данным завода</a>, у КС-45717К-1В '
+              'с основной стрелой до 21 м предельный вылет составляет 19,7 м. '
+              'Для большего вылета потребуется другой вариант.</p>'
+              '<p hidden><a href="#order" data-request-model="Ивановец КС-45717К-1В">'
+              'Указать Ивановец КС-45717К-1В в заявке</a></p>')
     if m_ == 70:
         h += LIEBHERR_LINKS["boom70"]
     h += spec_table(d["geometry"], ["Параметр", "Значение"])
@@ -2271,8 +2305,7 @@ def strela_prose(m_, pr, tn):
           "Для подбора сверяют вылеты в точках забора и установки груза и по всей траектории.</p>")
     h += "<h3>%s</h3><p>%s</p>" % (esc(d["example_title"]), esc(d["example"]))
 
-    if m_ == 28 or d.get("question_html"):
-        h += reach_plan_html()
+    h += reach_plan_html(example_end={21: 16, 34: 18, 46: 20, 56: 22}.get(m_, 21))
     if m_ == 30:
         h += '<p>Для серии подъёмов смотрите <a href="/blog/kran-dlya-montazha-opor-osveshheniya/">пример сметы на шесть опор освещения</a>.</p>'
     if m_ == 40:
@@ -2307,6 +2340,8 @@ def strela_prose(m_, pr, tn):
         h += ("<p>Для стрелы около 34 м сравните ориентиры за смену по трём классам. "
               "Ставку конкретной машины и подачу рассчитываем по адресу, дате и параметрам подъёма.</p>")
         h += tonnage_table(classes=(32, 40, 50)) + price_terms(estimate=True)
+    elif m_ in {46, 56}:
+        h += boom_class_prices(m_)
     elif pr and tn:
         h += ('<p>Опубликованный ориентир для класса %d т — %s за смену. '
               'Ставку конкретной модели и подачу подтверждаем по адресу, дате и параметрам подъёма.</p>') % (tn, money(pr).lower())
@@ -2341,7 +2376,7 @@ def pros_cons(pros, cons):
 
 IVANOVEC_LINKS = {
     16: '<p>Если в проекте указана марка, <a href="/avtokrany/marki/ivanovec/#primery-modeley-ivanovets">сравните «Ивановцы» 16, 25 и 40 т</a> по высоте въезда и опорному контуру.</p>',
-    25: '<p>Для заказа «Ивановца» <a href="/avtokrany/marki/ivanovec/#ivanovec-25-t-1v-1r-3r">сравните КС-45717К-1В, 1Р и 3Р</a>. У этих модификаций различаются длина машины и высота в транспортном положении.</p>',
+    25: '<p>Для заказа «Ивановца» <a href="/avtokrany/marki/ivanovec/#ivanovec-25-t-1v-1r-3r">сравните КС-45717К-1В, 1Р и 3Р</a>. У этих модификаций различаются длина машины и высота в транспортном положении. Для 1В проверьте <a href="/avtokrany/strela-21-metrov/#parametry-strely-21-m">вылет с основной стрелой 21 м</a>.</p>',
     40: '<p><a href="/avtokrany/marki/ivanovec/#ivanovec-25-t-1v-1r-3r">Сравните «Ивановцы» на 25 и 40 т</a>, если в проекте указана стрела около 30 м. Длина стрелы сама по себе не определяет допустимую нагрузку.</p>',
     "boom21": '<p>Уточните последнюю букву индекса. У <a href="/avtokrany/marki/ivanovec/#ivanovec-25-t-1v-1r-3r">версий КС-45717К-1Р и 3Р</a> основная стрела до 30,7 м, а у КС-45717К-1В — до 21 м.</p>',
 }
@@ -4463,7 +4498,8 @@ def build():
     # --- автокраны по длине стрелы
     for m_, pr, tn in STRELA:
         d = STRELA_DATA[m_]
-        with_plan = m_ == 28 or bool(d.get("question_html"))
+        models = (("Ивановец КС-45717К-1В",) if m_ == 21 else
+                  tuple(tonnage_model_name(row[0]) for row in d["model_examples"]))
         crumbs = [home, ("Автокраны","/avtokrany/"), ("стрела %d м" % m_, "/avtokrany/strela-%d-metrov/" % m_)]
         h1 = "Аренда автокрана со стрелой %d м" % m_
         lead = d["intro"][0]
@@ -4484,6 +4520,12 @@ def build():
                                    ("Ориентир %s за смену" % money(pr).lower()) if pr else "Стоимость по расчёту")
             title_detail = title_price(pr, estimate=True)
             price_unit = "ориентир за смену"
+        if m_ in {21, 34, 46, 56}:
+            detail = {21: "Ивановец КС-45717К-1В, размеры и расчёт вылета в двух точках",
+                      34: "Сравнение машин 32, 40 и 50 т по въезду, опорам и цене смены",
+                      46: "SANY STC600T5 и STC700T, стоимость одной и двух смен для классов 60 и 70 т",
+                      56: "Liebherr LTM 1090-4.2 и SANY STC1000S, ставки за смену для 90 и 100 т"}
+            description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области", detail[m_])
         if m_ == 28:
             description = seo_desc("Аренда автокрана со стрелой 28 м в Москве и области",
                                    "Четыре модели 25 т на шасси 6×4 и 6×6, габариты, расчёт вылета и условия смены")
@@ -4501,11 +4543,9 @@ def build():
              description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, price_unit=price_unit,
                                        show_hour=False, cta_label="Рассчитать стоимость и подачу",
                                        comparison_link=("#stoimost", "Стоимость смены") if m_ == 28 else
-                                                       (("#raschet-vyleta", "Расчёт вылета") if with_plan else None)),
-             body(prose, rel, lift_details=m_ != 21, two_points=with_plan, boom_dimension=m_ if with_plan else None,
-                  access_details=with_plan or m_ == 34,
-                  crane_models=tuple(tonnage_model_name(row[0]) for row in d["model_examples"])
-                  if with_plan or m_ == 34 else ()), ld)
+                                                       ("#raschet-vyleta", "Расчёт вылета")),
+             body(prose, rel, lift_details=True, two_points=True, boom_dimension=m_,
+                  access_details=True, crane_models=models), ld)
         pages += 1
 
     # --- экскаваторы и самосвалы по моделям/параметрам
