@@ -92,6 +92,21 @@
     var fComment = document.getElementById('f-comment');
     var rentalPlan = document.getElementById('f-rental-plan');
 
+    var delivery = document.getElementById('f-ballast-delivery');
+    if (delivery) {
+      document.querySelectorAll('[data-delivery-choice]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          var option = Array.from(delivery.options).find(function (item) {
+            return item.dataset.delivery === link.dataset.deliveryChoice;
+          });
+          if (!option) return;
+          delivery.value = option.value;
+          delivery.dispatchEvent(new Event('input', { bubbles: true }));
+          delivery.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+    }
+
     var area = document.getElementById('f-order-area');
     if (area) {
       document.querySelectorAll('[data-order-area]').forEach(function (link) {
