@@ -1,0 +1,29 @@
+#tower-budget {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 1.2rem 0;
+  padding: clamp(14px, 3vw, 24px);
+}
+#tower-budget .tower-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+}
+#tower-budget label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  font-size: .93rem;
+}
+#tower-budget output {
+  display: block;
+  margin: 18px 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#tower-budget a[hidden] { display:none; }
+#tower-budget small { display:block; }
+#tower-budget a:not([hidden]) { display: inline-block; margin: 6px 14px 6px 0; }
+#tower-budget button { background: transparent; color: inherit; padding: 10px 0; font: inherit; text-decoration: underline; cursor: pointer; }

@@ -30,6 +30,8 @@ COMMERCIAL_PATHS = (
     "/pnevmokolesnye-krany/",
     "/avtokrany/strela-70-metrov/",
     "/bashennye-krany/",
+    "/bystromontiruemye-bashennye-krany/",
+    "/samomontiruyushchiesya-bashennye-krany/",
     "/mini-krany-paukoobraznye/",
     "/avtokrany/marki/xcmg/",
     "/avtokrany/marki/liebherr/",
