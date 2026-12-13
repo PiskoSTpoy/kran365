@@ -22,6 +22,7 @@ import fix_schema
 import fix_sitemap_lastmod
 import video_sitemap
 import crane_brands
+import manipulator_order
 import fix_geo2026
 import brand_voice
 from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
@@ -539,6 +540,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('Рассчитать аренду и подачу <span', 'Запросить смету <span', 1)
         doc = doc.replace('Часы на объекте, число смен', 'Две смены, нужна повторная подача')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
+    card = re.fullmatch(r"manipulyatory/(\d+)-tonn/index.html", rel_path)
+    if card and int(card[1]) in manipulator_order.EXAMPLES:
+        n = int(card[1])
+        doc = manipulator_order.enhance(doc, n, dict(MANIP)[n])
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:

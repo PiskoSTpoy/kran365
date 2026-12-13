@@ -61,6 +61,11 @@ COMMERCIAL_PATHS = (
     "/manipulyatory/",
     "/manipulyatory/3-tonn/",
     "/manipulyatory/5-tonn/",
+    "/manipulyatory/7-tonn/",
+    "/manipulyatory/8-tonn/",
+    "/manipulyatory/10-tonn/",
+    "/manipulyatory/12-tonn/",
+    "/manipulyatory/15-tonn/",
 )
 
 

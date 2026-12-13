@@ -1,0 +1,173 @@
+"""Выбор смысла тоннажа и примеры партий на страницах манипуляторов."""
+from pathlib import Path
+from html import escape
+import json
+import re
+
+TEMPLATES = Path(__file__).parent / "templates"
+EXAMPLES = {
+    7: (
+        "Бытовка и ступени",
+        [("Бытовка", 1, 2800), ("Ступени отдельно", 1, 240)],
+        "Бытовка весит 2 800 кг, ступени едут отдельным местом и весят 240 кг. "
+        "Уточните, входят ли ступени в массу по документам, чтобы не посчитать их дважды.",
+        "/blog/dostavka-bytovki-manipulyatorom-cena/#chto-utochnit-pri-zakaze-chek-list",
+        "Что уточнить при перевозке бытовки",
+    ),
+    8: (
+        "Пять блоков ФБС",
+        [("ФБС 24.4.6-Т", 4, 1300), ("ФБС 24.6.6-Т", 1, 1960)],
+        "В примере четыре блока по 1 300 кг и один блок 1 960 кг. "
+        "Сверьте массу каждой марки ФБС с паспортом поставщика и укажите, по сколько блоков будут перемещать за раз.",
+        "/blog/skolko-vesit-blok-fbs-kakoy-kran-nuzhen/#massa-blokov-fbs-po-gost-13579-2018",
+        "Справочная масса блоков ФБС по маркам",
+    ),
+    10: (
+        "Станок на раме и ящик",
+        [("Станок с рамой", 1, 6600), ("Ящик", 1, 900)],
+        "Станок весит 6 200 кг без рамы. Рама весом 400 кг остаётся на станке, поэтому это одно место в 6 600 кг. "
+        "Ящик с комплектующими весит 900 кг и едет отдельно на той же машине.",
+        "/blog/razgruzka-tokarnogo-stanka-avtokranom/#kak-opredelit-sostav-gruzovogo-mesta-stanka",
+        "Как учесть раму и снятые узлы станка",
+    ),
+    12: (
+        "Загруженный контейнер",
+        [("Контейнер с содержимым", 1, 9150)],
+        "Пустой контейнер в этом примере весит 2 350 кг, содержимое с упаковкой и креплениями — 6 800 кг. "
+        "Если в документах уже указана масса брутто, тару второй раз не прибавляют. Для заказа сообщите фактическую массу.",
+        "/blog/skolko-vesit-morskoy-konteyner-20-40-futov-kakoy-kran-nuzhen/#skolko-vesit-gruzhyonyy-konteyner",
+        "Как проверить массу гружёного контейнера",
+    ),
+    15: (
+        "Два чиллера по 6 400 кг",
+        [("Чиллер в упаковке", 2, 6400)],
+        "Если два чиллера везут по отдельности, на каждый рейс приходится 6 400 кг. "
+        "При перевозке вместе масса партии удваивается. Размеры платформы и возможность размещения нужно проверить в обоих случаях. "
+        "Отметьте на схеме, где агрегаты передадут такелажникам.",
+        "/blog/razgruzka-chillera-avtokranom/#kak-opisat-put-do-mashinnogo-pomescheniya",
+        "Как описать путь до машинного помещения",
+    ),
+}
+
+INTRO = {
+    7: "Для доставки бытовки в Москве и области уточните, что означает 7 т в заявке. Для борта важна масса всей партии, для стрелы — масса одного подъёма и вылет на обоих адресах.",
+    8: "При перевозке блоков в Москве и области борт на 8 т выбирают по массе партии. Для разгрузки через забор нужны масса одного подъёма, высота ограждения и расстояние до точки установки.",
+    10: "Нужен борт на 10 т или манипулятор со стрелой 10 т? Для перевозки КРАН365 уточнит массу всей партии, для подъёма — массу одного места и рабочий вылет.",
+    12: "Если нужно перевезти контейнер весом 12 т, сообщите его массу с содержимым и размеры. Класс стрелы для погрузки и выгрузки в Москве и области подберём по вылетам на обоих адресах. Стоимость рассчитаем по заявке.",
+    15: "Партия оборудования весом 15 т и один агрегат на 15 т требуют разного расчёта. Для заказа в Москве и области укажите массу каждого места, габариты и маршрут. КРАН365 рассчитает перевозку и монтаж по заявке.",
+}
+
+QUESTIONS = {
+    7: ("Что нужно для расчёта перевозки бытовки манипулятором 7 т?",
+        "Укажите массу модуля и отдельных деталей, размеры, точки забора и установки. Если семь тонн относятся к борту, класс стрелы нужно подобрать по массе каждого подъёма и рабочему вылету."),
+    8: ("Как заказать борт на 8 т для доставки блоков?",
+        "Передайте количество и массу блоков каждой марки, размеры и схему выгрузки. Грузоподъёмность платформы проверяют по всей партии, а возможности стрелы — по грузу за один подъём с оснасткой и вылету."),
+    10: ("Чем отличается борт на 10 т от стрелы 10 т?",
+         "Борт на 10 т описывает допустимый груз на платформе. Стрела 10 т — класс крановой установки. Для десяти поддонов по тонне и одного станка на 10 т масса партии одинакова, но при поштучной выгрузке масса одного места отличается в десять раз."),
+    12: ("Можно ли заказать манипулятор 12 т для контейнера с грузом?",
+         "Для подбора передайте массу брутто, длину, ширину, высоту и оба адреса. Если контейнер поднимают целиком, массу содержимого учитывают и при проверке борта, и при подборе установки. Возможность работ проверяют отдельно на каждой точке."),
+    15: ("Когда два рейса меняют требования к борту, но не к стреле?",
+         "Если два агрегата перевозят и поднимают по одному, на платформе за рейс будет один агрегат. Масса одного подъёма останется той же, что и при поштучной разгрузке общей партии. Для расчёта сравните вылеты на обоих адресах."),
+}
+
+
+def mass(value):
+    return f"{value:,}".replace(",", " ")
+
+
+def example_html(n):
+    title, rows, note, href, label = EXAMPLES[n]
+    total = sum(q * kg for _, q, kg in rows)
+    largest = max(kg for _, _, kg in rows)
+    sample = escape(json.dumps(rows, ensure_ascii=False))
+    calc = (TEMPLATES / "manipulator-list.html").read_text("utf8")
+    calc = calc.replace('id="cargo-list"', f'id="cargo-list" data-sample="{sample}"')
+    return (f'<h2 id="massa-partii">{title} — пример расчёта</h2>'
+            f'<p>{note}</p><p><strong>Масса партии — {mass(total)} кг. '
+            f'Самое тяжёлое место — {mass(largest)} кг.</strong> '
+            'Это условный пример без подъёмной оснастки. Для проверки подъёма учитывают и оснастку, и рабочий вылет. '
+            f'<a href="{href}">{label}</a>.</p>' + calc)
+
+
+def capacity_html(n, price):
+    rate = (f'{mass(price)} ₽ за смену для стрелы класса {n} т. Подача отдельно.'
+            if price else f'Для стрелы класса {n} т стоимость смены и подачи рассчитываем по заявке.')
+    choices = [(f'Борт {n} т', 'Укажите массу партии с упаковкой и габариты. Стоимость перевозки рассчитаем по маршруту.'),
+               (f'Одно место {n} т', 'Укажите массу с оснасткой и вылет на каждой точке. Проверим, нужен ли отдельный кран. Цена по заявке.'),
+               (f'Стрела {n} т', 'Ориентир для расчёта — ' + rate if price else rate)]
+    buttons = ''.join(f'<button type="button" aria-pressed="false" data-hint="{escape(hint)}">{title}</button>'
+                      for title, hint in choices)
+    return (f'<div class="capacity" data-tons="{n}" hidden><strong id="capacity-title">Что означает {n} т в вашей заявке?</strong>'
+            f'<div role="group" aria-labelledby="capacity-title">{buttons}</div>'
+            '<p role="status" aria-live="polite">Выберите вариант, чтобы указать его в заявке.</p></div>')
+
+def enhance(doc, n, price):
+    """Работает с результатом общей разметки, включая FAQ и содержание."""
+    def replace(a, b):
+        nonlocal doc
+        if doc.count(a) != 1:
+            raise ValueError((n, a[:65], doc.count(a)))
+        doc = doc.replace(a, b)
+
+    def block(pattern, result):
+        nonlocal doc
+        doc, count = re.subn(pattern, lambda m: result, doc, flags=re.S)
+        if count != 1:
+            raise ValueError((n, pattern, count))
+
+    replace(f'Манипуляторы · {n} т по стреле', 'Манипуляторы · КМУ')
+    lead = INTRO[n]
+    if price:
+        lead += f' Ориентир за смену с оператором для стрелы {n} т — {mass(price)} ₽. Подача отдельно.'
+    lead = re.sub(r"(\d{2}) (\d{3}) ₽", r"\1 \2 ₽", lead)
+    block(r'<p class="lead">.*?</p>', '<p class="lead">' + lead + '</p>')
+    heading = f'Аренда манипулятора {n} тонн в Москве — борт и стрела | КРАН365'
+    title = re.search(r'<title>(.*?)</title>', doc)[1]
+    desc = re.search(r'<meta name="description" content="(.*?)"', doc)[1]
+    new_desc = (f'Манипулятор {n} т в Москве и области. ' +
+                (f'Для стрелы {n} т ориентир за смену {mass(price)} ₽, подача отдельно. ' if price else
+                 'Смета по адресам погрузки и выгрузки. ') +
+                'Расчёт массы партии и одного места, подбор борта.')
+    doc = doc.replace(title, heading).replace(desc, new_desc)
+    if price:
+        block(r'<div class="price-badge">.*?</div>', '')
+    block(r'<aside [^>]*id="order".*?</aside>', (TEMPLATES / "manipulator-form.html").read_text("utf8").strip())
+    replace('data-lift-detail="Тоннаж в запросе"', f'data-lift-detail="В запросе {n} т"')
+    replace('К чему относится тоннаж в запросе', f'К чему относятся {n} т в запросе')
+    doc = doc.replace('<div class="actions">', capacity_html(n, price) + '<div class="actions">', 1)
+    doc = re.sub(r'<a class="btn btn--primary btn--lg" href="#order">[^<]*<span', '<a class="btn btn--primary btn--lg" href="#order">Рассчитать заказ <span', doc, count=1)
+    replace('href="tel:+79055535869">+7 (905) 553-58-69</a></div>\n</div></section>',
+            'href="tel:+79055535869">+7 (905) 553-58-69</a><a class="cargo-jump" href="#massa-partii">Рассчитать массу партии</a></div>\n</div></section>')
+    a = '<li><a href="#chto-ukazat-v-zayavke">'
+    replace(a, '<li><a href="#massa-partii">Масса партии и одного места</a></li>' + a)
+    block(r'<h2 id="chto-ukazat-v-zayavke">Что указать в заявке</h2>(?:<p>Если в машине будет несколько грузов,.*?</p>)?',
+          example_html(n) + '<h2 id="chto-ukazat-v-zayavke">Что указать в заявке</h2>'
+          '<p>Для другой машины можно <a href="/manipulyatory/#massa-partii">сравнить классы и рассчитать новую партию</a> в каталоге.</p>')
+    doc = doc.replace('<b>3</b> тонн</a>', '<b>3</b> тонны</a>').replace('Цифра в названии класса относится к стреле.', 'В прайсе КРАН365 классы указаны по стреле.')
+    faq = json.loads(re.search(r'<script type="application/ld\+json">([^<]*?"@type":"FAQPage".*?)</script>', doc)[1])
+    rows = faq["mainEntity"]
+    q, answer = QUESTIONS[n]
+    rows.insert(0, {"@type":"Question", "name":q, "acceptedAnswer":{"@type":"Answer","text":answer}})
+    if price:
+        match = next((r for r in rows if r['name'].startswith('Сколько стоит аренда манипулятора')), None)
+        if not match:
+            match = {"@type":"Question", "name":f'Сколько стоит аренда манипулятора {n} тонн в Москве?', "acceptedAnswer":{"@type":"Answer"}}
+            rows.append(match)
+        match["acceptedAnswer"]["text"] = (f'По каталогу КРАН365 от 26 октября 2026 года ориентир за смену с оператором и топливом для стрелы класса {n} т — {mass(price)} ₽. '
+            f'Если {n} т — требование к борту или масса груза, стоимость подбираемого транспорта и подачи рассчитываем по адресам и задаче.')
+    body = ''.join('<details><summary>' + escape(r["name"]) + '</summary><div>' +
+                   r["acceptedAnswer"]["text"] + '</div></details>' for r in rows)
+    block(r'<div class="faq">.*?</details></div>', '<div class="faq">' + body + '</div>')
+    def metadata(m):
+        obj = json.loads(m[1])
+        if obj.get("@type") == "FAQPage":
+            obj = faq
+        elif obj.get("@type") == "Service":
+            obj["description"] = lead
+        else:
+            return m[0]
+        return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + '</script>'
+    doc = re.sub(r'<script type="application/ld\+json">(.*?)</script>', metadata, doc, flags=re.S)
+    replace('</head>', '<link rel="stylesheet" href="/assets/cargo-list.css?v=1">\n<link rel="stylesheet" href="/assets/capacity.css?v=1">\n</head>')
+    replace('</body>', '<script src="/assets/cargo-list.js?v=2"></script>\n<script src="/assets/capacity.js?v=1"></script>\n</body>')
+    return re.sub(r'(?m)^ +, '', doc)

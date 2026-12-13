@@ -114,8 +114,9 @@
   });
   example.addEventListener('click', () => {
     reset();
-    append(['Поддоны', '4', '850', '1,2 × 0,8 × 1']);
-    append(['Ящик', '1', '1100', '1,5 × 1 × 1,2']);
+    const values = list.dataset.sample ? JSON.parse(list.dataset.sample) :
+      [['Поддоны', '4', '850', '1,2 × 0,8 × 1'], ['Ящик', '1', '1100', '1,5 × 1 × 1,2']];
+    values.forEach(row => append(row));
     sample = true;
     rows.querySelectorAll('input').forEach(el => { el.readOnly = true; });
     rows.querySelectorAll('button').forEach(el => { el.disabled = true; });
