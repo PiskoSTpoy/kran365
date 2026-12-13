@@ -63,6 +63,7 @@ COMMERCIAL_PATHS = (
     "/uslugi/podem-na-kryshu/",
     "/uslugi/montazh-metallokonstrukciy/",
     "/uslugi/montazh-angara/",
+    "/uslugi/razgruzka-fur/",
     "/geo/balashiha/",
     "/geo/domodedovo/",
     "/geo/krasnogorsk/",

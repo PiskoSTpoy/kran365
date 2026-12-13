@@ -23,6 +23,7 @@ import fix_sitemap_lastmod
 import video_sitemap
 import crane_brands
 import crane_quote
+import crane_ballast
 import manipulator_order
 import fix_geo2026
 import brand_voice
@@ -238,7 +239,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
                crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False,
-               equipment_route=False, platform=False, two_points=False, steel_schedule=False):
+               equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if platform:
         heights = "".join(
@@ -377,6 +378,8 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       <input class="input" id="f-crane-access" name="crane-access" type="text" maxlength="160"
              data-lift-detail="Габариты въезда и площадки" placeholder="Например, проём 3,1 × 4 м, площадка 7 × 8 м">
     </div>'''
+    if crane_class:
+        fields += crane_ballast.fields(crane_class)
     if tower_schedule:
         fields += '''
     <div class="field" style="margin-top:12px">
@@ -444,9 +447,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         image_path, image_width, image_height, alt, _ = article_cover
         image_alt = '<meta property="og:image:alt" content="%s">' % esc(alt)
     image_url = SITE + image_path
+    crane = re.fullmatch(r"avtokrany/([0-9]+)-tonn/index.html", rel_path)
     calculator_revision = "&amp;calc=2" if rel_path == "avtokrany/index.html" else ""
     if rel_path.startswith("avtokrany/marki/") or rel_path in {
-                    "avtokrany/strela-28-metrov/index.html"} or re.fullmatch(r"avtokrany/[0-9]+-tonn/index.html", rel_path):
+                    "avtokrany/strela-28-metrov/index.html"} or crane:
         calculator_revision = "&amp;calc=3"
     page_type = "article" if article_cover else "website"
 
@@ -550,7 +554,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), METRIKA_NOSCRIPT + "\n" + SPRITE,
               NAV % (menu_order, PHONE_TEL, PHONE_DISP), crumbs_html, hero_html, body_html,
-              cta_band(), FOOTER, FAB, max(APP_VERSION, 14) if rel_path in {"avtokrany/25-tonn/index.html", "avtokrany/32-tonn/index.html", "avtokrany/50-tonn/index.html"} else APP_VERSION, calculator_revision)
+              cta_band(), FOOTER, FAB, max(APP_VERSION, 14) if crane else APP_VERSION, calculator_revision)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
     # правит уже лежащие на диске страницы. Генератор не знает, аренда на этой
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
@@ -587,7 +591,6 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if card and int(card[1]) in manipulator_order.EXAMPLES:
         n = int(card[1])
         doc = manipulator_order.enhance(doc, n, dict(MANIP)[n])
-    crane = re.fullmatch(r"avtokrany/(25|32|50)-tonn/index.html", rel_path)
     if crane:
         doc = crane_quote.enhance(doc, int(crane[1]))
     out = os.path.join(ROOT, rel_path)
@@ -1490,9 +1493,10 @@ def autocrane_shift_calculator(fixed=None):
     label = f'Количество смен автокрана {fixed} т' if fixed else 'Количество смен'
     type_field = 'hidden' if fixed else 'class="field"'
     note = '<small>Подачу, ожидание и дополнительные работы согласуем отдельно.</small>' if fixed else ''
-    actions = crane_quote.delivery_fields() if fixed in (25, 32, 50) else (
+    priced = fixed is not None and dict(AVTOKRAN).get(fixed)
+    actions = crane_quote.delivery_fields() if priced else (
         f'<p><a href="#order" id="kk-request">Перенести в заявку</a>{compare}</p>{note}')
-    if fixed is None:
+    if not priced:
         actions += '<div><button type="button" id="kk-print" class="btn btn--ghost" hidden>Распечатать расчёт или сохранить в PDF</button></div>'
     return f'''<div class="price-terms" id="autocrane-estimate" hidden>
   <div class="price-terms__cols">
@@ -1663,7 +1667,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
-         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False, steel_schedule=False):
+         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -1672,7 +1676,7 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
                                       boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading,
-                                      equipment_route=equipment_route, platform=platform, two_points=two_points, steel_schedule=steel_schedule))
+                                      equipment_route=equipment_route, platform=platform, two_points=two_points, steel_schedule=steel_schedule, crane_class=crane_class))
 
 
 def model_request(model, tonnes, url):
@@ -1956,7 +1960,7 @@ def tonnage_prose(tn, pr):
         h += ('<p>Планируете подачу колонн и ферм? <a href="/uslugi/montazh-metallokonstrukciy/#vedomost">Заполните ведомость подъёмов</a> '
               'с отдельной строкой для каждого маршрута. Для <a href="/uslugi/montazh-angara/#ot-chego-zavisit-stoimost-montazha-angara">монтажа ангара</a> '
               'можно посчитать смены на разгрузку комплекта и сборку рам раздельно.</p>')
-    if tn in (25, 32, 50):
+    if pr:
         if tn == 50:
             h += ('<p>Проверьте условия для <a href="/geo/moskva/#avtokran-na-proezzhey-chasti">работы с проезжей части в Москве</a> '
                   'и <a href="/geo/moskovskaya-oblast/#kak-proveryaem-marshrut-i-platnye-uchastki">платных участков маршрута по области</a>.</p>')
@@ -1970,6 +1974,7 @@ def tonnage_prose(tn, pr):
               'два выезда — 80 км. Введите свою ставку за километр для сравнения.</p>')
         h += ('<p>Если кран нельзя оставить на объекте на ночь, согласуйте повторную подачу. '
               'Для разной стоимости рейсов укажите сумму за весь заказ.</p>')
+    h += crane_quote.site_examples(tn, dict(AVTOKRAN))
     h += autocrane_shift_calculator(tn)
     if tn == 50:
         h += crane_quote.comparison(dict(AVTOKRAN), PRICE_UPDATED_HUMAN)
@@ -1986,6 +1991,7 @@ def tonnage_prose(tn, pr):
                   '<a href="https://transport.mos.ru/gruzoviki/ovnesenii">Порядок оформления пропусков '
                   'для грузового транспорта в Москве</a>.</p>')
 
+    h += crane_ballast.content(tn, "delivery")
     if d.get("quote_note"):
         h += '<h2>Что сообщить для расчёта</h2><p>%s</p>' % esc(d["quote_note"])
         h += ('<p><a href="#order">Запросить стоимость и наличие на дату</a> · '
@@ -2010,15 +2016,8 @@ def tonnage_prose(tn, pr):
         h += ("<p><small>Значения ориентировочные. Для работ используют грузовую характеристику "
               "конкретного крана и фактическую конфигурацию.</small></p>")
     else:
-        if tn in (25, 32, 50):
-            h += crane_quote.models(tonnage_model_rows(d["models"]), tn)
-            h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
-        else:
-            h += "<h2>Паспортные характеристики моделей</h2>"
-            h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
-            h += ("<p>В таблице приведены примеры из каталогов производителей. "
-                  "Комплектацию и доступность машины подтверждаем на дату заказа.</p>")
-            h += spec_table(tonnage_model_rows(d["models"]), ["Модель и источник", "Макс. грузоподъёмность", "Основная стрела", "Особенности"])
+        h += crane_quote.models(tonnage_model_rows(d["models"]), tn)
+        h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
         if tn == 25:
             h += (
                 '<h2 id="massa-i-vysota-avtokrana-25-t">Сколько весит автокран 25 т и какова его высота</h2>'
@@ -2066,6 +2065,7 @@ def tonnage_prose(tn, pr):
         if d.get("load_chart"):
             h += '<p><a href="%s">Заводская таблица грузоподъёмности</a></p>' % esc(d["load_chart"])
 
+    h += crane_ballast.content(tn, "dimensions")
     h += "<h2>Что нужно на площадке</h2>"
     h += spec_table(d["site"], ["Параметр", "Что уточнить"])
     h += d.get("site_example_html", "")
@@ -4111,12 +4111,13 @@ def build():
                 rel2 = related_tonnages(tn) + related_geo()
                 ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, None), faq_ld(d["faqs"]),
                        local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
-                cta_label = "Рассчитать стоимость и подачу" if d.get("quote_note") else "Заказать"
+                if tn == 150:
+                    desc2 = (f"Аренда автокрана 150 тонн в Москве и области {money(pr)} за смену. "
+                             "Сравните габариты Liebherr и доставку противовеса для Liebherr и Grove. Подача по смете.")
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
-                     crane_quote.intro(tn, leadb, money(pr), PHONE_TEL, PHONE_DISP) if tn in (25, 32, 50) else
-                     hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
-                          show_hour=False, cta_label=cta_label, from_price=True),
-                     body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=tn in (25, 32, 50),
+                     crane_quote.intro(tn, leadb, money(pr) if pr else None, PHONE_TEL, PHONE_DISP),
+                     body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=True,
+                          crane_class=tn,
                           crane_models=tuple(tonnage_model_name(row[0]) for row in d["models"])), ld2)
                 pages += 1
 

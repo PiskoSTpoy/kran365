@@ -1,4 +1,4 @@
-"""Cost, model and quote controls shared by the 25 t, 32 t and 50 t pages."""
+"""Cost, model and quote controls shared by all mobile crane classes."""
 from html import escape
 from pathlib import Path
 import re
@@ -9,11 +9,12 @@ def delivery_fields():
 
 
 def intro(tonnes, lead, price, phone, display):
+    badge = f'<b>{price}</b><span>ориентир за смену</span>' if price else '<b>Цена по запросу</b>'
     weight = f"{tonnes} тонны" if tonnes == 32 else f"{tonnes} тонн"
     return f'''<section class="page-hero crane-intro"><div class="wrap">
   <span class="eyebrow">Автокраны · {weight}</span><h1>Аренда автокрана {weight} в Москве</h1>
   <div class="crane-options">
-  <div class="price-badge"><b>{price}</b><span>ориентир за смену</span></div>
+  <div class="price-badge">{badge}</div>
   <div class="actions"><a class="btn btn--primary btn--lg" href="#order">Подготовить заявку <span class="arr">→</span></a>
   <a class="btn btn--ghost btn--lg" href="tel:{phone}">{display}</a></div>
   <nav class="crane-links" aria-label="К расчёту и моделям"><a href="#stoimost-arendy-za-smenu" data-shift-link>Условия аренды</a><a href="#pasportnye-harakteristiki-modeley">Модели и стрелы</a></nav></div>
@@ -72,18 +73,22 @@ def enhance(doc, tn):
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
-    doc = doc.replace('</body>', '<script src="/assets/crane-delivery.js?v=1"></script>\n'
+    version = 1 if tn in (25, 32, 50) else 2
+    doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={version}"></script>\n'
                       '<script src="/assets/shift-sheet.js?v=2"></script>\n</body>')
     doc = doc.replace('Укажите технику, адрес и дату работ.', 'Укажите адрес и дату работ. Наличие машины подтвердит диспетчер.')
     doc = doc.replace('<div class="field"><label for="f-phone">',
                       '<p class="order-steps">Скопируйте готовую заявку и отправьте её в Telegram. Можно также позвонить.</p>'
                       '<div class="field"><label for="f-phone">')
-    doc = doc.replace('<li><a href="#stoimost-arendy-za-smenu">Стоимость аренды за смену</a></li>',
+    if 'id="podacha-i-smeny"' in doc:
+        doc = doc.replace('<li><a href="#stoimost-arendy-za-smenu">Стоимость аренды за смену</a></li>',
                       '<li><a href="#stoimost-arendy-za-smenu">Стоимость аренды за смену</a></li>'
                       '<li><a href="#podacha-i-smeny">Расчёт подачи и возврата</a></li>')
     extra = ('<p id="plan-sync" hidden></p><div id="delivery-request" hidden>'
              '<label for="f-delivery">Подача по вашим данным</label>'
              '<textarea class="input" rows="3" id="f-delivery" readonly data-lift-detail="Расчёт подачи для проверки"></textarea></div>')
+    if 'id="kk-delivery"' not in doc:
+        extra = '<p id="plan-sync" hidden></p>'
     if tn == 25:
         extra += ('<div class="field"><label for="f-drive">Шасси</label>'
                   '<select class="input" id="f-drive" data-lift-detail="Шасси">'
@@ -100,3 +105,71 @@ def enhance(doc, tn):
                           '<li><a href="#sravnenie-smen">Цены на 40, 50, 60 и 70 т</a></li>'
                           '<li><a href="#chto-vhodit-v-smetu-po-adresu">')
     return doc.replace('<div id="rental-plan"', extra + '<div id="rental-plan"')
+
+
+def site_examples(tn, rates):
+    """What to compare before submitting a shift enquiry for this class."""
+    if tn == 16:
+        return (
+            '<h3 id="razgruzka-so-sklada">Сколько стоит разгрузка одной фуры краном 16 т</h3>'
+            '<p>Цену КРАН365 сообщает по заявке. Для короткой разгрузки уточните минимальное время заказа, '
+            'стоимость подачи и с какого момента оплачивается ожидание машины.</p>'
+            '<p>Например, фура встанет у ворот склада, а груз надо перенести за ограждение. '
+            'Отметьте на плане место крана, положение груза в кузове и точку выгрузки. '
+            'В заявке укажите <a href="/avtokrany/#raschet-vyleta">оба горизонтальных вылета</a>, '
+            'массу одной позиции с оснасткой, высоту ограждения и время въезда. '
+            'Если фур несколько, приложите <a href="/uslugi/razgruzka-fur/#kak-soglasovat-podachu-na-sklad">график разгрузки на складе</a>.</p>'
+        )
+    if tn == 200:
+        return (
+            '<h3 id="podacha-komplekta-200-t">Как запросить цену на кран 200 т с доставкой комплекта</h3>'
+            '<p>Стоимость смены автокрана 200 т в Москве и области КРАН365 рассчитывает по заявке. '
+            'Для сравнения смет запросите отдельно смены крана, подачу и возврат, доставку и вывоз '
+            'противовеса, сборку и время ожидания.</p>'
+            '<p>Например, кран может въехать на площадку утром, а грузовой транспорт принимают только после обеда. '
+            'Сообщите оба окна, адреса КПП и место разгрузки. Уточните, с какого момента считают смену '
+            'и когда кран будет готов к первому подъёму. '
+            '<a href="#order" data-delivery-choice="roundtrip">Выделить доставку противовеса в заявке</a>.</p>'
+        )
+    if not rates.get(tn):
+        return ""
+    if tn in (40, 100):
+        terms = (
+            'Для разгрузки с последующим монтажом отметьте, когда прибудут машины и когда бригада сможет принять груз. '
+            'Если у крана две стоянки, приложите <a href="/avtokrany/#raschet-vyleta">расчёт вылетов</a> для каждой. '
+            'Для выезда за МКАД уточните <a href="/geo/moskovskaya-oblast/#kak-proveryaem-marshrut-i-platnye-uchastki">платные участки маршрута</a>.'
+            if tn == 40 else
+            'При заказе крана 100 т согласуйте время на подготовку машины и разгрузку противовеса. '
+            'Транспорт для балласта может приехать отдельно. Укажите доступное окно для второй машины. '
+            'Смотрите <a href="#liebherr-ltm-1100-5-3-protivoves">пример комплектации Liebherr</a> или '
+            '<a href="#order" data-delivery-choice="roundtrip">запросите отдельную строку на доставку и вывоз</a>.'
+        )
+        return (
+            '<h3 id="chasy-na-ploschadke">Сколько часов смены останется на площадке</h3>'
+            '<p>Уточните начало отсчёта смены, входит ли в неё дорога и как оплачивается ожидание. '
+            'Например, при восьми оплаченных часах и одном часе на дорогу внутри смены '
+            'на объект остаётся семь часов. Если за проезд платят отдельно, уточните, '
+            'все ли восемь часов доступны на объекте. Это пример сравнения условий, график согласуют для конкретного заказа.</p>'
+            f'<p>{terms}</p>'
+        )
+    if tn in (60, 70, 90):
+        other, task = {
+            60: (50, 'Для подачи на кровлю сравните <a href="#liebherr-1060-3-1-vysota-kryuka-60-m">высоту крюка и рабочий вылет</a>. '
+                     'Уточните, входит ли в смету подготовка удлинителя.'),
+            70: (60, 'Для дальнего пролёта приложите схему стоянки. '
+                     'Сначала проверьте <a href="#liebherr-1070-4-2-na-vylete-20-m">условия подъёма на заданном вылете</a>.'),
+            90: (100, 'Для установки оборудования за зданием важна вся траектория. '
+                      'К заявке приложите план с высотой препятствий и <a href="#liebherr-1090-4-2-na-vylete-40-m">вылетом до места установки</a>.')
+        }[tn]
+        if not rates.get(other):
+            return f'<p>{task}</p>'
+        delta = format(abs(rates[tn] - rates[other]) * 2, ',').replace(',', ' ')
+        return (f'<p>{task} Если по проекту подходят оба класса, сравните расходы за две смены. '
+                f'Разница между {tn} т и <a href="/avtokrany/{other}-tonn/#stoimost-arendy-za-smenu">{other} т</a> '
+                f'по опубликованным ставкам составляет {delta} ₽ без подачи и доплат.</p>')
+    if tn in (150, 250):
+        return ('<p>В расчёт ниже внесите только согласованную подачу крана. Если противовес едет '
+                'отдельно, уточните стоимость его перевозки в <a href="#dostavka-protivovesa">смете на комплект</a>. '
+                'При сравнении с <a href="/avtokrany/200-tonn/#podacha-komplekta-200-t">краном 200 т</a> '
+                'запросите расчёт по той же схеме объекта и графику.</p>')
+    return ""

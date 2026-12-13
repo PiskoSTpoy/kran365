@@ -1,0 +1,67 @@
+"""Run python tools/check_crane_cards.py to check every mobile-crane class without writing the site."""
+import io
+import re
+import tempfile
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from bs4 import BeautifulSoup
+
+import build_pages as pages
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def published_dates(path):
+    # Compare the actual page content independently of the local Git checkout date.
+    dates = re.findall(r'<time datetime="([0-9-]+)"', (ROOT / path).read_text("utf-8"))
+    return dates[0], dates[1] if len(dates) > 1 else dates[0]
+
+
+def run():
+    rates = dict(pages.AVTOKRAN)
+    targets = {f"avtokrany/{tn}-tonn/index.html": tn for tn in rates}
+    assert set(targets) == {p.relative_to(ROOT).as_posix() for p in ROOT.glob("avtokrany/*-tonn/index.html")}
+    page = pages.page
+
+    def only_cards(path, *args, **kwargs):
+        if path in targets:
+            return page(path, *args, **kwargs)
+        return pages.SITE + "/" + path.removesuffix("index.html")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        with (patch.object(pages, "ROOT", tmp), patch.object(pages, "page", only_cards),
+              patch.object(pages.fix_geo2026, "_git_dates", published_dates),
+              patch.object(pages.fix_sitemap_lastmod, "content_dates", lambda: {}),
+              redirect_stdout(io.StringIO())):
+            pages.build()
+        for path, tn in targets.items():
+            html = (Path(tmp) / path).read_text("utf-8")
+            soup = BeautifulSoup(html, "html.parser")
+            ids = [tag["id"] for tag in soup.select("[id]")]
+            assert len(ids) == len(set(ids)), path
+            for key in ("kk-print", "kk-shifts", "f-crane-model", "f-lift-window", "f-lift-pickup",
+                        "f-lift-reach", "f-lift-barrier", "orderFallback", "plan-sync"):
+                assert key in ids, (path, key)
+            assert all(a["href"][1:] in ids for a in soup.select('a[href^="#"]') if a["href"] != "#"), path
+            models = {t["data-request-model"] for t in soup.select("[data-request-model]")}
+            options = {x.get("value", x.text) for x in soup.select("#f-crane-model option") if x.get("value", x.text)}
+            assert models == options and len(models) == len(pages.TONNAGE[tn]["models"]), path
+            assert soup.select_one("#kk-type option")["data-rate"] == str(rates[tn] or ""), path
+            assert ("kk-delivery" in ids) == bool(rates[tn]), path
+            if not rates[tn]:
+                assert "Цена по запросу" in soup.select_one(".price-badge").text and "₽" not in soup.main.text, path
+            if tn >= 100:
+                assert {"f-ballast-delivery", "f-unloading"} <= set(ids), path
+            if tn in (150, 250):
+                assert "dostavka-protivovesa" in ids, path
+            if tn == 150:
+                assert "gabarity-ltm-1150-5-3" in ids, path
+            assert html == (ROOT / path).read_text("utf-8"), f"Generated page differs from {path}"
+            print(f"{tn} t OK")
+
+
+if __name__ == "__main__":
+    run()

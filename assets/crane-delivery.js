@@ -4,8 +4,11 @@
   const get = id => document.getElementById(id);
   const panel = get('kk-delivery');
   const plan = get('f-rental-plan');
-  if (!panel || !plan) return;
+  if (!plan || !get('plan-sync')) return;
   const choice = get('kk-type').selectedOptions[0];
+  // Для классов без ставки сохраняем график, не показывая итог по одной подаче.
+  const ratePerShift = Number(choice.dataset.rate);
+  const priced = panel && Number.isFinite(ratePerShift) && ratePerShift > 0;
   const shifts = get('kk-shifts');
   const overnight = get('kk-overnight');
   const model = get('f-crane-model');
@@ -56,17 +59,21 @@
   }
 
   function refresh() {
-    get('kk-flat-panel').hidden = mode.value !== 'flat';
-    get('kk-km-panel').hidden = mode.value !== 'km';
+    if (priced) {
+      get('kk-flat-panel').hidden = mode.value !== 'flat';
+      get('kk-km-panel').hidden = mode.value !== 'km';
+    }
     const count = shifts.valueAsNumber;
     const valid = shifts.validity.valid && Number.isInteger(count);
-    const deliveryQuote = quote();
+    const deliveryQuote = priced ? quote() : null;
     const problem = valid ? deliveryQuote?.error : 'Для расчёта укажите от 1 до 60 полных смен.';
     const complete = !problem && !!deliveryQuote;
-    const amount = complete ? rub(Number(choice.dataset.rate) * count * 100 + deliveryQuote.cost) : '';
-    travel.textContent = problem || deliveryQuote?.text || 'В расчёте пока только смены.';
-    total.textContent = complete ? 'Смены и подача по вашим данным — от ' + amount + ' без других доплат.' : '';
-    total.hidden = !complete;
+    const amount = complete ? rub(ratePerShift * count * 100 + deliveryQuote.cost) : '';
+    if (priced) {
+      travel.textContent = problem || deliveryQuote?.text || 'В расчёте пока только смены.';
+      total.textContent = complete ? 'Смены и подача по вашим данным — от ' + amount + ' без других доплат.' : '';
+      total.hidden = !complete;
+    }
     print.disabled = !!problem;
     let description = choice.textContent.trim();
     if (usingCalculator && valid) {
@@ -77,7 +84,7 @@
     note.hidden = !manual && !(usingCalculator && problem);
     note.textContent = manual
       ? 'В заявке ваш текст. Чтобы заменить его расчётом, нажмите «Перенести в заявку».'
-      : 'Проверьте расчёт. Сумма подачи в заявку не добавлена.';
+      : (priced ? 'Проверьте расчёт. Сумма подачи в заявку не добавлена.' : 'Укажите от 1 до 60 полных смен.');
     if (!manual && plan.value !== description) {
       writing = true;
       plan.value = description;
@@ -85,8 +92,8 @@
       writing = false;
     }
     const text = complete && !manual ? deliveryQuote.text + '. Смены с подачей от ' + amount + ' без других доплат.' : '';
-    get('delivery-request').hidden = !text;
-    if (delivery.value !== text) {
+    if (delivery) get('delivery-request').hidden = !text;
+    if (delivery && delivery.value !== text) {
       delivery.value = text;
       changed(delivery);
     }
@@ -111,8 +118,9 @@
     if (!refresh()) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      travel.tabIndex = -1;
-      travel.focus();
+      const target = priced ? travel : shifts;
+      target.tabIndex = -1;
+      target.focus();
       return;
     }
     manual = false;
@@ -137,7 +145,7 @@
       drive.dispatchEvent(new Event('change', {bubbles:true}));
     });
   }
-  panel.hidden = false;
+  if (panel) panel.hidden = !priced;
   window.addEventListener('pageshow', refresh);
   refresh();
 })();
