@@ -505,25 +505,39 @@ CONTACT_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
     },
 },ensure_ascii=False,separators=(",", ":"))
 
+def business_card():
+    """Рабочий телефон для импорта в адресную книгу. Адрес для визитов указан на сайте."""
+    fields = (
+        "BEGIN:VCARD", "VERSION:3.0", "N:КРАН365;;;;", "FN:КРАН365",
+        "ORG:КРАН365", f"TEL;TYPE=WORK,VOICE:{PHONE_TEL}",
+        f"URL:{SITE}{CONTACTS_URL}", "END:VCARD",
+    )
+    return ("\r\n".join(fields) + "\r\n").encode("utf-8")
+
+
 CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-cols">
 <div class="prose">
 
-<h2>Как связаться</h2>
+<h2 id="svyaz">Как связаться</h2>
 <div class="pc">
   <div class="pc__col pc__col--plus">
     <h3>Позвонить — быстрее всего</h3>
     <p style="margin:6px 0"><a href="tel:{PHONE_TEL}" style="font-size:1.35rem;font-weight:900">{PHONE_DISP}</a></p>
     <p style="margin:6px 0;font-size:.92rem">Приём заявок круглосуточно, 7 дней в неделю.
     Расчёт по телефону — бесплатно.</p>
+    <p><a href="/assets/kran365.vcf" download="kran365.vcf">Сохранить контакт КРАН365 в телефоне</a></p>
   </div>
   <div class="pc__col">
     <h3>Написать</h3>
     <ul style="list-style:none;padding:0;margin:6px 0">
       <li style="margin:6px 0"><a href="{TG}" target="_blank" rel="noopener">Telegram</a> — можно прислать фото объекта</li>
-      <li style="margin:6px 0"><a href="{WA}" target="_blank" rel="noopener">WhatsApp</a> — то же самое</li>
+      <li style="margin:6px 0"><a href="{WA}" target="_blank" rel="noopener">WhatsApp</a> — отправить адрес и дату</li>
     </ul>
   </div>
 </div>
+
+<p><a href="#adres">Адрес офиса</a> · <a href="#proverka-ispolnitelya">Реквизиты и проверка исполнителя</a> ·
+<a href="#dogovory">Договоры на спецтехнику</a></p>
 
 <h2 id="zayavki-i-dokumenty">Приём заявок и оформление документов</h2>
 <div class="ptable-wrap"><table class="ptable">
@@ -542,12 +556,13 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 <p>Карточки компании: <a href="{YANDEX_MAPS_URL}">КРАН365 на Яндекс Картах</a>,
 <a href="{GOOGLE_MAPS_URL}">КРАН365 на Google Картах</a> и <a href="{TWO_GIS_URL}">КРАН365 в 2ГИС</a>.
 Время визита в офис согласуйте по телефону.</p>
+<p><a href="{YANDEX_MAPS_URL}reviews/">Читать отзывы о КРАН365 на Яндекс Картах</a>.</p>
 <p>Уже заказывали технику? <a href="{YANDEX_MAPS_URL}reviews/?add-review=true">Оставить отзыв на Яндекс Картах</a> ·
 <a href="{GOOGLE_REVIEW_URL}">Оставить отзыв на Google Картах</a>.</p>
 
 <h2>Зона обслуживания</h2>
 <ul>
-  <li><b>Москва и Московская область</b> — основная зона. Срок подачи уточняем по технике, адресу и дате.</li>
+  <li><a href="/geo/moskva/">Москва</a> и <a href="/geo/moskovskaya-oblast/">Московская область</a> — основная зона. Срок подачи уточняем по технике, адресу и дате.</li>
   <li><b>Другие регионы России</b> — подаём технику из ближайшей точки сети партнёров; срок
       и стоимость перебазировки считаем отдельно под конкретный объект.</li>
 </ul>
@@ -555,7 +570,7 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
 <a href="tel:{PHONE_TEL}">{PHONE_DISP}</a>.</p>
 
 <h2>Что подготовить к звонку</h2>
-<p>Эти пять пунктов позволяют назвать цену сразу, а не после серии уточняющих звонков:</p>
+<p>Для предварительного расчёта сообщите, что уже известно об объекте и задаче.</p>
 <ol>
   <li><b>Что поднимаем или везём</b> — масса груза и его габариты. Для землеройной техники —
       объём и характер грунта.</li>
@@ -568,26 +583,33 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
   <li><b>Пропуска и оплата</b> — нужен ли пропуск на территорию, кто встречает технику на объекте,
       юридическое лицо или физическое, наличный или безналичный расчёт.</li>
 </ol>
-<p>Если чего-то из этого пока нет — звоните всё равно: подберём по описанию задачи.</p>
+<p>Если нужен автокран, <a href="/avtokrany/#order">заполните параметры подъёма</a>.
+Если размеры пока неизвестны, начните с описания задачи по телефону.</p>
 
-<h2>Реквизиты для договора</h2>
+<h2 id="proverka-ispolnitelya">Проверка исполнителя и реквизиты КРАН365</h2>
+<p>Заказы КРАН365 оформляет {OPERATOR_NAME}.</p>
 <ul>
-  <li><b>Исполнитель:</b> {OPERATOR_NAME}</li>
-  <li><b>ИНН:</b> {OPERATOR_INN} · <b>ОГРНИП:</b> {OPERATOR_OGRNIP}</li>
-  <li><b>Место регистрации:</b> {OPERATOR_REGION}</li>
+  <li><b>ИНН</b> {OPERATOR_INN}</li>
+  <li><b>ОГРНИП</b> {OPERATOR_OGRNIP}</li>
+  <li><b>Место регистрации</b> — {OPERATOR_REGION}</li>
+</ul>
+<p>Введите ИНН или ОГРНИП в <a href="https://egrul.nalog.ru/">сервисе ФНС</a> и запросите выписку из ЕГРИП.
+Сверьте ФИО и номера в выписке с данными в договоре и счёте. Сведения об ИП также есть в
+<a href="https://check.tochka.com/company/{OPERATOR_OGRNIP}/">досье контрагента</a>.</p>
+<p>Для заказа крана сверьте <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">документы на конкретную машину</a>.
+В <a href="#order">заявке</a> можно указать, какие документы нужны для согласования и к какой дате.</p>
+<h3 id="rekvizity">Реквизиты для договора</h3>
+<ul>
   <li><b>Расчётный счёт:</b> {BANK_ACCOUNT}</li>
   <li><b>Банк:</b> {BANK_NAME} · <b>БИК:</b> {BANK_BIK} · <b>ИНН банка:</b> {BANK_INN}</li>
   <li><b>Корреспондентский счёт:</b> {BANK_CORR}</li>
 </ul>
 <p>Реквизиты также высылаем вместе со счётом после согласования заявки.</p>
 
-<h2 id="proverka-ispolnitelya">Проверка исполнителя</h2>
-<p>Заказы КРАН365 оформляет {OPERATOR_NAME}. Запросите выписку по ИНН или ОГРНИП через
-<a href="https://egrul.nalog.ru/">сервис ЕГРИП ФНС</a>. Реквизиты также указаны в
-<a href="https://check.tochka.com/company/{OPERATOR_OGRNIP}/">досье контрагента</a>.
-В <a href="https://tenderdata.net/supplier/{OPERATOR_INN}">карточке поставщика с данными ЕИС</a>
-указан тот же рабочий телефон, что и на этой странице.</p>
-<h3>Опубликованные сведения о договорах</h3>
+<h2 id="dogovory">Договоры на аренду спецтехники в Москве и области</h2>
+<p>В <a href="https://tenderdata.net/supplier/{OPERATOR_INN}">карточке поставщика с данными ЕИС</a>
+указан тот же рабочий телефон, что и на этой странице. Ниже приведены сведения о заключении договоров
+на погрузчики и самосвалы. Крановые работы в этих договорах не указаны.</p>
 <ul>
   <li id="dogovor-pogruzchik-sneg"><a href="https://tenderdata.net/contract/2772581512326000073">Контракт № 2772581512326000073</a>
       от <time datetime="2026-10-29">29 октября 2026 года</time> с ГБУ «Жилищник Донского района».
@@ -612,6 +634,10 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
     <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
     <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
+    <div class="field" style="margin-top:12px">
+      <label for="f-docs">Документы и срок (необязательно)</label>
+      <input class="input" id="f-docs" name="docs" maxlength="160" data-lift-detail="Документы и срок" placeholder="Например, КП до пятницы, ЭДО">
+    </div>
     {HONEYPOT}
     <div class="field" style="margin-top:12px">{CONSENT}</div>
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Скопировать заявку <span class="arr">→</span></button>
@@ -668,6 +694,7 @@ PAGES = [
 
 
 def main() -> int:
+    (ROOT / "assets/kran365.vcf").write_bytes(business_card())
     for spec in PAGES:
         out = ROOT / spec["url"].strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)

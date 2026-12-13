@@ -234,8 +234,33 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
                crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False,
-               equipment_route=False):
+               equipment_route=False, platform=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
+    if platform:
+        fields += """
+    <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
+      <legend style="font-size:.85rem;color:var(--muted-2)">Для подбора автовышки, если известно</legend>
+      <div class="field">
+        <label for="f-platform-height">Высота точки работы или пола люльки</label>
+        <input class="input" id="f-platform-height" maxlength="100" data-lift-detail="Высота для автовышки" placeholder="Например, пол люльки на 20 м">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-offset">Расстояние от стоянки до точки по горизонтали, м</label>
+        <input class="input" id="f-platform-offset" maxlength="60" data-lift-detail="Расстояние по горизонтали (м)" inputmode="decimal">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-people">Человек в люльке</label>
+        <input class="input" id="f-platform-people" maxlength="2" data-lift-detail="Человек в люльке" inputmode="numeric">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-load">Люди, инструмент и материалы, всего кг</label>
+        <input class="input" id="f-platform-load" maxlength="60" data-lift-detail="Нагрузка в люльке (кг)" inputmode="decimal">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-access">Площадка и препятствия</label>
+        <input class="input" id="f-platform-access" maxlength="180" data-lift-detail="Площадка и препятствия" placeholder="Размеры въезда, выступ козырька">
+      </div>
+    </fieldset>"""
     if crane_models:
         options = "".join(f"<option>{esc(model)}</option>" for model in crane_models)
         fields += f'''
@@ -829,10 +854,9 @@ MANIP_CHARTS = {
     ),
 }
 
-# Автокраны по длине стрелы: цена зеркалит AVTOKRAN по тому же классу тоннажа
-# (см. комментарий там же) — просто другой вход на ту же цену.
-STRELA = [(21,None,25),(28,28000,32),(30,28000,32),(34,45400,40),(40,52200,50),
-          (46,68200,60),(50,81600,70),(56,108800,90),(60,134000,100),(70,None,None)]
+# Длина стрелы и класс для сравнения. Для 21 и 28 м ставка зависит от исполнения 25 т.
+BOOM_CLASSES = ((21, 25), (28, 25), (30, 32), (34, 40), (40, 50),
+                (46, 60), (50, 70), (56, 90), (60, 100), (70, None))
 
 # Экскаваторы: (slug, название, ковш/класс, цена)
 EKSK = [
@@ -881,7 +905,9 @@ def _apply_price_drift():
     AVTOKRAN = [(t, price_adj(p)) for t, p in AVTOKRAN]
     VYSHKI = [(h, price_adj(p)) for h, p in VYSHKI]
     MANIP = [(t, price_adj(p)) for t, p in MANIP]
-    STRELA = [(m, price_adj(p), t) for m, p, t in STRELA]
+    class_rates = dict(AVTOKRAN)
+    STRELA = [(m, class_rates[t] if t and m not in (21, 28) else None, t)
+              for m, t in BOOM_CLASSES]
     EKSK = [(s, n, d, price_adj(p)) for s, n, d, p in EKSK]
     SAMOSVAL = [(s, n, d, price_adj(p)) for s, n, d, p in SAMOSVAL]
     # TYPES определён раньше по файлу — те же dict-объекты уже висят в
@@ -1543,7 +1569,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
-         tower_schedule=False, loading=False, equipment_route=False):
+         tower_schedule=False, loading=False, equipment_route=False, platform=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -1552,7 +1578,7 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
                                       boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading,
-                                      equipment_route=equipment_route))
+                                      equipment_route=equipment_route, platform=platform))
 
 
 def model_request(model, tonnes, url):
@@ -1939,6 +1965,19 @@ def strela_prose(m_, pr, tn):
         h += ('<p>Опубликованный ориентир за смену для класса %d т — %s. '
               'Ставку для исполнения со стрелой 21 м и подачу рассчитываем по адресу и задаче.</p>') % (tn, money(class_price).lower())
         h += price_terms(estimate=True)
+    elif m_ == 28:
+        h += (f'<p>В <a href="/pricing.md">прайсе КРАН365</a> для класса 25 т ориентир за смену '
+              f'начинается {money(dict(AVTOKRAN)[tn])}. Ставку именно за стрелу 28 м рассчитываем '
+              'по комплектации и адресу. КС-55713-1В приведён как пример из архива завода. '
+              'Наличие машины с нужной стрелой проверим на дату работ.</p>'
+              '<p>Почему важно уточнить длину стрелы? В <a href="/arkona-price-list-2026-03-19.md">'
+              'архивном предложении «Арконы» от 19 марта 2026 года</a> смена машины 25 т со стрелой 22 м '
+              'стоила 24 000 ₽, а со стрелой 28 м — 25 600 ₽. Разница составляла 1 600 ₽ до оплаты подачи. '
+              'Для <a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta">выезда за МКАД</a> '
+              'в этом же примере ставка за километр зависела ещё и от шасси.</p>'
+              '<p><a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">Сравните две сметы</a> '
+              'или <a href="#order">укажите размеры въезда и параметры груза для расчёта</a>.</p>')
+        h += price_terms(estimate=True)
     elif m_ == 70:
         h += ('<div class="price-terms"><p class="price-terms__note">Стоимость аренды автокрана со стрелой 70 м '
               'рассчитываем по конкретной машине, адресу и задаче. В смете учитываем смены, подачу и отдельную перевозку '
@@ -2043,12 +2082,8 @@ def vyshka_prose(h_, pr):
     height = f"{h_} {parameter_unit(h_, 'метров')}"
     out += f'<h2 id="harakteristiki-vyshki-{h_}-metrov">Характеристики вышки {height}</h2>'
     out += spec_table(d["specs"], ["Параметр", "Значение"])
-    if d.get("sources"):
-        out += "<p>%s</p>" % esc(d["range_note"])
-        out += crane_sources_html(d["sources"])
-    else:
-        out += "<p><small>Высота и вылет связаны: полная высота достигается при работе почти вплотную "\
-               "к объекту, а на максимальном боковом вылете фактическая точка работы оказывается ниже.</small></p>"
+    out += "<p>%s</p>" % esc(d["range_note"])
+    out += crane_sources_html(d["sources"])
 
     out += "<h2>Для каких работ подходит</h2><p>Автовышка %s подходит на объекте для таких типовых работ и задач:</p><ul>%s</ul>" % (
            height, "".join("<li>%s</li>" % esc(x) for x in d["works"]))
@@ -2058,14 +2093,13 @@ def vyshka_prose(h_, pr):
     out += "<h2>Стоимость аренды автовышки %d м</h2>" % h_
     if pr is None:
         out += "<p>Стоимость смены с оператором и подачу рассчитываем по модели, адресу и дате работ.</p>"
-    elif d.get("sources"):
-        out += "<p>Опубликованный ориентир КРАН365 за смену — %s.</p>" % money(pr)
-        out += price_terms(estimate=True)
     else:
-        out += "<p>Смена до 10 часов — %s, работа оператора и топливо включены. " \
-               "Подача рассчитывается по адресу объекта.</p>" % money(pr).lower()
-    out += param_table(VYSHKI, "/avtovyshki/", ("метров", "metrov"), active=h_, show_hour=not d.get("sources"),
-                       estimate=h_ >= 45)
+        out += ("<p>Ориентир за смену автовышки %d м — %s. Для расчёта <a href="#order">укажите "
+                "параметры рабочей точки</a>. Уточните время на месте, учёт перестановок и оплату "
+                "дополнительных часов.</p>" % (h_, money(pr)))
+        out += price_terms(estimate=True)
+    out += param_table(VYSHKI, "/avtovyshki/", ("метров", "metrov"), active=h_, show_hour=False,
+                       estimate=True)
 
     out += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return out
@@ -2151,9 +2185,10 @@ def zemlya_prose(group, slug, name, price, table):
                 "Подачу, длительность смены и навесное оборудование согласуем по адресу и дате.</p>" % money(price))
         out += table + price_terms(estimate=True)
     else:
-        out += ("<p>Смена до 10 часов — %s, оператор и топливо включены. Подача считается отдельно, "
-                "по расстоянию до объекта.</p>" % money(price).lower())
-        out += table
+        out += ("<p>Ориентир за смену с водителем и топливом — %s. Для расчёта за рейс нужны "
+                "адреса погрузки и разгрузки, время ожидания и число рейсов за смену. "
+                "Подачу, продолжительность смены и переработку согласуем отдельно.</p>" % money(price))
+        out += table + price_terms(estimate=True)
 
     out += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return out
@@ -3505,6 +3540,8 @@ def build():
                      '<a href="%s" target="_blank" rel="noopener">Отправить фото и план в Telegram</a></p>%s'
                      '<h2>Аренда автокрана по длине стрелы</h2>'
                      '<p>В каталоге — варианты со стрелой от 21 до 70 метров. Цены в таблице относятся к классам автокранов. '
+                     'Для <a href="/avtokrany/strela-28-metrov/#stoimost">стрелы 28 м</a> показано, '
+                     'почему у двух машин одного класса может различаться стоимость смены. '
                      'Допустимую нагрузку на нужном вылете проверяют по грузовой характеристике конкретной модели.</p>%s'
                      '<h2 id="arenda-avtokrana-v-moskovskoy-oblasti">Выезд автокрана в Московскую область</h2>'
                      '<p>Стоимость подачи рассчитываем по адресу объекта и маршруту машины. '
@@ -3546,13 +3583,26 @@ def build():
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p>В каталоге классы 18, 21, 28, 32, 40, 45 и 50 м. Опубликованные ориентиры относятся к смене. '
                      'Подачу, условия работы и наличие машины подтверждаем по заявке.</p>%s%s'
+                     '<h2 id="rabochaya-vysota-i-pol-lyulki">На какой высоте будет пол люльки</h2>'
+                     '<p>Для подбора укажите, где должны находиться ноги работника и на какой высоте он будет работать. '
+                     'Например, для вывески с точкой крепления на высоте 21 м и для задачи с полом люльки на 21 м '
+                     'могут понадобиться разные машины.</p>'
+                     '<ul><li><a href="/avtovyshki/18-metrov/">18 м, «Клинцы» АГП-18-4К</a>. На диаграмме разные зоны '
+                     'для нагрузок 150 и 300 кг.</li>'
+                     '<li><a href="/avtovyshki/21-metrov/">21 м, Multitel MX 210</a>. Рабочая высота до 21,2 м, платформа до 19,2 м.</li>'
+                     '<li><a href="/avtovyshki/28-metrov/">28 м, PALFINGER P 280 CK</a>. При рабочей высоте до 28 м пол люльки '
+                     'поднимается до 26 м.</li>'
+                     '<li><a href="/avtovyshki/32-metrov/">32 м, Multitel MJ 320</a>. Рабочая высота до 32,2 м, '
+                     'платформа до 30,2 м.</li></ul>'
+                     '<p>Это примеры из каталогов производителей. <a href="#order">Укажите параметры объекта</a>, '
+                     'чтобы подобрать доступную машину по рабочей диаграмме.</p>'
                      '<p>На странице <a href="/avtovyshki/40-metrov/">автовышки 40 м</a> есть заводской пример Horyong: '
                      'максимальные высота и радиус указаны отдельно, достижимость рабочей точки проверяют по диаграмме.</p>'
                      '<p>В карточке <a href="/avtovyshki/45-metrov/">автовышки 45 м</a> показано, как направление '
                      'поворота влияет на доступную рабочую зону. У <a href="/avtovyshki/50-metrov/">автовышки 50 м</a> '
                      'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
                      '<h2>Для каких работ</h2><ul><li>Монтаж и обслуживание освещения</li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li>Обрезка деревьев, клининг высотных объектов</li></ul>'
-                     '<h2>Частые вопросы</h2>%s') % (param_table(VYSHKI,"/avtovyshki/",("метров","metrov"), show_hour=False),
+                     '<h2>Частые вопросы</h2>%s') % (param_table(VYSHKI,"/avtovyshki/",("метров","metrov"), show_hour=False, estimate=True),
                                                      price_terms(estimate=True), faq_html(faqs))
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
@@ -3693,7 +3743,8 @@ def build():
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать",
                   comparison_link=comparison_link),
              body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub, accepts_rental_plan=is_autocrane_hub,
-                  quote_documents=is_autocrane_hub, access_details=is_autocrane_hub, tower_schedule=is_tower_hub) + trust, ld)
+                  quote_documents=is_autocrane_hub, access_details=is_autocrane_hub, tower_schedule=is_tower_hub,
+                  platform=t["slug"] == "avtovyshki") + trust, ld)
         pages += 1
 
         # --- страницы автокранов по тоннажу
@@ -3731,24 +3782,19 @@ def build():
         lead = d["intro"][0]
         prose = vyshka_prose(h, pr)
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
-        estimate = h >= 40
         ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, pr), faq_ld(d["faqs"]), local_business_ld()]
         if h == 50:
             desc = seo_desc("Аренда автовышки 50 м с оператором в Москве и области",
                             "Рабочая высота, высота пола люльки и вылет. Смена и подача по заявке")
-        elif estimate:
+        else:
             desc = seo_desc("Аренда автовышки %d м в Москве и области" % h,
                             "Ориентир %s за смену" % money(pr), d["focus"])
-        else:
-            desc = seo_desc("Автовышка %d м в Москве и области: %s" % (h, lc_first(d["focus"])),
-                            "Высота и боковой вылет, грузоподъёмность люльки",
-                            "Цена %s/смена с оператором" % money(pr).lower())
         page("avtovyshki/%d-metrov/index.html" % h,
              seo_title(h1, "в Москве", title_price(pr)), desc, crumbs,
              hero("Автовышки · %d м" % h, h1, lead, pr,
-                  price_unit="ориентир за смену" if h == 45 else "/ смена", show_hour=not estimate,
-                  cta_label="Рассчитать стоимость и подачу" if estimate else "Заказать"),
-             body(prose, rel), ld)
+                  price_unit="ориентир за смену", show_hour=False,
+                  cta_label="Рассчитать стоимость и подачу"),
+             body(prose, rel, platform=True), ld)
         pages += 1
 
     # --- манипуляторы по грузоподъёмности стрелы
@@ -3940,7 +3986,7 @@ def build():
         lead = d["intro"][0]
         prose = strela_prose(m_, pr, tn)
         rel = related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),m_,"Другие длины стрелы") + related_tonnages(-1) + related_geo()
-        class_rate = m_ in (28, 30, 34, 40, 46, 50, 56, 60)
+        class_rate = bool(pr and tn)
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         if class_rate:
@@ -3955,6 +4001,9 @@ def build():
                                    ("Ориентир %s за смену" % money(pr).lower()) if pr else "Стоимость по расчёту")
             title_detail = title_price(pr, estimate=True)
             price_unit = "ориентир за смену"
+        if m_ == 28:
+            description = seo_desc("Аренда автокрана со стрелой 28 м в Москве и области",
+                                   "Пример модели 25 т, разница между стрелами 22 и 28 м, расчёт смены и подачи по адресу")
         if m_ == 70:
             description = seo_desc("Аренда автокрана со стрелой 70 м в Москве и области",
                                    "Модели Grove, Liebherr и SANY",
@@ -3964,7 +4013,7 @@ def build():
              description, crumbs, hero("Автокраны · стрела %d м" % m_, h1, lead, pr, price_unit=price_unit,
                                        show_hour=False, cta_label="Рассчитать стоимость и подачу"),
              body(prose, rel, lift_details=m_ != 21, boom_dimension=m_ == 70,
-                  access_details=m_ == 34,
+                  access_details=m_ in (28, 34),
                   crane_models=tuple(row[0] for row in d["model_examples"]) if m_ == 34 else ()), ld)
         pages += 1
 
@@ -3976,7 +4025,6 @@ def build():
             base, s, esc(n), esc(d_), money(p)) for s, n, d_, p in items)
         table = '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Техника</th><th>Параметры</th><th>Цена</th></tr></thead><tbody>%s</tbody></table></div>' % rows
         data = EKSK_DATA if group == "ekskavatory" else SAMOSVAL_DATA
-        estimate = group == "ekskavatory"
         for s, n, d_, p in items:
             dd = data[s]
             crumbs = [home, (parent, base), (n, base + s + "/")]
@@ -3990,9 +4038,9 @@ def build():
                  seo_title(n, "в Москве", title_price(p)),
                  seo_desc("%s в аренду в Москве и области: %s" % (n, d_),
                           dd["focus"],
-                          ("Ориентир %s за смену" if estimate else "Цена %s/смена с оператором") % money(p).lower()),
-                 crumbs, hero(kicker, h1, lead, p, show_hour=not estimate,
-                              cta_label="Рассчитать аренду и подачу" if estimate else "Заказать"), body(prose, rel), ld)
+                          "Ориентир %s за смену" % money(p).lower()),
+                 crumbs, hero(kicker, h1, lead, p, show_hour=False,
+                              cta_label="Рассчитать аренду и подачу"), body(prose, rel), ld)
             pages += 1
 
     # --- блог
@@ -4512,7 +4560,7 @@ def build():
     home = ("Главная", "/")
     o_crumbs = [home, ("О редакции", "/o-redakcii/")]
     o_h1 = "О редакции КРАН365: кто ведёт сайт и как мы проверяем факты"
-    o_updated = "2026-12-12"
+    o_updated = "2026-12-13"
     o_meta = ('<p class="small muted meta-row">Редакция КРАН365 · '
               f'обновлено <time datetime="{o_updated}">{fix_geo2026._fmt(o_updated)}</time></p>')
     o_intro = (
@@ -4530,23 +4578,28 @@ def build():
         '<a href="/kontakty/#proverka-ispolnitelya">Проверка исполнителя и реквизиты для договора</a>.</p>'
 
         '<h2 id="ceny">Откуда берутся цены на сайте</h2>'
-        '<p>В каталоге приведены стартовые ориентиры. Часть значений опирается на прайс партнёра '
-        'от 19 марта 2026 года, часть — на открытые прайсы. Действующую ставку, продолжительность смены, '
-        'подачу и доплаты подтверждаем по конкретной заявке. '
-        '<a href="/avtokrany/">Каталог автокранов с ценами по тоннажу</a>.</p>'
+        f'<p><a href="/pricing.md">Ориентиры КРАН365 от {PRICE_UPDATED_HUMAN} года</a> помогают сравнить классы техники. '
+        'Для части позиций мы использовали <a href="/arkona-price-list-2026-03-19.md">архивное предложение «Арконы» '
+        'от 19 марта 2026 года</a>, для остальных — открытые прайсы. Условия архивного предложения относятся к дате его выпуска.</p>'
+        '<p>Например, в <a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">каталоге автокранов</a> '
+        'указана начальная цена смены для класса 25 т. <a href="/avtokrany/strela-28-metrov/#stoimost">'
+        'Пример со стрелами 22 и 28 м</a> показывает, как на цену влияет комплектация. '
+        'Ставку конкретной машины, длительность смены, подачу и доплаты подтверждаем в смете.</p>'
 
         '<h2 id="fakty">Как мы проверяем факты в статьях</h2>'
-        '<p>Номера ГОСТов, ФНП, статей закона и технические цифры в статьях сверяются с первоисточником через '
-        'поиск, а не берутся по памяти. У статей блога внизу стоит блок «Источники · проверено ДАТА» со ссылками '
-        'на нормативные документы и сайты производителей. Если под конкретную цифру не находится достоверного '
-        'источника, цифру не публикуем — пустое место честнее выдуманного факта. Текст всегда свой: источник даёт '
-        'факт и ссылку, но не абзац, поэтому мы не пересказываем чужие страницы, а пишем разбор своими словами.</p>'
+        '<p>Для технических характеристик мы сверяем индекс модели и исполнение по заводской карточке, '
+        'а нагрузку при заданном вылете — по таблице производителя. Ссылки можно найти в тексте '
+        'или в разделе источников. Например, в <a href="/avtokrany/25-tonn/#massa-i-vysota-avtokrana-25-t">'
+        'сравнении автокранов 25 т</a> у каждой модели есть ссылка на данные завода.</p>'
+        '<p>В статьях о документах сверяем номера пунктов с текстами нормативных актов. '
+        'Что именно проверить перед заказом, разобрали в <a href="/blog/dokumenty-na-avtokran-chto-proverit-pered-arendoy/">'
+        'памятке по документам на автокран</a>.</p>'
 
         '<h2 id="daty">Откуда даты на страницах</h2>'
-        '<p>Дата публикации берётся из истории правок страницы, дата обновления — из факта её изменения; обе '
-        'проставлены тегом <code>&lt;time datetime&gt;</code>, а не «сегодняшним числом» на весь сайт. В карте '
-        'сайта lastmod у страницы обновляется только тогда, когда менялось её видимое содержимое, а не разметка '
-        'или счётчик, — иначе сигнал свежести обесценивается для всего домена.</p>'
+        '<p>Дата публикации показывает, когда материал впервые появился на сайте. Метка «обновлено» '
+        'относится к изменениям страницы. Если рядом с источниками указано «проверено», '
+        'это дата сверки сведений. Дату прайса указываем отдельно, поскольку статью могли '
+        'дополнить примером расчёта при прежних ценах.</p>'
 
         '<h2 id="chego-net">Где посмотреть отзывы</h2>'
         '<p>Отзывы о КРАН365 опубликованы в <a href="https://yandex.ru/maps/org/kran365/70687106645/">'
@@ -4558,8 +4611,8 @@ def build():
         ("Как узнать действующую цену аренды?",
          "Цены в каталоге — стартовые ориентиры. Действующую ставку, подачу и доплаты подтверждаем по адресу объекта и дате работ."),
         ("Откуда берутся цифры и нормы в статьях?",
-         "Из первоисточников: ГОСТы, ФНП, статьи закона и технические параметры сверяются через поиск, у статьи внизу "
-         "стоит блок «Источники · проверено ДАТА». Непроверенную цифру не публикуем."),
+         "Редакция КРАН365 сверяет характеристики с документацией производителей, нормы — с текстами нормативных актов. "
+         "Ссылки на документы ищите в тексте или в разделе источников."),
         ("Где почитать отзывы о КРАН365?",
          "В карточке «Кран365» на Яндекс Картах по адресу Москва, проспект Андропова, 10."),
     ]

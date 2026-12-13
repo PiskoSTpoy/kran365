@@ -79,6 +79,29 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
     <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
     <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
+    <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
+      <legend style="font-size:.85rem;color:var(--muted-2)">Для подбора автовышки, если известно</legend>
+      <div class="field">
+        <label for="f-platform-height">Высота точки работы или пола люльки</label>
+        <input class="input" id="f-platform-height" maxlength="100" data-lift-detail="Высота для автовышки" placeholder="Например, пол люльки на 20 м">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-offset">Расстояние от стоянки до точки по горизонтали, м</label>
+        <input class="input" id="f-platform-offset" maxlength="60" data-lift-detail="Расстояние по горизонтали (м)" inputmode="decimal">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-people">Человек в люльке</label>
+        <input class="input" id="f-platform-people" maxlength="2" data-lift-detail="Человек в люльке" inputmode="numeric">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-load">Люди, инструмент и материалы, всего кг</label>
+        <input class="input" id="f-platform-load" maxlength="60" data-lift-detail="Нагрузка в люльке (кг)" inputmode="decimal">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-access">Площадка и препятствия</label>
+        <input class="input" id="f-platform-access" maxlength="180" data-lift-detail="Площадка и препятствия" placeholder="Размеры въезда, выступ козырька">
+      </div>
+    </fieldset>
     <div class="hp" aria-hidden="true"><input class="hp__f" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
     <div class="field" style="margin-top:12px"><div class="consent"><input class="consent__box" id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err"><label class="consent__label" for="f-consent">Я даю согласие на обработку моих персональных данных</label><span class="consent__docs"><a href="/politika-obrabotki-personalnyh-dannyh/">Политика обработки данных</a><a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Текст согласия</a></span><p class="consent__err" id="f-consent-err" role="alert" hidden>Чтобы скопировать заявку, отметьте согласие на обработку персональных данных.</p></div></div>
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Скопировать заявку <span class="arr">→</span></button>
