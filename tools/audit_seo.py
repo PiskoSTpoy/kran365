@@ -52,10 +52,14 @@ def main():
     print("=" * 72)
 
     # ---------- 1. TITLE / DESCRIPTION ----------
+    clipped = []
     long_t, short_t, long_d, short_d, no_d = [], [], [], [], []
     for u, (p, h) in pages.items():
         t = tag(h, r"<title>(.*?)</title>") or ""
         d = tag(h, r'<meta name="description" content="([^"]*)"') or ""
+        for label, value in (("title", t), ("description", d)):
+            if value.endswith(("…", "...")):
+                clipped.append((label, u))
         if len(t) > TITLE_MAX: long_t.append((len(t), u))
         if 0 < len(t) < TITLE_MIN: short_t.append((len(t), u))
         if not d: no_d.append(u)
@@ -63,7 +67,10 @@ def main():
         elif len(d) < DESC_MIN: short_d.append((len(d), u))
 
     print("\n[1] TITLE и DESCRIPTION")
-    print("  title длиннее %d симв. (обрежется в выдаче): %d" % (TITLE_MAX, len(long_t)))
+    print("  полей с многоточием на конце — %d" % len(clipped))
+    for label, url in sorted(clipped):
+        print("      %s  %s" % (label, url))
+    print("  title длиннее %d симв.: %d" % (TITLE_MAX, len(long_t)))
     for n, u in sorted(long_t, reverse=True)[:5]:
         print("      %3d  %s" % (n, u))
     print("  title короче %d: %d" % (TITLE_MIN, len(short_t)))
