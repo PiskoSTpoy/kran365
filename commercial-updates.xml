@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T13:10:05Z</updated>
+  <updated>2026-12-13T13:22:28Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -59,7 +59,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/250-tonn/</id>
     <title>Аренда автокрана 250 тонн в Москве | КРАН365</title>
-    <updated>2026-12-13T12:20:04Z</updated>
+    <updated>2026-12-13T13:22:28Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/250-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -89,7 +89,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/90-tonn/</id>
     <title>Аренда автокрана 90 тонн в Москве | КРАН365</title>
-    <updated>2026-12-13T12:20:04Z</updated>
+    <updated>2026-12-13T13:22:28Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/90-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -155,7 +155,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/strela-70-metrov/</id>
     <title>Аренда автокрана со стрелой 70 м в Москве | КРАН365</title>
-    <updated>2026-12-13T10:38:23Z</updated>
+    <updated>2026-12-13T13:22:28Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/strela-70-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -190,8 +190,8 @@
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/marki/liebherr/</id>
-    <title>Аренда автокрана Liebherr (Либхер) в Москве | КРАН365</title>
-    <updated>2026-12-13T12:04:55Z</updated>
+    <title>Аренда автокрана Liebherr LTM в Москве — цены за смену | КРАН365</title>
+    <updated>2026-12-13T13:22:28Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/liebherr/" type="text/html" />
   </entry>
   <entry>
