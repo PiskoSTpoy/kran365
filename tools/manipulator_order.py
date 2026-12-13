@@ -80,7 +80,7 @@ def example_html(n):
     total = sum(q * kg for _, q, kg in rows)
     largest = max(kg for _, _, kg in rows)
     sample = escape(json.dumps(rows, ensure_ascii=False))
-    calc = (TEMPLATES / "manipulator-list.html").read_text("utf8")
+    calc = (TEMPLATES / "manipulator-list.html.inc").read_text("utf8")
     calc = calc.replace('id="cargo-list"', f'id="cargo-list" data-sample="{sample}"')
     return (f'<h2 id="massa-partii">{title} — пример расчёта</h2>'
             f'<p>{note}</p><p><strong>Масса партии — {mass(total)} кг. '
@@ -131,7 +131,7 @@ def enhance(doc, n, price):
     doc = doc.replace(title, heading).replace(desc, new_desc)
     if price:
         block(r'<div class="price-badge">.*?</div>', '')
-    block(r'<aside [^>]*id="order".*?</aside>', (TEMPLATES / "manipulator-form.html").read_text("utf8").strip())
+    block(r'<aside [^>]*id="order".*?</aside>', (TEMPLATES / "manipulator-form.html.inc").read_text("utf8").strip())
     replace('data-lift-detail="Тоннаж в запросе"', f'data-lift-detail="В запросе {n} т"')
     replace('К чему относится тоннаж в запросе', f'К чему относятся {n} т в запросе')
     doc = doc.replace('<div class="actions">', capacity_html(n, price) + '<div class="actions">', 1)
@@ -170,4 +170,4 @@ def enhance(doc, n, price):
     doc = re.sub(r'<script type="application/ld\+json">(.*?)</script>', metadata, doc, flags=re.S)
     replace('</head>', '<link rel="stylesheet" href="/assets/cargo-list.css?v=1">\n<link rel="stylesheet" href="/assets/capacity.css?v=1">\n</head>')
     replace('</body>', '<script src="/assets/cargo-list.js?v=2"></script>\n<script src="/assets/capacity.js?v=1"></script>\n</body>')
-    return re.sub(r'(?m)^ +, '', doc)
+    return re.sub(r'(?m)^ +$', '', doc)
