@@ -49,7 +49,40 @@
     apply.hidden = true;
     return '';
   }
+  const blocks = Array.from(panel.querySelectorAll('[data-block]'));
+  function blockList() {
+    let count = 0, total = 0, max = 0, heaviest;
+    const rows = [];
+    for (const f of blocks) {
+      const raw = f.value.trim();
+      if (!raw) continue;
+      const n = Number(raw);
+      if (!/^\d+$/.test(raw) || n > 9999)
+        return error('ФБС ' + f.dataset.block + ' — введите целое количество от 0 до 9 999.');
+      if (!n) continue;
+      const unit = Number(f.dataset.kg);
+      rows.push('ФБС ' + f.dataset.block + ' — ' + n + ' шт. × ' + kg(unit) + ' = ' + kg(unit * n));
+      count += n;
+      total += unit * n;
+      if (unit > max) { max = unit; heaviest = f.dataset.block; }
+    }
+    if (!count) return error('Укажите количество хотя бы для одной марки.');
+    rows.push('Всего ' + number.format(count) + ' шт. — ' + kg(total) + ' (' + number.format(total / 1000) + ' т).',
+      'Самый тяжёлый блок — ФБС ' + heaviest + ', ' + kg(max) + ' без оснастки.');
+    result.textContent = rows.join('\n');
+    apply.hidden = false;
+    return 'Справочные массы по ГОСТ 13579-2018. Сверить с поставщиком.\n' + result.textContent;
+  }
+  if (blocks.length) {
+    byId('clear').addEventListener('click', () => {
+      blocks.forEach(input => { input.value = ''; });
+      clear();
+      calculate();
+      blocks[0].focus();
+    });
+  }
   function calculate() {
+    if (blocks.length) return blockList();
     const count = value('count', true);
     if (!(count <= 9999)) return error('Введите целое количество от 1 до 9 999.');
     let rows;
@@ -72,8 +105,8 @@
     return rows.join('. ') + '. Без упаковки и оснастки. Сверить с документами.';
   }
   for (const event of ['input', 'change']) panel.addEventListener(event, () => {
-    clear();
-    calculate();
+    const summary = calculate();
+    if (field.value !== summary) clear();
   });
   apply.addEventListener('click', e => {
     const summary = calculate();

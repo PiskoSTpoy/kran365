@@ -633,6 +633,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
             or (rel_path.startswith("blog/") and ('id="reach-plan"' in doc or 'id="f-crane-model"' in doc))):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
+    if rel_path == "blog/skolko-vesit-blok-fbs-kakoy-kran-nuzhen/index.html":
+        doc = moscow_quote.add_location_fields(doc, area=False)
+        doc = doc.replace("/assets/app.js?v=9", "/assets/app.js?v=15")
     if rel_path in {"pnevmokolesnye-krany/index.html", "krany-na-spetsshassi-all-terrain/index.html"}:
         doc = wheel_order(doc)
     if rel_path == "kozlovye-krany/index.html":
@@ -1141,7 +1144,7 @@ BLOG_META_DESCRIPTION = {
         "и какие данные нужны для расчёта монтажа.",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": (
         "ФБС 24.4.6-Т — 1 300 кг, 24.6.6-Т — 1 960 кг по ГОСТ. "
-        "Размеры блоков и данные для расчёта автокрана в Москве и области."
+        "Размеры 14 марок, расчёт массы партии и заявка на автокран в Москве и области."
     ),
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": (
         "Сколько весят камень БР100.30.15 и поддон. "
@@ -2105,6 +2108,7 @@ def reach_plan_html(example_end=21):
 
 
 MASS_CALCULATORS = {
+    "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": "fbs",
     "skolko-vesit-stalnoy-list-1500-6000-kakoy-kran-nuzhen": "sheet",
     "skolko-vesit-lestnichnyy-marsh-lm-kakoy-kran-nuzhen": "stairs",
 }
@@ -2115,6 +2119,30 @@ def lot_mass_html(kind):
         return (f'<div class="field"><label for="mass-{key}">{label}</label>'
                 f'<input class="input" id="mass-{key}" inputmode="{mode}" maxlength="10" value="{initial}"></div>')
 
+    if kind == "fbs":
+        from data_blog_daily_20260927 import FBS_HEAVY
+        items = "".join(
+            f'<label class="field">ФБС {mark}-Т<input class="input" inputmode="numeric" '
+            f'data-block="{mark}-Т" data-kg="{kg}" placeholder="0 шт." style="scroll-margin-block:110px 155px"></label>'
+            for mark, _, _, _, _, kg in FBS_HEAVY)
+        return f"""
+        <section id="raschet-massy" class="price-terms" style="scroll-margin-top:95px" aria-label="Расчёт массы партии ФБС">
+          <h3 style="margin-top:0">Сколько весят блоки разных марок в одной партии?</h3>
+          <p>Три ФБС 24.4.6-Т по 1 300 кг и два ФБС 12.5.6-Т по 790 кг весят вместе 5 480 кг.
+          При поштучной разгрузке самый тяжёлый блок весит 1 300 кг без оснастки.</p>
+          <div id="mass-panel" hidden>
+            <p>Введите количество в штуках для нужных марок. Остальные поля оставьте пустыми.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:12px">{items}</div>
+            <p id="mass-result" style="font-weight:700;white-space:pre-line" role="status" aria-atomic="true"></p>
+            <a id="mass-apply" href="#order" hidden>Перенести список блоков в заявку</a>
+            <button class="btn btn--ghost" type="button" id="mass-clear">Очистить</button>
+          </div>
+          <p>Значения справочные. Для расчёта перевозки уточните массу всей партии у поставщика.
+          Для подбора крана укажите массу отдельного груза с оснасткой и вылет к каждой точке укладки.
+          Самый дальний блок может оказаться легче самого тяжёлого.</p>
+          <p><a href="/avtokrany/#autocrane-estimate">Рассчитать стоимость смен и подачи автокрана в Москве и области</a></p>
+        </section>
+        <script defer src="/assets/lot-mass.js?v=2"></script>"""
     if kind == "sheet":
         heading = "Масса листа, пачки и всей партии"
         inputs = (quantity("width", "Ширина, мм", 1500)
@@ -5487,7 +5515,7 @@ def build():
                              two_points=bool(pair_models) or local_plan or s in MASS_CALCULATORS
                              or s in {"montazh-lestnichnyh-marshey-kranom", "montazh-ktp-kranom"},
                              steel_schedule=s == "montazh-ktp-kranom",
-                             access_details=bool(pair_models) or local_plan or s in {"montazh-ktp-kranom", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
+                             access_details=bool(pair_models) or local_plan or MASS_CALCULATORS.get(s) == "fbs" or s in {"montazh-ktp-kranom", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
              ld, article_cover=article_cover)
         pages += 1
 
