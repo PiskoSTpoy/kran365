@@ -31,6 +31,7 @@ COMMERCIAL_PATHS = (
     "/avtokrany/90-tonn/",
     "/avtokrany/100-tonn/",
     "/avtokrany/200-tonn/",
+    "/avtokrany/marki/ivanovec/",
     "/avtokrany/marki/grove/",
     "/avtovyshki/",
     "/avtovyshki/45-metrov/",

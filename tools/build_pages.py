@@ -410,7 +410,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         image_alt = '<meta property="og:image:alt" content="%s">' % esc(alt)
     image_url = SITE + image_path
     calculator_revision = "&amp;calc=2" if rel_path == "avtokrany/index.html" else ""
-    if rel_path in {"avtokrany/marki/galichanin/index.html", "avtokrany/marki/klincy/index.html",
+    if rel_path in {"avtokrany/marki/ivanovec/index.html", "avtokrany/marki/galichanin/index.html", "avtokrany/marki/klincy/index.html",
                     "avtokrany/strela-28-metrov/index.html"} or re.fullmatch(r"avtokrany/[0-9]+-tonn/index.html", rel_path):
         calculator_revision = "&amp;calc=3"
     page_type = "article" if article_cover else "website"
@@ -521,6 +521,15 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
+    if rel_path == "avtokrany/marki/ivanovec/index.html":
+        doc = doc.replace('<table class="ptable">', '<table class="ptable" style="min-width:0">')
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n</head>')
+        doc = doc.replace('<div class="actions">', '<nav class="crane-links" aria-label="Быстрые переходы">'
+                          '<a href="#primery-modeley-ivanovets">Выбрать модель</a>'
+                          '<a href="#orientiry-po-sopostavimym-klassam">Условия смены</a></nav>'
+                          '<div class="actions">', 1)
+        doc = doc.replace('Рассчитать аренду и подачу <span', 'Запросить смету <span', 1)
+        doc = doc.replace('Часы на объекте, число смен', 'Две смены, нужна повторная подача')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -1918,6 +1927,7 @@ def tonnage_prose(tn, pr):
               "конкретного крана и фактическую конфигурацию.</small></p>")
     else:
         h += "<h2>Паспортные характеристики моделей</h2>"
+        h += IVANOVEC_LINKS.get(tn, "")
         h += ("<p>В таблице приведены примеры из каталогов производителей. "
               "Комплектацию и доступность машины подтверждаем на дату заказа.</p>")
         h += spec_table(tonnage_model_rows(d["models"]), ["Модель и источник", "Макс. грузоподъёмность", "Основная стрела", "Особенности"])
@@ -2028,6 +2038,8 @@ def strela_prose(m_, pr, tn):
             h += spec_table(d["model_examples"], ["Модель", "Длина основной стрелы", "Что учитывать"])
     h += d.get("load_example_html", "")
     h += "<h2>Параметры стрелы %d м</h2>" % m_
+    if m_ == 21:
+        h += IVANOVEC_LINKS["boom21"]
     h += spec_table(d["geometry"], ["Параметр", "Значение"])
     h += ("<p><small>Высоту крюка и рабочий вылет проверяют вместе по заводской диаграмме "
           "для выбранной конфигурации крана.</small></p>")
@@ -2101,6 +2113,32 @@ def pros_cons(pros, cons):
             '<div class="pc__col pc__col--minus"><h3>Что учесть</h3><ul>%s</ul></div></div>') % (li_p, li_c)
 
 
+IVANOVEC_LINKS = {
+    16: '<p>Если в проекте указана марка, <a href="/avtokrany/marki/ivanovec/#primery-modeley-ivanovets">сравните «Ивановцы» 16, 25 и 40 т</a> по высоте въезда и опорному контуру.</p>',
+    25: '<p>Для заказа «Ивановца» <a href="/avtokrany/marki/ivanovec/#ivanovec-25-t-1v-1r-3r">сравните КС-45717К-1В, 1Р и 3Р</a>. У этих модификаций различаются длина машины и высота в транспортном положении.</p>',
+    40: '<p><a href="/avtokrany/marki/ivanovec/#ivanovec-25-t-1v-1r-3r">Сравните «Ивановцы» на 25 и 40 т</a>, если в проекте указана стрела около 30 м. Длина стрелы сама по себе не определяет допустимую нагрузку.</p>',
+    "boom21": '<p>Уточните последнюю букву индекса. У <a href="/avtokrany/marki/ivanovec/#ivanovec-25-t-1v-1r-3r">версий КС-45717К-1Р и 3Р</a> основная стрела до 30,7 м, а у КС-45717К-1В — до 21 м.</p>',
+}
+
+
+def ivanovec_table(data):
+    sources = {label.split(",")[0]:url for label, url in data["sources"]}
+    headers = ["Модель и источник", "Макс. груз", "Основная стрела", "Шасси и размеры"]
+    parts = ['<div class="ptable-wrap"><table class="ptable model-list" role="table" aria-labelledby="primery-modeley-ivanovets">',
+             '<thead role="rowgroup"><tr role="row">']
+    parts.extend(f'<th role="columnheader" scope="col">{label}</th>' for label in headers)
+    parts.append('</tr></thead><tbody role="rowgroup">')
+    rows = [(f'<a href="{esc(sources[model])}">Ивановец {esc(model)}</a>', *spec)
+            for model, *spec in data["lineup"]]
+    for model, *spec in tonnage_model_rows(rows):
+        parts.append(f'<tr role="row"><td role="cell">{model}</td>')
+        for label, value in zip(headers[1:], spec):
+            parts.append(f'<td role="cell"><span aria-hidden="true" class="mobile-label">{label}</span>{esc(value)}</td>')
+        parts.append('</tr>')
+    parts.append('</tbody></table></div>')
+    return "".join(parts)
+
+
 def marka_prose(slug, name):
     """Уникальный текст страницы марки. Ось раскрытия — эксплуатация:
     модельный ряд в аренде, сильные и слабые стороны, сервис, кому подходит."""
@@ -2118,9 +2156,12 @@ def marka_prose(slug, name):
     rows = [tuple(m[:4]) for m in d["lineup"]]
     if slug in {"galichanin", "klincy"}:
         rows = tonnage_model_rows(rows)
-    h += spec_table(rows,
-                    (["Модель", "Паспортный максимум", "Основная стрела", "Особенности"]
-                     if classes else ["Модель", "Грузоподъёмность", "Стрела", "Где применяется"]))
+    if slug == "ivanovec":
+        h += ivanovec_table(d)
+    else:
+        h += spec_table(rows,
+                        (["Модель", "Паспортный максимум", "Основная стрела", "Особенности"]
+                         if classes else ["Модель", "Грузоподъёмность", "Стрела", "Где применяется"]))
     h += d.get("load_example_html", "")
     if d.get("sources"):
         h += crane_sources_html(d["sources"])
@@ -2148,6 +2189,12 @@ def marka_prose(slug, name):
         h += "<h2>Ориентиры по грузоподъёмности</h2>"
         h += "<p>Таблица показывает опубликованные ориентиры по классам автокранов. Итоговая смета зависит от модели, комплектации и адреса объекта.</p>"
     h += tonnage_table(classes=classes) + price_terms(estimate=True)
+    if slug == "ivanovec":
+        h += ('<p>Например, для разгрузки на складе в Химках запланированы две смены крана 25 т. '
+              'Работа по ориентиру класса обойдётся от 47 760 ₽. Если кран уезжает после первой смены, '
+              'запросите расчёт повторной подачи до тех же ворот.</p>'
+              '<p><a href="/geo/himki/#tehnika-i-tseny">Рассчитать смены в Химках</a> · '
+              f'<a href="{video_sitemap.WATCH}">Посмотреть пример расчёта за 25 секунд</a></p>')
 
     h += "<h2>Как заказать эту марку</h2>"
     h += ('<p>Укажите нужную марку и модель в <a href="#order">заявке на расчёт</a>. Добавьте дату, адрес, '
@@ -3916,7 +3963,7 @@ def build():
         crane_models = d.get("order_models", ())
         if slug in {"galichanin", "klincy"}:
             crane_models = tuple(tonnage_model_name(row[0]) for row in d["lineup"])
-        if slug in {"liebherr", "sany", "xcmg"}:
+        if slug in {"liebherr", "sany", "xcmg", "ivanovec"}:
             model_indices = [row[0] for row in d["lineup"]]
             model_indices.extend(d.get("other_models", ()))
             crane_models = tuple(f"{name} {model}" for model in model_indices)
@@ -3945,13 +3992,17 @@ def build():
                                 "Расчёт техники и подачи по адресу"))
         title = (seo_title("Аренда автокранов KATO (Като)", "в Москве") if slug == "kato" else
                  seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"))
+        if slug == "ivanovec":
+            title = "Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365"
+            description = ("Автокраны «Ивановец» с оператором в Москве и области. Для класса 25 т смена от 23 880 ₽. "
+                           "Сравните стрелы 21 и 30,7 м и размеры шести моделей. Подача отдельно.")
         page("avtokrany/marki/%s/index.html" % slug,
              title, description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
                           cta_label="Рассчитать аренду и подачу" if verified_lineup else "Заказать"),
              body(prose, rel, lift_details=slug in {"liebherr", "xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove", "sany", "terex"},
-                  crane_models=crane_models, access_details=slug in {"terex", "galichanin", "klincy"},
-                  two_points=slug in {"galichanin", "klincy"}), ld)
+                  crane_models=crane_models, access_details=slug in {"terex", "galichanin", "klincy", "ivanovec"},
+                  two_points=slug in {"galichanin", "klincy", "ivanovec"}), ld)
         pages += 1
 
     # --- страницы под задачи клиента
