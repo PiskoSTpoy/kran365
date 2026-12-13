@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T11:53:25Z</updated>
+  <updated>2026-12-13T12:04:55Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -49,6 +49,24 @@
     <title>Аренда автокрана 50 тонн в Москве | КРАН365</title>
     <updated>2026-12-13T11:05:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/50-tonn/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/150-tonn/</id>
+    <title>Аренда автокрана 150 тонн в Москве | КРАН365</title>
+    <updated>2026-12-13T12:04:55Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/150-tonn/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/250-tonn/</id>
+    <title>Аренда автокрана 250 тонн в Москве | КРАН365</title>
+    <updated>2026-12-13T12:04:55Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/250-tonn/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/marki/grove/</id>
+    <title>Аренда автокрана Grove в Москве — модели | КРАН365</title>
+    <updated>2026-12-13T12:04:55Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/marki/grove/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
@@ -125,7 +143,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/liebherr/</id>
     <title>Аренда автокрана Liebherr (Либхер) в Москве | КРАН365</title>
-    <updated>2026-12-12T15:50:12Z</updated>
+    <updated>2026-12-13T12:04:55Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/liebherr/" type="text/html" />
   </entry>
   <entry>
