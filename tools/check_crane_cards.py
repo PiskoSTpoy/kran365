@@ -47,7 +47,13 @@ def run():
                 assert key in ids, (path, key)
             assert all(a["href"][1:] in ids for a in soup.select('a[href^="#"]') if a["href"] != "#"), path
             models = {t["data-request-model"] for t in soup.select("[data-request-model]")}
-            options = {x.get("value", x.text) for x in soup.select("#f-crane-model option") if x.get("value", x.text)}
+            comparisons = soup.select("#f-crane-model option[data-compare]")
+            assert len(comparisons) == int(tn == 32), path
+            if tn == 32:
+                assert models == {"Галичанин КС-55729-5В", "Клинцы КС-55729-5К-3 NEO"}, path
+                assert "6×6 и 8×8" in comparisons[0]["value"] and "подачей" in comparisons[0]["value"], path
+            options = {x.get("value", x.text) for x in soup.select("#f-crane-model option:not([data-compare])")
+                       if x.get("value", x.text)}
             assert models == options and len(models) == len(pages.TONNAGE[tn]["models"]), path
             assert soup.select_one("#kk-type option")["data-rate"] == str(rates[tn] or ""), path
             assert ("kk-delivery" in ids) == bool(rates[tn]), path

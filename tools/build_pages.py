@@ -300,6 +300,9 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
             if isinstance(model, tuple) else f"<option>{esc(model)}</option>"
             for model in crane_models
         )
+        if crane_class == 32:
+            options += ('<option data-compare value="Сравнить вездеходы 6×6 и 8×8 по стоимости смены с подачей">'
+                        'Сравнить 6×6 и 8×8 с подачей</option>')
         fields += f'''
     <div class="field" style="margin-top:12px">
       <label for="f-crane-model">Модель крана (необязательно)</label>
@@ -2134,7 +2137,9 @@ def tonnage_prose(tn, pr, faqs):
         h += '<p><a href="#avtokran-na-2-ili-4-chasa">Как сравнить заказ на несколько часов и целую смену</a></p>'
         h += video_sitemap.WATCH_LINK
     if tn == 32:
-        h += ('<p>Планируете подачу колонн и ферм? <a href="/uslugi/montazh-metallokonstrukciy/#vedomost">Заполните ведомость подъёмов</a> '
+        h += ('<p>Нужен полный привод? <a href="#pasportnye-harakteristiki-modeley">Сравните автокраны 32 т на шасси 6×6 и 8×8</a>. '
+              'Ставку на вездеход согласуем отдельно для выбранной модели.</p>'
+              '<p>Планируете подачу колонн и ферм? <a href="/uslugi/montazh-metallokonstrukciy/#vedomost">Заполните ведомость подъёмов</a> '
               'с отдельной строкой для каждого маршрута. Для <a href="/uslugi/montazh-angara/#ot-chego-zavisit-stoimost-montazha-angara">монтажа ангара</a> '
               'можно посчитать смены на разгрузку комплекта и сборку рам раздельно.</p>')
     if pr:
@@ -4241,7 +4246,8 @@ def build():
                      'и <a href="/geo/moskva/">условия подачи крана на объект в Москве</a>.</p>'
                      '<p>Если к объекту ведёт грунтовый участок, сравните '
                      '<a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">дорожный автокран и вездеход 25 т</a> '
-                     'по шасси, высоте и массе.</p>'
+                     'по шасси, высоте и массе. Для класса 32 т сравните '
+                     '<a href="/avtokrany/32-tonn/#pasportnye-harakteristiki-modeley">вездеходы 6×6 и 8×8</a> по длине стрелы и опорному контуру.</p>'
                      '<p>Для тяжёлой машины сравните '
                      '<a href="/avtokrany/50-tonn/#transportnye-gabarity-galichanin-50-t">транспортные габариты двух автокранов 50 т</a> '
                      'и уточните ограничения проезда по длине и массе.</p>'
