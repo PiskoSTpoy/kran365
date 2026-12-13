@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-13T14:04:06Z</updated>
+  <updated>2026-12-13T14:17:17Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -34,8 +34,8 @@
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
-    <title>Аренда автокрана 25 тонн в Москве | КРАН365</title>
-    <updated>2026-12-13T13:10:05Z</updated>
+    <title>Аренда автокрана 25 тонн в Москве — цена за смену | КРАН365</title>
+    <updated>2026-12-13T14:17:17Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -47,7 +47,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/50-tonn/</id>
     <title>Аренда автокрана 50 тонн в Москве — цена за смену | КРАН365</title>
-    <updated>2026-12-13T12:20:04Z</updated>
+    <updated>2026-12-13T14:17:17Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/50-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -295,6 +295,30 @@
     <title>Аренда автокрана в Щёлково — подача по адресу | КРАН365</title>
     <updated>2026-12-12T23:01:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/shchelkovo/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/korolev/</id>
+    <title>Аренда автокрана в Королёве — подача по адресу | КРАН365</title>
+    <updated>2026-12-13T14:17:17Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/korolev/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/lyubercy/</id>
+    <title>Аренда автокрана в Люберцах — подача по адресу | КРАН365</title>
+    <updated>2026-12-13T14:17:17Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/lyubercy/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/ramenskoe/</id>
+    <title>Аренда автокрана в Раменском — подача по адресу | КРАН365</title>
+    <updated>2026-12-13T14:17:17Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/ramenskoe/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/reutov/</id>
+    <title>Аренда автокрана в Реутове — подача по адресу | КРАН365</title>
+    <updated>2026-12-13T14:17:17Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/reutov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/manipulyatory/</id>
