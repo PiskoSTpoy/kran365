@@ -588,7 +588,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
     card = re.fullmatch(r"manipulyatory/(\d+)-tonn/index.html", rel_path)
-    if card and int(card[1]) in manipulator_order.EXAMPLES:
+    if card and card[1] == "5":
+        doc = manipulator_order.enhance_five(doc, dict(MANIP)[5])
+    elif card and int(card[1]) in manipulator_order.EXAMPLES:
         n = int(card[1])
         doc = manipulator_order.enhance(doc, n, dict(MANIP)[n])
     if crane:
@@ -783,6 +785,26 @@ def robots_txt():
 # оборванная мысль. Для таких статей <title> задан вручную и собран из тех же
 # слов, что и заголовок, без новых утверждений. <h1> остаётся полным.
 BLOG_TITLE_SHORT = {
+    "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen": "Вес плиты перекрытия ПК и выбор крана",
+    "skolko-vesit-armatura-12-metrov-kakoy-kran-nuzhen": "Вес арматуры 12 метров и расчёт пачки",
+    "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": "Сколько весит блок ФБС и как выбрать кран",
+    "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": "Вес бортового камня и выбор техники",
+    "skolko-vesit-dorozhnaya-plita-2p30-18-30-kakoy-kran-nuzhen": "Вес дорожной плиты 2П30.18-30 и выбор крана",
+    "skolko-vesit-dvutavr-12-metrov-kakoy-kran-nuzhen": "Сколько весит двутавр длиной 12 метров",
+    "skolko-vesit-kolco-kolodca-ks-kakoy-kran-nuzhen": "Вес кольца КС и выбор манипулятора",
+    "skolko-vesit-lentochnyy-fundament-fl-kakoy-kran-nuzhen": "Сколько весит плита ФЛ и как выбрать кран",
+    "skolko-vesit-lestnichnyy-marsh-lm-kakoy-kran-nuzhen": "Вес лестничного марша ЛМ, ЛМФ и ЛМП",
+    "skolko-vesit-morskoy-konteyner-20-40-futov-kakoy-kran-nuzhen": "Вес морского контейнера 20 и 40 футов",
+    "skolko-vesit-peremychka-pb-kakoy-manipulyator-nuzhen": "Вес перемычек ПБ и расчёт партии",
+    "skolko-vesit-plita-pag-14-kakoy-kran-nuzhen": "Вес плиты ПАГ-14 и выбор крана для укладки",
+    "skolko-vesit-poddon-kirpicha-kakoy-manipulyator-nuzhen": "Вес поддона кирпича с тарой и без неё",
+    "skolko-vesit-profilnaya-truba-12-metrov-kakoy-kran-nuzhen": "Вес профильной трубы длиной 12 метров",
+    "skolko-vesit-shveller-12-metrov-kakoy-kran-nuzhen": "Сколько весит швеллер длиной 12 метров",
+    "skolko-vesit-stalnaya-truba-12-metrov-kakoy-kran-nuzhen": "Сколько весит стальная труба длиной 12 м",
+    "skolko-vesit-stalnoy-list-1500-6000-kakoy-kran-nuzhen": "Вес листа 1500×6000 мм и калькулятор пачки",
+    "skolko-vesit-ugolok-12-metrov-kakoy-kran-nuzhen": "Вес стального уголка длиной 12 метров",
+    "skolko-vesit-zhelezobetonnaya-svaya-kakoy-kran-nuzhen": "Вес железобетонной сваи и подбор крана",
+    "montazh-lestnichnyh-marshey-kranom": "Монтаж лестничных маршей и площадок краном",
     "gruzovaya-harakteristika-avtokrana": "Грузовая характеристика автокрана на примерах",
     "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — ведомость и смета",
     "arenda-manipulyatora-gruzopodemnost-borta-i-strely": "Грузоподъёмность манипулятора: борт, стрела и вылет",
@@ -798,6 +820,23 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "skolko-vesit-armatura-12-metrov-kakoy-kran-nuzhen": "Как узнать массу одного стержня по диаметру и длине, посчитать вес пачки и передать параметры груза для заказа крана в Москве и области.",
+    "skolko-vesit-dorozhnaya-plita-2p30-18-30-kakoy-kran-nuzhen": "Размеры и масса одной плиты 2П30.18-30. Что уточнить для перевозки партии и подачи плиты с машины на место укладки.",
+    "skolko-vesit-dvutavr-12-metrov-kakoy-kran-nuzhen": "Как по номеру балки и массе метра рассчитать вес двутавра длиной 12 м. Примеры для 40Б1 и 50Б1 и данные для разгрузки.",
+    "skolko-vesit-kolco-kolodca-ks-kakoy-kran-nuzhen": "Как узнать массу железобетонного кольца колодца по марке, учесть днище и крышку, проверить условия подъезда и вылет при монтаже.",
+    "skolko-vesit-lentochnyy-fundament-fl-kakoy-kran-nuzhen": "Масса плит ленточного фундамента по марке. Как посчитать партию, учесть расстояние до траншеи и запросить кран для укладки.",
+    "skolko-vesit-lestnichnyy-marsh-lm-kakoy-kran-nuzhen": "Таблица размеров и массы 11 марок по ГОСТ 9818-2015. Калькулятор массы одного лестничного марша и партии. Что уточнить для монтажа краном.",
+    "skolko-vesit-morskoy-konteyner-20-40-futov-kakoy-kran-nuzhen": "Как отличить тару от массы контейнера с грузом. Что проверить на табличке и какие данные нужны для расчёта разгрузки автокраном.",
+    "skolko-vesit-peremychka-pb-kakoy-manipulyator-nuzhen": "Справочные массы железобетонных перемычек по ГОСТ 948-2016. Пример заказа с разными марками и выбор манипулятора для доставки.",
+    "skolko-vesit-plita-pag-14-kakoy-kran-nuzhen": "Масса и размеры аэродромной плиты ПАГ-14. Что проверить при разгрузке с прицепа и подаче краном на место укладки.",
+    "skolko-vesit-poddon-kirpicha-kakoy-manipulyator-nuzhen": "Как посчитать массу кирпича по количеству и весу одной штуки. Пример семи поддонов и параметры для расчёта доставки манипулятором.",
+    "skolko-vesit-profilnaya-truba-12-metrov-kakoy-kran-nuzhen": "Как по сечению и толщине стенки найти массу одной трубы и рассчитать вес пачки для перевозки и разгрузки.",
+    "skolko-vesit-shveller-12-metrov-kakoy-kran-nuzhen": "Как связаны номер швеллера, масса погонного метра и вес 12-метрового профиля. Расчёт партии и данные для заказа крана.",
+    "skolko-vesit-stalnaya-truba-12-metrov-kakoy-kran-nuzhen": "Как найти массу трубы по наружному диаметру и толщине стенки. Пример для трубы 530×8 мм, расчёт партии и выбор техники для разгрузки.",
+    "skolko-vesit-stalnoy-list-1500-6000-kakoy-kran-nuzhen": "Сколько весит стальной лист 4–20 мм. Таблица для двух форматов, расчёт массы пачки и пример проверки автокрана 25 т на вылете 10 м.",
+    "skolko-vesit-ugolok-12-metrov-kakoy-kran-nuzhen": "Расчёт веса одного уголка по размеру полок и толщине. Как посчитать партию и уточнить массу самой тяжёлой пачки для разгрузки.",
+    "skolko-vesit-zhelezobetonnaya-svaya-kakoy-kran-nuzhen": "Как по марке и длине определить массу забивной железобетонной сваи. Расчёт партии и данные для разгрузки длинномерных изделий.",
+    "montazh-lestnichnyh-marshey-kranom": "Как проверить массу марша и площадки, указать точки подачи и запросить смету на монтаж ЖБИ в Москве и области. Пример партии для одного рейса.",
     "gruzovaya-harakteristika-avtokrana": "Как читать грузовую таблицу автокрана. На примере Liebherr LTM 1070-4.2 сравниваем два противовеса на вылете 20 м. Что проверить перед арендой.",
     "bashennyy-kran-arenda-montazh-demontazh": "Как проверить смету на аренду башенного крана в Москве. Пример на три месяца для Liebherr 40 K с монтажом, демонтажом и 480 часами работы машиниста.",
     "kak-vybrat-avtokran": "Как выбрать автокран по массе груза, высоте и вылету. Пример расчёта по плану, проверка нагрузки по таблице и параметры для заявки в Москве и области.",
@@ -1744,6 +1783,49 @@ def reach_plan_html():
     Допустимую нагрузку проверяют по документам конкретного крана.</p>"""
 
 
+MASS_CALCULATORS = {
+    "skolko-vesit-stalnoy-list-1500-6000-kakoy-kran-nuzhen": "sheet",
+    "skolko-vesit-lestnichnyy-marsh-lm-kakoy-kran-nuzhen": "stairs",
+}
+
+
+def lot_mass_html(kind):
+    def quantity(key, label, initial, mode="decimal"):
+        return (f'<div class="field"><label for="mass-{key}">{label}</label>'
+                f'<input class="input" id="mass-{key}" inputmode="{mode}" maxlength="10" value="{initial}"></div>')
+
+    if kind == "sheet":
+        heading = "Масса листа, пачки и всей партии"
+        inputs = (quantity("width", "Ширина, мм", 1500)
+                  + quantity("length", "Длина, мм", 6000)
+                  + quantity("thickness", "Толщина, мм", 6)
+                  + quantity("count", "Всего листов, шт.", 10, "numeric"))
+        inputs += quantity("pack", "Листов в самой большой пачке, шт.", 5, "numeric")
+        note = "Расчёт для гладкой стали одного размера при плотности 7 850 кг/м³."
+    else:
+        from data_blog_daily_20261014 import STAIR_MASSES
+        heading = "Масса марша и всей партии"
+        options = "".join(f'<option value="{kg}">{esc(mark)}</option>' for mark, _, _, kg in STAIR_MASSES)
+        inputs = (f'<div class="field"><label for="mass-grade">Марка по ГОСТ 9818-2015</label>'
+                  f'<select class="input" id="mass-grade">{options}</select></div>'
+                  + quantity("count", "Маршей одной марки, шт.", 3, "numeric"))
+        note = "Справочные значения для одинаковых маршей. Площадки учитывают отдельно."
+    return f"""
+    <section class="price-terms" id="raschet-massy" style="scroll-margin-top:88px" aria-label="{heading}">
+      <h3 style="margin-top:0">{heading}</h3>
+      <div id="mass-panel" hidden>
+        <div class="price-terms__cols">{inputs}</div>
+        <p class="price-terms__note" style="white-space:pre-line;font-size:1rem;font-weight:700;color:inherit"
+           role="status" aria-atomic="true" id="mass-result"></p>
+        <a href="#order" id="mass-apply">Перенести расчёт в заявку</a>
+      </div>
+      <p class="small">{note} Масса без упаковки и оснастки. Сверьте её с документами на груз.
+      При изменении параметров перенесите расчёт в заявку заново.</p>
+      <noscript>Возьмите массу одной позиции из таблицы ниже и умножьте на количество.</noscript>
+    </section>
+    <script defer src="/assets/lot-mass.js?v=1"></script>"""
+
+
 def compare_quotes_html():
     """Сравнение предложений на одинаковую продолжительность работы по данным заказчика."""
     def column(key, name):
@@ -2066,6 +2148,9 @@ def tonnage_prose(tn, pr, faqs):
                   'В этом примере опорный контур 4,9 × 6,1 м, противовес 1,67 т на платформе, рабочий сектор 240°. '
                   'В табличную массу входят крюковая подвеска и оснастка. Для заявки уточните рабочие точки и '
                   'параметры груза. Перед работами исполнитель проверяет документацию и конфигурацию назначенного крана.</p>')
+            h += ('<p>Например, в пачке из десяти листов 1500×6000×6 мм расчётно 4 239 кг стали. '
+                  'Это на 239 кг больше указанного предела для стрелы 28 м ещё до учёта упаковки и оснастки. '
+                  '<a href="/blog/skolko-vesit-stalnoy-list-1500-6000-kakoy-kran-nuzhen/#raschet-massy">Рассчитать массу пачки по размерам листа</a>.</p>')
         h += d.get("load_example_html", "")
         if d.get("load_chart"):
             h += '<p><a href="%s">Заводская таблица грузоподъёмности</a></p>' % esc(d["load_chart"])
@@ -3311,6 +3396,7 @@ ROOF_GUIDES = {
 }
 
 BLOG_LIFT_GUIDES = ROOF_GUIDES | {
+    "montazh-lestnichnyh-marshey-kranom",
     "arenda-avtokrana-50-tonn",
     "kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac",
     "montazh-metallokonstrukciy-avtokranom",
@@ -4440,6 +4526,8 @@ def build():
                 parts.append(b[2])   # готовая разметка: таблица или список
             if s == "skolko-stoit-arenda-krana" and anchor == "sravnit-smety":
                 parts.append(compare_quotes_html())
+            if index == 0 and s in MASS_CALCULATORS:
+                parts.append(lot_mass_html(MASS_CALCULATORS[s]))
             if index == 0 and article_cover:
                 path, width, height, alt, caption = article_cover
                 parts.append('<figure class="article-cover" style="margin:24px 0">'
@@ -4470,10 +4558,12 @@ def build():
               local_business_ld()]
         if article_cover:
             ld[1]["image"] = [SITE + article_cover[0]]
-        lift_guide = s in BLOG_LIFT_GUIDES
+        lift_guide = s in BLOG_LIFT_GUIDES or s.startswith("skolko-vesit-")
         sheet_target = {"montazh-metallokonstrukciy-avtokranom": "montazh-metallokonstrukciy",
                         "kran-dlya-montazha-angara": "montazh-angara"}.get(s)
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
+        if s in MASS_CALCULATORS:
+            sheet_link = ("#raschet-massy", "Рассчитать массу")
         if s in ROOF_GUIDES:
             sheet_link = ("/uslugi/podem-na-kryshu/#vedomost", "Ведомость для кровли")
         if s == "skolko-stoit-arenda-krana":
@@ -4508,7 +4598,7 @@ def build():
         page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
              hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES,
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
-                             two_points=s == "kak-vybrat-avtokran",
+                             two_points=s in MASS_CALCULATORS or s in {"kak-vybrat-avtokran", "montazh-lestnichnyh-marshey-kranom"},
                              access_details=s in {"kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
              ld, article_cover=article_cover)
         pages += 1

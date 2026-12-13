@@ -175,9 +175,10 @@ BLOG_SOURCES_BACKFILL = {
         ],
     },
     "montazh-lestnichnyh-marshey-kranom": {
-        "checked": CHECKED,
+        "checked": "2026-12-13",
         "sources": [
-            ("ГОСТ 9818-2015 «Марши и площадки лестниц железобетонные» — docs.cntd.ru", U_GOST_9818),
+            ("ГОСТ 9818-2015, таблицы 1 и 4, пункт 8.3 — Меганорм",
+             "https://meganorm.ru/mega_doc/norm/gost_gosudarstvennyj-standart/2/gost_9818-2015_mezhgosudarstvennyy_standart_marshi_i.html"),
         ],
     },
     "kran-dlya-ustanovki-bilborda": {

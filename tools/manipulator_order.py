@@ -171,3 +171,40 @@ def enhance(doc, n, price):
     replace('</head>', '<link rel="stylesheet" href="/assets/cargo-list.css?v=1">\n<link rel="stylesheet" href="/assets/capacity.css?v=1">\n</head>')
     replace('</body>', '<script src="/assets/cargo-list.js?v=2"></script>\n<script src="/assets/capacity.js?v=1"></script>\n</body>')
     return re.sub(r'(?m)^ +$', '', doc)
+
+
+def enhance_five(doc, price):
+    """Сохраняем сравнение PALFINGER и расчёт нескольких грузовых мест на 5 т."""
+    desc = re.search(r'<meta name="description" content="(.*?)"', doc)[1]
+    doc = doc.replace(desc, f'Аренда манипулятора 5 т по стреле в Москве и области. Ориентир {mass(price)} ₽ '
+                      'за смену с оператором. Подбор борта и расчёт по двум адресам. Подача отдельно.')
+    doc = re.sub(r'<p class="lead">.*?</p>', '<p class="lead">Нужен борт на 5 тонн или стрела класса 5 т? В КРАН365 цена на этой странице относится к стреле. Для перевозки по Москве и области укажите массу партии и размеры груза. Для подъёма нужны масса одного места с оснасткой и вылет на каждом адресе.</p>', doc, count=1)
+    doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/cargo-list.css?v=1">\n</head>')
+    doc = doc.replace('</body>', '<script src="/assets/cargo-list.js?v=1"></script>\n</body>')
+    marker = 'href="tel:+79055535869">+7 (905) 553-58-69</a></div>\n</div></section>'
+    doc = doc.replace(marker, marker.replace('</a>', '</a><a href="#massa-partii" class="btn btn--ghost">Посчитать массу партии</a>'))
+    marker = '<li><a href="#chto-ukazat-v-zayavke">'
+    doc = doc.replace(marker, '<li><a href="#massa-partii">Масса партии и одного места</a></li>' + marker)
+    listing = (TEMPLATES / "manipulator-list.html.inc").read_text("utf8").strip()
+    cargo = f"""<h2 id="massa-partii">Расчёт массы партии и самого тяжёлого места</h2>
+<p>Для перевозки сложите массу всех мест с упаковкой. Для стрелы укажите отдельно массу каждого подъёма с оснасткой и вылет на обоих адресах. Если поднимают несколько мест вместе, сообщите их состав в описании задачи.</p>
+{listing}<p>Пять ящиков по 900 кг дают 4 500 кг на борт. Один станок такой же общей массы потребует уже одного подъёма на 4 500 кг плюс оснастка. Стоимость и возможность перевозки этих грузов на одной и той же машине нужно проверять отдельно.</p>"""
+    marker = '<h2 id="chto-ukazat-v-zayavke">'
+    doc = doc.replace(marker, cargo + marker)
+    chart = (
+        '<p>У PALFINGER PK 18.001L SLD 3 при одном и том же вылете 8,2 м значения двух исполнений различаются на 180 кг. Проверьте индекс исполнения в предложении на аренду.</p>'
+        '<div class="ptable-wrap"><table class="ptable"><thead>'
+        '<tr><th scope="col">Исполнение</th><th scope="col">Максимум по диаграмме</th><th scope="col">При 5,7 м</th><th scope="col">При 8,2 м</th></tr></thead><tbody>'
+        '<tr><th scope="row">STD SL4</th><td>5 000 кг</td><td>3 100 кг</td><td>2 100 кг</td></tr>'
+        '<tr><th scope="row">A SL4</th><td>4 850 кг</td><td>2 900 кг</td><td>1 920 кг</td></tr></tbody></table></div>'
+        '<p>Источник — <a href="https://www.palfinger.com/content/dam/palfinger/data/importdata/product-data/loader-cranes/brochures/pk-18-001l-sld-3/pk18001sld3de.pdf#page=2">диаграммы PALFINGER, стр. 2</a>, показанные положения при 20°. Для примера, 2 000 кг на 8,2 м уже превышают значение A SL4 на 80 кг. Для STD SL4 отдельно сверяют массу с оснасткой, характеристики машины и всю траекторию по паспорту.</p>'
+        '<p>Если груз разбит на небольшие места, сравните <a href="/manipulyatory/3-tonn/#skolko-podnimaet-manipulyator-3-t-na-vylete">примеры для стрелы 3 т</a>. Для одинаковой партии на борту выбор установки зависит от массы одного подъёма и вылета.</p>'
+    )
+    start = doc.index('</h2>', doc.index('<h2 id="kak-menyaetsya-nagruzka-s-vyletom"')) + len('</h2>')
+    doc = doc[:start] + chart + doc[doc.index('<h2 id="tipovye-zadachi"', start):]
+    form = (TEMPLATES / "manipulator-form.html.inc").read_text("utf8").strip()
+    doc = re.sub(r'<aside [^>]*id="order".*?</aside>', lambda _: form, doc, flags=re.S)
+    for marker in ('id="cargo-list"', 'href="#massa-partii" class="btn', 'id="f-cargo-list"'):
+        if doc.count(marker) != 1:
+            raise ValueError(f"5 т: {marker}")
+    return doc.replace('<b>3</b> тонн</a>', '<b>3</b> тонны</a>')
