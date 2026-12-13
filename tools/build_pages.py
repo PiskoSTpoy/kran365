@@ -318,6 +318,8 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
     </fieldset>"""
     if lift_details:
         reach_label = "Вылет при установке" if two_points else "Рабочий вылет"
+        if equipment_route and two_points:
+            reach_label = "Вылет при приёмке"
         mass_unit = "кг" if equipment_route else "т"
         lift_caption = "Параметры подъёма, если известны"
         if steel_schedule:
@@ -602,6 +604,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if re.fullmatch(r'avtokrany/strela-(28|30|40|50|60|70)-metrov/index.html', rel_path):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
+    if rel_path == "geo/moskovskaya-oblast/index.html":
+        doc = moscow_quote.add_location_fields(doc)
+        doc = doc.replace('/assets/pages.css"', '/assets/pages.css?v=2"')
+        doc = re.sub(r'/assets/app\.js\?v=\d+', '/assets/app.js?v=15', doc)
     if rel_path == "geo/moskva/index.html":
         doc = moscow_quote.enhance(doc, dict(AVTOKRAN)[25], PRICE_UPDATED_HUMAN)
     if rel_path == "avtokrany/index.html":
@@ -2668,7 +2674,7 @@ def mo_delivery_prose():
     ], ["Объект", "Что указать диспетчеру"])
     directions = [
         ("Запад", ("odincovo", "krasnogorsk")),
-        ("Север и северо-восток", ("himki", "mytishchi", "korolev", "pushkino", "shchelkovo")),
+        ("Север и северо-восток", ("dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "shchelkovo")),
         ("Восток", ("balashiha", "reutov")),
         ("Юго-восток", ("lyubercy", "ramenskoe")),
         ("Юг", ("podolsk", "domodedovo")),
@@ -2676,7 +2682,8 @@ def mo_delivery_prose():
     city_names = {slug: name for slug, _, name, *_ in GEO}
     city_rows = ''.join(
         f'<li><strong>{direction}</strong> — ' + ', '.join(
-            f'<a href="/geo/{slug}/">{esc(city_names[slug])}</a>' for slug in slugs
+            '<a href="#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>' if slug == "dolgoprudny"
+            else f'<a href="/geo/{slug}/">{esc(city_names[slug])}</a>' for slug in slugs
         ) + '</li>' for direction, slugs in directions
     )
     return (
@@ -2685,6 +2692,11 @@ def mo_delivery_prose():
         'дате, маршруту и комплектации машины. Смену и подачу показываем отдельно. Если расчёт идёт за километр, '
         'ставку умножают на согласованный пробег. В смете уточняем обратный выезд, платные участки и отдельную '
         'перевозку противовеса. Для нескольких объектов учитываем перебазировку между адресами.</p>'
+        '<p>Для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> ориентир по '
+        f'<a href="/pricing.md">прайсу КРАН365 от {PRICE_UPDATED_HUMAN} года</a> составляет '
+        f'{money(dict(AVTOKRAN)[25])} за смену с крановщиком и топливом. Подача в Московскую область в эту сумму '
+        'не входит. Для точного расчёта уточним ставку и длительность смены на дату работ.</p>'
+        '<h3>Архивный пример расчёта за МКАД</h3>'
         '<p>Сравним дорожный автокран 25 т и вездеход за одну смену и 10 оплачиваемых километров за МКАД в одну сторону. '
         'По <a href="/arkona-price-list-2026-03-19.md">архивному КП «Арконы» от 19 марта 2026 года</a> '
         'пробег стоил 80 ₽/км для дорожного крана и 120 ₽/км для вездехода.</p>'
@@ -2700,7 +2712,8 @@ def mo_delivery_prose():
         '<p>Маршрут заканчивается у ворот, через которые машина фактически попадёт к месту работ. '
         'Проверяем съезд с трассы и местный проезд: ограничение высоты, ширину, положение шлагбаума и возможность разворота. '
         'Габариты для проезда сверяем с транспортной конфигурацией крана. '
-        'Сравните <a href="/avtokrany/25-tonn/#massa-i-vysota-avtokrana-25-t">массу и высоту автокранов 25 т</a>.</p>'
+        'Сравните <a href="/avtokrany/25-tonn/#massa-i-vysota-avtokrana-25-t">массу и высоту автокранов 25 т</a> и '
+        '<a href="/avtokrany/50-tonn/#transportnye-gabarity-galichanin-50-t">габариты двух моделей на 50 т</a>.</p>'
         '<p>Плата за ЦКАД (А‑113) относится к фактически пройденным платным участкам. Если согласованный маршрут проходит по ним, '
         'сверяем развязки въезда и съезда и категорию каждой машины по '
         '<a href="https://avtodor-tr.ru/business/road/tariffs/">тарифам «Автодора»</a> на дату поездки. '
@@ -2725,7 +2738,7 @@ def mo_delivery_prose():
         'v-posyolke-obukhovo-budet-ogranicheno-dvizhenie-gruzovogo-transporta-massoi-svyshe-8-tonn">'
         'Минтранс Подмосковья указывает</a> въезд со стороны Горьковского шоссе и выезд через улицы Ходорова '
         'и Молодёжную. Пришлите точки въезда и выезда, а также дату работ. КРАН365 сверит маршрут '
-        'с действующими знаками и документами на выбранную машину. <a href="#order">Запросить смету подачи в Обухово</a>.</p>'
+        'с действующими знаками и документами на выбранную машину. <a data-order-area="Обухово" href="#order">Запросить смету подачи в Обухово</a>.</p>'
         '<h2 id="podacha-avtokrana-v-vidnom">Аренда автокрана в Видном и Ленинском округе</h2>'
         '<p>КРАН365 подбирает автокраны с оператором для объектов в Видном и Ленинском округе. Для расчёта смены и подачи '
         'пришлите дату, точку рабочего въезда, массу и габариты груза, высоту подъёма и рабочий вылет. Если вылет неизвестен, '
@@ -2738,12 +2751,28 @@ def mo_delivery_prose():
         '<p>На <time datetime="2026-12-12">12 декабря 2026 года</time> <a href="https://www.rusdor-telematika.ru/">оператор '
         'ЮЛА</a> сообщает, что плата за проезд по этой дороге пока не взимается. На дату подачи сверяем статус оплаты на каждом '
         'участке согласованного маршрута, включая обратный выезд, если он входит в смету.</p>'
-        '<p><a href="#order">Запросить смету подачи в Видное</a></p>'
+        '<p><a data-order-area="Видное" href="#order">Запросить смету подачи в Видное</a></p>'
+        '<h2 id="podacha-avtokrana-v-dolgoprudnom">Аренда автокрана в Долгопрудном</h2>'
+        '<p>Для разгрузки фуры в Долгопрудном сообщите, привозите вы груз на склад или забираете его. Например, для '
+        '<a href="https://3plmo.ru/">склада 3PLmo на Новом шоссе, 34А</a> в <a '
+        'href="https://citi-el.ru/upload/docs/shema_skladNew.pdf">схеме проезда (PDF)</a> указаны разные часы приёмки '
+        'и отгрузки. Перед заказом крана подтвердите у склада время своей операции и уточните, где могут одновременно '
+        'встать фура и кран.</p>'
+        '<p>Если рассматриваете <a href="/avtokrany/25-tonn/">автокран 25 т</a>, приложите габариты и массу самого '
+        'тяжёлого места с оснасткой. На схеме отметьте кузов, точку разгрузки и стоянку крана. КРАН365 проверит вылет '
+        'на обеих точках и отдельно посчитает подачу до нужных ворот.</p>'
+        '<p><a data-order-area="Долгопрудный" href="#order">Рассчитать подачу в Долгопрудный</a></p>'
         '<h2>Что проверить на объекте</h2>' + scenarios +
         '<p>Для подбора укажите массу груза с оснасткой, высоту установки и рабочий вылет. '
         'Если вылет ещё неизвестен, на плане отметьте стоянку крана и места забора и установки. '
         'Въезд и пригодность основания под опоры проверяются отдельно.</p>'
         '<p><a href="#order">Запросить расчёт по адресу</a></p>'
+        '<h2 id="svyaz-i-dokumenty">Адрес выезда и оформление документов</h2>'
+        '<p>Для выезда по области укажите в <a href="#order">заявке</a> населённый пункт и рабочий въезд на объект. '
+        'Проспект Андропова, 10 в Москве — <a href="/kontakty/#adres">адрес офиса КРАН365</a>. '
+        'Время визита согласуйте по телефону.</p>'
+        '<p>Заявки принимаем круглосуточно. <a href="/kontakty/#zayavki-i-dokumenty">Документы оформляем по будням</a>. '
+        'Перед оплатой сверьте <a href="/kontakty/#proverka-ispolnitelya">реквизиты исполнителя</a> с данными в счёте.</p>'
         '<h2>Города и направления подачи</h2><ul>' + city_rows + '</ul>'
         '<p>На северо-востоке уточняйте <a href="/geo/shchelkovo/#chto-proverit-pri-podezde-k-obektu">'
         'проезд через мост и рабочие КПП в Щёлкове</a>, а на Ярославском направлении '
@@ -3158,7 +3187,7 @@ def roof_schedule_html():
         '<p>Для каждого агрегата или секции с отдельным маршрутом добавьте строку. '
         'В ведомости масса одного места указана в килограммах. Оснастку запишите отдельно. '
         'Если кран подаёт груз сразу на основание, точки приёмки и установки совпадают.</p>'
-        + schedule_form_html(fields)
+        + schedule_form_html(fields, script_version=2)
     )
 
 
@@ -3180,7 +3209,8 @@ def roof_chiller_lift_html():
         '<p>Агрегат массой 4 944 кг превышает табличную грузоподъёмность Ивановца КС-65740-7 '
         '(3,60 т на вылете 20 м при стреле 30,34 м и противовесе 7 т). '
         'В этом случае для подбора проверяем другую стоянку крана или другую машину по высоте и всей траектории. '
-        '<a href="/avtokrany/40-tonn/#gruzopodyomnost-ivanovtsa-40-t-na-vylete">Условия заводского примера 40 т</a>.</p>'
+        '<a href="/avtokrany/40-tonn/#gruzopodyomnost-ivanovtsa-40-t-na-vylete">Условия заводского примера 40 т</a>. '
+        'Для проверки въезда <a target="_blank" rel="noopener" href="/avtokrany/marki/ivanovec/#primery-modeley-ivanovets">сравните габариты «Ивановцев»</a>.</p>'
         '<h2 id="chiller-priemka-na-krovle">Если кран не достаёт до рамы на кровле</h2>'
         '<p>Для подъёма сразу на проектное основание проверяют вылет до рамы и высоту крюка над препятствиями. '
         'Если прямой подъём невозможен, проектировщик и эксплуатирующая организация могут согласовать '
@@ -3212,14 +3242,7 @@ def steel_budget_html(slug, terms):
         "Если колонны и фермы подают за одну смену, учтите её один раз. "
         "Когда для дальнего пролёта согласован другой кран, запросите подачу каждой машины отдельно."
     )
-    options = ''.join(f'<option value="{rates[t]}">{t} т</option>' for t in classes if rates.get(t))
     stages = ("Разгрузка комплекта", "Сборка рам") if hangar else ("Колонны и балки", "Фермы и связи")
-    controls = ''.join(f"""<fieldset data-stage style="border:0;padding:0;margin:16px 0;min-width:0">
-      <legend style="font-weight:700">{stage}</legend>
-      <div class="price-terms__cols">
-        <label class="field">Класс автокрана<select class="input"><option value="">Не выбран</option>{options}</select></label>
-        <label class="field">Полных смен<input class="input" inputmode="numeric" maxlength="3" placeholder="От 1 до 999"></label>
-      </div></fieldset>""" for stage in stages)
     return (f'<h2 id="ot-chego-zavisit-stoimost-montazha-{suffix}">Сколько стоит аренда автокрана для монтажа {task}</h2>'
             f'<p>В Москве и области смена автокрана 32 т с оператором и топливом стоит {money(rates[32])}. '
             f'Две смены по той же ставке — {money(rates[32] * 2)} без подачи. '
@@ -3228,7 +3251,19 @@ def steel_budget_html(slug, terms):
             f'<p><small>Ориентиры КРАН365 от {PRICE_UPDATED_HUMAN} года. Карточки классов открываются в новой вкладке. '
             'Продолжительность смены, наличие техники и итоговую сумму уточняйте на дату заказа.</small></p>'
             f'<p>{terms}</p><p>{example}</p>'
-            '<div id="steel-budget" class="price-terms" style="scroll-margin-top:100px" hidden><h3>Расчёт смен по этапам</h3>'
+            + stage_calculator(classes, stages))
+
+
+def stage_calculator(classes, stages):
+    rates = dict(AVTOKRAN)
+    options = ''.join(f'<option value="{rates[t]}">{t} т</option>' for t in classes if rates.get(t))
+    controls = ''.join(f"""<fieldset data-stage style="border:0;padding:0;margin:16px 0;min-width:0">
+      <legend style="font-weight:700">{stage}</legend>
+      <div class="price-terms__cols">
+        <label class="field">Класс автокрана<select class="input"><option value="">Не выбран</option>{options}</select></label>
+        <label class="field">Полных смен<input class="input" inputmode="numeric" maxlength="3" placeholder="От 1 до 999"></label>
+      </div></fieldset>""" for stage in stages)
+    return ('<div id="steel-budget" class="price-terms" style="scroll-margin-top:100px" hidden><h3>Расчёт смен по этапам</h3>'
             '<p>Заполните один или оба этапа. Для каждого укажите уже согласованный класс крана и число смен. '
             'Расчёт не проверяет грузоподъёмность.</p>'
             + controls +
@@ -3236,6 +3271,49 @@ def steel_budget_html(slug, terms):
             '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">'
             '<a class="btn btn--primary" style="color:var(--ink);text-decoration:none" href="#order">К заявке</a>'
             '<button class="btn btn--ghost" type="button" data-reset-budget>Очистить расчёт</button></div></div>')
+
+
+def equipment_budget(roof=False):
+    stages = ("Разгрузка на объекте", "Подъём на кровлю") if roof else ("Разгрузка", "Подача на фундамент")
+    terms = (
+        "Если кран поднимает агрегат с машины прямо на кровлю, заполните только этап подъёма. "
+        "Перемещение от места приёмки до рамы согласуйте отдельно."
+        if roof else
+        "Если кран ставит блок с машины сразу на фундамент, учтите эту смену только один раз. "
+        "Для разгрузки на склад и монтажа в разные дни уточните стоимость повторной подачи."
+    )
+    return (
+        '<h3 id="raschet-smen-na-obekte">Как учесть разгрузку и подъём в одной смете</h3>'
+        f'<p>{terms}</p>'
+        f'<p>Расчёт по <a href="/pricing.md" target="_blank" rel="noopener">ставкам КРАН365 от {PRICE_UPDATED_HUMAN} года</a> '
+        'показывает стоимость полных смен с крановщиком и топливом. Ставку и длительность смены уточните на дату заказа. '
+        'Подачу считаем отдельно по <a href="/geo/moskva/#podacha-tehniki-v-moskve" target="_blank" rel="noopener">въезду в Москве</a> '
+        'или <a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta" target="_blank" rel="noopener">маршруту по области</a>. '
+        'Ссылки открываются в новой вкладке. Для 16 и 200 т цену запрашивайте у диспетчера.</p>'
+        + stage_calculator([t for t, rate in AVTOKRAN if rate], stages)
+    )
+
+
+def ktp_schedule_html():
+    fields = [
+        ("Грузовое место", "Блок или отдельный трансформатор"),
+        ("Масса одного места, т", "По ведомости поставки"),
+        ("Количество, шт.", "1"),
+        ("Комплектация блока", "Трансформатор внутри или отдельно"),
+        ("Габариты, мм", "Длина × ширина × высота"),
+        ("Оснастка и её масса, т", "По проекту, если известна"),
+        ("Вылет при заборе, м", "От оси вращения"),
+        ("Вылет при установке, м", "До точки установки"),
+        ("Высота установки, м", "Отметка по проекту"),
+        ("Маршрут и время", "С машины на фундамент, дата поставки"),
+    ]
+    return (
+        '<h2 id="vedomost">Ведомость для разгрузки и монтажа КТП</h2>'
+        '<p>Укажите массу каждого грузового места в тоннах. Если трансформатор уже входит в массу блока, '
+        'достаточно одной строки с указанием комплектации. Для отдельной поставки добавьте строку с массой и точками '
+        'подъёма трансформатора. Передайте данные оснастки отдельно от массы блока.</p>'
+        + schedule_form_html(fields, script_version=2)
+    )
 
 
 def steel_schedule_html():
@@ -3368,6 +3446,9 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
         out += price_terms(estimate=True)
     else:
         out += "<p>Стоимость%s КРАН365 считает по нескольким факторам. %s</p>" % (of, d["price"])
+
+    if slug == "podem-na-kryshu":
+        out += equipment_budget(roof=True)
 
     if slug == "montazh-metallokonstrukciy":
         out += ('<h3 id="smeta-po-etapam">Как сравнить две сметы на монтаж колонн и ферм</h3>'
@@ -4434,7 +4515,7 @@ def build():
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
                           cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel or roof_lift else None),
              body(prose, rel, lift_details=lift_details, access_details=steel or roof_lift, loading=haulage,
-                  equipment_route=roof_lift, two_points=steel, steel_schedule=steel) + trust, ld)
+                  equipment_route=roof_lift, two_points=steel or roof_lift, steel_schedule=steel) + trust, ld)
         pages += 1
 
     # --- хаб услуг
@@ -4618,6 +4699,11 @@ def build():
                 parts.append('<p>%s</p>' % esc(txt))
             if len(b) > 2 and b[2]:
                 parts.append(b[2])   # готовая разметка: таблица или список
+            if s == "montazh-ktp-kranom":
+                if anchor == "transformator-otdelnyy-podyom-a-ne-chast-obschego-vesa":
+                    parts.append(ktp_schedule_html())
+                if anchor == "skolko-stoit-arenda-krana-dlya-montazha-ktp":
+                    parts.append(equipment_budget())
             if s == "skolko-stoit-arenda-krana" and anchor == "sravnit-smety":
                 parts.append(compare_quotes_html())
             if index == 0 and s in MASS_CALCULATORS:
@@ -4656,6 +4742,8 @@ def build():
         sheet_target = {"montazh-metallokonstrukciy-avtokranom": "montazh-metallokonstrukciy",
                         "kran-dlya-montazha-angara": "montazh-angara"}.get(s)
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
+        if s == "montazh-ktp-kranom":
+            sheet_link = ("#vedomost", "Заполнить ведомость")
         if s in MASS_CALCULATORS:
             sheet_link = ("#raschet-massy", "Рассчитать массу")
         if s in ROOF_GUIDES:
@@ -4694,8 +4782,9 @@ def build():
              hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES,
                              bath_lift=s == "podyom-vanny-kranom-na-etazh",
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
-                             two_points=s in MASS_CALCULATORS or s in {"kak-vybrat-avtokran", "montazh-lestnichnyh-marshey-kranom"},
-                             access_details=s in {"kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
+                             two_points=s in MASS_CALCULATORS or s in {"kak-vybrat-avtokran", "montazh-lestnichnyh-marshey-kranom", "montazh-ktp-kranom"},
+                             steel_schedule=s == "montazh-ktp-kranom",
+                             access_details=s in {"montazh-ktp-kranom", "kak-vybrat-avtokran", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
              ld, article_cover=article_cover)
         pages += 1
 
@@ -4732,7 +4821,7 @@ def build():
          seo_desc("Подача автокрана за МКАД в Московской области",
                   "Расчёт по адресу рабочего въезда. Согласуем обратный выезд, платные участки и доставку противовеса"),
          mo_crumbs, hero("Московская область", mo_h1, mo_lead, None, cta_label="Рассчитать подачу по адресу"),
-         body(mo_delivery_prose(), "", lift_details=True), mo_ld)
+         body(mo_delivery_prose(), "", lift_details=True, two_points=True, access_details=True), mo_ld)
     pages += 1
 
     # --- гео-страницы

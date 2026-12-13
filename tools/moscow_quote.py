@@ -78,7 +78,17 @@ def enhance(doc, rate, date):
             updated = re.sub(r'<b>от [\d\s]+ ₽</b>', f'<b>от {price}</b>', updated)
         replace_once(row, updated)
 
-    # Район можно заменить из двух районных ссылок. Адрес и время при этом сохраняются.
+    return add_location_fields(doc)
+
+
+def add_location_fields(doc):
+    """Общие поля Москвы и области. Город можно изменить, сохранив адрес и время."""
+    def replace_once(marker, replacement):
+        nonlocal doc
+        if doc.count(marker) != 1:
+            raise ValueError(f"Поля адреса: проверьте шаблон {marker[:70]}")
+        doc = doc.replace(marker, replacement)
+
     doc = doc.replace('<aside class="aside reveal" id="order">',
                       '<aside class="aside reveal" id="order" style="position:static">')
     marker = '<div class="field" style="margin-top:12px"><label for="f-comment">'
