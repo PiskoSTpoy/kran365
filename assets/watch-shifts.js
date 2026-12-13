@@ -10,7 +10,9 @@
     }
   }
   const start = new URLSearchParams(location.search).get('t');
-  const link = links.find(item => item.dataset.start === start);
+  // Keep bookmarks to the original five chapters working.
+  const previous = new Map([['5', '6'], ['10', '12'], ['15', '24'], ['20', '30']]);
+  const link = links.find(item => item.dataset.start === (previous.get(start) || start));
   if (link) {
     if (player.readyState >= 1) seek(link, false);
     else player.addEventListener('loadedmetadata', () => seek(link, false), {once:true});
