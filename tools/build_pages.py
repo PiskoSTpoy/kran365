@@ -650,6 +650,7 @@ def robots_txt():
 # оборванная мысль. Для таких статей <title> задан вручную и собран из тех же
 # слов, что и заголовок, без новых утверждений. <h1> остаётся полным.
 BLOG_TITLE_SHORT = {
+    "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — ведомость и смета",
     "arenda-manipulyatora-gruzopodemnost-borta-i-strely": "Грузоподъёмность манипулятора: борт, стрела и вылет",
     "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве",
     "prostoy-tehniki-na-obekte-kto-platit": "Простой автокрана: кто платит и как считают",
@@ -663,6 +664,8 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "montazh-metallokonstrukciy-avtokranom": "Пример ведомости для колонн и ферм. Какие данные нужны для подбора автокрана и как сравнить сметы на монтаж в Москве и области.",
+    "kran-dlya-montazha-angara": "Как подобрать автокран для ангара по ведомости колонн, ферм и прогонов. Что включить в заявку и от чего зависит число смен.",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen":
         "Масса плит ПК по заводским таблицам. Как проверить автокран на вылетах 10 и 18 м "
         "и какие данные нужны для расчёта монтажа.",
@@ -1020,6 +1023,8 @@ TASK_TITLE_CORE = {
 # это верно для крановых задач и бессмысленно там, где крана нет. Для таких услуг —
 # своя формулировка того, от чего зависит состав техники.
 TASK_TECH_NOTE = {
+  "montazh-angara": "Для расчёта нужны длина и масса ферм, рабочие вылеты и возможные стоянки у каждой рамы.",
+  "montazh-metallokonstrukciy": "Модель проверяем по каждому подъёму, включая дальние точки монтажа и ограничения проезда.",
   "takelazhnye-raboty": "Потребность в кране, наземной оснастке и бригаде проверяем отдельно для каждого участка маршрута.",
   "vyvoz-snega": "Точный состав техники зависит от объёма снега, расстояния до снегоприёмного пункта "
                  "и ширины проездов на объекте — подберём бесплатно по фото или плану территории.",
@@ -2571,8 +2576,63 @@ def roof_chiller_lift_html():
     )
 
 
+def steel_schedule_html():
+    fields = [
+        ("Элемент и марка", "Колонна К1"),
+        ("Количество, шт.", "4"),
+        ("Масса одного элемента, т", "По чертежу"),
+        ("Масса оснастки, т", "Если известна"),
+        ("Габариты Д × Ш × В, м", "Размеры одной детали"),
+        ("Высота приёмки, м", "По проекту"),
+        ("Откуда забрать", "С машины, ворота 2"),
+        ("Куда установить", "Ось А, ряд 3"),
+        ("Вылет при заборе, м", "Если известен"),
+        ("Вылет при установке, м", "Если известен"),
+        ("Этап и время подачи", "Вторая партия, к 13:00"),
+        ("Стоянка и препятствия", "Отметьте также на плане"),
+    ]
+    inputs = [
+        f'<label class="field"><span style="font-weight:600;font-size:.9rem">{esc(name)}</span>'
+        f'<input class="input" maxlength="100" placeholder="{esc(example)}"></label>'
+        for name, example in fields
+    ]
+    return f"""
+    <h2 id="vedomost">Ведомость подъёмов для расчёта аренды</h2>
+    <p>Запишите отдельной строкой каждую группу одинаковых элементов с одним маршрутом подачи.
+    Если меняется стоянка крана, вылет или место приёмки, добавьте строку даже для той же марки.
+    Неизвестные значения оставьте пустыми. Для проверки приложите к сообщению схему объекта.</p>
+    <p>Ведомость нужна для предварительной сметы. Машину и условия подъёма проверяют по проекту
+    и характеристикам крана. <a href="/blog/montazh-metallokonstrukciy-avtokranom/#primer-vedomosti">Пример для колонн и ферм</a>.</p>
+    <div id="steel-list" class="price-terms" hidden>
+      <p>Позиции добавятся в заявку. Перед уходом со страницы сохраните CSV.
+      Для пустого шаблона скачайте файл до заполнения.</p>
+      <template>
+        <fieldset style="min-width:0;padding:0 0 16px;border:0;border-bottom:1px solid var(--line);margin:16px 0">
+          <legend style="font-weight:700;margin-bottom:10px"></legend>
+          <div class="price-terms__cols">{"".join(inputs[:4])}</div>
+          <details>
+            <summary style="cursor:pointer;font-weight:600;padding:14px 0">Размеры, вылеты и время подачи</summary>
+            <div class="price-terms__cols">{"".join(inputs[4:])}</div>
+          </details>
+          <button type="button" class="btn btn--ghost" style="margin-top:10px">Убрать строку</button>
+        </fieldset>
+      </template>
+      <div data-rows></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" class="btn btn--primary" data-add>Добавить строку</button>
+        <button type="button" class="btn btn--ghost" data-save>Скачать CSV</button>
+        <button type="button" class="btn btn--ghost" data-undo hidden>Вернуть строку</button>
+      </div>
+      <p role="status" data-summary></p>
+      <a href="#order">К заявке на расчёт</a>
+    </div>
+    <script defer src="/assets/steel-list.js?v=1"></script>"""
+
+
 # Блоки для первичного расчёта идут до подробного описания услуги.
 TASK_TOP_BLOCK = {
+    "montazh-angara": steel_schedule_html,
+    "montazh-metallokonstrukciy": steel_schedule_html,
     "vyvoz-snega": snow_price_html,
     "vyvoz-grunta": haul_price_html,
     "podem-na-kryshu": roof_chiller_lift_html,
@@ -2616,8 +2676,10 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
 
     out += "<h2>Какая техника нужна%s</h2>" % ((" для" + of) if rod else "")
     tech_lead = "Техника для расчёта:" if slug == "takelazhnye-raboty" else "Под эту задачу КРАН365 обычно подаёт"
+    steel = slug in {"montazh-metallokonstrukciy", "montazh-angara"}
+    tech_label = f'<a href="/avtokrany/">{esc(tech)}</a>' if steel else esc(tech)
     out += "<p>%s <b>%s</b>. %s</p>" % (
-        tech_lead, esc(tech),
+        tech_lead, tech_label,
         esc(TASK_TECH_NOTE.get(slug, "Точный выбор зависит от массы груза, высоты подъёма и подъезда "
                                      "к объекту — подберём бесплатно по фото или чертежу.")))
 
@@ -2629,6 +2691,23 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
         out += price_terms(estimate=True)
     else:
         out += "<p>Стоимость%s КРАН365 считает по нескольким факторам. %s</p>" % (of, d["price"])
+
+    if slug == "montazh-metallokonstrukciy":
+        out += ('<h3 id="smeta-po-etapam">Как сравнить две сметы на монтаж колонн и ферм</h3>'
+                '<p>Даже при одинаковой массе каркаса цена может отличаться. Например, в одном предложении '
+                'колонны уже лежат на площадке, а в другом кран сначала разгружает машины. '
+                'Сравните, какие операции заложены в каждую смену.</p>')
+        out += spec_table([
+            ("Подача", "Адрес въезда, число выездов и повторная подача между партиями."),
+            ("Время крана", "Смены по этапам, перестановки, ожидание поставки и переработка."),
+            ("Разгрузка и монтаж", "Кто разгружает машины, стропит, принимает и крепит элементы. Какие работы оплачиваются отдельно."),
+            ("Оснастка и документы", "Кто предоставляет оснастку, организует доставку противовеса и готовит документацию."),
+        ], ["Строка сметы", "Что сопоставить"])
+        out += ('<p>В <a href="https://yellty.ru/zakazy/avtokran-moskva-0872f541">заявке на Yellty от 5 декабря 2026 года</a> '
+                'для монтажа металлоконструкций в <a href="/geo/domodedovo/">Домодедово</a> искали '
+                '<a href="/avtokrany/32-tonn/">автокран 32 т</a> на одну смену к 08:00. '
+                'Это пример стороннего запроса с договорной ценой. Для проверки класса крана и расчёта подачи '
+                'нужны ещё ведомость элементов, схема стоянок и график поставок.</p>')
 
     # Заголовок FAQ оставлен без названия услуги: для «Частые вопросы о …» нужен
     # предложный падеж, а в TASKS хранится только родительный.
@@ -2703,6 +2782,8 @@ BLOG_CROSSLINK = {
 }
 
 BLOG_LIFT_GUIDES = {
+    "montazh-metallokonstrukciy-avtokranom",
+    "kran-dlya-montazha-angara",
     "montazh-ktp-kranom",
     "montazh-vitrazhey-ferm-stenovyh-paneley-kranom-fnp-461-p-163",
     "kran-dlya-montazha-kns",
@@ -3597,6 +3678,9 @@ def build():
                                       "Как проходит работа и что подготовить",
                                       "Расчёт с учётом адреса и вылета" if estimate else "Оператор в стоимости, подача от 1 дня")
         )
+        steel = slug in {"montazh-metallokonstrukciy", "montazh-angara"}
+        if steel:
+            description = seo_desc(project_title + " в Москве и области", "Заполните ведомость подъёмов, скачайте CSV и запросите смету на смены и подачу")
         if haulage:
             description = lead
         trust = TRUST
@@ -3620,7 +3704,8 @@ def build():
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", title_price(pr)),
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
-                          cta_label=cta_label), body(prose, rel, lift_details=lift_details, loading=haulage) + trust, ld)
+                          cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel else None),
+             body(prose, rel, lift_details=lift_details, access_details=steel, loading=haulage) + trust, ld)
         pages += 1
 
     # --- хаб услуг
@@ -3801,7 +3886,10 @@ def build():
         if article_cover:
             ld[1]["image"] = [SITE + article_cover[0]]
         lift_guide = s in BLOG_LIFT_GUIDES
-        hero_html = hero("Блог", t, lead, None,
+        sheet_target = {"montazh-metallokonstrukciy-avtokranom": "montazh-metallokonstrukciy",
+                        "kran-dlya-montazha-angara": "montazh-angara"}.get(s)
+        sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
+        hero_html = hero("Блог", t, lead, None, comparison_link=sheet_link,
                          cta_label="Рассчитать аренду и подачу" if lift_guide else "Заказать")
         if extra:
             # Строка автора/дат своя, а не из fix_geo2026: в ней есть «факты

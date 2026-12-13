@@ -249,7 +249,7 @@ IMG_MAP = {
     "gruzovaya-harakteristika-avtokrana": "crane-25.jpg",
     "arenda-krana-zimoy": "crane-winter-snow.jpg",
     "stropalshik-i-takelazh": "obj-5.jpg",
-    "montazh-metallokonstrukciy-avtokranom": "gantry-crane.jpg",
+    "montazh-metallokonstrukciy-avtokranom": "avtokran-podacha-konstrukciy-na-krovlyu.jpg",
     "arenda-gusenichnogo-krana": "gusenichnyj.jpg",
     "bashennyy-kran-arenda-montazh-demontazh": "bashennyj.jpg",
     "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya": "lift-28.jpg",
