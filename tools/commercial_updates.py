@@ -11,6 +11,7 @@ from fix_sitemap_lastmod import visible_hash
 
 SITE = "https://kran365.ru"
 FEED_NAME = "commercial-updates.xml"
+FEED_TITLE = "Обновления коммерческих страниц КРАН365"
 HUB = "https://pubsubhubbub.appspot.com/"
 SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 COMMERCIAL_PATHS = (
@@ -136,7 +137,7 @@ def build_feed(root: Path) -> bytes:
     feed_url = f"{SITE}/{FEED_NAME}"
     feed = ET.Element("feed", {"xmlns": "http://www.w3.org/2005/Atom", "xml:lang": "ru"})
     ET.SubElement(feed, "id").text = feed_url
-    ET.SubElement(feed, "title").text = "Обновления коммерческих страниц КРАН365"
+    ET.SubElement(feed, "title").text = FEED_TITLE
     ET.SubElement(feed, "updated").text = max(updated for _, _, updated in pages)
     ET.SubElement(feed, "link", rel="self", href=feed_url, type="application/atom+xml")
     ET.SubElement(feed, "link", rel="hub", href=HUB)

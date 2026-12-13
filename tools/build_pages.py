@@ -22,6 +22,7 @@ import fix_schema
 import fix_sitemap_lastmod
 import fix_geo2026
 import brand_voice
+from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://kran365.ru"
@@ -322,7 +323,14 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
 </aside>''' % (fields, HONEYPOT, CONSENT, ORDER_HELP, ORDER_COPY, ORDER_FALLBACK)
 
 def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, article_cover=None):
-    canonical = SITE + "/" + rel_path.rsplit("index.html",1)[0]
+    page_path = "/" + rel_path.rsplit("index.html", 1)[0]
+    canonical = SITE + page_path
+    feed_discovery = ""
+    if page_path in COMMERCIAL_PATHS:
+        feed_discovery = (
+            '<link rel="alternate" type="application/atom+xml" title="%s" href="/%s">\n'
+            % (esc(FEED_TITLE), FEED_NAME)
+        )
     image_path, image_width, image_height = "/assets/img/og-cover-moscow.jpg", 1200, 630
     image_alt = ""
     if article_cover:
@@ -405,7 +413,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
 <meta name="description" content="%s">
 <link rel="canonical" href="%s">
 <link rel="alternate" type="application/rss+xml" title="Блог КРАН365" href="/feed.xml">
-<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:type" content="%s">
+%s<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:type" content="%s">
 <meta property="og:url" content="%s"><meta property="og:site_name" content="КРАН365"><meta property="og:locale" content="ru_RU">
 <meta property="og:image" content="%s"><meta property="og:image:width" content="%d"><meta property="og:image:height" content="%d">%s
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">
@@ -428,7 +436,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
 %s
 <script src="/assets/app.js?v=%d%s"></script>
 </body>
-</html>''' % (esc(title), esc(desc), canonical, esc(title), esc(desc), page_type,
+</html>''' % (esc(title), esc(desc), canonical, feed_discovery, esc(title), esc(desc), page_type,
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), METRIKA_NOSCRIPT + "\n" + SPRITE,
               NAV % (menu_order, PHONE_TEL, PHONE_DISP), crumbs_html, hero_html, body_html,
