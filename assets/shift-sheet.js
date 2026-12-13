@@ -20,7 +20,9 @@
   }
 
   function valid() {
-    return type.value && shifts.validity.valid && Number.isInteger(shifts.valueAsNumber);
+    const delivery = get('kk-delivery');
+    const needsCost = delivery && !delivery.hidden && get('kk-mode').value;
+    return (!needsCost || !get('kk-total').hidden) && type.value && shifts.validity.valid && Number.isInteger(shifts.valueAsNumber);
   }
 
   function refresh() {
@@ -59,10 +61,15 @@
     row('Число смен', count);
     if (count > 1) row('Между сменами', overnight?.value ? overnight.selectedOptions[0].textContent : 'Согласовать стоянку или повторную подачу');
     if (model?.value && type.options.length === 1) row('Желаемая модель', model.value + ' · уточнить наличие и ставку');
+    if (get('f-drive')?.value) row('Шасси', get('f-drive').value + ' · уточнить ставку');
     if (priced) {
       row('За смену' + (priceDate ? ' · прайс от ' + priceDate.textContent : ''), 'от ' + Number(choice.dataset.rate).toLocaleString('ru-RU') + ' ₽ с оператором и топливом');
     }
     row('Только работа за смены', priced ? get('kk-price').textContent : 'По запросу');
+    if (get('kk-total') && !get('kk-total').hidden && !get('kk-delivery').hidden) {
+      row('Подача по вашим данным', get('kk-travel').textContent);
+      row('Расчёт без других доплат', get('kk-total').textContent);
+    }
     table.rows[table.rows.length - 1].className = 'subtotal';
 
     create('h2', sheet, 'Что уточнить до согласования полной суммы');

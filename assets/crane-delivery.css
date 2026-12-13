@@ -1,0 +1,30 @@
+.page-cols .aside#order { position:static; }
+.page-cols .ptable:not(.model-list) { min-width:0; }
+#order .field label, #order legend, #order #order-help { color:var(--muted) !important; }
+#order :is(input,textarea,select,button), #autocrane-estimate { scroll-margin-block:96px; }
+#autocrane-estimate { overflow-wrap:anywhere; }
+#autocrane-estimate .field { min-width:0; }
+#autocrane-estimate label { color:var(--ink-2); }
+#autocrane-estimate .delivery { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+.delivery .field, #delivery-request, #kk-overnight-field:not([hidden]) { margin:10px 0; }
+.delivery select { text-overflow:ellipsis; }
+.delivery small, #kk-travel, #order small { color:var(--muted); }
+#kk-total { display:block; font-size:1.1rem; font-variant-numeric:tabular-nums; padding:14px; border-left:3px solid var(--orange); background:var(--paper); }
+#kk-total[hidden], .delivery [hidden], #kk-delivery[hidden] { display:none; }
+.prose #kk-request, .prose .ptable a:not([style]) { color:#983d00; }
+#f-delivery { resize:vertical; line-height:1.38; height:auto; min-height:8rem; }
+#plan-sync { color:#843700; }
+@media (max-width:460px), (min-width:901px) and (max-width:1000px) {
+  .page-cols .ptable:not(.model-list) :is(th,td) { padding:10px 6px; overflow-wrap:anywhere; hyphens:auto; }
+  .page-cols .ptable:not(.model-list) th { text-transform:none; letter-spacing:normal; }
+}
+@media (max-width:900px) {
+  body:has(#orderForm:focus-within, #autocrane-estimate:focus-within) .fab { display:none; }
+}
+@media (max-width:400px) {
+  #autocrane-estimate { padding:14px; }
+  #autocrane-estimate .price-terms__cols { grid-template-columns:minmax(0,1fr); }
+}
+
+#autocrane-estimate small { color:var(--muted); }
+#autocrane-estimate select { padding-right:32px; text-overflow:ellipsis; }

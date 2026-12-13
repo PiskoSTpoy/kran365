@@ -22,6 +22,7 @@ import fix_schema
 import fix_sitemap_lastmod
 import video_sitemap
 import crane_brands
+import crane_quote
 import manipulator_order
 import fix_geo2026
 import brand_voice
@@ -543,7 +544,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
               canonical, esc(image_url), image_width, image_height, image_alt, esc(title), esc(desc), esc(image_url),
               METRIKA + "\n" + jsonld(ld_objs), METRIKA_NOSCRIPT + "\n" + SPRITE,
               NAV % (menu_order, PHONE_TEL, PHONE_DISP), crumbs_html, hero_html, body_html,
-              cta_band(), FOOTER, FAB, APP_VERSION, calculator_revision)
+              cta_band(), FOOTER, FAB, max(APP_VERSION, 14) if rel_path in {"avtokrany/25-tonn/index.html", "avtokrany/50-tonn/index.html"} else APP_VERSION, calculator_revision)
     # Разметку Offer и узел организации доводит fix_schema — тот же код, что
     # правит уже лежащие на диске страницы. Генератор не знает, аренда на этой
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
@@ -574,6 +575,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if card and int(card[1]) in manipulator_order.EXAMPLES:
         n = int(card[1])
         doc = manipulator_order.enhance(doc, n, dict(MANIP)[n])
+    crane = re.fullmatch(r"avtokrany/(25|50)-tonn/index.html", rel_path)
+    if crane:
+        doc = crane_quote.enhance(doc, int(crane[1]))
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -1473,6 +1477,8 @@ def autocrane_shift_calculator(fixed=None):
     label = f'Количество смен автокрана {fixed} т' if fixed else 'Количество смен'
     type_field = 'hidden' if fixed else 'class="field"'
     note = '<small>Подачу, ожидание и дополнительные работы согласуем отдельно.</small>' if fixed else ''
+    actions = crane_quote.delivery_fields() if fixed in (25, 50) else (
+        f'<p><a href="#order" id="kk-request">Перенести в заявку</a>{compare}</p>{note}')
     return f'''<div class="price-terms" id="autocrane-estimate" hidden>
   <div class="price-terms__cols">
     <div {type_field}><label for="kk-type">Грузоподъёмность</label>
@@ -1492,7 +1498,7 @@ def autocrane_shift_calculator(fixed=None):
     </div>
   </div>
   <p role="status" aria-atomic="true">Ориентир за смены: <strong id="kk-price">—</strong>. <span id="kk-note">Выберите технику</span></p>
-  <p><a href="#order" id="kk-request">Перенести в заявку</a>{compare}</p>{note}
+  {actions}
 </div>'''
 
 def related_tonnages(active):
@@ -1832,7 +1838,7 @@ def offroad_25t_html():
         '<p>Для расчёта пришлите адрес, дату, фото последнего участка дороги и размеры свободного места под опоры. '
         'Пригодность площадки и допустимую нагрузку на рабочем вылете проверяем отдельно для выбранной машины. '
         'Ставку за смену и стоимость подачи подтверждаем по заявке. По ссылке в заявку подставится шасси 6×6. Укажите ширину и высоту въезда, если проезд ограничен. '
-        '<a href="#order" data-order-crane="Автокран 25 т, вездеход 6×6">Рассчитать подачу автокрана 25 т 6×6</a>.</p>'
+        '<a href="#order" data-offroad-quote>Рассчитать подачу автокрана 25 т 6×6</a>.</p>'
     )
 
 
@@ -1908,8 +1914,8 @@ def tonnage_prose(tn, pr):
                   f'ориентир на аренду автокрана 25 т в Москве — {money(pr)} за смену с крановщиком и топливом.</p>'
                   '<p>Подачу внутри и за МКАД рассчитываем отдельно по адресу и маршруту. В смете '
                   'уточняем, какие участки пути и обратный проезд входят в расчёт. '
-                  '<a href="/geo/moskva/">Условия подачи в Москве</a> и '
-                  '<a href="/geo/moskovskaya-oblast/">расчёт подачи в Московской области</a>. '
+                  '<a href="/geo/moskva/#podacha-tehniki-v-moskve">Условия подачи в Москве</a> и '
+                  '<a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta">расчёт подачи в Московской области</a>. '
                   '<a href="/blog/skolko-stoit-arenda-krana/#kak-komplektatsiya-vliyaet-na-stavku-avtokrana-25-t">'
                   'Архивный пример расчёта подачи за МКАД</a>.</p>'
                   '<p><a href="#avtokran-vezdehod-25-t-6x6">Сравнить дорожный и полноприводный автокраны 25 т</a>.</p>')
@@ -1924,14 +1930,25 @@ def tonnage_prose(tn, pr):
             h += f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}.</p>'
     else:
         h += "<p>Ставку за смену и стоимость подачи рассчитываем по модели, адресу и задаче.</p>"
-    if tn == 50:
-        h += (f'<p>Пример для монтажа в Москве на два дня при одной смене в день. '
-              f'При ставке {money(pr, estimate=True)} за смену работа крана обойдётся в '
-              f'{money(pr * 2, estimate=True)} без подачи и доплат. Если кран нельзя оставить '
-              'на ночь, укажите это в расчёте для согласования повторной подачи.</p>')
     if tn == 25:
         h += video_sitemap.WATCH_LINK
+    if tn in (25, 50):
+        if tn == 50:
+            h += ('<p>Проверьте условия для <a href="/geo/moskva/#avtokran-na-proezzhey-chasti">работы с проезжей части в Москве</a> '
+                  'и <a href="/geo/moskovskaya-oblast/#kak-proveryaem-marshrut-i-platnye-uchastki">платных участков маршрута по области</a>.</p>')
+        h += ('<h3 id="podacha-i-smeny">Как рассчитать аренду с подачей</h3>'
+              '<p>К стоимости смен прибавьте согласованную подачу за весь заказ. При оплате по километрам '
+              'сложите оплачиваемый путь туда и обратно, умножьте на ставку и число одинаковых выездов. '
+              'Если подача уже включена в смету, второй раз её добавлять не нужно.</p>')
+        h += (f'<p>Пример для {tn} т. Две смены по {money(pr, estimate=True)} обходятся в '
+              f'{money(pr * 2, estimate=True)} без подачи. '
+              'При 18 оплачиваемых километрах до объекта и 22 обратно один выезд добавит 40 км, '
+              'два выезда — 80 км. Введите свою ставку за километр для сравнения.</p>')
+        h += ('<p>Если кран нельзя оставить на объекте на ночь, согласуйте повторную подачу. '
+              'Для разной стоимости рейсов укажите сумму за весь заказ.</p>')
     h += autocrane_shift_calculator(tn)
+    if tn == 50:
+        h += crane_quote.comparison(dict(AVTOKRAN), PRICE_UPDATED_HUMAN)
     if tn in {25, 32, 50, 100}:
         h += (f'<p>Получили два предложения на автокран {tn} т? <a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">'
               'Сравните полную стоимость с подачей и переработкой</a>.</p>')
@@ -1969,11 +1986,15 @@ def tonnage_prose(tn, pr):
         h += ("<p><small>Значения ориентировочные. Для работ используют грузовую характеристику "
               "конкретного крана и фактическую конфигурацию.</small></p>")
     else:
-        h += "<h2>Паспортные характеристики моделей</h2>"
-        h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
-        h += ("<p>В таблице приведены примеры из каталогов производителей. "
-              "Комплектацию и доступность машины подтверждаем на дату заказа.</p>")
-        h += spec_table(tonnage_model_rows(d["models"]), ["Модель и источник", "Макс. грузоподъёмность", "Основная стрела", "Особенности"])
+        if tn in (25, 50):
+            h += crane_quote.models(tonnage_model_rows(d["models"]), tn)
+            h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
+        else:
+            h += "<h2>Паспортные характеристики моделей</h2>"
+            h += IVANOVEC_LINKS.get(tn, "") + LIEBHERR_LINKS.get(tn, "")
+            h += ("<p>В таблице приведены примеры из каталогов производителей. "
+                  "Комплектацию и доступность машины подтверждаем на дату заказа.</p>")
+            h += spec_table(tonnage_model_rows(d["models"]), ["Модель и источник", "Макс. грузоподъёмность", "Основная стрела", "Особенности"])
         if tn == 25:
             h += (
                 '<h2 id="massa-i-vysota-avtokrana-25-t">Сколько весит автокран 25 т и какова его высота</h2>'
@@ -2024,7 +2045,7 @@ def tonnage_prose(tn, pr):
     h += "<h2>Что нужно на площадке</h2>"
     h += spec_table(d["site"], ["Параметр", "Что уточнить"])
     h += d.get("site_example_html", "")
-    h += "<h2>Типовые задачи</h2><ul>%s</ul>" % "".join("<li>%s</li>" % esc(t) for t in d["tasks"])
+    h += "<h2>Типовые задачи</h2><ul>%s</ul>" % (d.get("tasks_html") or "".join("<li>%s</li>" % esc(t) for t in d["tasks"]))
     h += "<h2>Когда нужен другой тоннаж</h2><p>%s</p>" % d["compare"]
     h += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
     return h
@@ -3984,21 +4005,27 @@ def build():
                 crumbs2 = [home, ("Автокраны","/avtokrany/"), (weight, "/avtokrany/%d-tonn/" % tn)]
                 h1b = "Аренда автокрана " + weight
                 title2 = seo_title(h1b, "в Москве", title_price(pr, estimate=True))
+                if tn in (25, 50):
+                    title2 = f"Аренда автокрана {tn} тонн в Москве — цена за смену | КРАН365"
                 summary = d.get("search_summary")
                 desc2 = seo_desc("Автокран %s с оператором в Москве и области" % weight,
                                  ("Ориентир %s за смену" % money(pr)) if pr else "Стоимость по расчёту",
                                  summary or "Подача по адресу и подбор по вылету",
                                  None if summary else lc_first(d["klass"]))
                 leadb = d["intro"][0]
+                if tn == 50:
+                    leadb = ("Аренда автокрана 50 т в Москве и Московской области включает работу крановщика и топливо. "
+                             "Подачу считаем отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
                 prose2 = tonnage_prose(tn, pr)
                 rel2 = related_tonnages(tn) + related_geo()
                 ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, None), faq_ld(d["faqs"]),
                        local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
                 cta_label = "Рассчитать стоимость и подачу" if d.get("quote_note") else "Заказать"
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
+                     crane_quote.intro(tn, leadb, money(pr), PHONE_TEL, PHONE_DISP) if tn in (25, 50) else
                      hero("Автокраны · " + weight, h1b + " в Москве", leadb, pr, price_unit="ориентир за смену",
                           show_hour=False, cta_label=cta_label, from_price=True),
-                     body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=tn == 25,
+                     body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=tn in (25, 50),
                           crane_models=tuple(tonnage_model_name(row[0]) for row in d["models"])), ld2)
                 pages += 1
 

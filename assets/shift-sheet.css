@@ -19,3 +19,9 @@
   #shift-sheet dt { font-weight:700; }
   #shift-sheet dd { margin:0; color:#354257; font-size:9pt; }
 }
+
+@media print {
+  .printing-shifts:has(#kk-delivery) #shift-sheet dl div { min-height:10mm; padding:1mm 0; }
+  .printing-shifts:has(#kk-delivery) #shift-sheet :is(th, td) { padding:1.6mm; }
+  .printing-shifts:has(#kk-delivery) #shift-sheet .subtotal { font-size:10pt; }
+}
