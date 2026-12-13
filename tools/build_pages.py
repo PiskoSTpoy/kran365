@@ -21,6 +21,7 @@ from patch_forms_legal import (
 import fix_schema
 import fix_sitemap_lastmod
 import video_sitemap
+import crane_brands
 import fix_geo2026
 import brand_voice
 from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
@@ -410,8 +411,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         image_alt = '<meta property="og:image:alt" content="%s">' % esc(alt)
     image_url = SITE + image_path
     calculator_revision = "&amp;calc=2" if rel_path == "avtokrany/index.html" else ""
-    if rel_path in {"avtokrany/marki/liebherr/index.html",
-                    "avtokrany/marki/ivanovec/index.html", "avtokrany/marki/galichanin/index.html", "avtokrany/marki/klincy/index.html",
+    if rel_path.startswith("avtokrany/marki/") or rel_path in {
                     "avtokrany/strela-28-metrov/index.html"} or re.fullmatch(r"avtokrany/[0-9]+-tonn/index.html", rel_path):
         calculator_revision = "&amp;calc=3"
     page_type = "article" if article_cover else "website"
@@ -522,13 +522,19 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path in {"avtokrany/marki/ivanovec/index.html", "avtokrany/marki/liebherr/index.html"}:
-        brand_anchor = "liebherr" if "/liebherr/" in rel_path else "ivanovets"
+    if rel_path == "avtokrany/index.html":
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/brand-index.css?v=1">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=1"></script>\n</body>')
+    if rel_path.startswith("avtokrany/marki/") and rel_path.split("/")[2] not in {"galichanin", "klincy"}:
+        slug = rel_path.split("/")[2]
+        brand_anchor = "ivanovets" if slug == "ivanovec" else slug
+        price_anchor = {"kato": "orientir-za-smenu-avtokrana-25-t",
+                        "terex": "orientiry-po-gruzopodyomnosti"}.get(slug, "orientiry-po-sopostavimym-klassam")
         doc = doc.replace('<table class="ptable">', '<table class="ptable" style="min-width:0">')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n</head>')
         doc = doc.replace('<div class="actions">', '<nav class="crane-links" aria-label="Быстрые переходы">'
                           f'<a href="#primery-modeley-{brand_anchor}">Выбрать модель</a>'
-                          '<a href="#orientiry-po-sopostavimym-klassam">Условия смены</a></nav>'
+                          f'<a href="#{price_anchor}">Условия смены</a></nav>'
                           '<div class="actions">', 1)
         doc = doc.replace('Рассчитать аренду и подачу <span', 'Запросить смету <span', 1)
         doc = doc.replace('Часы на объекте, число смен', 'Две смены, нужна повторная подача')
@@ -2132,20 +2138,19 @@ LIEBHERR_LINKS = {
 }
 
 
-def brand_model_table(data, name, anchor):
-    sources = {}
-    for label, url in data["sources"]:
-        for model, *_ in data["lineup"]:
-            if model in label:
-                sources[model] = url
+def brand_model_table(data, name, slug):
+    anchor = "ivanovets" if slug == "ivanovec" else slug
     headers = ["Модель и источник", "Макс. груз", "Основная стрела",
-               "Шасси" if name == "Liebherr" else "Шасси и размеры"]
+               "Шасси" if slug == "liebherr" else "Шасси и размеры"]
     parts = [f'<div class="ptable-wrap"><table class="ptable model-list" role="table" aria-labelledby="primery-modeley-{anchor}">',
              '<thead role="rowgroup"><tr role="row">']
     parts.extend(f'<th role="columnheader" scope="col">{label}</th>' for label in headers)
     parts.append('</tr></thead><tbody role="rowgroup">')
-    rows = [(f'<a href="{esc(sources[model])}">{esc(name)} {esc(model)}</a>', *spec)
-            for model, *spec in data["lineup"]]
+    rows = []
+    for model, *spec in data["lineup"]:
+        source = crane_brands.source_url(slug, model, data)
+        label = model if slug == "terex" else f"{crane_brands.brand_name(slug, name)} {model}"
+        rows.append((f'<a href="{esc(source)}">{esc(label)}</a>', *spec))
     for model, *spec in tonnage_model_rows(rows):
         parts.append(f'<tr role="row"><td role="cell">{model}</td>')
         for label, value in zip(headers[1:], spec):
@@ -2172,10 +2177,8 @@ def marka_prose(slug, name):
     rows = [tuple(m[:4]) for m in d["lineup"]]
     if slug in {"galichanin", "klincy"}:
         rows = tonnage_model_rows(rows)
-    if slug == "ivanovec":
-        h += brand_model_table(d, "Ивановец", "ivanovets")
-    elif slug == "liebherr":
-        h += brand_model_table(d, name, "liebherr")
+    if slug not in {"galichanin", "klincy"}:
+        h += brand_model_table(d, name, slug)
     else:
         h += spec_table(rows,
                         (["Модель", "Паспортный максимум", "Основная стрела", "Особенности"]
@@ -2186,6 +2189,7 @@ def marka_prose(slug, name):
 
     if classes:
         h += "<h2>Что влияет на аренду и подачу</h2>"
+        h += d.get("delivery_html", "")
         h += "<ul>%s</ul>" % "".join("<li>%s</li>" % esc(p) for p in d["pros"] + d["cons"])
         h += "<p>%s</p>" % esc(d["service"])
         h += "<p>%s</p>" % esc(d["who"])
@@ -2412,7 +2416,7 @@ def mo_delivery_prose():
         'Смена вездехода стоила на 1 000 ₽ больше. С пробегом получалось 29 000 ₽ и 30 400 ₽. Разница составила 1 400 ₽.</li></ul>'
         '<p>Для текущей сметы пришлите адрес или точку рабочих ворот, дату и число смен. '
         'Укажите, остаётся ли кран на объекте после работы.</p>'
-        '<p><a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">Рассчитать ориентир за смены</a> · '
+        '<p><a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">Рассчитать ориентир за смены</a> · <a href="/avtokrany/#avtokrany-po-markam">Найти модель</a> · '
         '<a href="#order">Запросить смету с подачей</a></p>'
         '<h2>Как проверяем маршрут и платные участки</h2>'
         '<p>Маршрут заканчивается у ворот, через которые машина фактически попадёт к месту работ. '
@@ -2601,7 +2605,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     if slug == "moskva":
         out += (
             '<p>Для заказа в Москве <a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">рассчитайте ориентир за смены '
-            'автокрана</a>. В заявке можно указать, остаётся ли машина на объекте между сменами. Подачу и возможный повторный '
+            'автокрана</a> или <a href="/avtokrany/#avtokrany-po-markam">найдите модель по индексу</a>. В заявке можно указать, остаётся ли машина на объекте между сменами. Подачу и возможный повторный '
             'выезд согласуем по рабочему въезду и датам.</p>'
             '<p>Если кран нужен на несколько часов, <a href="/blog/skolko-stoit-arenda-krana/#kak-sravnit-tsenu-za-chas-i-za-smenu">'
             'сравните сметы на короткий заказ</a> с учётом минимального времени и подачи.</p>'
@@ -3608,7 +3612,8 @@ def build():
                      '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> — '
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
-                     '<p><a href="#raschyot-odnoy-ili-neskolkih-smen">Посчитать несколько смен</a> · '
+                     '<p><a href="#avtokrany-po-markam">Найти модель</a> · '
+                     '<a href="#raschyot-odnoy-ili-neskolkih-smen">Посчитать несколько смен</a> · '
                      '<a href="#primer-smeny-i-podachi-za-mkad">Пример сметы за МКАД</a> · '
                      '<a href="#raschet-vyleta">Рассчитать вылет по плану</a></p>'
                      f'<p>Если кран нужен сегодня, <a href="tel:{PHONE_TEL}">позвоните и уточните наличие</a>. '
@@ -3646,10 +3651,7 @@ def build():
                      '<h2>Как сравнить модели по грузу и длине стрелы</h2>'
                      '<p>Выберите «Уточнить наличие», чтобы перенести модель в заявку. Наличие и ставку проверим по адресу и дате. Максимум в таблице относится '
                      'к условиям производителя. Для груза на рабочем вылете смотрят полную грузовую характеристику машины.</p>%s'
-                     '<p>Если в проекте задана марка, проверьте полный индекс в заводских каталогах. Примеры по маркам '
-                     '<a href="/avtokrany/marki/ivanovec/">«Ивановец»</a>, <a href="/avtokrany/marki/galichanin/">«Галичанин»</a>, '
-                     '<a href="/avtokrany/marki/klincy/">«Клинцы»</a> и <a href="/avtokrany/marki/xcmg/">XCMG</a> '
-                     'помогут сверить исполнение до расчёта подачи.</p>'
+                     '%s'
                      '<p>Если в проекте указан автокран 35 т, сравните <a href="/avtokrany/marki/galichanin/#galichanin-35-tonn">'
                      'основную стрелу и грузовые таблицы Галичанина 35 т</a> по нужному вылету.</p>'
                      '<p>По заводским данным сравните <a href="/blog/avtokran-25-ili-32-tonny/">автокраны 25 и 32 т</a> '
@@ -3729,11 +3731,11 @@ def build():
                      tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
-                     model_examples, reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
+                     model_examples, crane_brands.directory(MARKI, MARKI_DATA), reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
                      param_table(STRELA, "/avtokrany/strela-", ("метров", "metrov"),
                                  show_hour=False, show_rate_class=True), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
-                   + related_marki() + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
+                   + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
                    + related_types(t["slug"]))
         elif t["slug"] == "avtovyshki":
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
@@ -3982,13 +3984,7 @@ def build():
         d = MARKI_DATA[slug]
         verified_lineup = bool(d.get("price_classes"))
         sany = slug == "sany"
-        crane_models = d.get("order_models", ())
-        if slug in {"galichanin", "klincy"}:
-            crane_models = tuple(tonnage_model_name(row[0]) for row in d["lineup"])
-        if slug in {"liebherr", "sany", "xcmg", "ivanovec"}:
-            model_indices = [row[0] for row in d["lineup"]]
-            model_indices.extend(d.get("other_models", ()))
-            crane_models = tuple(f"{name} {model}" for model in model_indices)
+        crane_models = crane_brands.model_names(slug, name, d)
         crumbs = [home, ("Автокраны","/avtokrany/"), (name, "/avtokrany/marki/%s/" % slug)]
         h1 = MARKA_H1_OVERRIDE.get(slug, "Аренда автокрана %s" % name)
         lead = d["intro"][0]
@@ -4026,9 +4022,7 @@ def build():
              title, description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
                           cta_label="Рассчитать аренду и подачу" if verified_lineup else "Заказать"),
-             body(prose, rel, lift_details=slug in {"liebherr", "xcmg", "kato", "ivanovec", "galichanin", "klincy", "grove", "sany", "terex"},
-                  crane_models=crane_models, access_details=slug in {"terex", "galichanin", "klincy", "ivanovec", "liebherr"},
-                  two_points=slug in {"galichanin", "klincy", "ivanovec", "liebherr"}), ld)
+             body(prose, rel, lift_details=True, crane_models=crane_models, access_details=True, two_points=True), ld)
         pages += 1
 
     # --- страницы под задачи клиента

@@ -1,0 +1,30 @@
+.brand-index [hidden] { display: none !important; }
+.brand-index { padding: 0; margin-bottom: 24px; }
+.brand-filter { margin: 16px 0; }
+.brand-filter label { display: block; font-weight: 700; margin-bottom: 6px; }
+.brand-filter > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.brand-filter input, .brand-filter button {
+  padding: 11px 12px; font: inherit; font-size: 16px; border-radius: 10px;
+  border: 1px solid var(--line); color: var(--ink); min-height: 46px;
+}
+.brand-filter input { background: var(--card); flex: 1 1 155px; min-width: 0; }
+.brand-filter button { background: var(--paper-2); cursor: pointer; font-weight: 650; }
+.brand-filter input:focus, .brand-filter button:focus-visible,
+.brand-index :is(a,summary):focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.brand-filter [role=status] { display: block; color: var(--muted); font-size: .88rem; margin-top: 6px; }
+.brand-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); gap: 12px; align-items: start; }
+.brand-tile { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.brand-tile > a { display: block; padding: 14px 16px; color: var(--ink); text-decoration: none; }
+.brand-tile > a strong { display: flex; align-items: center; justify-content: space-between; font-size: 1.12rem; }
+.brand-tile > a strong::after { content: "→"; color: var(--orange); }
+.brand-tile > a span { display: block; font-size: .91rem; line-height: 1.4; margin-top: 4px; color: var(--ink-2); min-height: 2.8em; }
+.brand-tile details { border-top: 1px solid var(--line); padding: 0 16px; }
+.brand-tile summary, .brand-tile details a { cursor: pointer; padding: 11px 0; font-size: .93rem; line-height: 1.5; color: #983b00; }
+.brand-tile summary { font-weight: 700; }
+.brand-tile details a { display: block; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.brand-tile > a:hover strong, .brand-tile summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.brand-tile details a::after { content: " →"; color: #983b00; }
+@media(max-width: 520px) {
+  .brand-tile > a span { min-height: 0; }
+  .brand-filter button { font-size: .9rem; padding-inline: 9px; }
+}
