@@ -60,7 +60,7 @@
     }
     row('Число смен', count);
     if (count > 1) row('Между сменами', overnight?.value ? overnight.selectedOptions[0].textContent : 'Согласовать стоянку или повторную подачу');
-    if (model?.value && type.options.length === 1) row('Желаемая модель', model.value + ' · уточнить наличие и ставку');
+    if (model?.value && (type.options.length === 1 || model.dataset.catalog === 'listed')) row('Желаемая модель', model.value + ' · уточнить наличие и ставку');
     if (get('f-drive')?.value) row('Шасси', get('f-drive').value + ' · уточнить ставку');
     if (priced) {
       row('За смену' + (priceDate ? ' · прайс от ' + priceDate.textContent : ''), 'от ' + Number(choice.dataset.rate).toLocaleString('ru-RU') + ' ₽ с оператором и топливом');

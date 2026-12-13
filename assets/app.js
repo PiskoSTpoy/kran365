@@ -218,11 +218,17 @@
       if (legacyStatus) legacyStatus.remove();
     }
 
+    // Только локальная копия. Текст заявки и телефон не добавляем в URL.
+    var nextStep = form.querySelector('[data-order-next]');
     var copyRevision = 0;
     function resetCopy() {
       copyRevision += 1;
       copyStatus.textContent = '';
       copyDraft.hidden = true;
+      if (nextStep) {
+        nextStep.hidden = true;
+        if (orderFallback) orderFallback.hidden = false;
+      }
       copyText.value = '';
     }
     form.addEventListener('input', resetCopy);
@@ -233,13 +239,21 @@
       if (!message) return;
 
       resetCopy();
+      if (nextStep && orderFallback) orderFallback.hidden = true;
       var revision = copyRevision;
       try {
         await navigator.clipboard.writeText(message);
-        if (revision === copyRevision) copyStatus.textContent = 'Заявка скопирована.';
+        if (revision !== copyRevision) return;
+        copyStatus.textContent = nextStep ? 'Текст скопирован. Вставьте его в чат и отправьте.' : 'Заявка скопирована.';
+        if (nextStep) {
+          copyText.value = message;
+          copyDraft.hidden = false;
+          nextStep.hidden = false;
+        }
       } catch {
         if (revision !== copyRevision) return;
         copyStatus.textContent = 'Скопируйте текст вручную.';
+        if (nextStep) nextStep.hidden = false;
         copyText.value = message;
         copyDraft.hidden = false;
         copyText.focus();
@@ -363,7 +377,9 @@
     rentalPlan.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
-  if (rentalPlan && rentalPlanContainer) {
+  // В каталоге синхронизацией класса, модели и графика управляет crane-delivery.js.
+  var catalog = !!document.getElementById('catalog-model');
+  if (!catalog && rentalPlan && rentalPlanContainer) {
     document.querySelectorAll('[data-order-crane]').forEach(function (link) {
       link.addEventListener('click', function () {
         calculatorPlan = '';
@@ -420,7 +436,7 @@
   shiftsInput.addEventListener('input', updateEstimate);
   if (overnight) overnight.addEventListener('change', updateEstimate);
 
-  if (request && rentalPlan && rentalPlanContainer) {
+  if (!catalog && request && rentalPlan && rentalPlanContainer) {
     var orderType = document.getElementById('f-type');
     if (orderType) {
       orderType.addEventListener('change', function () {

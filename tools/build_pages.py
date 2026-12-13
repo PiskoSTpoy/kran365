@@ -25,6 +25,7 @@ import crane_brands
 import crane_quote
 import crane_ballast
 import manipulator_order
+import moscow_quote
 import fix_geo2026
 import brand_voice
 from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
@@ -587,6 +588,15 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if re.fullmatch(r'avtokrany/strela-(28|30|40|50|60|70)-metrov/index.html', rel_path):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
     doc = fix_geo2026.patch_html(doc, rel_path)[0]
+    if rel_path == "geo/moskva/index.html":
+        doc = moscow_quote.enhance(doc, dict(AVTOKRAN)[25], PRICE_UPDATED_HUMAN)
+    if rel_path == "avtokrany/index.html":
+        doc = crane_quote.catalog_order(doc)
+    if rel_path in {"avtokrany/index.html", "geo/moskva/index.html"}:
+        doc = re.sub(r'/assets/app\.js\?v=\d+(?:&amp;calc=\d+)?', '/assets/app.js?v=15', doc)
+        doc = doc.replace('id="order-copy-text" rows="5" readonly></textarea></div></div></div>',
+                          'id="order-copy-text" rows="5" readonly></textarea></div></div>'
+                          '<div data-order-next hidden style="margin-top:12px"><a class="btn btn--primary" href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Открыть Telegram</a><p style="margin:10px 0">Или позвоните <a href="tel:+79055535869">+7 (905) 553-58-69</a>. Копирование не отправляет заявку.</p></div></div>')
     card = re.fullmatch(r"manipulyatory/(\d+)-tonn/index.html", rel_path)
     if card and card[1] == "5":
         doc = manipulator_order.enhance_five(doc, dict(MANIP)[5])
@@ -645,36 +655,42 @@ def pricing_md():
         return "| %s | %s | %s |" % (name, machine, price_cell)
 
     lines = []
-    lines.append("# Цены — КРАН365\n")
+    lines.append("# КРАН365 — стоимость аренды спецтехники в Москве и Московской области\n")
     lines.append(
-        "Справочные цены на аренду спецтехники в Москве и Московской области. "
-        "Действующую ставку, период аренды, подачу и состав работ согласуем по адресу, дате и задаче.\n"
+        f"Расчётные ориентиры КРАН365 от {PRICE_UPDATED_HUMAN} года в рублях (RUB). "
+        "Суммы помогают оценить бюджет. Ставку на дату заказа, длительность смены, подачу и доплаты "
+        "подтверждаем в смете по адресу и задаче.\n"
     )
-    lines.append(
-        "Часть расчётных ориентиров получена на основе [архивного КП Арконы от 19.03.2026](/arkona-price-list-2026-03-19.md). "
-        "Для отдельных классов приведены рыночные примеры из открытых прайсов.\n"
-    )
-    lines.append("Опубликованная версия ориентиров: %s. Валюта: RUB.\n" % PRICE_UPDATED_HUMAN)
-
     lines.append("## Автокраны\n")
-    lines.append("- Опубликованные ориентиры по десяти классам. В стандартной смене — крановщик и топливо. Подачу считают отдельно.")
-    lines.append("- По тоннажу, от ₽ за смену: " + ", ".join("%d т — %s" % (t, rub(p)) for t, p in AVTOKRAN if p))
-    lines.append("- [Автокран 16 т](/avtokrany/16-tonn/) и [автокран 200 т](/avtokrany/200-tonn/) — стоимость смены и подачи по заявке.")
+    lines.append(
+        "В [каталоге автокранов с оператором](/avtokrany/) можно выбрать класс по грузоподъёмности. "
+        "В ориентир за смену входят работа крановщика и топливо. Подачу рассчитываем отдельно.\n"
+    )
+    for tonnes, price in AVTOKRAN:
+        estimate = f"от {rub(price)} за смену" if price else "стоимость смены по заявке"
+        lines.append(f"- [Автокран {tonnes} т](/avtokrany/{tonnes}-tonn/) — {estimate}.")
+    lines.append(
+        "\nОсновой расчёта послужило [коммерческое предложение «Арконы» от 19 марта 2026 года]"
+        "(/arkona-price-list-2026-03-19.md). В архиве ставки указаны по конкретным комплектациям. "
+        "В каталоге КРАН365 опубликованы расчётные суммы по классам. "
+        "При заказе уточните модель, длину стрелы, условия оплаты и учёт НДС.\n"
+    )
+    lines.append("- [Рассчитать одну или несколько смен](/avtokrany/#raschyot-odnoy-ili-neskolkih-smen).")
+    lines.append("- [Подача к рабочему въезду в Москве](/geo/moskva/#podacha-tehniki-v-moskve).")
     lines.append("- [Как рассчитывается подача автокрана за МКАД](/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta).")
     lines.append("- [Из чего складывается смета и как сверять цены](/blog/skolko-stoit-arenda-krana/).")
-    lines.append("- Подробнее и по длине стрелы: %s/avtokrany/\n" % SITE)
+    lines.append("- [Выбор автокрана по длине стрелы](/avtokrany/#arenda-avtokrana-po-dline-strely).\n")
 
     lines.append("## Автовышки\n")
     lines.append("- Высота подъёма 18–50 м — от %s/смена" % rub(VYSHKI[0][1]))
-    lines.append("- По высоте: " + ", ".join("%d м — %s" % (h, rub(p)) for h, p in VYSHKI) +
-                  " (50 м как отдельного класса у Аркона нет — цена под запрос)")
+    lines.append("- По высоте: " + ", ".join("%d м — %s" % (h, rub(p)) for h, p in VYSHKI))
     lines.append("- Подробнее: %s/avtovyshki/\n" % SITE)
 
     lines.append("## Манипуляторы (кран-борт)\n")
     lines.append("- Классы 3–15 т относятся к номиналу стрелы. Борт, платформу и допустимую нагрузку на вылете уточняют по конкретной машине.")
     lines.append("- Опубликованные ориентиры за смену: " + ", ".join("%d т — %s" % (t, rub(p)) for t, p in MANIP))
-    lines.append("- Источник для класса 7 т: в архивном прайсе Аркона от %s ставка была %s. Ориентир сайта рассчитывался на основе этой ставки." %
-                 (MANIP_REFERENCE_DATE, rub(MANIP_REFERENCE_PRICE)))
+    lines.append("- Для класса 7 т основой расчёта стала ставка %s из архивного прайса «Арконы» от %s." %
+                 (rub(MANIP_REFERENCE_PRICE), MANIP_REFERENCE_DATE))
     lines.append("- Суммы для 3, 5, 8 и 10 т — расчётные ориентиры сайта. Действующую ставку, подачу, доплаты и продолжительность смены уточняйте по заявке.")
     lines.append("- Подробнее: %s/manipulyatory/ · класс 5 т и состав сметы: %s/manipulyatory/5-tonn/#stoimost-smeny-i-perevozki · класс 7 т: %s/manipulyatory/7-tonn/\n" % (SITE, SITE, SITE))
 
@@ -1537,7 +1553,11 @@ def autocrane_shift_calculator(fixed=None):
     priced = fixed is not None and dict(AVTOKRAN).get(fixed)
     actions = crane_quote.delivery_fields() if priced else (
         f'<p><a href="#order" id="kk-request">Перенести в заявку</a>{compare}</p>{note}')
-    if not priced:
+    if fixed is None:
+        options.append('<option value="/avtokrany/" data-rate="">Другой класс по запросу</option>')
+        actions = ('<p id="kk-model" hidden></p>' +
+                   crane_quote.delivery_fields().replace('Перенести в заявку</a>', 'Перенести в заявку</a>' + compare))
+    elif not priced:
         actions += '<div><button type="button" id="kk-print" class="btn btn--ghost" hidden>Распечатать расчёт или сохранить в PDF</button></div>'
     return f'''<div class="price-terms" id="autocrane-estimate" hidden>
   <div class="price-terms__cols">
@@ -3880,7 +3900,7 @@ def build():
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
                      '<p><a href="#avtokrany-po-markam">Найти модель</a> · '
-                     '<a href="#raschyot-odnoy-ili-neskolkih-smen">Посчитать несколько смен</a> · '
+                     '<a href="#raschyot-odnoy-ili-neskolkih-smen">Рассчитать смены и подачу</a> · '
                      '<a href="#primer-smeny-i-podachi-za-mkad">Пример сметы за МКАД</a> · '
                      '<a href="#raschet-vyleta">Рассчитать вылет по плану</a></p>'
                      f'<p>Если кран нужен сегодня, <a href="tel:{PHONE_TEL}">позвоните и уточните наличие</a>. '
@@ -3890,7 +3910,7 @@ def build():
                      'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
                      'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>%s%s'
                      f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. '
-                     'Расчётные ориентиры основаны на <a href="/arkona-price-list-2026-03-19.md">архивном КП «Арконы»</a>. '
+                     'В <a href="/pricing.md">прайсе КРАН365 по классам</a> приведены расчётные ориентиры на основе <a href="/arkona-price-list-2026-03-19.md">архивного КП «Арконы»</a>. '
                      'Сравнение комплектаций и пример подачи за МКАД есть в <a href="/blog/skolko-stoit-arenda-krana/">разборе сметы</a>.</p>'
                      '<p>В <a href="https://yandex.ru/maps/org/kran365/70687106645/reviews/">отзыве о КРАН365 на Яндекс Картах</a> заказчик рассказал, '
                      'что команда подала кран и помогла с работами на площадке. Время подачи и состав работ согласуем по адресу и задаче.</p>'
@@ -3914,6 +3934,10 @@ def build():
                      '<p>Например, две смены автокрана 25 т по опубликованному ориентиру %s за смену дают %s за работу. Если кран '
                      'остаётся на объекте, укажите место стоянки. Если уезжает между сменами, сообщите, когда нужна повторная подача. '
                      'Смены и согласованные выезды указываем в смете отдельными строками.</p>'
+                     f'<p>Если в вашей смете за подачу и возврат за весь заказ указано, например, 6 000 ₽, '
+                     f'две смены 25-тонного автокрана с этой суммой обойдутся ориентировочно в {money(crane25_rate * 2 + 6000, estimate=True)} '
+                     'без других доплат. Введите сумму из своей сметы или ставку за километр и число выездов. '
+                     'При смене класса проверьте условия подачи заново.</p>'
                      '%s%s'
                      '<h2>Как сравнить модели по грузу и длине стрелы</h2>'
                      '<p>Выберите «Уточнить наличие», чтобы перенести модель в заявку. Наличие и ставку проверим по адресу и дате. Максимум в таблице относится '
@@ -4691,7 +4715,7 @@ def build():
              hero("Зона работы", h1, hero_lead, None,
                   cta_label="Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
-                  access_details=slug in {"krasnogorsk", "balashiha"}) + TRUST, ld)
+                  access_details=slug in {"krasnogorsk", "balashiha", "moskva"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

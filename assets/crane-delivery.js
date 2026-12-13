@@ -5,10 +5,10 @@
   const panel = get('kk-delivery');
   const plan = get('f-rental-plan');
   if (!plan || !get('plan-sync')) return;
-  const choice = get('kk-type').selectedOptions[0];
-  // Для классов без ставки сохраняем график, не показывая итог по одной подаче.
-  const ratePerShift = Number(choice.dataset.rate);
-  const priced = panel && Number.isFinite(ratePerShift) && ratePerShift > 0;
+  const type = get('kk-type');
+  const catalog = get('catalog-model');
+  let previousClass = type.value;
+  const priced = () => !!panel && Number(type.selectedOptions[0]?.dataset.rate) > 0;
   const shifts = get('kk-shifts');
   const overnight = get('kk-overnight');
   const model = get('f-crane-model');
@@ -59,32 +59,43 @@
   }
 
   function refresh() {
-    if (priced) {
+    const choice = type.selectedOptions[0];
+    const ratePerShift = Number(choice.dataset.rate);
+    if (panel) panel.hidden = !priced();
+    if (catalog) get('kk-details').href = type.value && type.value !== '/avtokrany/'
+      ? type.value : '#arenda-avtokrana-po-gruzopodyomnosti';
+    if (catalog && !priced()) {
+      total.hidden = true;
+      total.textContent = '';
+      travel.textContent = '';
+    }
+    if (priced()) {
       get('kk-flat-panel').hidden = mode.value !== 'flat';
       get('kk-km-panel').hidden = mode.value !== 'km';
     }
     const count = shifts.valueAsNumber;
     const valid = shifts.validity.valid && Number.isInteger(count);
-    const deliveryQuote = priced ? quote() : null;
-    const problem = valid ? deliveryQuote?.error : 'Для расчёта укажите от 1 до 60 полных смен.';
+    const deliveryQuote = priced() ? quote() : null;
+    const problem = !type.value ? 'Сначала выберите класс автокрана.' :
+      valid ? deliveryQuote?.error : 'Для расчёта укажите от 1 до 60 полных смен.';
     const complete = !problem && !!deliveryQuote;
     const amount = complete ? rub(ratePerShift * count * 100 + deliveryQuote.cost) : '';
-    if (priced) {
+    if (priced()) {
       travel.textContent = problem || deliveryQuote?.text || 'В расчёте пока только смены.';
       total.textContent = complete ? 'Смены и подача по вашим данным — от ' + amount + ' без других доплат.' : '';
       total.hidden = !complete;
     }
     print.disabled = !!problem;
-    let description = choice.textContent.trim();
-    if (usingCalculator && valid) {
+    let description = type.value ? choice.textContent.trim() : '';
+    if (usingCalculator && valid && type.value) {
       description += ', смен: ' + count;
       if (count > 1 && overnight.value) description += '; между сменами: ' + overnight.selectedOptions[0].textContent.trim();
     }
-    get('rental-plan').hidden = false;
+    get('rental-plan').hidden = !!catalog && !description && !manual;
     note.hidden = !manual && !(usingCalculator && problem);
     note.textContent = manual
       ? 'В заявке ваш текст. Чтобы заменить его расчётом, нажмите «Перенести в заявку».'
-      : (priced ? 'Проверьте расчёт. Сумма подачи в заявку не добавлена.' : 'Укажите от 1 до 60 полных смен.');
+      : (catalog ? problem || '' : (priced() ? 'Проверьте расчёт. Сумма подачи в заявку не добавлена.' : 'Укажите от 1 до 60 полных смен.'));
     if (!manual && plan.value !== description) {
       writing = true;
       plan.value = description;
@@ -106,7 +117,59 @@
     manual = true;
     refresh();
   });
+  // Тариф на пробег из сметы одной машины не переносим на другой класс.
+  function resetRoute() {
+    mode.value = '';
+    for (const id of ['kk-flat', 'kk-out', 'kk-back', 'kk-trips', 'kk-rate']) get(id).value = '';
+  }
+  function selectModel(label, listed) {
+    model.value = label;
+    model.dataset.catalog = listed && label ? 'listed' : '';
+    catalog.hidden = !label;
+    get('kk-model').textContent = label ? 'Модель для проверки — ' + label : '';
+    get('kk-model').hidden = !label;
+    changed(model);
+  }
+  if (catalog) {
+    const mainAction = document.querySelector('main .actions a[href="#order"]');
+    if (mainAction) mainAction.href = '#autocrane-estimate';
+    get('remove-model').addEventListener('click', () => {
+      selectModel('', false);
+      if (type.value === '/avtokrany/') {
+        type.value = '';
+        type.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      plan.focus();
+    });
+    function useModel(tonnage, label, listed) {
+      const path = '/avtokrany/' + tonnage + '-tonn/';
+      const next = Array.from(type.options).some(o => o.value === path) ? path : '/avtokrany/';
+      const old = model.value;
+      if (old && old !== label && mode.value) resetRoute();
+      model.dataset.path = next;
+      selectModel(label, listed);
+      type.value = next;
+      type.dispatchEvent(new Event('change', {bubbles:true}));
+    }
+    document.querySelectorAll('[data-order-crane]').forEach(link => {
+      link.addEventListener('click', () => {
+        const text = link.dataset.orderCrane;
+        const parts = text.match(/^Автокран (\d+) т(?:, (.+))?$/);
+        const tonnes = parts ? parts[1] : link.dataset.class;
+        useModel(tonnes, parts ? parts[2] || '' : text, true);
+      });
+    });
+    document.querySelector('.brand-miss a').addEventListener('click', () => {
+      const term = document.querySelector('.brand-filter input').value.trim();
+      if (term) useModel('', term, false);
+    });
+  }
   function recalculate() {
+    if (catalog && previousClass !== type.value) {
+      if (previousClass) resetRoute();
+      if (model.value && model.dataset.path !== type.value) selectModel('', false);
+      previousClass = type.value;
+    }
     usingCalculator = true;
     refresh();
   }
@@ -118,12 +181,13 @@
     if (!refresh()) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      const target = priced ? travel : shifts;
+      const target = !type.value ? type : priced() ? travel : shifts;
       target.tabIndex = -1;
       target.focus();
       return;
     }
     manual = false;
+    refresh();
   }, true);
   transfer.addEventListener('click', refresh);
   if (drive) {
@@ -145,7 +209,10 @@
       drive.dispatchEvent(new Event('change', {bubbles:true}));
     });
   }
-  if (panel) panel.hidden = !priced;
-  window.addEventListener('pageshow', refresh);
+
+  window.addEventListener('pageshow', () => {
+    if (catalog && type.value !== previousClass) recalculate();
+    else refresh();
+  });
   refresh();
 })();

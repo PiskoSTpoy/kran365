@@ -8,6 +8,43 @@ def delivery_fields():
     return (Path(__file__).parent / 'templates' / 'crane-delivery.html.inc').read_text('utf-8')
 
 
+def catalog_order(doc):
+    # Порядок важен. Сначала калькулятор записывает текущую сумму, затем её читает печатный лист.
+    doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
+    doc = doc.replace('<script src="/assets/shift-sheet.js?v=2"></script>',
+                      '<script src="/assets/crane-delivery.js?v=3"></script>\n'
+                      '<script src="/assets/shift-sheet.js?v=3"></script>')
+    doc = doc.replace('Что нужно и на какой объект</label>', 'Задача и требования к крану</label>')
+    doc = doc.replace('Техника или задача, адрес и дата', 'Например, монтаж фермы, нужен гусёк')
+    extra = """
+    <div id="catalog-model" hidden>
+      <label for="f-crane-model">Модель для проверки наличия и ставки</label>
+      <textarea id="f-crane-model" rows="2" class="input" readonly data-lift-detail="Желаемая модель"></textarea>
+      <button class="btn btn--ghost" type="button" id="remove-model">Убрать модель</button>
+    </div>
+    <p id="plan-sync" hidden></p>
+    <div id="delivery-request" hidden>
+      <label for="f-delivery">Подача по вашим данным</label>
+      <textarea id="f-delivery" class="input" rows="3" readonly data-lift-detail="Расчёт подачи для проверки"></textarea>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="f-order-address">Адрес и точка въезда</label>
+      <input class="input" id="f-order-address" maxlength="200" data-lift-detail="Адрес и въезд" placeholder="Улица, дом, корпус, КПП">
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="f-order-window">Дата и время подачи</label>
+      <input class="input" id="f-order-window" maxlength="120" data-lift-detail="Дата и время" placeholder="Дата и удобное время въезда">
+    </div>
+    """
+    doc = doc.replace('<div id="rental-plan"', extra + '<div id="rental-plan"')
+    doc = doc.replace('Уезжает после смены и возвращается', 'Уезжает и возвращается')
+    doc = doc.replace('Выберите при необходимости', 'Пока не решено')
+    doc = doc.replace('Укажите технику, адрес и дату работ.',
+                      'Укажите адрес, дату и условия работ. <a href="#raschyot-odnoy-ili-neskolkih-smen">'
+                      'Изменить график и подачу</a>.')
+    return doc.replace('id="order">', 'id="order" style="position:static">')
+
+
 def intro(tonnes, lead, price, phone, display):
     badge = f'<b>{price}</b><span>ориентир за смену</span>' if price else '<b>Цена по запросу</b>'
     weight = f"{tonnes} тонны" if tonnes == 32 else f"{tonnes} тонн"

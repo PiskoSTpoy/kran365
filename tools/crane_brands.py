@@ -46,6 +46,18 @@ def source_url(slug, model, data):
     raise ValueError(f"Нет источника для {slug} {model}")
 
 
+def catalog_class(slug, model, index, data):
+    # В классы переносим только значения из карточек марок. Остальные идут по запросу.
+    if slug == "terex":
+        index //= 2  # В каждой паре индекс Demag и его обозначение у Tadano.
+    if index < len(data["lineup"]):
+        value = data["lineup"][index][1]
+        return int(re.match(r"^(\d+) т\b", value)[1])
+    if slug == "sany" and model == "SANY SAC600T":
+        return 60
+    return ""
+
+
 def directory(brands, data):
     names = {slug: name for slug, name, _ in brands}
     if names.keys() != BRANDS.keys():
@@ -65,9 +77,10 @@ def directory(brands, data):
         parts.append(f'<div class="brand-tile" data-alias="{aliases}">'
                      f'<a href="/avtokrany/marki/{slug}/"><strong>{name}</strong><span>{note}</span></a>'
                      '<details hidden><summary>Выбрать модель</summary><div>')
-        for model in model_names(slug, name, data[slug]):
+        for index, model in enumerate(model_names(slug, name, data[slug])):
             label = (name + " " + model) if slug in {"galichanin", "klincy"} else model
-            parts.append(f'<a href="#order" data-order-crane="{html.escape(label)}">{html.escape(model)}</a>')
+            tonnes = catalog_class(slug, model, index, data[slug])
+            parts.append(f'<a href="#order" data-class="{tonnes}" data-order-crane="{html.escape(label)}">{html.escape(model)}</a>')
         parts.append('</div></details></div>')
     parts.append('</div><p class="brand-miss" hidden>Попробуйте часть индекса или '
                  '<a href="#order">пришлите обозначение из проекта для подбора</a>.</p></section>')
