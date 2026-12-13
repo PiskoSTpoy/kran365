@@ -58,7 +58,22 @@ def catalog_class(slug, model, index, data):
     return ""
 
 
-def directory(brands, data):
+def secondary_models(slug, name, data, models):
+    """Дополняем список марки моделями, опубликованными на страницах классов."""
+    prefix = brand_name(slug, name) + " "
+    short = slug in {"galichanin", "klincy"}
+    existing = set(model_names(slug, name, data))
+    for tonnes, label, boom in models:
+        label = label.replace("«Галичанин» ", "Галичанин ")
+        if not label.startswith(prefix):
+            continue
+        model = label.removeprefix(prefix) if short else label
+        if model not in existing:
+            existing.add(model)
+            yield model, tonnes, boom
+
+
+def directory(brands, data, models):
     names = {slug: name for slug, name, _ in brands}
     if names.keys() != BRANDS.keys():
         raise ValueError("Проверьте список марок в каталоге")
@@ -80,6 +95,9 @@ def directory(brands, data):
         for index, model in enumerate(model_names(slug, name, data[slug])):
             label = (name + " " + model) if slug in {"galichanin", "klincy"} else model
             tonnes = catalog_class(slug, model, index, data[slug])
+            parts.append(f'<a href="#order" data-class="{tonnes}" data-order-crane="{html.escape(label)}">{html.escape(model)}</a>')
+        for model, tonnes, _ in secondary_models(slug, name, data[slug], models):
+            label = name + " " + model if slug in {"galichanin", "klincy"} else model
             parts.append(f'<a href="#order" data-class="{tonnes}" data-order-crane="{html.escape(label)}">{html.escape(model)}</a>')
         parts.append('</div></details></div>')
     parts.append('</div><p class="brand-miss" hidden>Попробуйте часть индекса или '

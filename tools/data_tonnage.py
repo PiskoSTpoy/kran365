@@ -90,6 +90,10 @@ TONNAGE = {
      "25 т", "9,9–30,7 м",
      "<span>Опоры полностью выдвинуты — 5,43 × 6,00 м.</span><br>"
      "Транспортные габариты (Д × Ш × В) — 12 × 2,55 × 3,936 м."),
+    ('<a href="https://avtokran.ru/catalog/avtomobilnye-krany/avtokran-ivanovets-ks-45717k-1v/">Ивановец КС-45717К-1В</a>',
+     "25 т", "9–21 м", "КАМАЗ-65115, 6×4. Транспортные габариты 10,9 × 2,55 × 3,90 м. Высота подъёма на основной стреле до 21,2 м."),
+    ('<a href="https://avtokran.ru/catalog/avtomobilnye-krany/avtokran-ivanovets-ks-45717k-3r/">Ивановец КС-45717К-3Р</a>',
+     "25 т", "9,9–30,7 м", "КАМАЗ-43118, 6×6. Транспортные габариты 11,945 × 2,55 × 3,98 м. Высота подъёма на основной стреле до 30,6 м."),
     ('<a href="https://www.gakz.ru/rus/catalog/archive/kc-55713-1v">Галичанин КС-55713-1В (Евро-5)</a>',
      "25 т при 3,2 м", "9,5–28 м",
      "<span>Опоры полностью выдвинуты — 4,9 × 6,1 м.</span><br>"
@@ -937,8 +941,9 @@ TONNAGE = {
     'после проверки схемы подъёма и маршрута.',
   ],
   models=[
-    ('<a href="https://www.sinani.com.tw/images/pdf/ltm1200-5.1.pdf#page=2">Liebherr LTM 1200-5.1</a>',
-     "200 т при 3 м", "13,2–72 м", "Пятиосное шасси. По ссылке копия заводских грузовых таблиц. Вылет и нагрузка на стр. 2, длина стрелы на стр. 4."),
+    ('<a href="https://www.liebherr.com/CMS/downloads/Gesamtprogramm_DEFISR04.2010.pdf#page=2">Liebherr LTM 1200-5.1</a> '
+     '<br><a href="https://www.sinani.com.tw/images/pdf/ltm1200-5.1.pdf#page=2">Копия грузовых таблиц</a>',
+     "200 т при 3 м", "13,2–72 м", "Пятиосное шасси. Характеристики приведены на стр. 2 каталога Liebherr за 2010 год."),
     ('<a href="https://www.manitowoc.com/grove/all-terrain-cranes/gmk5200-1">Grove GMK5200-1</a>',
      "200 т", "13,7–64 м", "Пятиосное шасси. Предусмотрены варианты с гуськом и удлинителями."),
     ('<a href="https://www.sanyglobal.com/product/crane/all-terrain_crane/84/1073/">SANY SAC2000T8</a>',

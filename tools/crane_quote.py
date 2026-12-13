@@ -130,7 +130,9 @@ def enhance(doc, tn=None):
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
-    version = 4 if tn is None else (6 if 'id="kk-delivery"' in doc else 2)
+    version = 4 if tn is None else 2
+    if tn is not None and 'id="kk-delivery"' in doc:
+        version = 7 if tn == 25 else 6
     if tn in (90, 150, 250):
         # Доставка плит за весь заказ не зависит от числа выездов самого крана.
         marker = '<div role="status" aria-atomic="true">\n    <p id="kk-travel">'
@@ -160,7 +162,7 @@ def enhance(doc, tn=None):
         extra += ('<div class="field"><label for="f-drive">Шасси</label>'
                   '<select class="input" id="f-drive" data-lift-detail="Шасси">'
                   '<option value="">Подобрать по объекту</option><option>Вездеход 6×6</option></select></div>'
-                  '<small>При выборе 6×6 сбрасывается выбор дорожной модели и наоборот.</small>')
+                  '<small>С шасси 6×6 можно выбрать Ивановец КС-45717К-3Р. При выборе дорожной модели отметка 6×6 снимается.</small>')
     else:
         doc = doc.replace('График работы</label>', 'Часы работы на объекте по дням</label>')
         doc = doc.replace('Часы на объекте, число смен', 'Например, 2 дня с 9:00 до 17:00')

@@ -219,14 +219,15 @@
   }, true);
   transfer.addEventListener('click', refresh);
   if (drive) {
+    const compatible = () => model.value === 'Ивановец КС-45717К-3Р';
     drive.addEventListener('change', () => {
-      if (drive.value && model.value) {
+      if (drive.value && model.value && !compatible()) {
         model.value = '';
         changed(model);
       }
     });
     model.addEventListener('change', () => {
-      if (model.value && drive.value) {
+      if (model.value && drive.value && !compatible()) {
         drive.value = '';
         changed(drive);
       }

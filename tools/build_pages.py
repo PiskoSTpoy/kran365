@@ -615,7 +615,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/shift-sheet.js?v=2"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/brand-index.css?v=1">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=1"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=2"></script>\n</body>')
+    if rel_path.startswith("avtokrany/marki/"):
+        doc = moscow_quote.add_location_fields(doc, area=False)
     if rel_path.startswith("avtokrany/marki/") and rel_path.split("/")[2] not in {"galichanin", "klincy"}:
         slug = rel_path.split("/")[2]
         brand_anchor = "ivanovets" if slug == "ivanovec" else slug
@@ -2907,6 +2909,11 @@ LIEBHERR_LINKS = {
 }
 
 
+def class_models():
+    return [(tn, tonnage_model_name(row[0]), row[2])
+            for tn, card in TONNAGE.items() for row in card["models"]]
+
+
 def brand_model_table(data, name, slug):
     anchor = "ivanovets" if slug == "ivanovec" else slug
     headers = ["Модель и источник", "Макс. груз", "Основная стрела",
@@ -2954,6 +2961,15 @@ def marka_prose(slug, name):
         h += spec_table(rows,
                         (["Модель", "Паспортный максимум", "Основная стрела", "Особенности"]
                          if classes else ["Модель", "Грузоподъёмность", "Стрела", "Где применяется"]))
+    additional = list(crane_brands.secondary_models(slug, name, d, class_models()))
+    if additional:
+        h += "<h3>Другие модели в каталоге по грузоподъёмности</h3><ul>"
+        for model, tonnes, boom in additional:
+            h += (f'<li><a href="/avtokrany/{tonnes}-tonn/#pasportnye-harakteristiki-modeley">'
+                  f'{esc(model)} · {tonnes} т</a>, основная стрела {esc(boom)}. '
+                  f'<span hidden><a href="#order" data-request-model="{esc(model)}" '
+                  f'aria-label="Указать в заявке {esc(model)}">Указать в заявке</a></span></li>')
+        h += "</ul>"
     h += d.get("load_example_html", "")
     if d.get("sources"):
         h += crane_sources_html(d["sources"])
@@ -4829,7 +4845,7 @@ def build():
                      tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, crane_quote.hourly_comparison(), dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
-                     model_examples, crane_brands.directory(MARKI, MARKI_DATA), reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
+                     model_examples, crane_brands.directory(MARKI, MARKI_DATA, class_models()), reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
                      boom_directory(), mo_links, faq_html(faqs))
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
                    + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
@@ -5118,6 +5134,7 @@ def build():
         verified_lineup = bool(d.get("price_classes"))
         sany = slug == "sany"
         crane_models = crane_brands.model_names(slug, name, d)
+        crane_models += tuple(model for model, _, _ in crane_brands.secondary_models(slug, name, d, class_models()))
         if slug == "liebherr":
             crane_models += ((crane_comparisons.LTM_REQUEST, "Сравнить три LTM 1100"),)
         crumbs = [home, ("Автокраны","/avtokrany/"), (name, "/avtokrany/marki/%s/" % slug)]
@@ -5147,12 +5164,12 @@ def build():
                  seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"))
         if slug == "liebherr":
             title = "Аренда автокрана Liebherr LTM в Москве — цены за смену | КРАН365"
-            description = ("Аренда автокрана Либхер в Москве и области с оператором. Сравните 11 моделей LTM от 50 до 250 т. "
+            description = ("Аренда автокрана Либхер в Москве и области с оператором. Сравните 12 моделей LTM от 50 до 250 т. "
                            f"Смена 50 т {money(dict(AVTOKRAN)[50])}, 100 т {money(dict(AVTOKRAN)[100])}. Подача отдельно.")
         if slug == "ivanovec":
             title = "Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365"
             description = ("Автокраны «Ивановец» с оператором в Москве и области. Для класса 25 т смена от 23 880 ₽. "
-                           "Сравните стрелы 21 и 30,7 м и размеры шести моделей. Подача отдельно.")
+                           "Сравните стрелы 21 и 30,7 м и размеры восьми моделей. Подача отдельно.")
         page("avtokrany/marki/%s/index.html" % slug,
              title, description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,

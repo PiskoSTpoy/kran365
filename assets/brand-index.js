@@ -22,8 +22,12 @@
       const keys = [label, code, ...aliases.map(alias => alias + code)];
       // КС на русской раскладке также часто набирают латиницей как KS.
       if (code.startsWith('kc')) {
-        const latin = 'ks' + code.slice(2);
-        keys.push(latin, ...aliases.map(alias => alias + latin));
+        // В документах и ссылках завода Р/В передаются как R/V, визуально — как P/B.
+        const suffix = code.slice(2);
+        const translit = suffix.replace(/(\d)p/g, '$1r').replace(/(\d)b/g, '$1v');
+        for (const key of new Set(['ks' + suffix, 'ks' + translit, 'kc' + translit])) {
+          keys.push(key, ...aliases.map(alias => alias + key));
+        }
       }
       return {a, keys};
     });

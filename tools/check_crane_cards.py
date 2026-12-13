@@ -71,7 +71,8 @@ def run():
             if tn >= 70:
                 assert {"f-ballast-delivery", "f-unloading"} <= set(ids), path
             if rates[tn]:
-                assert soup.select_one('script[src="/assets/crane-delivery.js?v=6"]'), path
+                version = 7 if tn == 25 else 6
+                assert soup.select_one(f'script[src="/assets/crane-delivery.js?v={version}"]'), path
             assert ("kk-ballast" in ids) == (tn in (90, 150, 250)), path
             if tn == 90:
                 assert "gabarity-gmk4090" in ids and "18,3 т" in soup.main.text, path
