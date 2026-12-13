@@ -157,14 +157,14 @@ PUB_DATE = {
 # ничего не сгенерировано и не взято со стороны.
 IMG_MAP = {
     'razgruzka-kabelnogo-barabana-avtokranom': "crane-tank-lift.jpg",
-    'montazh-kryshnogo-ventilyatora-avtokranom': "crane-tank-lift.jpg",
+    'montazh-kryshnogo-ventilyatora-avtokranom': "avtokran-podacha-konstrukciy-na-krovlyu.jpg",
     'razgruzka-promyshlennogo-kotla-avtokranom': "crane-tank-lift.jpg",
     'razgruzka-yacheek-ru-kranom': "crane-tank-lift.jpg",
     'montazh-rasshiritelnogo-baka-kranom': "crane-tank-lift.jpg",
 
-    'razgruzka-chillera-avtokranom': "crane-tank-lift.jpg",
+    'razgruzka-chillera-avtokranom': "avtokran-podacha-konstrukciy-na-krovlyu.jpg",
     'razgruzka-peredvizhnogo-kompressora-kranom': "crane-tank-lift.jpg",
-    'podem-ventilyacionnoy-ustanovki-avtokranom': "crane-tank-lift.jpg",
+    'podem-ventilyacionnoy-ustanovki-avtokranom': "avtokran-podacha-konstrukciy-na-krovlyu.jpg",
     'razgruzka-tokarnogo-stanka-avtokranom': "crane-tank-lift.jpg",
     'razgruzka-suhogo-transformatora-avtokranom': "crane-tank-lift.jpg",
 

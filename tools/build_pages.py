@@ -233,7 +233,8 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
-               crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False):
+               crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False,
+               equipment_route=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if crane_models:
         options = "".join(f"<option>{esc(model)}</option>" for model in crane_models)
@@ -245,10 +246,16 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       </select>
     </div>'''
     if lift_details:
-        fields += '''
+        mass_unit = "кг" if equipment_route else "т"
+        lift_caption = "Параметры подъёма, если известны"
+        if equipment_route:
+            lift_caption = "Параметры одного груза, если известны"
+            if access_details:
+                lift_caption += ". Данные из ведомости повторять не нужно."
+        fields += f'''
     <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
-      <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">Параметры подъёма, если известны</legend>
-      <div class="field"><label for="f-lift-mass">Масса с оснасткой, т</label><input class="input" id="f-lift-mass" name="lift-mass" inputmode="decimal" maxlength="20" data-lift-detail="Масса с оснасткой (т)"></div>
+      <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">{lift_caption}</legend>
+      <div class="field"><label for="f-lift-mass">Масса с оснасткой, {mass_unit}</label><input class="input" id="f-lift-mass" name="lift-mass" inputmode="decimal" maxlength="20" data-lift-detail="Масса с оснасткой ({mass_unit})"></div>
       <div class="field" style="margin-top:8px"><label for="f-lift-height">Высота подъёма, м</label><input class="input" id="f-lift-height" name="lift-height" inputmode="decimal" maxlength="20" data-lift-detail="Высота подъёма (м)"></div>
       <div class="field" style="margin-top:8px"><label for="f-lift-reach">Рабочий вылет, м</label><input class="input" id="f-lift-reach" name="lift-reach" inputmode="decimal" maxlength="20" aria-describedby="lift-reach-help" data-lift-detail="Рабочий вылет (м)">
         <small id="lift-reach-help">По горизонтали от оси вращения крана до груза.</small>
@@ -277,6 +284,16 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <option>Нужен подбор по схеме</option>
       </select>
     </div>'''
+    if equipment_route:
+        fields += """
+    <div class="field" style="margin-top:12px">
+      <label for="f-receive">Точка приёмки груза</label>
+      <input class="input" id="f-receive" maxlength="140" data-lift-detail="Точка приёмки" placeholder="Где принимают груз с крана">
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label for="f-install">Конечная точка установки</label>
+      <input class="input" id="f-install" maxlength="140" data-lift-detail="Точка установки" placeholder="Если отличается от приёмки">
+    </div>"""
     if access_details:
         fields += '''
     <div class="field" style="margin-top:12px">
@@ -664,6 +681,9 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "montazh-kryshnogo-ventilyatora-avtokranom": "Масса двух исполнений ВКР-8, схема кровли и место приёмки. Что указать при заказе автокрана для замены крышного вентилятора.",
+    "podem-ventilyacionnoy-ustanovki-avtokranom": "Как подготовить секции вентиляционной установки к подаче на кровлю. Ведомость грузовых мест, очерёдность подъёма и расчёт смены автокрана.",
+    "razgruzka-chillera-avtokranom": "Что запросить у поставщика чиллера для разгрузки автокраном. Как разделить в смете снятие с машины, подачу на кровлю и перемещение до рамы.",
     "montazh-metallokonstrukciy-avtokranom": "Пример ведомости для колонн и ферм. Какие данные нужны для подбора автокрана и как сравнить сметы на монтаж в Москве и области.",
     "kran-dlya-montazha-angara": "Как подобрать автокран для ангара по ведомости колонн, ферм и прогонов. Что включить в заявку и от чего зависит число смен.",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen":
@@ -1023,6 +1043,7 @@ TASK_TITLE_CORE = {
 # это верно для крановых задач и бессмысленно там, где крана нет. Для таких услуг —
 # своя формулировка того, от чего зависит состав техники.
 TASK_TECH_NOTE = {
+  "podem-na-kryshu": "Для подбора сверим паспорт поставки, план кровли и положение крана. Фотографии дополнят схему.",
   "montazh-angara": "Для расчёта нужны длина и масса ферм, рабочие вылеты и возможные стоянки у каждой рамы.",
   "montazh-metallokonstrukciy": "Модель проверяем по каждому подъёму, включая дальние точки монтажа и ограничения проезда.",
   "takelazhnye-raboty": "Потребность в кране, наземной оснастке и бригаде проверяем отдельно для каждого участка маршрута.",
@@ -1522,7 +1543,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
-         tower_schedule=False, loading=False):
+         tower_schedule=False, loading=False, equipment_route=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -1530,7 +1551,8 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                            aside_form(lift_details, accepts_rental_plan=accepts_rental_plan,
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
-                                      boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading))
+                                      boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading,
+                                      equipment_route=equipment_route))
 
 
 def model_request(model, tonnes, url):
@@ -2545,12 +2567,54 @@ def snow_price_html():
     return out
 
 
+def roof_schedule_html():
+    routes = spec_table([
+        ('<a href="/blog/razgruzka-chillera-avtokranom/">Чиллер</a>',
+         "Исполнение агрегата, масса с рамой и упаковкой, точка разгрузки.",
+         "Подача сразу на основание или перемещение от точки приёмки до рамы."),
+        ('<a href="/blog/podem-ventilyacionnoy-ustanovki-avtokranom/">Вентиляционная установка</a>',
+         "Номер, масса и размеры каждой секции по упаковочной ведомости.",
+         "Порядок подачи секций, место приёмки каждой из них и сборка на крыше."),
+        ('<a href="/blog/montazh-kryshnogo-ventilyatora-avtokranom/#massa-vkr-8">Крышный вентилятор</a>',
+         "Полная маркировка, масса в поставке и положение монтажного стакана на плане.",
+         "Спуск старого вентилятора, крепление нового и подключение."),
+    ], ["Что поднимаем", "Что указать для расчёта", "Что согласовать отдельно"])
+    fields = [
+        ("Агрегат или секция", "Секция П1, место 2"),
+        ("Масса одного места, кг", "По документам поставки"),
+        ("Точка приёмки", "Например, у края кровли"),
+        ("Конечная точка установки", "Рама по оси А"),
+        ("Количество, шт.", "1"),
+        ("Габариты Д × Ш × В, м", "С упаковкой, если остаётся"),
+        ("Упаковка и рама", "Что входит в массу места"),
+        ("Масса оснастки, кг", "Если известна"),
+        ("Точка забора", "Например, с машины"),
+        ("Высота приёмки, м", "По проекту"),
+        ("Вылет при заборе, м", "Если известен"),
+        ("Вылет при подаче, м", "Если известен"),
+        ("Очередность и время", "Вторая партия, к 13:00"),
+        ("Дополнительные работы", "Спуск старого блока"),
+    ]
+    return (
+        '<h2 id="oborudovanie-na-krovlyu">Что включить в заявку на подъём оборудования</h2>'
+        '<p>Укажите, где кран забирает груз, куда его подаёт и кто принимает оборудование. '
+        'Если от места приёмки до основания груз перемещают по кровле, включите этот участок в запрос отдельной строкой.</p>'
+        + routes +
+        '<h2 id="vedomost">Ведомость грузовых мест для подъёма на кровлю</h2>'
+        '<p>Для каждого агрегата или секции с отдельным маршрутом добавьте строку. '
+        'В ведомости масса одного места указана в килограммах. Оснастку запишите отдельно. '
+        'Если кран подаёт груз сразу на основание, точки приёмки и установки совпадают.</p>'
+        + schedule_form_html(fields)
+    )
+
+
 def roof_chiller_lift_html():
     transport_weights = spec_table([
         ("Carrier 30RBA160", "4 944 кг", "5 511 кг"),
         ("Carrier 30RBA160-CU", "5 491 кг", "6 058 кг"),
     ], ["Исполнение чиллера", "Без упаковки", "С упаковкой"])
     return (
+        roof_schedule_html() +
         '<h2 id="massa-chillera-dlya-podema">Какую массу чиллера указать для подъёма</h2>'
         '<p>Укажите массу чиллера в том состоянии, в котором его поднимут. Возьмите полное обозначение модели '
         'с шильдика, проверьте массу по транспортным документам и уточните, остаются ли упаковка и транспортная рама. '
@@ -2591,19 +2655,23 @@ def steel_schedule_html():
         ("Этап и время подачи", "Вторая партия, к 13:00"),
         ("Стоянка и препятствия", "Отметьте также на плане"),
     ]
-    inputs = [
-        f'<label class="field"><span style="font-weight:600;font-size:.9rem">{esc(name)}</span>'
-        f'<input class="input" maxlength="100" placeholder="{esc(example)}"></label>'
-        for name, example in fields
-    ]
-    return f"""
+    return """
     <h2 id="vedomost">Ведомость подъёмов для расчёта аренды</h2>
     <p>Запишите отдельной строкой каждую группу одинаковых элементов с одним маршрутом подачи.
     Если меняется стоянка крана, вылет или место приёмки, добавьте строку даже для той же марки.
     Неизвестные значения оставьте пустыми. Для проверки приложите к сообщению схему объекта.</p>
     <p>Ведомость нужна для предварительной сметы. Машину и условия подъёма проверяют по проекту
     и характеристикам крана. <a href="/blog/montazh-metallokonstrukciy-avtokranom/#primer-vedomosti">Пример для колонн и ферм</a>.</p>
-    <div id="steel-list" class="price-terms" hidden>
+    """ + schedule_form_html(fields)
+
+
+def schedule_form_html(fields):
+    inputs = [
+        f'<label class="field"><span style="font-weight:600;font-size:.9rem">{esc(name)}</span>'
+        f'<input class="input" maxlength="100" placeholder="{esc(example)}"></label>'
+        for name, example in fields
+    ]
+    return f"""<div id="steel-list" class="price-terms" hidden>
       <p>Позиции добавятся в заявку. Перед уходом со страницы сохраните CSV.
       Для пустого шаблона скачайте файл до заполнения.</p>
       <template>
@@ -2677,7 +2745,7 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
     out += "<h2>Какая техника нужна%s</h2>" % ((" для" + of) if rod else "")
     tech_lead = "Техника для расчёта:" if slug == "takelazhnye-raboty" else "Под эту задачу КРАН365 обычно подаёт"
     steel = slug in {"montazh-metallokonstrukciy", "montazh-angara"}
-    tech_label = f'<a href="/avtokrany/">{esc(tech)}</a>' if steel else esc(tech)
+    tech_label = f'<a href="/avtokrany/">{esc(tech)}</a>' if steel or slug == "podem-na-kryshu" else esc(tech)
     out += "<p>%s <b>%s</b>. %s</p>" % (
         tech_lead, tech_label,
         esc(TASK_TECH_NOTE.get(slug, "Точный выбор зависит от массы груза, высоты подъёма и подъезда "
@@ -2781,7 +2849,13 @@ BLOG_CROSSLINK = {
         'Стоимость подачи и доступность техники подтверждаем после заявки.</p>'),
 }
 
-BLOG_LIFT_GUIDES = {
+ROOF_GUIDES = {
+    "montazh-kryshnogo-ventilyatora-avtokranom",
+    "podem-ventilyacionnoy-ustanovki-avtokranom",
+    "razgruzka-chillera-avtokranom",
+}
+
+BLOG_LIFT_GUIDES = ROOF_GUIDES | {
     "montazh-metallokonstrukciy-avtokranom",
     "kran-dlya-montazha-angara",
     "montazh-ktp-kranom",
@@ -2797,6 +2871,13 @@ BLOG_LIFT_GUIDES = {
 }
 
 BLOG_COVERS = {
+    **{slug: ("/assets/img/avtokran-podacha-konstrukciy-na-krovlyu.jpg", 1400, 1050,
+              "Автокран с поднятой стрелой у многоэтажного здания", caption)
+       for slug, caption in {
+           "montazh-kryshnogo-ventilyatora-avtokranom": "Для заказа отметьте на плане стоянку крана и монтажный стакан вентилятора.",
+           "podem-ventilyacionnoy-ustanovki-avtokranom": "На схеме подачи секций обозначьте положение крана и точки приёмки на крыше.",
+           "razgruzka-chillera-avtokranom": "Разгрузку у здания и подъём агрегата на кровлю оценивают по разным точкам приёмки.",
+       }.items()},
     "opasnaya-zona-raboty-krana-raschet-ograzhdenie": (
         "/assets/img/crane-truck-street.jpg", 1400, 933,
         "Автокран со сложенной стрелой на открытой площадке",
@@ -3672,8 +3753,8 @@ def build():
         service = service_ld(project_title or name, lead, pr)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         description = (
-            "Подъём чиллеров и вентиляционного оборудования автокраном на кровлю в Москве и области. "
-            "Смета по адресу, массе груза, высоте и рабочему вылету."
+            "Подъём чиллеров и вентиляции автокраном на кровлю в Москве и области. "
+            "Заполните ведомость грузовых мест и запросите смету на подачу и подъём."
             if roof_lift else seo_desc("%s в Москве и области: %s" % (name, lc_first(TASKS_DATA[slug]["angle"])),
                                       "Как проходит работа и что подготовить",
                                       "Расчёт с учётом адреса и вылета" if estimate else "Оператор в стоимости, подача от 1 дня")
@@ -3704,8 +3785,9 @@ def build():
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", title_price(pr)),
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
-                          cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel else None),
-             body(prose, rel, lift_details=lift_details, access_details=steel, loading=haulage) + trust, ld)
+                          cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel or roof_lift else None),
+             body(prose, rel, lift_details=lift_details, access_details=steel or roof_lift, loading=haulage,
+                  equipment_route=roof_lift) + trust, ld)
         pages += 1
 
     # --- хаб услуг
@@ -3889,6 +3971,8 @@ def build():
         sheet_target = {"montazh-metallokonstrukciy-avtokranom": "montazh-metallokonstrukciy",
                         "kran-dlya-montazha-angara": "montazh-angara"}.get(s)
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
+        if s in ROOF_GUIDES:
+            sheet_link = ("/uslugi/podem-na-kryshu/#vedomost", "Ведомость для кровли")
         hero_html = hero("Блог", t, lead, None, comparison_link=sheet_link,
                          cta_label="Рассчитать аренду и подачу" if lift_guide else "Заказать")
         if extra:
@@ -3913,7 +3997,8 @@ def build():
             hero_html = hero_html[:j] + '<p class="small muted meta-row">%s</p>' % " · ".join(row) + hero_html[j:]
         desc = seo_desc(BLOG_META_DESCRIPTION.get(s, lead))
         page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
-             hero_html, body(prose, rel, lift_details=lift_guide), ld, article_cover=article_cover)
+             hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES),
+             ld, article_cover=article_cover)
         pages += 1
 
     # --- хаб блога
