@@ -64,6 +64,9 @@
       if (!rate) return {error:'Укажите ставку больше нуля, до 99 999 ₽/км с точностью до копеек.'};
       if (!/^[1-9]\d{0,2}$/.test(raw)) return {error:'Укажите целое число выездов от 1 до 999.'};
       const trips = Number(raw);
+      if (trips === 1 && shifts.valueAsNumber > 1 && overnight.value === 'return') {
+        return {error:'Кран уезжает и возвращается между сменами. Укажите не меньше двух выездов. Если оплачивается только один выезд, выберите «За весь заказ» и введите согласованную сумму.'};
+      }
       const cost = Math.round((out + back) * trips * rate / 100);
       if (!cost) return {error:'Проверьте ввод. Стоимость подачи меньше копейки.'};
       return {cost, text:'(' + fmt(out/100) + ' + ' + fmt(back/100) + ') км × ' + trips +
