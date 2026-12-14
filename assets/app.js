@@ -108,10 +108,39 @@
     }
 
     var area = document.getElementById('f-order-area');
-    if (area) {
+    if (area && document.querySelector('[data-order-area]')) {
+      var address = document.getElementById('f-order-address');
+      var destination = area.value.trim();
+      var savedAddresses = new Map();
+      var locationNote = document.createElement('small');
+      locationNote.setAttribute('role', 'status');
+      address.after(locationNote);
+
+      function updateDestination() {
+        var next = area.value.trim();
+        if (next === destination) return;
+        var mode = document.getElementById('kk-mode');
+        var hadQuote = mode && mode.value;
+        var hadAddress = !!address.value.trim();
+        if (hadAddress) savedAddresses.set(destination, address.value);
+        else savedAddresses.delete(destination);
+        address.value = savedAddresses.get(next) || '';
+        destination = next;
+        if (hadQuote) {
+          document.querySelectorAll('#kk-delivery input').forEach(function (input) { input.value = ''; });
+          mode.value = '';
+          mode.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        locationNote.textContent = (address.value ? 'Восстановили адрес для выбранного места. Проверьте въезд. ' :
+          hadAddress ? 'Место подачи изменилось. Уточните новый адрес и въезд. ' : '') +
+          (hadQuote ? 'Сумма подачи по прежнему маршруту снята.' : '');
+        address.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      area.addEventListener('change', updateDestination);
       document.querySelectorAll('[data-order-area]').forEach(function (link) {
         link.addEventListener('click', function () {
           area.value = link.dataset.orderArea;
+          updateDestination();
           document.getElementById('order-area').hidden = false;
           area.dispatchEvent(new Event('input', { bubbles: true }));
         });
@@ -380,7 +409,23 @@
     }
 
     pickerFields.forEach(function (field) { field.addEventListener('change', updatePicker); });
-    pickerRequest.addEventListener('click', transferPicker);
+    function keepLiftSelection() {
+      return !fType || !fType.value || /кран|манипулятор|подбор/i.test(fType.value);
+    }
+    if (fType) fType.addEventListener('change', function () {
+      if (!keepLiftSelection() && previousDetails && pickerText.value === previousDetails) {
+        previousDetails = pickerText.value = '';
+        pickerPlan.hidden = true;
+        pickerText.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+    pickerRequest.addEventListener('click', function () {
+      if (fType && (!fType.value || !keepLiftSelection())) {
+        fType.value = 'Не знаю — нужен подбор';
+        fType.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      transferPicker();
+    });
     updatePicker();
   }
 
@@ -475,6 +520,30 @@
     }
   }
 
+  var offroad = document.querySelector('[data-city-offroad]');
+  if (offroad) {
+    var chassis = document.getElementById('f-drive');
+    function updateChassis() {
+      var applicable = type.value === '/avtokrany/25-tonn/';
+      chassis.parentElement.hidden = !applicable;
+      if (!applicable) {
+        chassis.value = '';
+        chassis.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    offroad.addEventListener('click', function () {
+      type.value = '/avtokrany/25-tonn/';
+      type.dispatchEvent(new Event('change', { bubbles: true }));
+      chassis.selectedIndex = 1;
+      chassis.dispatchEvent(new Event('input', { bubbles: true }));
+      if (!rentalPlan.value.trim() || rentalPlan.value === calculatorPlan) {
+        calculatorPlan = validShiftCount() ? estimatePlan(type.selectedOptions[0], shiftsInput.valueAsNumber) : 'Автокран 25 т';
+        setRentalPlan(calculatorPlan);
+      }
+    });
+    type.addEventListener('change', updateChassis);
+    updateChassis();
+  }
   type.addEventListener('change', updateEstimate);
   shiftsInput.addEventListener('input', updateEstimate);
   if (overnight) overnight.addEventListener('change', updateEstimate);
@@ -501,7 +570,10 @@
         return;
       }
       calculatorPlan = estimatePlan(selected, shiftsInput.valueAsNumber);
-      if (orderType && selected.dataset.orderType) orderType.value = selected.dataset.orderType;
+      if (orderType && selected.dataset.orderType) {
+        orderType.value = selected.dataset.orderType;
+        orderType.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       setRentalPlan(calculatorPlan);
     });
   }

@@ -685,6 +685,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if crane:
         doc = moscow_quote.add_location_fields(doc, area=False)
         doc = crane_quote.enhance(doc, int(crane[1]))
+    if rel_path in ("geo/moskva/index.html", "geo/moskovskaya-oblast/index.html", "geo/balashiha/index.html"):
+        doc = doc.replace("/assets/app.js?v=15", "/assets/app.js?v=17")
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -3173,7 +3175,7 @@ LOCAL_AUTOCRANE_PAGES = {
     "odincovo", "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
     "mytishchi", "himki", "balashiha", "krasnogorsk", "domodedovo",
 }
-LOCAL_CRANE_PRICE_PAGES = {"shchelkovo", "pushkino", "domodedovo"}
+LOCAL_CRANE_PRICE_PAGES = {"shchelkovo", "pushkino", "domodedovo", "podolsk"}
 MO_DELIVERY_PATH = "/geo/moskovskaya-oblast/"
 MO_DELIVERY_FAQS = [
     ("Сколько стоит подача автокрана за МКАД?",
@@ -3438,8 +3440,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
                 '<a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">автокраны 25 т на шасси 6×6</a>. '
                 'Длину стрелы подбираем по массе груза с оснасткой, высоте и рабочему вылету, '
                 'а размеры проезда и площадки под опоры проверяем для конкретной модели. '
-                '<a href="#order">Запросить расчёт по площадке</a>.</p>')
-        out += ('<h2>Стоимость аренды автокрана в Балашихе</h2><div class="price-terms">'
+                '<a href="#order" data-order-area="Балашиха, Дятловка" data-city-offroad>Запросить автокран 25 т на шасси 6×6 в Дятловку</a>.</p>')
+        out += ('<span id="stoimost-arendy-avtokrana-v-balashihe"></span><h2 id="tehnika-i-tseny">Стоимость аренды автокрана в Балашихе</h2><div class="price-terms">'
                 '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для '
                 '<a href="/avtokrany/25-tonn/">автокрана 25 т</a> — <strong>%s за смену с оператором и топливом</strong>. '
                 'Подачу рассчитываем отдельно по адресу рабочего въезда, маршруту и дате. '
@@ -3478,6 +3480,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
                 'зависят от модели, даты и задачи. Срок и цену подачи подтвердим по адресу.</p></div>')
 
     if slug in city_estimate.ENTRIES:
+        out += city_estimate.cost_example(slug, dict(AVTOKRAN))
         out += city_estimate.calculator(AVTOKRAN)
         out += '<h3>Цены на спецтехнику за смену</h3>'
         out += price_table_types(show_hour=False).replace('class="ptable"', 'class="ptable city-rates"')
