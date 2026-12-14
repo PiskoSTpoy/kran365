@@ -687,6 +687,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = crane_quote.enhance(doc, int(crane[1]))
     if rel_path in ("geo/moskva/index.html", "geo/moskovskaya-oblast/index.html", "geo/balashiha/index.html"):
         doc = doc.replace("/assets/app.js?v=15", "/assets/app.js?v=17")
+    guide = re.fullmatch(r"blog/([^/]+)/index.html", rel_path)
+    if guide and guide[1] in BLOG_SITE_ORDERS:
+        doc = site_order_fields(doc, *BLOG_SITE_ORDERS[guide[1]][:2])
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -4183,6 +4186,39 @@ ROOF_GUIDES = {
 }
 
 BLOG_CREW_DOCUMENTS = {"stropalshik-i-takelazh", "dokumenty-na-avtokran-chto-proverit-pered-arendoy"}
+BLOG_SITE_ORDERS = {
+    "opasnaya-zona-raboty-krana-raschet-ograzhdenie": (
+        "Что находится рядом с местом подъёма", "Например, тротуар и въезд в паркинг",
+        'Для расчёта аренды укажите, откуда и куда нужно переместить груз. Опишите проходы и проезды рядом с площадкой. '
+        'Сравните <a href="/avtokrany/#skolko-stoit-smena-avtokrana-v-moskve-i-oblasti">цены за смену</a> '
+        'и уточните условия подачи <a href="/geo/moskva/#podacha-tehniki-v-moskve">в Москве</a> '
+        'или <a href="/geo/moskovskaya-oblast/#raschet-za-mkad">за МКАД</a>.'),
+    "kran-u-lep-ohrannaya-zona": (
+        "Сведения о ЛЭП из документов", "Например, есть схема участка с линией",
+        'В заявке укажите массу груза и отметьте, есть ли у вас схема участка с ЛЭП. Если сведений о линии пока нет, так и напишите. '
+        'Расходы на подачу можно оценить отдельно для <a href="/geo/moskva/#tehnika-i-tseny">Москвы</a> '
+        'и <a href="/geo/moskovskaya-oblast/#raschet-za-mkad">Московской области</a>.'),
+    "kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita": (
+        "Ограничения на въезде и во дворе", "Например, арка на въезде, узкий поворот",
+        'Для предварительного подбора укажите массу груза и известные размеры въезда. Если на участке есть арка, напишите её высоту и ширину. '
+        'Сравните <a href="/avtokrany/#gabarity-avtokrana-dlya-vezda-i-ustanovki">габариты автокранов</a> '
+        'и проверьте условия подачи <a href="/geo/moskva/#mestnaya-osobennost">во двор в Москве</a> '
+        'или <a href="/geo/moskovskaya-oblast/#kak-proveryaem-marshrut-i-platnye-uchastki">на объект в области</a>.'),
+}
+
+
+def site_order_fields(doc, label, example):
+    doc = moscow_quote.add_location_fields(doc, area=False)
+    marker = '<div class="hp" aria-hidden="true">'
+    if doc.count(marker) != 1:
+        raise ValueError("Проверьте форму заявки на объект")
+    field = (f'<div class="field" style="margin-top:12px"><label for="f-site-detail">{label}</label>'
+             f'<input class="input" id="f-site-detail" name="site-detail" type="text" '
+             f'data-lift-detail="{label}" placeholder="{example}"></div>')
+    doc = doc.replace(marker, field + marker).replace("Например, разгрузить фуру", "Например, поднять блок 2 т на крышу")
+    return re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=17', doc)
+
+
 BLOG_LIFT_GUIDES = ROOF_GUIDES | BLOG_CREW_DOCUMENTS | {
     "montazh-lestnichnyh-marshey-kranom",
     "arenda-avtokrana-50-tonn",
@@ -5472,8 +5508,11 @@ def build():
             if extra.get("sources"):
                 checked = fix_geo2026._fmt(extra["checked"])
                 prose += editorial_sources_html(checked, extra["sources"])
-        prose += ('<div class="article-cta"><h2>Нужна техника под вашу задачу?</h2><p>Опишите задачу, адрес и дату. Подберём машину и рассчитаем стоимость. '
-                  'Консультация бесплатна, приём заявок круглосуточно: <a href="tel:%s">%s</a>.</p></div>' % (PHONE_TEL, PHONE_DISP))
+        order_help = (BLOG_SITE_ORDERS[s][2] if s in BLOG_SITE_ORDERS else
+                      "Опишите задачу, адрес и дату. Подберём машину и рассчитаем стоимость.")
+        prose += ('<div class="article-cta"><h2>Нужна техника под вашу задачу?</h2><p>%s '
+                  'Консультация бесплатна, приём заявок круглосуточно: <a href="tel:%s">%s</a>.</p></div>'
+                  % (order_help, PHONE_TEL, PHONE_DISP))
         rel = (article_navigation(s, prose, blog_titles, section_by_slug[s])
                + related_types() + related_tasks())
         ld = [breadcrumb_ld(crumbs),
