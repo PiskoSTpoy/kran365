@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-27T15:25:33Z</updated>
+  <updated>2026-12-27T15:39:32Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
-    <updated>2026-12-27T14:37:02Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -34,32 +34,32 @@
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
-    <title>Аренда автокрана 25 тонн в Москве — цена за смену | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <title>Аренда автокрана 25 тонн в Москве от 23 880 ₽ за смену | КРАН365</title>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/32-tonn/</id>
     <title>Аренда автокрана 32 тонны в Москве | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/32-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/50-tonn/</id>
     <title>Аренда автокрана 50 тонн в Москве — цена за смену | КРАН365</title>
-    <updated>2026-12-27T15:02:15Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/50-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/150-tonn/</id>
     <title>Аренда автокрана 150 тонн в Москве | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/150-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/250-tonn/</id>
     <title>Аренда автокрана 250 тонн в Москве | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/250-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -71,31 +71,31 @@
   <entry>
     <id>https://kran365.ru/avtokrany/40-tonn/</id>
     <title>Аренда автокрана 40 тонн в Москве | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/40-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/60-tonn/</id>
-    <title>Аренда автокрана 60 тонн в Москве — цена за смену | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <title>Аренда автокрана 60 тонн в Москве от 67 870 ₽ за смену | КРАН365</title>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/60-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/70-tonn/</id>
     <title>Аренда автокрана 70 тонн в Москве | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/70-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/90-tonn/</id>
     <title>Аренда автокрана 90 тонн в Москве | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/90-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/100-tonn/</id>
     <title>Аренда автокрана 100 тонн в Москве | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/100-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -149,7 +149,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве и области — цена смены | КРАН365</title>
-    <updated>2026-12-27T15:15:32Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
@@ -401,13 +401,13 @@
   <entry>
     <id>https://kran365.ru/geo/pushkino/</id>
     <title>Аренда автокрана в Пушкино — цены за смену и подача | КРАН365</title>
-    <updated>2026-12-27T14:07:29Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/pushkino/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/shchelkovo/</id>
     <title>Аренда автокрана в Щёлково — цены за смену и подача | КРАН365</title>
-    <updated>2026-12-27T14:37:02Z</updated>
+    <updated>2026-12-27T15:39:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/shchelkovo/" type="text/html" />
   </entry>
   <entry>
