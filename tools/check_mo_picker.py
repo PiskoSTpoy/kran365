@@ -63,7 +63,7 @@ def test_picker(p):
     params = p.evaluate('window.events')
     assert any(e[1:]==['params',{'Аренда техники':{'Автокран':'Заявка скопирована'}}] for e in params),params
     assert all(x not in str(params) for x in ('Барвиха','Тестовый','70000000000'))
-    q('[data-mo-height]').first.click()
+    q('[data-mo-height="28"]').click()
     p.wait_for_function("document.querySelector('#f-platform-place')?.value==='Барвиха'")
     assert q('#f-platform-class').input_value() == '28 м'
     p.goto(cat.HOST + ROUTE)

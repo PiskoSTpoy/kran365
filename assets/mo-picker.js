@@ -29,18 +29,45 @@
       (rate ? ' от ' + rate.toLocaleString('ru-RU') + ' ₽ за смену' : ' по запросу');
   }
   const defaultClass = byId('mo-class').textContent;
+  let liftTerm = '';
+  function orderSuffix() {
+    const params = choice ? 'place=' + encodeURIComponent(choice) : '';
+    const query = [params, liftTerm].filter(Boolean).join('&');
+    return query ? '#order?' + query : '';
+  }
+  let liftPath = '/avtovyshki/';
+  const liftLabel = byId('mo-height');
+  const defaultHeight = liftLabel.textContent;
   function linkedClass() {
-    const match = location.hash.match(/^#mo-(\d{2,3})t$/);
+    const match = location.hash.match(/^#mo-(\d{2,3})(t|m)(?:\?(.*))?$/);
     if (!match) return;
-    const path = '/avtokrany/' + match[1] + '-tonn/';
-    if (![...type.options].some(opt => opt.value === path)) return;
-    type.value = path;
-    type.dispatchEvent(new Event('change', {bubbles: true}));
-    byId('okruga').scrollIntoView({block:'start'});
+    const active = links.find(([link]) => match[2] === 'm' && link.dataset.moHeight === match[1]);
+    if (!active && match[2] === 'm') return;
+    if (match[2] === 't') {
+      const path = '/avtokrany/' + match[1] + '-tonn/';
+      if (![...type.options].some(opt => opt.value === path)) return;
+      type.value = path;
+      type.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    liftPath = active ? active[1] : '/avtovyshki/';
+    liftLabel.textContent = active ? match[1] + ' м ' + active[0].dataset.price +
+      (active[0].dataset.price === 'по запросу' ? '' : ' за смену') : defaultHeight;
+    byId('mo-lift-action').textContent = active ? 'Указать адрес и дату →' : 'Выбрать высоту →';
+    for (const [link] of links) link.closest('tr').classList.toggle('is-selected', link === active?.[0]);
+    const params = new URLSearchParams(match[3]);
+    const name = params.get('place');
+    liftTerm = '';
+    if (active) {
+      if (/^[0-7]$/.test(params.get('hours'))) liftTerm = 'hours=' + params.get('hours');
+      else if (/^[1-9]\d{0,3}$/.test(params.get('shifts'))) liftTerm = 'shifts=' + params.get('shifts');
+    }
+    const row = name && places.find(item => item.dataset.town === name ||
+      [...item.querySelectorAll('button')].some(button => button.textContent === name));
+    if (row) selectPlace(row, name);
+    else selectPlace(places.find(item => item.classList.contains('is-selected')), choice);
+    byId(row ? 'mo-choice' : 'okruga').scrollIntoView({block:'start'});
   }
   type.addEventListener('change', showClass);
-  window.addEventListener('hashchange', linkedClass);
-  linkedClass();
   showClass();
 
   function selectPlace(row, town) {
@@ -50,8 +77,8 @@
     instructions.textContent = !row ? defaults[2] : permit ?
       'Закрытая территория. До заказа уточните у принимающей стороны порядок допуска машины и экипажа. Подачу подтвердит диспетчер.' :
       'Название места перейдёт в заявку. Укажите улицу, номер дома и точку въезда на объект.';
-    const suffix = choice ? '#order?place=' + encodeURIComponent(choice) : '';
-    lift.href = '/avtovyshki/' + suffix;
+    const suffix = orderSuffix();
+    lift.href = liftPath + suffix;
     for (const [link, path] of links) link.href = path + suffix;
     for (const item of places) item.classList.toggle('is-selected', item === row);
   }
@@ -120,4 +147,6 @@
     }
   });
   filter();
+  window.addEventListener('hashchange', linkedClass);
+  linkedClass();
 })();

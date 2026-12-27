@@ -33,7 +33,22 @@
     rememberPlace();
   }
 
+  const district = document.querySelector('a[href^="/geo/moskovskaya-oblast/#mo-"]');
+  const duration = byId('f-platform-duration');
+  function rememberDuration() {
+    if (!district) return;
+    const name = locality(place.value);
+    const cls = /^(\d+) м$/.exec(height.value);
+    const params = new URLSearchParams();
+    if (name) params.set('place', name);
+    if (hourly.checked) params.set('hours', String(duration.selectedIndex));
+    else if (/^[1-9]\d{0,3}$/.test(shifts.value.trim())) params.set('shifts', shifts.value.trim());
+    const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
+    district.setAttribute('href', '/geo/moskovskaya-oblast/#' + target + (cls && params.size ? '?' + params : ''));
+  }
+
   function rememberPlace() {
+    rememberDuration();
     const name = locality(place.value);
     const suffix = name ? '#place=' + encodeURIComponent(name) : '';
     for (const [link, path] of links) link.setAttribute('href', path + suffix);
@@ -51,12 +66,26 @@
         place.dispatchEvent(new Event('input', {bubbles: true}));
       }
     }
+    if (district && order) {
+      const hours = params.get('hours');
+      const count = params.get('shifts');
+      if (/^[0-7]$/.test(hours) && duration.options[+hours]) {
+        hourly.checked = true;
+        duration.selectedIndex = +hours;
+        hourly.dispatchEvent(new Event('change', {bubbles:true}));
+      } else if (/^[1-9]\d{0,3}$/.test(count)) {
+        hourly.checked = false;
+        shifts.value = count;
+        shifts.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+    }
     if (order) byId('order').scrollIntoView({block: 'start', behavior: 'instant'});
   }
 
   // platform-quote.js уже рассчитал сумму по прайсу или запросил уточнение.
   // Не переносим подсказки и прежнюю сумму в режим почасового заказа.
   function updateEstimate() {
+    rememberDuration();
     estimate.value = !hourly.checked && shifts.getAttribute('aria-invalid') !== 'true' &&
       height.selectedOptions[0]?.hasAttribute('data-rate') ? total.textContent.trim() : '';
   }

@@ -25,6 +25,13 @@
 .mo-actions a span:last-child{margin-top:.8rem;color:#ffcf48;font-weight:650}
 .mo-actions a:hover span{text-decoration:underline}
 .mo-picker :focus-visible{outline:3px solid #0369aa;outline-offset:3px}
-.mo-other{font-size:.95rem}
+#ceny-vyshek-mo{margin:1.5rem 0 .5rem;font-size:1.12rem;scroll-margin-top:95px}
+#mo-choice .ptable-wrap{background:white}
+#mo-choice .ptable{min-width:0;font-size:clamp(.8rem,2.8vw,.96rem)}
+#mo-choice .ptable th,#mo-choice .ptable td{padding:.7rem .4rem;font-variant-numeric:tabular-nums}
+#mo-choice caption{padding:.65rem;text-align:left;font-size:.87rem;line-height:1.5;color:#46596a}
+#mo-choice .ptable a{color:#963b06}
+#mo-choice tr.is-selected{background:#fff3cf}
+#mo-height{color:inherit}
 #mo-class{color:inherit;margin:0;font-weight:400}
 #okruga{scroll-margin-top:90px}

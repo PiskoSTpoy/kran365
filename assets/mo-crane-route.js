@@ -1,0 +1,61 @@
+// В ссылках между областью и карточками передаём только значения из справочника и график.
+// Улица, телефон и индивидуальный расчёт подачи остаются в исходной форме.
+(() => {
+  const get = id => document.getElementById(id);
+  const area = get('f-order-area');
+  const type = get('kk-type');
+  const shifts = get('kk-shifts');
+  const night = get('kk-overnight');
+  const picker = get('mo-choice');
+  if (!area || !type || !shifts || !night) return;
+  const normalize = t => t.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
+  const names = new Map([...area.list.options].map(o => [normalize(o.value), o.value]));
+  const town = value => names.get(normalize(value || '')) || '';
+  const change = node => node.dispatchEvent(new Event('change', {bubbles:true}));
+  const cardLink = get('kk-details');
+  const back = document.querySelector('a[href^="/geo/moskovskaya-oblast/#mo-"]');
+  const path = back?.getAttribute('href');
+  const validShifts = value => /^(?:[1-9]|[1-5]\d|60)$/.test(value);
+  function update() {
+    const params = new URLSearchParams();
+    const place = town(area.value);
+    if (place) params.set('place', place);
+    if (validShifts(shifts.value)) {
+      params.set('shifts', shifts.value);
+      if (+shifts.value > 1 && night.value) params.set('night', night.value);
+    }
+    const suffix = params.size ? '?' + params : '';
+    if (picker && cardLink && type.value) {
+      cardLink.setAttribute('href', type.value + (suffix ? '#rent' + suffix : ''));
+    } else if (!picker && back) {
+      back.setAttribute('href', path + suffix);
+    }
+  }
+
+  function restore() {
+    const [target, data] = location.hash.slice(1).split('?');
+    if (!data || (picker ? !/^mo-\d{2,3}t$/.test(target) || !get(target) : target !== 'rent')) return;
+    const params = new URLSearchParams(data);
+    const place = town(params.get('place'));
+    if (place && area.value !== place) {
+      area.value = place;
+      change(area);
+      area.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    if (validShifts(params.get('shifts'))) {
+      shifts.value = params.get('shifts');
+      night.value = +shifts.value > 1 && ['stay','return'].includes(params.get('night')) ? params.get('night') : '';
+      change(shifts);
+      change(night);
+    }
+    update();
+  }
+  for (const field of [get('autocrane-estimate'), area]) {
+    field.addEventListener('input', update);
+    field.addEventListener('change', update);
+  }
+  window.addEventListener('hashchange', restore);
+  window.addEventListener('pageshow', update);
+  restore();
+  update();
+})();

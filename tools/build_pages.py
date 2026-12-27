@@ -29,6 +29,7 @@ import manipulator_order
 import moscow_quote
 import city_estimate
 import mo_locations
+import roof_access
 import mo_city_examples
 import local_rental
 import platform_order
@@ -715,7 +716,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         n = int(card[1])
         doc = manipulator_order.enhance(doc, n, dict(MANIP)[n])
     if crane:
-        doc = moscow_quote.add_location_fields(doc, area=False)
+        doc = moscow_quote.add_location_fields(doc)
         doc = crane_quote.enhance(doc, int(crane[1]))
     if rel_path in ("geo/moskva/index.html", "geo/moskovskaya-oblast/index.html", "geo/balashiha/index.html"):
         doc = doc.replace("/assets/app.js?v=15", "/assets/app.js?v=17")
@@ -725,6 +726,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if platform or rel_path in (sign_platform.FILE, lighting.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
+    if platform and platform[1]:
+        doc = doc.replace('platform-order.js?v=3', 'platform-order.js?v=4')
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
     if rel_path == lighting.FILE:
@@ -732,8 +735,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in (sign_platform.FILE, lighting.FILE, "uslugi/podem-na-kryshu/index.html"):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
-        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=1">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=1"></script>\n</body>')
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=2">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=2"></script>\n</body>')
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -751,6 +754,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         metres = int(long_boom[1])
         models = [tonnage_model_name(r[0]) for r in STRELA_DATA[metres]["model_examples"]]
         doc = boom_shift.extend_order(doc, models, BOOM_MODEL_CLASSES[metres], dict(AVTOKRAN))
+    if rel_path == roof_access.FILE:
+        doc = roof_access.enhance(doc)
+    if crane or rel_path == "geo/moskovskaya-oblast/index.html":
+        doc = mo_locations.route_fields(doc).replace('/assets/app.js?v=18', '/assets/app.js?v=22')
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -5237,7 +5244,7 @@ def build():
         lead = d["intro"][0]
         faqs = platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) if h == 45 else d["faqs"]
         prose = vyshka_prose(h, pr, faqs)
-        prose = mo_locations.with_link(prose, "вышки")
+        prose = mo_locations.with_link(prose, "вышки", h)
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
         ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, None), faq_ld(faqs), local_business_ld()]
         if h == 50:
@@ -5753,7 +5760,7 @@ def build():
     mo_service = service_ld(mo_h1, mo_lead, None, area="Московская область")
     mo_ld = [breadcrumb_ld(mo_crumbs), mo_service, faq_ld(MO_DELIVERY_FAQS), local_business_ld(include_registration=True)]
     page(MO_DELIVERY_PATH.strip('/') + "/index.html",
-         seo_title(mo_h1), seo_desc(mo_lead),
+         seo_title(mo_h1), seo_desc(f"Автокран 25 т — {money(dict(AVTOKRAN)[25])}, автовышка 18 м — {money(dict(VYSHKI)[18])} за смену без подачи. Сравните цены и выберите место подачи в одном из 56 округов."),
          mo_crumbs, hero("Московская область", mo_h1, mo_lead, None,
                          cta_label="Выбрать округ и технику", cta_href="#okruga"),
          body(mo_delivery_prose(), "", lift_details=True, two_points=True, access_details=True, accepts_rental_plan=True), mo_ld)

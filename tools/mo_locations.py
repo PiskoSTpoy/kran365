@@ -13,6 +13,36 @@ def rub(n):
     return f'{n:,} ₽'.replace(',', ' ')
 
 
+def route_fields(doc):
+    names = {name for rows in AREAS.values() for _, _, town, _, aliases in rows for name in (town, *aliases)}
+    options = ''.join(f'<option value="{escape(town)}"></option>' for town in sorted(names))
+    if doc.count('id="f-order-area"') != 1:
+        raise ValueError("Проверьте поле города подачи")
+    doc = doc.replace('id="f-order-area"', 'id="f-order-area" list="mo-route-towns"')
+    tip = ('<small>Между карточкой крана и расчётом по области переносятся населённый пункт из списка, '
+           'смены и стоянка между ними. Адрес и сумму за подачу укажите на странице заказа.</small>')
+    start = doc.index('>', doc.index('id="f-order-area"')) + 1
+    doc = doc[:start] + f'<datalist id="mo-route-towns">{options}</datalist>' + tip + doc[start:]
+    return doc.replace('</body>', '<script src="/assets/mo-crane-route.js?v=1"></script>\n</body>')
+
+
+def lift_prices(lifts):
+    rows = []
+    for h, rate in sorted(lifts.items()):
+        price = f"от {rub(rate)}" if rate else "по запросу"
+        costs = (f'<td>{price}</td><td>от {rub(rate * 2)}</td>' if rate
+                 else '<td colspan="2">По запросу</td>')
+        rows.append(f'<tr><th scope="row"><a href="/avtovyshki/{h}-metrov/" data-mo-height="{h}" '
+                    f'data-price="{price}">{h} м</a></th>{costs}</tr>')
+    return f"""
+    <h3 id="ceny-vyshek-mo">Сколько стоит автовышка в Московской области</h3>
+    <p>Выберите высоту, чтобы перейти к заявке для выбранного города. Если на второй день нужен только короткий выезд, запросите его стоимость отдельно.</p>
+    <div class="ptable-wrap"><table class="ptable">
+    <caption>С оператором и топливом, без подачи и доплат. <a href="/pricing.md">Прайс КРАН365</a></caption>
+    <thead><tr><th scope="col">Вышка</th><th scope="col">1 смена</th><th scope="col">2 смены</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table></div>"""
+
+
 def picker(cranes, lifts, cities):
     sections = []
     ids = set()
@@ -37,6 +67,7 @@ def picker(cranes, lifts, cities):
     if len(ids) != 56:
         raise ValueError("Проверьте перечень округов")
     anchors = ''.join(f'<span id="mo-{tonnes}t"></span>' for tonnes in cranes)
+    anchors += ''.join(f'<span id="mo-{height}m"></span>' for height in lifts)
     return f"""
 {anchors}<h2 id="okruga">Аренда автокрана и автовышки по округам Подмосковья</h2>
 <p>Чтобы поднять груз, укажите массу и вылет автокрана. Для работы с фасадом нужны высота точки, расстояние от места стоянки и вес людей с инструментом в люльке. Сумму за подачу каждой машины уточняем по адресу въезда.</p>
@@ -53,9 +84,9 @@ def picker(cranes, lifts, cities):
     <p id="mo-instructions">Для точной сметы укажите населённый пункт, улицу и рабочий въезд. Для закрытой территории уточните порядок допуска машины и экипажа.</p>
     <div class="mo-actions">
       <a href="#raschet-za-mkad" id="mo-crane"><b>Автокран</b><span id="mo-class">25 т от {rub(cranes[25])} за смену</span><span>Рассчитать с подачей ↓</span></a>
-      <a href="/avtovyshki/" id="mo-lift"><b>Автовышка</b>18 м от {rub(lifts[18])} за смену<span>Выбрать высоту →</span></a>
+      <a href="/avtovyshki/" id="mo-lift"><b>Автовышка</b><span id="mo-height">18 м от {rub(lifts[18])} за смену</span><span id="mo-lift-action">Выбрать высоту →</span></a>
     </div>
-    <p class="mo-other"><a href="/avtovyshki/28-metrov/" data-mo-height>28 м от {rub(lifts[28])}</a> · <a href="/avtovyshki/32-metrov/" data-mo-height>32 м от {rub(lifts[32])}</a> · <a href="/avtovyshki/45-metrov/" data-mo-height>45 м от {rub(lifts[45])}</a> за смену</p>
+{lift_prices(lifts)}
     <small>Цены за работу без выезда и возврата. Наличие и ставку согласуем на дату заказа. Если вашего посёлка нет в списке, укажите его в заявке.</small>
   </div>
 </div>
@@ -116,9 +147,11 @@ def delivery_link(machine):
             'Для разгрузки укажите КПП и время приёмки, для частного дома — въезд на участок и место стоянки машины.</p>')
 
 
-def with_link(prose, machine):
+def with_link(prose, machine, height=None):
     marker = '<h2>Частые вопросы</h2>'
     text = delivery_link(machine)
+    if height:
+        text = text.replace("#okruga", f"#mo-{height}m")
     return prose.replace(marker, text + marker, 1) if marker in prose else prose + text
 
 CRANE_TASKS = {

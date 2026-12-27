@@ -139,7 +139,7 @@
     }
 
     var area = document.getElementById('f-order-area');
-    if (area && (document.getElementById('local-mode') || document.querySelector('[data-order-area]'))) {
+    if (area && (area.getAttribute('list') === 'mo-route-towns' || document.getElementById('local-mode') || document.querySelector('[data-order-area]'))) {
       var address = document.getElementById('f-order-address');
       var destination = area.value.trim();
       var savedAddresses = new Map();
