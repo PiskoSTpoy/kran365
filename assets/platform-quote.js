@@ -18,10 +18,14 @@
   });
 
   const compareTime = document.getElementById('f-short-compare');
-  const pair = height.querySelector('[data-pair]');
+  const parking = document.getElementById('f-platform-return');
+  const rates = new Map(Array.from(height.querySelectorAll('[data-rate]'),
+    o => [o.value.split(' ')[0], Number(o.dataset.rate)]));
+  const rub = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   for (const link of document.querySelectorAll('[data-pair-request],[data-floor-request]')) {
     link.addEventListener('click', () => {
       const compare = link.hasAttribute('data-pair-request');
+      const pair = Array.from(height.options).find(o => o.dataset.pair === link.dataset.pairRequest);
       if (compare && !pair) return;
       height.selectedIndex = compare ? pair.index : 0;
       height.dispatchEvent(new Event('change', {bubbles:true}));
@@ -41,7 +45,20 @@
     const shifts = count.value.trim();
     const valid = /^[1-9][0-9]{0,3}$/.test(shifts);
     const short = hourly.checked;
-    const comparing = pair && pair.selected;
+    const pair = height.selectedOptions[0]?.dataset.pair;
+    const comparing = !!pair;
+    const pricedPair = comparing && pair.split('-').every(n => rates.get(n));
+    result.toggleAttribute('data-priced-pair', pricedPair && !short && (!shifts || valid));
+    if (parking) {
+      const available = !short && valid && Number(shifts) >= 2;
+      document.getElementById('platform-return').hidden = !available;
+      parking.disabled = !available;
+      if (available) parking.dataset.liftDetail = 'Между сменами';
+      else {
+        parking.selectedIndex = 0;
+        parking.removeAttribute('data-lift-detail');
+      }
+    }
     if (compareTime) {
       const available = short && !comparing;
       document.getElementById('short-compare').hidden = !available;
@@ -73,13 +90,19 @@
     } else {
       if (valid) count.dataset.liftDetail = 'Число смен';
       if (comparing) {
-        result.textContent = 'Запросим две отдельные сметы на одну задачу. Цена 50 м по запросу.';
+        const [a, b] = pair.split('-');
+        const amount = n => rub(n * (valid ? Number(shifts) : 1)) + '\u00a0₽';
+        const term = valid ? 'Количество смен — ' + shifts : 'За одну смену';
+        result.textContent = pricedPair
+          ? term + '. ' + a + ' м — от ' + amount(rates.get(a)) + ', ' +
+            b + ' м — от ' + amount(rates.get(b)) + '. Разница — ' +
+            amount(Math.abs(rates.get(a) - rates.get(b))) + '. Без подачи и доплат.'
+          : 'Запросим две отдельные сметы на одну задачу. Цена 50 м по запросу.';
       } else if (!height.selectedOptions[0]?.hasAttribute("data-rate")) {
         result.textContent = 'Выберите высоту для расчёта или запросите подбор.';
       } else if (!rate) {
         result.textContent = 'Для 50 м стоимость смены и подачу уточним по заявке.';
       } else {
-        const rub = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
         result.textContent = valid
           ? 'Ориентир без подачи и доплат — ' + rub(rate) + '\u00a0₽ × ' + shifts + ' = ' + rub(rate * Number(shifts)) + '\u00a0₽.'
           : 'За смену от ' + rub(rate) + '\u00a0₽ без подачи и доплат.';

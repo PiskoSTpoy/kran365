@@ -104,10 +104,30 @@ def two_offers(height, rates):
     else:
         intro = ('<p>Если нужно сравнить вариант 45 м с более высокой машиной, '
                  'можно запросить две сметы на один адрес и график. Проверим применимость каждого варианта по параметрам задачи.</p>')
-    return intro + '<p><a data-pair-request href="#order">Сравнить 45 и 50 м в одной заявке</a></p>'
+    return intro + '<p><a data-pair-request="45-50" href="#order">Сравнить 45 и 50 м в одной заявке</a></p>'
 
 
-def offer_option(doc):
+def compare_40_45(rates, height=None):
+    lead = ''
+    if height == 40:
+        lead = (
+            '<h3 id="sravnit-40-45">Что изменится в смете при переходе с 40 на 45 м</h3>'
+            f'<p>За одну смену разница в ставках составляет {_rub(abs(rates[45] - rates[40]))}. '
+            'До заказа уточните, сколько стоянок и сколько смен понадобится каждой машине. '
+            'Например, у длинного фасада время может уйти на переезды между входами. '
+            'Для <a href="/avtovyshki/45-metrov/#sravnenie-smen">вышки 45 м</a> и для 40 м '
+            'попросите проверить доступ к крайним точкам с каждой стоянки по рабочей диаграмме.</p>')
+    return lead + ('<p><a data-pair-request="40-45" href="#order">'
+                   'Сравнить 40 и 45 м на свой срок</a>. Укажите число смен или выберите короткий выезд. '
+                   'В заявке будет одна машина на выбор.</p>')
+
+
+def offer_options(doc, height):
+    options = []
+    if height in (None, 40, 45):
+        request = PAIR.replace("45 и 50 м", "40 и 45 м")
+        options.append(f'<option data-pair="40-45" value="{request}">Сравнить 40 и 45 м</option>')
+    if height in (45, 50):
+        options.append(f'<option data-pair="45-50" value="{PAIR}">Сравнить 45 и 50 м</option>')
     index = doc.index('</select>', doc.index('id="f-platform-class"'))
-    doc = doc[:index] + f'<option data-pair value="{PAIR}">Сравнить 45 и 50 м</option>' + doc[index:]
-    return doc.replace('platform-quote.js?v=2', 'platform-quote.js?v=3')
+    return doc[:index] + ''.join(options) + doc[index:]

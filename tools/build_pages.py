@@ -742,8 +742,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if platform or rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
-        if platform and platform[1] in {"45", "50"}:
-            doc = platform_prices.offer_option(doc)
+        if platform:
+            doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
         if winter_platform.URL in doc:
             doc = doc.replace("platform-order.js?v=5", "platform-order.js?v=6")
     if platform:
@@ -3255,6 +3255,8 @@ def vyshka_prose(h_, pr, faqs):
 
     if h_ == 45:
         out += platform_prices.compare(dict(VYSHKI))
+    if h_ in (40, 45):
+        out += platform_prices.compare_40_45(dict(VYSHKI), h_)
     if h_ in (45, 50):
         out += platform_prices.two_offers(h_, dict(VYSHKI))
     out += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
@@ -5145,7 +5147,7 @@ def build():
                                                      price_terms(estimate=True), faq_html(faqs))
             short = platform_prices.short_rental(dict(VYSHKI)) + lift_terms.short()
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
-            prose = prose.replace(marker, short + rental_terms.lift_budget(dict(VYSHKI)) + marker)
+            prose = prose.replace(marker, short + rental_terms.lift_budget(dict(VYSHKI)) + platform_prices.compare_40_45(dict(VYSHKI)) + marker)
             prose = sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки", moscow=True)
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links() + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")

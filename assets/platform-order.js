@@ -113,8 +113,11 @@
   // Не переносим подсказки и прежнюю сумму в режим почасового заказа.
   function updateEstimate() {
     updateLinks();
+    const selected = height.selectedOptions[0];
+    const quoted = selected?.hasAttribute('data-rate') ||
+      (selected?.hasAttribute('data-pair') && total.hasAttribute('data-priced-pair'));
     estimate.value = !hourly.checked && shifts.getAttribute('aria-invalid') !== 'true' &&
-      height.selectedOptions[0]?.hasAttribute('data-rate') ? total.textContent.trim() : '';
+      quoted ? total.textContent.trim() : '';
   }
 
   place.addEventListener('input', onPlaceChange);

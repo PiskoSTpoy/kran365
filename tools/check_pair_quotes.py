@@ -63,7 +63,7 @@ def check(browser, width):
             assert '₽' not in first
             q('.page-hero [href="#dve-smety"]').click()
             assert q('#dve-smety').evaluate('el=>el.getBoundingClientRect().top<innerHeight')
-        q('a[data-pair-request]').click()
+        q('a[data-pair-request="45-50"]').click()
         assert not q('#order-copy-text').input_value()
         msg = copy()
         assert all(s in msg for s in ('45 и 50 м', 'Нужна одна машина', 'Число смен: 2',
@@ -86,8 +86,63 @@ def check(browser, width):
             assert '₽' not in msg and '45 и 50 м' not in msg
             assert not any('Ворота' in url or quote('Ворота') in url or '70000000000' in url
                            for url in q('a[href]').evaluate_all('a=>a.map(x=>x.href)'))
+    for path in ('avtovyshki', 'avtovyshki/40-metrov', 'avtovyshki/45-metrov'):
+        visit(path)
+        q('#f-platform-place').fill('Красногорск')
+        q('#f-platform-address').fill('Тестовый корпус 17')
+        shifts = q('#f-platform-shifts')
+        parking = q('#f-platform-return')
+        hourly = q('#f-platform-short')
+        cls = q('#f-platform-class')
+        q('a[data-pair-request="40-45"]').click()
+        assert parking.is_hidden()
+        msg = copy()
+        assert all(value in msg for value in ('40 и 45 м', 'Нужна одна машина', '32 800 ₽',
+                                              '37 420 ₽', '4 620 ₽', 'Тестовый корпус 17')), msg
+        assert 'Число смен' not in msg
+        shifts.fill('2')
+        assert parking.is_visible() and not q('#order-copy-text').input_value()
+        parking.select_option(label='Сравнить оба варианта')
+        q('#f-platform-crew').evaluate("e => e.closest('details').open = true")
+        q('#f-platform-crew').select_option(label='Нужны мастера')
+        msg = copy()
+        assert all(value in msg for value in ('65 600 ₽', '74 840 ₽', 'Разница — 9 240 ₽', 'Без подачи',
+                                              'ежедневную подачу', 'стоянку', 'уточнить возможность', 'Красногорск')), msg
+        assert '140 440' not in msg and msg.count('₽') == 3
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if path.endswith('45-metrov'):
+            q('a[data-pair-request="45-50"]').click()
+            msg = copy()
+            assert '45 и 50 м' in msg and '₽' not in msg and '40 и 45 м' not in msg
+            q('a[data-pair-request="40-45"]').click()
+            assert '9 240 ₽' in copy()
+        hourly.check()
+        assert parking.is_hidden() and not q('#f-short-compare').is_visible()
+        q('#f-platform-duration').select_option(label='3 часа')
+        msg = copy()
+        assert '3 часа' in msg and '40 и 45 м' in msg and '₽' not in msg and 'Между сменами' not in msg
+        hourly.uncheck()
+        assert not parking.input_value()
+        parking.select_option(label='Подача каждый день')
+        assert 'Ежедневная подача' in copy()
+        shifts.fill('1')
+        assert parking.is_hidden() and 'Между сменами' not in copy()
+        shifts.fill('3')
+        parking.select_option(label='Стоянка на объекте')
+        msg = copy()
+        assert '13 860 ₽' in msg and 'стоимость стоянки' in msg
+        shifts.fill('1.5')
+        assert not copy() and not q('#f-platform-estimate').input_value() and parking.is_hidden()
+        shifts.fill('2')
+        cls.select_option(label='40 м')
+        q('#f-platform-crew').select_option(label='Своя бригада')
+        msg = copy()
+        assert 'Своя бригада' in msg and 'Нужны мастера' not in msg
+        assert '65 600 ₽' in msg and '74 840' not in msg and 'Разница' not in msg
+        assert not any(quote('Тестовый') in url or '70000000000' in url
+                       for url in q('a[href]').evaluate_all('a=>a.map(x=>x.href)'))
     assert not errors, errors
-    print(width, 'Grove, 45/50 m, floor, hourly, FAQ OK')
+    print(width, 'Grove, 40/45 m, return, crew, 45/50 m, floor, hourly, FAQ OK')
     p.close()
 
 

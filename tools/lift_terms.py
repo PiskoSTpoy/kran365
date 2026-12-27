@@ -5,6 +5,10 @@ from platform_prices import _rub
 
 def questions(cranes, lifts):
     return [
+        ('Что входит в аренду автовышки с водителем в Москве и области?',
+         f'В ставку входят машина, работа оператора и топливо. Для вышки 18 м смена стоит от {_rub(lifts[18])} без подачи и доплат. '
+         'Оператор управляет вышкой. Если нужны ещё и мастера для работы в люльке, укажите задачу в заявке. '
+         'Состав бригады и стоимость самих работ нужно согласовать отдельно.'),
         ('Что заказать для монтажа на высоте — автокран или автовышку?',
          'Для подъёма груза подбирают автокран по массе с оснасткой и вылету. '
          'Для работы монтажников с люльки нужна автовышка. Сообщите высоту точки, '
@@ -70,9 +74,31 @@ def controls(doc, hub):
                'В каждой укажите минимум оплаты, время на объекте, подачу, ожидание, доплаты и итог с указанием НДС.">'
                'Сравнить короткий выезд с полной сменой</label></div>')
     doc = doc.replace(marker, compare + marker)
-    doc = doc.replace('platform-quote.js?v=2', 'platform-quote.js?v=4').replace('platform-quote.js?v=3', 'platform-quote.js?v=4')
+    crew = '<label for="f-platform-people">'
+    if doc.count(crew) != 1:
+        raise ValueError(crew)
+    doc = doc.replace(crew, '''<label for="f-platform-crew">Кто работает в люльке</label>
+        <select class="input" id="f-platform-crew" data-lift-detail="Работы в люльке">
+          <option value="">Можно уточнить позже</option>
+          <option>Своя бригада</option>
+          <option value="Нужны мастера. Прошу уточнить возможность и цену работ отдельно">Нужны мастера</option>
+        </select>
+      </div>
+      <div class="field" style="margin-top:8px">
+        ''' + crew)
+    doc = doc.replace(marker, '''<div id="platform-return" hidden><div class="field">
+        <label for="f-platform-return">Между сменами</label>
+        <select class="input" id="f-platform-return" disabled>
+          <option value="">Пока не решили</option>
+          <option value="Ежедневная подача. Прошу учесть все выезды и возвраты на базу">Подача каждый день</option>
+          <option value="Прошу проверить возможность и стоимость стоянки на объекте между сменами">Стоянка на объекте</option>
+          <option value="Прошу сравнить ежедневную подачу и стоянку на объекте. Для каждого варианта укажите пробег, часы на месте и итог со всеми выездами и возвратами">Сравнить оба варианта</option>
+        </select>
+      </div></div>''' + marker)
+    doc = doc.replace('platform-quote.js?v=2', 'platform-quote.js?v=5')
+    for version in (5, 6):
+        doc = doc.replace(f'platform-order.js?v={version}', 'platform-order.js?v=8')
     if hub:
-        doc = doc.replace('platform-order.js?v=6','platform-order.js?v=7')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/lift-terms.css?v=1">\n</head>')
     return doc
 
@@ -99,7 +125,7 @@ def article(slug, cranes, lifts):
 <h2 id="dvor-po-ocheredi">Когда вызывать вышку, если во двор машины заезжают по очереди</h2>
 <p>Допустим, кран поднимает блок вентиляции на крышу, а бригаде на вышке нужно закрепить трассу на фасаде. Для второй машины важно время, когда первая освободит площадку и проезд. Оно может отличаться от времени окончания подъёма.</p>
 <p>Если кран закончит подъём в 12:00, а проезд освободится в 13:00, при доступе до 16:00 у второй машины останется три часа на весь выезд во двор, включая подготовку и сворачивание. Согласуйте с исполнителем, сколько времени останется на сам монтаж.</p>
-<p>Для заявки укажите время освобождения проезда, крайнее время выезда, высоту креплений, отступ от стены и вес людей с инструментом. Можно <a href="/avtovyshki/#order?hours=3">запросить расчёт вышки на три часа</a> или <a href="/geo/moskva/#montazh-na-krovle-v-moskve">сравнить бюджет крана и вышки в Москве</a>.</p>"""
+<p>Для заявки укажите время освобождения проезда, крайнее время выезда, высоту креплений, отступ от стены и вес людей с инструментом. Можно <a href="/avtovyshki/#order?hours=3">запросить расчёт вышки на три часа</a> или <a href="/geo/moskva/#montazh-na-krovle-v-moskve">сравнить бюджет крана и вышки в Москве</a>. В <a href="/geo/krasnogorsk/#primer-smety-kran-i-vyshka">примере для двора в Красногорске</a> разберём, как меняется смета, если кран уезжает в первый день, а вышка нужна и во второй.</p>"""
     if slug == 'skolko-stoit-arenda-krana':
         return f"""
 <h2 id="kran-i-avtovyshka">Как посчитать кран и автовышку на разные сроки</h2>

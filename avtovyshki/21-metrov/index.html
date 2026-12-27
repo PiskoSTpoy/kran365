@@ -114,7 +114,15 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
           <option>5 часов</option><option>6 часов</option><option>7 часов</option>
         </select>
       </div></div>
-      <div id="short-compare" hidden><label class="platform-short"><input type="checkbox" id="f-short-compare" value="Прошу две отдельные сметы для одной вышки по одному адресу — на указанное время и на полную смену. В каждой укажите минимум оплаты, время на объекте, подачу, ожидание, доплаты и итог с указанием НДС.">Сравнить короткий выезд с полной сменой</label></div><output id="platform-total" for="f-platform-class f-platform-shifts f-platform-short"></output>
+      <div id="short-compare" hidden><label class="platform-short"><input type="checkbox" id="f-short-compare" value="Прошу две отдельные сметы для одной вышки по одному адресу — на указанное время и на полную смену. В каждой укажите минимум оплаты, время на объекте, подачу, ожидание, доплаты и итог с указанием НДС.">Сравнить короткий выезд с полной сменой</label></div><div id="platform-return" hidden><div class="field">
+        <label for="f-platform-return">Между сменами</label>
+        <select class="input" id="f-platform-return" disabled>
+          <option value="">Пока не решили</option>
+          <option value="Ежедневная подача. Прошу учесть все выезды и возвраты на базу">Подача каждый день</option>
+          <option value="Прошу проверить возможность и стоимость стоянки на объекте между сменами">Стоянка на объекте</option>
+          <option value="Прошу сравнить ежедневную подачу и стоянку на объекте. Для каждого варианта укажите пробег, часы на месте и итог со всеми выездами и возвратами">Сравнить оба варианта</option>
+        </select>
+      </div></div><output id="platform-total" for="f-platform-class f-platform-shifts f-platform-short"></output>
       <input class="ym-disable-keys" type="hidden" id="f-platform-estimate" data-lift-detail="Расчёт смен">
     </div>
     <div class="field">
@@ -134,6 +142,14 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <div class="field" style="margin-top:8px">
         <label for="f-platform-offset">Расстояние от стоянки до точки по горизонтали, м</label>
         <input class="input ym-disable-keys" id="f-platform-offset" maxlength="60" data-lift-detail="Расстояние по горизонтали (м)" inputmode="decimal">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="f-platform-crew">Кто работает в люльке</label>
+        <select class="input" id="f-platform-crew" data-lift-detail="Работы в люльке">
+          <option value="">Можно уточнить позже</option>
+          <option>Своя бригада</option>
+          <option value="Нужны мастера. Прошу уточнить возможность и цену работ отдельно">Нужны мастера</option>
+        </select>
       </div>
       <div class="field" style="margin-top:8px">
         <label for="f-platform-people">Человек в люльке</label>
@@ -203,7 +219,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/platform-quote.js?v=4"></script>
-<script src="/assets/platform-order.js?v=6"></script>
+<script src="/assets/platform-quote.js?v=5"></script>
+<script src="/assets/platform-order.js?v=8"></script>
 </body>
 </html>
