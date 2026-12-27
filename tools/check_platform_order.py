@@ -138,6 +138,55 @@ def check_browser(browser, width):
         assert '₽' not in copy()
         assert not errors, errors
 
+    # Сравнение на одном сроке. Переход на другую высоту меняет ставку,
+    # но не должен сбросить число смен, город и режим короткого заказа.
+    page.goto(url(28) + '#order?place=' + quote('Одинцово') + '&shifts=3')
+    assert shifts.input_value() == '3'
+    address.fill('КПП 22')
+    field('#f-phone').fill('70000000000')
+    field('#f-comment').fill('Встреча у входа')
+    field('#f-platform-time').fill('12 октября')
+    target = field('a[href^="/avtovyshki/32-metrov/"]').first
+    assert unquote(target.get_attribute('href')) == '/avtovyshki/32-metrov/#place=Одинцово&shifts=3'
+    target.click()
+    page.wait_for_url('**/avtovyshki/32-metrov/**')
+    assert place.input_value() == 'Одинцово' and shifts.input_value() == '3'
+    assert select.input_value() == '32 м' and not short.is_checked()
+    assert '71 640' in total.inner_text().replace('\xa0', ' ')
+    for selector in ('#f-platform-address', '#f-phone', '#f-platform-time', '#f-comment'):
+        assert not field(selector).input_value(), selector
+    short.check()
+    duration.select_option(label='3 часа')
+    home = field('a[href^="/avtovyshki/#place="]').first
+    assert unquote(home.get_attribute('href')) == '/avtovyshki/#place=Одинцово&hours=3&height=32'
+    home.click()
+    page.wait_for_url('**/avtovyshki/#place=**')
+    assert short.is_checked() and duration.input_value() == '3 часа'
+    assert select.input_value() == '32 м' and not field('#f-platform-estimate').input_value()
+    region = field('a[href^="/geo/moskovskaya-oblast/#"]').first
+    assert unquote(region.get_attribute('href')).endswith('#mo-32m?place=Одинцово&hours=3')
+    comparison = field('a[href^="/avtovyshki/45-metrov/#sravnenie-smen"]').first
+    comparison.click()
+    page.wait_for_url('**/avtovyshki/45-metrov/#sravnenie-smen**')
+    assert select.input_value() == '45 м' and duration.input_value() == '3 часа'
+    assert field('#sravnenie-smen').evaluate('e=>e.getBoundingClientRect().top<innerHeight')
+    short.uncheck()
+    shifts.fill('1.5')
+    place.fill('Частный адрес дома')
+    assert field('a[href^="/avtovyshki/32-metrov/"]').first.get_attribute('href') == '/avtovyshki/32-metrov/'
+    shifts.fill('4')
+    only_term = field('a[href^="/avtovyshki/50-metrov/"]').first
+    assert only_term.get_attribute('href') == '/avtovyshki/50-metrov/#shifts=4'
+    only_term.click()
+    page.wait_for_url('**/avtovyshki/50-metrov/**')
+    assert shifts.input_value() == '4' and '₽' not in total.inner_text()
+    assert not place.input_value()
+    page.goto(url(21) + '#hours=8&shifts=0&height=50')
+    assert select.input_value() == '21 м' and not short.is_checked() and not shifts.input_value()
+    page.goto(url(None) + '#order?hours=2&height=9999')
+    assert short.is_checked() and duration.input_value() == '2 часа'
+    assert select.input_value() == 'Подобрать по задаче'
+    page.goto(url(18))
     page.goto(url(None))
     assert not place.input_value()
     place.fill('Орехово-Зуево')

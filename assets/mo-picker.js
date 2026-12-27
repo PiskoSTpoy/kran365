@@ -39,8 +39,8 @@
   const liftLabel = byId('mo-height');
   const defaultHeight = liftLabel.textContent;
   function linkedClass() {
-    const match = location.hash.match(/^#mo-(\d{2,3})(t|m)(?:\?(.*))?$/);
-    if (!match) return;
+    const match = location.hash.match(/^#(?:mo-(\d{2,3})(t|m)|okruga)(?:\?(.*))?$/);
+    if (!match || (!match[2] && !match[3])) return;
     const active = links.find(([link]) => match[2] === 'm' && link.dataset.moHeight === match[1]);
     if (!active && match[2] === 'm') return;
     if (match[2] === 't') {
@@ -57,7 +57,7 @@
     const params = new URLSearchParams(match[3]);
     const name = params.get('place');
     liftTerm = '';
-    if (active) {
+    if (active || !match[2]) {
       if (/^[0-7]$/.test(params.get('hours'))) liftTerm = 'hours=' + params.get('hours');
       else if (/^[1-9]\d{0,3}$/.test(params.get('shifts'))) liftTerm = 'shifts=' + params.get('shifts');
     }

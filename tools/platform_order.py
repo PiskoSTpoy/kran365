@@ -50,7 +50,7 @@ def enhance(doc, height, rates):
     replace_once('<p id="platform-place-hint">', f'<datalist id="platform-towns">{options}</datalist>'
                  '<p id="platform-place-hint" role="status">')
     replace_once('В ссылках на другие высоты сохраняется только место подачи. Улицу и дом впишите ниже.',
-                 'В другую карточку переносится только название из списка. Улицу и дом впишите ниже.')
+                 'При смене высоты сохраняются срок аренды и населённый пункт из списка. Точный адрес укажите в выбранной карточке.')
     replace_once('</head>', '<link rel="stylesheet" href="/assets/platform-order.css?v=1">\n</head>')
-    replace_once('</body>', '<script src="/assets/platform-order.js?v=3"></script>\n</body>')
+    replace_once('</body>', '<script src="/assets/platform-order.js?v=5"></script>\n</body>')
     return doc

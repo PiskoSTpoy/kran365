@@ -107,6 +107,20 @@ def check_lift(page, height):
         assert q('#f-platform-shifts').input_value() == '2'
 
 
+def check_undecided_lift(page):
+    q = page.locator
+    page.goto(catalog.HOST + '/avtovyshki/')
+    q('#f-platform-place').fill(TOWN)
+    q('#f-platform-address').fill(ENTRANCE)
+    q('#f-platform-shifts').fill('3')
+    visit(page, q('[data-platform-district]'), REGION)
+    assert TOWN in q('#mo-selected').inner_text()
+    visit(page, q('[data-mo-height="32"]'), '/avtovyshki/32-metrov/')
+    assert q('#f-platform-place').input_value() == TOWN
+    assert q('#f-platform-shifts').input_value() == '3'
+    assert not q('#f-platform-address').input_value()
+
+
 def run(browser, width, cranes, lifts):
     page = browser.new_page(viewport={'width': width, 'height': 860},
                             service_workers='block', reduced_motion='reduce')
@@ -118,6 +132,7 @@ def run(browser, width, cranes, lifts):
     page.add_init_script("""
         Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.draft=text}});
     """)
+    check_undecided_lift(page)
     for t in cranes:
         check_crane(page, t)
     for h in lifts:

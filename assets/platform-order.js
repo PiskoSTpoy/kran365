@@ -1,4 +1,4 @@
-// Передаём между карточками только название места во фрагменте адреса.
+// Для сравнения переносим только место из справочника, срок и класс из каталога.
 (() => {
   const byId = id => document.getElementById(id);
   const form = byId('orderForm');
@@ -14,7 +14,7 @@
   const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/'];
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"]'))
     .map(a => [a, a.getAttribute('href')])
-    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?$/.test(path) || tasks.includes(path));
+    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path));
 
   const key = name => name.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
   const towns = new Map([...byId('platform-towns').options].map(o => [key(o.value), o.value]));
@@ -30,34 +30,45 @@
       hint.textContent = 'Место изменилось. Укажите адрес и въезд для новой площадки.';
     }
     previous = current;
-    rememberPlace();
+    updateLinks();
   }
 
-  const district = document.querySelector('a[href^="/geo/moskovskaya-oblast/#mo-"]');
+  const district = document.querySelector('a[data-platform-district],a[href^="/geo/moskovskaya-oblast/#mo-"],a[href="/geo/moskovskaya-oblast/#okruga"]');
   const duration = byId('f-platform-duration');
-  function rememberDuration() {
-    if (!district) return;
+  const validShifts = /^[1-9]\d{0,3}$/;
+  const validHours = /^[0-7]$/;
+  const classPage = /^\/avtovyshki\/\d+-metrov\/$/.test(location.pathname);
+  let previousQuery;
+  function updateLinks() {
     const name = locality(place.value);
     const cls = /^(\d+) м$/.exec(height.value);
-    const params = new URLSearchParams();
-    if (name) params.set('place', name);
-    if (hourly.checked) params.set('hours', String(duration.selectedIndex));
-    else if (/^[1-9]\d{0,3}$/.test(shifts.value.trim())) params.set('shifts', shifts.value.trim());
-    const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
-    district.setAttribute('href', '/geo/moskovskaya-oblast/#' + target + (cls && params.size ? '?' + params : ''));
-  }
-
-  function rememberPlace() {
-    rememberDuration();
-    const name = locality(place.value);
-    const suffix = name ? '#place=' + encodeURIComponent(name) : '';
-    for (const [link, path] of links) link.setAttribute('href', path + suffix);
+    const terms = [];
+    if (name) terms.push('place=' + encodeURIComponent(name));
+    if (hourly.checked) {
+      if (validHours.test(duration.selectedIndex)) terms.push('hours=' + duration.selectedIndex);
+    } else if (validShifts.test(shifts.value.trim())) terms.push('shifts=' + shifts.value.trim());
+    const query = terms.join('&');
+    if (cls && query) terms.push('height=' + cls[1]);
+    const withClass = terms.join('&');
+    const signature = (cls ? cls[1] : '') + ':' + query;
+    if (signature === previousQuery) return;
+    previousQuery = signature;
+    if (district) {
+      const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
+      district.setAttribute('href', '/geo/moskovskaya-oblast/#' + target + (query ? '?' + query : ''));
+    }
+    for (const [link, path] of links) {
+      // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
+      const params = path.includes('-metrov/') ? query : withClass;
+      const separator = path.includes('#') ? '?' : '#';
+      link.setAttribute('href', path + (params ? separator + params : ''));
+    }
   }
 
   function fromFragment() {
     const fragment = location.hash.slice(1);
-    const order = fragment.startsWith('order?');
-    const params = new URLSearchParams(order ? fragment.slice(6) : fragment);
+    const anchor = /^(order|sravnenie-smen|avtovyshka-dlya-organizacii)\?/.exec(fragment);
+    const params = new URLSearchParams(anchor ? fragment.slice(anchor[0].length) : fragment);
     if (params.has('place')) {
       const name = locality(params.get('place'));
       if (name && name !== place.value) {
@@ -66,26 +77,34 @@
         place.dispatchEvent(new Event('input', {bubbles: true}));
       }
     }
-    if (district && order) {
+    if (!classPage && params.has('height')) {
+      const option = Array.from(height.options).find(o =>
+        o.hasAttribute('data-rate') && o.value === params.get('height') + ' м');
+      if (option) {
+        height.value = option.value;
+        height.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+    }
+    if (params.has('hours') || params.has('shifts')) {
       const hours = params.get('hours');
       const count = params.get('shifts');
-      if (/^[0-7]$/.test(hours) && duration.options[+hours]) {
+      if (validHours.test(hours) && duration.options[+hours]) {
         hourly.checked = true;
         duration.selectedIndex = +hours;
         hourly.dispatchEvent(new Event('change', {bubbles:true}));
-      } else if (/^[1-9]\d{0,3}$/.test(count)) {
+      } else if (validShifts.test(count)) {
         hourly.checked = false;
         shifts.value = count;
         shifts.dispatchEvent(new Event('change', {bubbles:true}));
       }
     }
-    if (order) byId('order').scrollIntoView({block: 'start', behavior: 'instant'});
+    if (anchor) byId(anchor[1])?.scrollIntoView({block: 'start', behavior: 'instant'});
   }
 
   // platform-quote.js уже рассчитал сумму по прайсу или запросил уточнение.
   // Не переносим подсказки и прежнюю сумму в режим почасового заказа.
   function updateEstimate() {
-    rememberDuration();
+    updateLinks();
     estimate.value = !hourly.checked && shifts.getAttribute('aria-invalid') !== 'true' &&
       height.selectedOptions[0]?.hasAttribute('data-rate') ? total.textContent.trim() : '';
   }
@@ -93,7 +112,7 @@
   place.addEventListener('input', onPlaceChange);
   place.addEventListener('change', () => {
     onPlaceChange();
-    if (location.hash.startsWith('#order?place=') || location.hash.startsWith('#place=')) {
+    if (/^#(?:(?:order|sravnenie-smen|avtovyshka-dlya-organizacii)\?)?place=/.test(location.hash)) {
       history.replaceState(null, '', location.pathname + location.search + '#order');
     }
   });
@@ -103,9 +122,7 @@
   window.addEventListener('hashchange', fromFragment);
   window.addEventListener('pageshow', event => {
     if (!event.persisted) fromFragment();
-    rememberPlace();
     updateEstimate();
   });
-  rememberPlace();
   updateEstimate();
 })();

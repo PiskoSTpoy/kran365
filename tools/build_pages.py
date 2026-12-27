@@ -727,8 +727,6 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if platform or rel_path in (sign_platform.FILE, lighting.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
-    if platform and platform[1]:
-        doc = doc.replace('platform-order.js?v=3', 'platform-order.js?v=4')
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
     if rel_path == lighting.FILE:
@@ -737,7 +735,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=2">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=3"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=4"></script>\n</body>')
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -4240,6 +4238,7 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 'Это пример стороннего запроса с договорной ценой. Для проверки класса крана и расчёта подачи '
                 'нужны ещё ведомость элементов, схема стоянок и график поставок.</p>')
 
+    out += mo_city_examples.related_estimate(slug)
     # Заголовок FAQ оставлен без названия услуги: для «Частые вопросы о …» нужен
     # предложный падеж, а в TASKS хранится только родительный.
     out += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
@@ -5453,7 +5452,8 @@ def build():
     ):
         crumbs = [home, ("Услуги", "/uslugi/"), (task.H1, f"/uslugi/{task.SLUG}/")]
         faqs = task.faqs(rates)
-        prose = mo_locations.with_link(task.prose(rates, PRICE_UPDATED_HUMAN), "вышки") + "<h2>Частые вопросы</h2>" + faq_html(faqs)
+        prose = (mo_locations.with_link(task.prose(rates, PRICE_UPDATED_HUMAN), "вышки")
+                 + mo_city_examples.related_estimate(task.SLUG) + "<h2>Частые вопросы</h2>" + faq_html(faqs))
         rel = related_param(VYSHKI, "/avtovyshki/", ("метров", "metrov"), -1, "Высота подъёма") + related_geo()
         page(task.FILE, task.TITLE, task.DESC, crumbs,
              hero("Услуги", task.H1, task.LEAD, None, show_hour=False,
