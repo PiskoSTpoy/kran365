@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-27T19:24:27Z</updated>
+  <updated>2026-12-27T19:37:31Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
-    <updated>2026-12-27T19:24:27Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -29,7 +29,7 @@
   <entry>
     <id>https://kran365.ru/geo/moskovskaya-oblast/</id>
     <title>Аренда автокрана и автовышки в Московской области | КРАН365</title>
-    <updated>2026-12-27T19:24:27Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -107,19 +107,19 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/ivanovec/</id>
     <title>Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365</title>
-    <updated>2026-12-27T16:14:30Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/ivanovec/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/marki/galichanin/</id>
     <title>Аренда автокрана «Галичанин» в Москве — модели | КРАН365</title>
-    <updated>2026-12-27T16:14:30Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/galichanin/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/marki/klincy/</id>
     <title>Аренда автокрана «Клинцы» в Москве — модели | КРАН365</title>
-    <updated>2026-12-27T16:14:30Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/klincy/" type="text/html" />
   </entry>
   <entry>
@@ -149,7 +149,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве и области — цена смены | КРАН365</title>
-    <updated>2026-12-27T19:24:27Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
@@ -167,13 +167,13 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-27T18:40:04Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/32-metrov/</id>
     <title>Аренда автовышки 32 м в Москве — стоимость смены | КРАН365</title>
-    <updated>2026-12-27T17:02:45Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/32-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -203,7 +203,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/sany/</id>
     <title>Аренда автокрана SANY в Москве — модели | КРАН365</title>
-    <updated>2026-12-27T16:14:30Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/sany/" type="text/html" />
   </entry>
   <entry>
@@ -323,7 +323,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/podem-na-kryshu/</id>
     <title>Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365</title>
-    <updated>2026-12-27T18:16:18Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/podem-na-kryshu/" type="text/html" />
   </entry>
   <entry>
@@ -407,7 +407,7 @@
   <entry>
     <id>https://kran365.ru/geo/pushkino/</id>
     <title>Аренда автокрана и автовышки в Пушкино | КРАН365</title>
-    <updated>2026-12-27T17:28:02Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/pushkino/" type="text/html" />
   </entry>
   <entry>
@@ -421,6 +421,18 @@
     <title>Аренда автокрана и автовышки в Видном | КРАН365</title>
     <updated>2026-12-27T19:24:27Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/vidnoe/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/dmitrov/</id>
+    <title>Аренда автокрана и автовышки в Дмитрове | КРАН365</title>
+    <updated>2026-12-27T19:37:31Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/dmitrov/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/kotelniki/</id>
+    <title>Аренда автокрана и автовышки в Котельниках | КРАН365</title>
+    <updated>2026-12-27T19:37:31Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/kotelniki/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/shchelkovo/</id>
@@ -437,7 +449,7 @@
   <entry>
     <id>https://kran365.ru/geo/lyubercy/</id>
     <title>Аренда автокрана и автовышки в Люберцах | КРАН365</title>
-    <updated>2026-12-27T17:28:02Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/lyubercy/" type="text/html" />
   </entry>
   <entry>
@@ -449,7 +461,7 @@
   <entry>
     <id>https://kran365.ru/geo/reutov/</id>
     <title>Аренда автовышки и автокрана в Реутове | КРАН365</title>
-    <updated>2026-12-27T17:28:02Z</updated>
+    <updated>2026-12-27T19:37:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/reutov/" type="text/html" />
   </entry>
   <entry>
