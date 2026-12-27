@@ -3,6 +3,8 @@
 .crane-intro .price-badge b { color: #ac4400; }
 .crane-intro .price-badge span { white-space: nowrap; }
 .crane-intro .actions { margin-top: 14px; }
+.crane-intro .crane-terms { font-size: .94rem; line-height: 1.46; margin: 12px 0 0; max-width: 48ch; }
+.crane-terms a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
 .crane-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 7px; }
 .crane-links a {
   display: inline-flex;

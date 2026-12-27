@@ -40,7 +40,8 @@ from urllib.parse import urljoin
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from build_pages import autocrane_price_block, sign_link, VYSHKI
+from build_pages import autocrane_price_block, sign_link, VYSHKI, PRICE_UPDATED_HUMAN
+import tree_platform
 import platform_prices
 import steel_example
 from build_pages import AVTOKRAN
@@ -535,6 +536,9 @@ def render_content(slug, blocks, article_url):
                 ),
                 markup,
             ))
+        if slug == tree_platform.SLUG and len(b) > 3 and b[3] == "sroki-i-stoimost":
+            summary = table_to_dzen(tree_platform.prices(dict(VYSHKI), PRICE_UPDATED_HUMAN))
+            parts.append(summary.replace('href="/', f'href="{SITE}/'))
     if slug == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
         example = platform_prices.guide(dict(VYSHKI)) + sign_link()
         parts.append(example.replace('href="/', f'href="{SITE}/'))

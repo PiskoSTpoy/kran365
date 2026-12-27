@@ -32,6 +32,8 @@ import mo_locations
 import roof_access
 import rental_terms
 import mo_city_examples
+import northeast_rental
+import tree_platform
 import local_rental
 import platform_order
 import platform_prices
@@ -990,7 +992,7 @@ BLOG_TITLE_SHORT = {
     "dogovor-arendy-spectehniki-s-ekipazhem": "Что проверить в договоре аренды спецтехники с экипажем",
     "kran-u-lep-ohrannaya-zona": "Работа крана у ЛЭП и расстояние до проводов",
     "zayavki-na-tehniku-teryayutsya-v-chatah": "Как согласовать заявку на кран или манипулятор в чате",
-    "avtovyshka-spil-vysokih-derevev": "Автовышка или верхолаз для спила высоких деревьев",
+    "avtovyshka-spil-vysokih-derevev": "Автовышка для обрезки деревьев в Москве — цены аренды",
     "evakuaciya-spectehniki-manipulyatorom": "Эвакуация спецтехники манипулятором с объекта",
     "uborka-snega-pogruzchikom-dvor": "Как выбрать погрузчик для уборки снега во дворе дома",
     "razreshenie-na-manipulyator-moskva": "Когда нужен ордер ОАТИ для работы манипулятора в Москве",
@@ -1095,7 +1097,7 @@ BLOG_META_DESCRIPTION = {
     "zayavki-na-tehniku-teryayutsya-v-chatah": "Почему согласование подачи затягивается, если адрес, дата и параметры груза остаются в разных чатах. Как собрать сведения об объекте в одной заявке.",
     "uchet-topliva-brigady-spectehniki": "Почему фактический расход дизельного топлива на объекте расходится с нормой. Какие потери трудно заметить в бумажном журнале заправок.",
     "dostavka-bytovki-manipulyatorom-cena": "Сколько стоит доставить и установить бытовку в Москве и области. Как сравнить манипулятор, автокран и эвакуатор и что уточнить до заказа.",
-    "avtovyshka-spil-vysokih-derevev": "Как высота дерева, соседние постройки и подъезд к участку влияют на выбор техники. Чем спил с автовышки отличается от работы верхолаза.",
+    "avtovyshka-spil-vysokih-derevev": "Сравните цены аренды автовышек 18, 21, 28 и 32 м для обрезки и спила деревьев в Москве и области. Что входит в смену и как рассчитать подачу на участок.",
     "evakuaciya-spectehniki-manipulyatorom": "Три способа вывезти сломанную или увязшую машину с площадки. Как масса техники и условия на объекте влияют на сроки и цену эвакуации.",
     "uborka-snega-pogruzchikom-dvor": "Кто отвечает за уборку снега во дворе многоквартирного дома и почему сроки различаются по регионам. Сравнение погрузчиков для тесных дворов.",
     "avtokran-srochno-segodnya-moskva": "От чего зависит возможность подать автокран в Москве сегодня. Как диспетчер проверяет наличие машины и учитывает в расчёте адрес и условия въезда.",
@@ -2790,7 +2792,11 @@ def boom_directory():
     }
     rates = dict(AVTOKRAN)
     rows = []
-    for length, _, _ in STRELA:
+    # Для 31 и 42 м точные характеристики уже разобраны в карточках классов.
+    detail = {31: 25, 42: 60}
+    for length, tonnes in detail.items():
+        classes[length] = (tonnes,)
+    for length in sorted({m for m, _, _ in STRELA} | detail.keys()):
         options = []
         for tonnes in classes[length]:
             amount = rates.get(tonnes)
@@ -2798,7 +2804,9 @@ def boom_directory():
                 options.append(f'<a href="/avtokrany/{tonnes}-tonn/">{tonnes} т</a> — {money(amount, estimate=True)}')
             else:
                 options.append(f'<span>{tonnes} т — без ставки в прайсе</span>')
-        rows.append((f'<a href="/avtokrany/strela-{length}-metrov/">{length} м</a>',
+        target = (f"/avtokrany/{detail[length]}-tonn/#strela-{length}-m" if length in detail
+                  else f"/avtokrany/strela-{length}-metrov/")
+        rows.append((f'<a href="{target}">{length} м</a>',
                      '<div>' + '<br>'.join(options) + '</div>'))
     return spec_table(rows, ["Длина по заявке", "Примеры классов и ориентиры за смену"])
 
@@ -3479,6 +3487,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     place = next(g[2] for g in GEO if g[0] == slug)
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += local_rental.details(slug)
+    out += northeast_rental.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += mo_locations.local(slug, place, prep, dict(VYSHKI))
     if slug == "moskva":
         out += rental_terms.moscow_pair(dict(AVTOKRAN), dict(VYSHKI))
@@ -5053,7 +5062,7 @@ def build():
                      'поворота влияет на доступную рабочую зону. У <a href="/avtovyshki/50-metrov/">автовышки 50 м</a> '
                      'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
                      f'{access_compare.prose("lift")}'
-                     '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li>Обрезка деревьев, клининг высотных объектов</li></ul>'
+                     '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li><a href="/blog/avtovyshka-spil-vysokih-derevev/">Обрезка и спил деревьев</a></li><li>Клининг высотных объектов</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (param_table(VYSHKI,"/avtovyshki/",("метров","metrov"), show_hour=False, estimate=True),
                                                      price_terms(estimate=True),
                                                      ", ".join(f'{money(pr*2, estimate=True)} для <a href="/avtovyshki/{h}-metrov/">{h} м</a>'
@@ -5241,7 +5250,9 @@ def build():
                 crumbs2 = [home, ("Автокраны","/avtokrany/"), (weight, "/avtokrany/%d-tonn/" % tn)]
                 h1b = "Аренда автокрана " + weight
                 title2 = seo_title(h1b, "в Москве", title_price(pr, estimate=True))
-                if tn in (25, 50, 60):
+                if tn in (25, 60) and pr:
+                    title2 = f"Аренда автокрана {tn} тонн в Москве {money(pr)} за смену | КРАН365"
+                if tn == 50:
                     title2 = f"Аренда автокрана {tn} тонн в Москве — цена за смену | КРАН365"
                 summary = d.get("search_summary")
                 desc2 = seo_desc("Автокран %s с оператором в Москве и области" % weight,
@@ -5253,6 +5264,9 @@ def build():
                     leadb = ("Аренда автокрана 50 т в Москве и Московской области включает работу крановщика и топливо. "
                              "Подачу КРАН365 считает отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
                 faqs = [(question, answer.replace("{shift_rate}", money(pr))) for question, answer in d["faqs"]]
+                if tn == 60:
+                    desc2 = (f"Автокран 60 т с крановщиком и топливом в Москве и области. Стрела 42, 46 или 48 м. "
+                             f"Две смены {money(2 * pr)}. Подача и доставка оснастки отдельно.")
                 if tn in (50, 70):
                     desc2 = rental_terms.crane_snippet(tn, pr)
                 if tn == 50:
@@ -5266,7 +5280,7 @@ def build():
                     desc2 = (f"Аренда автокрана 150 тонн в Москве и области {money(pr)} за смену. "
                              "Сравните габариты Liebherr и доставку противовеса для Liebherr и Grove. Подача по смете.")
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
-                     crane_quote.intro(tn, leadb, money(pr) if pr else None, PHONE_TEL, PHONE_DISP),
+                     crane_quote.intro(tn, leadb, money(pr) if pr else None, PHONE_TEL, PHONE_DISP, money(2 * pr) if pr else None),
                      body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=True,
                           crane_class=tn, quote_documents=True,
                           crane_models=tuple(tonnage_model_name(row[0]) for row in d["models"])), ld2)
@@ -5663,6 +5677,9 @@ def build():
                 parts.append('<p>%s</p>' % esc(txt))
             if len(b) > 2 and b[2]:
                 parts.append(b[2])   # готовая разметка: таблица или список
+            if s == tree_platform.SLUG and anchor == "sroki-i-stoimost":
+                rows = tree_platform.prices(dict(VYSHKI), PRICE_UPDATED_HUMAN)
+                parts.append(rows.replace('<a href=', '<a style="color:#963b00;font-weight:600" href='))
             if s == "montazh-ktp-kranom":
                 if anchor == "transformator-otdelnyy-podyom-a-ne-chast-obschego-vesa":
                     parts.append(ktp_schedule_html())
@@ -5723,6 +5740,8 @@ def build():
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
         if s == "montazh-metallokonstrukciy-avtokranom":
             sheet_link = ("#dva-grafika-montazha", "Сравнить два графика")
+        if s == tree_platform.SLUG:
+            sheet_link = ("#sroki-i-stoimost", "Сравнить цены за смену")
         if s == "montazh-ktp-kranom":
             sheet_link = ("#vedomost", "Заполнить ведомость")
         if s in MASS_CALCULATORS:

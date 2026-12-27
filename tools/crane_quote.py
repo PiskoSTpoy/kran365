@@ -57,13 +57,16 @@ def catalog_order(doc):
     return doc.replace('id="order">', 'id="order" style="position:static">')
 
 
-def intro(tonnes, lead, price, phone, display):
-    badge = f'<b>{price}</b><span>ориентир за смену</span>' if price else '<b>Цена по запросу</b>'
+def intro(tonnes, lead, price, phone, display, two_shifts=None):
+    badge = f'<b>{price}</b> <span>ориентир за смену</span>' if price else '<b>Цена по запросу</b>'
+    terms = (f'<p class="crane-terms"><a href="#podacha-i-smeny">Две смены {two_shifts}</a>. '
+             'Крановщик и топливо включены. Подача отдельно. Длительность смены и НДС уточним в смете.</p>'
+             if price and two_shifts else "")
     weight = f"{tonnes} тонны" if tonnes == 32 else f"{tonnes} тонн"
     return f'''<section class="page-hero crane-intro"><div class="wrap">
   <span class="eyebrow">Автокраны · {weight}</span><h1>Аренда автокрана {weight} в Москве</h1>
   <div class="crane-options">
-  <div class="price-badge">{badge}</div>
+  <div class="price-badge">{badge}</div>{terms}
   <div class="actions"><a class="btn btn--primary btn--lg" href="#order">Подготовить заявку <span class="arr">→</span></a>
   <a class="btn btn--ghost btn--lg" href="tel:{phone}">{display}</a></div>
   <nav class="crane-links" aria-label="К расчёту и моделям"><a href="#stoimost-arendy-za-smenu" data-shift-link>Условия аренды</a><a href="#pasportnye-harakteristiki-modeley">Модели и стрелы</a></nav></div>
@@ -127,7 +130,8 @@ def enhance(doc, tn=None):
     """Общая форма расчёта подачи. Без фиксированного класса — выбор на странице области."""
     doc = doc.replace('Уезжает после смены и возвращается', 'Уезжает и возвращается')
     doc = doc.replace('Выберите при необходимости', 'Пока не решено')
-    doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n'
+    version_css = 2 if 'class="crane-terms"' in doc else 1
+    doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/crane-class.css?v={version_css}">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
     version = 8 if 'id="kk-delivery"' in doc else 2
