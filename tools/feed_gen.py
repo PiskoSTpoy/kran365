@@ -547,6 +547,11 @@ def render_content(slug, blocks, article_url):
     if slug == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
         example = platform_prices.guide(dict(VYSHKI)) + sign_link()
         parts.append(example.replace('href="/', f'href="{SITE}/'))
+    if slug == "avtokran-25-ili-32-tonny":
+        parts.append('<h2>Сколько стоят два исполнения «Галичанина»</h2>'
+                     '<p>Для КС-55713-5В-1 с приводом 6×6 нужен отдельный расчёт. Базовую ставку класса 25 т '
+                     'к этой машине не применяем. Для сравнения с КС-55729-5В-3 запросите две сметы по одной схеме '
+                     f'с подачей до рабочего въезда. <a href="{article_url}#sravnit-varianty">Перейти к выбору модели</a>.</p>')
     if slug == "montazh-metallokonstrukciy-avtokranom":
         example = steel_example.example(dict(AVTOKRAN))
         parts.append(example.replace('href="/', f'href="{SITE}/'))

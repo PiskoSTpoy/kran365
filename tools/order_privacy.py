@@ -3,7 +3,7 @@ import re
 
 FIELDS = re.compile(r'<(?:input|textarea)\b[^>]*>', re.I)
 CLASS = re.compile(r'(\sclass\s*=\s*)(["\'])(.*?)\2', re.I)
-APP = re.compile(r'(\bsrc="(?:/)?assets/app\.js\?v=)\d+')
+APP = re.compile(r'(\bsrc="(?:/)?assets/app\.js\?v=)(\d+)')
 
 
 def protect(doc):
@@ -21,4 +21,4 @@ def protect(doc):
             return tag[:classes.end(3)] + ' ym-disable-keys' + tag[classes.end(3):]
         return tag.replace(' ', ' class="ym-disable-keys" ', 1)
 
-    return APP.sub(r'\g<1>24', FIELDS.sub(mask, doc))
+    return APP.sub(lambda m: m[1] + str(max(24, int(m[2]))), FIELDS.sub(mask, doc))

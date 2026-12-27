@@ -48,11 +48,14 @@ def comparison(slug, rates, date, money, table):
         return money(value).replace(" ", "\u202f").replace("от\u202f", "от ")
 
     rows = []
+    special = slug == "avtokran-25-ili-32-tonny"
     for t, model in (first, second):
         rate = rates[t]
         label = (f'<a href="/avtokrany/{t}-tonn/">{t} т</a> · {escape(model)}'
                  f'<br>{request(model, "Указать в заявке")}')
-        if first[0] == second[0]:
+        if special:
+            rows.append((label, "По запросу", "По запросу"))
+        elif first[0] == second[0]:
             rows.append((label, "По запросу"))
         else:
             rows.append((label, price(rate), price(2 * rate if rate else None)))
@@ -72,7 +75,14 @@ def comparison(slug, rates, date, money, table):
         if a == b else
         'Две смены рассчитаны без скидки. Стоимость конкретной машины зависит от комплектации.'
     )
-    caption = '' if a == b else (
+    if special:
+        price_note = ('Для <a href="https://www.gakz.ru/rus/catalog/25tonn/ks-55713-5v-1">КС-55713-5В-1 на шасси 6×6</a> '
+                      'действует отдельный расчёт. Запросите ставки на оба исполнения для своего объекта.')
+        difference = ('Сравнить общие ставки классов без привязки к этим моделям можно в '
+                      '<a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">каталоге автокранов</a>. '
+                      'Для вездехода 25 т базовый ориентир класса не применяется. '
+                      'См. <a href="/pricing.md">условия расчёта по прайсу КРАН365</a>.')
+    caption = '' if a == b or special else (
         '<caption style="padding:12px;text-align:left">'
         f'<a href="/pricing.md">Ориентиры КРАН365 по классам на {date} года</a>. '
         'Крановщик и топливо включены. Подачу рассчитываем отдельно.</caption>'

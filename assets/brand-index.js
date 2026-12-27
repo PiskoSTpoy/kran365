@@ -20,6 +20,8 @@
       const label = fold(a.dataset.orderCrane);
       const code = label.startsWith(aliases[0]) ? label.slice(aliases[0].length) : label;
       const keys = [label, code, ...aliases.map(alias => alias + code)];
+      const nickname = a.dataset.orderCrane.match(/«([^»]+)»$/);
+      if (nickname) keys.push(...aliases.map(alias => alias + fold(nickname[1])));
       // КС на русской раскладке также часто набирают латиницей как KS.
       if (code.startsWith('kc')) {
         // В документах и ссылках завода Р/В передаются как R/V, визуально — как P/B.
@@ -43,9 +45,8 @@
     if (tonnes) rest = rest.replace(tonnes[0], ' ');
     const offroad = rest.match(/(?:^|[\s,-])(?:вездеход(?:ы|ный|ные)?|полноприводн(?:ый|ые)|полный\s+привод)(?=$|[\s,-])/);
     if (offroad) rest = rest.replace(offroad[0], ' ');
-    if (drive || tonnes || offroad) {
-      rest = rest.replace(/(?:^|[\s,-])(?:автокран[ы]?|кран[ы]?|(?:на\s+)?шасси)(?=$|[\s,-])/g, ' ');
-    }
+    // Убираем только отдельные слова, не части заводского индекса.
+    rest = rest.replace(/(?:^|[\s,-])(?:аренд[ауе]|заказать|(?:авто)?кран(?:ы|а|ов)?|(?:на\s+)?шасси|в\s+москве)(?=$|[\s,-])/g, ' ');
     return {key: fold(rest), chassis: drive && drive[1] + '×' + drive[2],
       tonnes: tonnes && tonnes[1], offroad: Boolean(offroad)};
   }

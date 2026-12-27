@@ -23,7 +23,7 @@ def verify(root, page):
         rates = {r[1].split()[1]: int(r[2] or 0) for r in table}
     catalog = BeautifulSoup((root / 'avtokrany/index.html').read_text('utf8'), 'html.parser')
     classes = {a['data-order-crane']: a['data-class'] for a in catalog.select('[data-order-crane][data-class]')}
-    assert len(classes) >= 71
+    assert len(classes) >= 73
     seen = set()
     comparisons = set()
     offroad = set()
@@ -55,6 +55,8 @@ def verify(root, page):
             if multi:
                 if 'grove' in path:
                     assert 'GMK4100 и GMK4100L-1' in name and tonnes == '100'
+                elif 'galichanin' in path:
+                    assert 'Пионер' in name and 'Комсомолец' in name and tonnes == '35' and not rate
                 else:
                     assert 'liebherr' in path
                     assert ('1100' in name and tonnes == '100') or ('1150' in name and tonnes == '150')
@@ -71,6 +73,7 @@ def verify(root, page):
         q('#f-phone').fill('70000000000')
         q('#f-order-address').fill('Москва, тестовый въезд')
         q('#f-consent').evaluate('el=>el.checked=true')
+        assert 'Марка автокрана: ' + tile.strong.get_text(strip=True) in draft(), path
         q('#model-shifts').fill('3')
         q('#model-itemize').evaluate('el=>el.click()')
         requested = set()
@@ -138,7 +141,29 @@ def verify(root, page):
             )].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>[e.className,e.clientWidth,e.scrollWidth])""")
             assert not issues, (path, width, issues[:3])
     assert offroad == OFFROAD_25 and len(offroad) == 7, offroad
-    assert seen == set(classes) and comparisons == {('liebherr','100'), ('liebherr','150'), ('grove','100')}
+    assert seen == set(classes) and comparisons == {
+        ('liebherr','100'), ('liebherr','150'), ('grove','100'), ('galichanin','35')}
+    page.goto(cat.HOST + '/avtokrany/marki/galichanin/')
+    q('#f-phone').fill('70000000000')
+    q('#f-consent').evaluate('el=>el.checked=true')
+    q('[data-request-model*="55713-1В"][data-model-shifts="2"]').first.click()
+    assert '47 760 ₽' in draft()
+    q('#galichanin-35-tonn ~ p [data-request-model*="Сравнить"]').click()
+    msg = draft()
+    assert 'Пионер' in msg and 'Комсомолец' in msg and '35 т' in msg and 'по запросу' in msg
+    assert '₽' not in msg and '55713' not in msg and q('#model-limit').is_hidden()
+    for slug, other in [('Пионер','Комсомолец'),('Комсомолец','Пионер')]:
+        page.get_by_text(f'Запросить «{slug}»',exact=True).click()
+        msg = draft()
+        assert slug in msg and other not in msg and '35 т' in msg and '₽' not in msg
+    page.goto(cat.HOST + '/avtokrany/marki/liebherr/')
+    q('#f-phone').fill('70000000000')
+    q('#f-consent').evaluate('el=>el.checked=true')
+    q('[data-request-model*="1050"][data-model-shifts="2"]').first.click()
+    assert '103 900 ₽' in draft()
+    page.get_by_text('расчёта аренды LTM 1160-5.2 в Москве и области',exact=True).click()
+    msg = draft()
+    assert 'LTM 1160-5.2' in msg and '180 т' in msg and '1050' not in msg and '₽' not in msg
     page.goto(cat.HOST + '/avtokrany/marki/liebherr/')
     q('#f-phone').fill('70000000000')
     q('#f-consent').evaluate('el=>el.checked=true')

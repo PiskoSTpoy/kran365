@@ -41,7 +41,8 @@
         : '· за смену от ' + rub(rate))
       : '';
     const inquiry = warning ? warning + ' Цена по запросу.' :
-      opt?.hasAttribute('data-offroad') ? 'Для шасси 6×6 ставка по запросу.' : '';
+      opt?.hasAttribute('data-offroad') ? 'Для шасси 6×6 ставка по запросу.' :
+      model.value && !rate ? (opt.dataset.tonnes ? 'Класс ' + opt.dataset.tonnes + ' т · цена по запросу' : 'Цена по запросу') : '';
     const text = quote || (error ? 'Проверьте число смен' : inquiry ||
       (model.value ? 'Цена по запросу' : 'Выберите модель или запросите подбор'));
     if (el('model-total').textContent !== text) el('model-total').textContent = text;

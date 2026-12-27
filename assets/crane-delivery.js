@@ -235,7 +235,11 @@
     if (ballast) ballast.value = '';
     for (const id of ['kk-flat', 'kk-out', 'kk-back', 'kk-trips', 'kk-rate']) get(id).value = '';
   }
-  function selectModel(label, listed, chassis) {
+  const other = catalog && type.querySelector('option[value="/avtokrany/"]');
+  const generic = other?.textContent;
+  function selectModel(label, listed, chassis, tonnes) {
+    if (other) other.textContent = tonnes && /^\d+$/.test(tonnes)
+      ? 'Автокран ' + tonnes + ' т по запросу' : generic;
     model.dataset.chassis = chassis || '';
     model.value = label;
     model.dataset.catalog = listed && label ? 'listed' : '';
@@ -261,7 +265,7 @@
       const old = model.value;
       if (((old && old !== label) || chassis === '6×6') && mode.value) resetRoute();
       model.dataset.path = next;
-      selectModel(label, listed, chassis);
+      selectModel(label, listed, chassis, next === '/avtokrany/' ? tonnage : '');
       type.value = next;
       type.dispatchEvent(new Event('change', {bubbles:true}));
     }

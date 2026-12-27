@@ -1,4 +1,6 @@
 """Фильтр каталога по марке, индексу, классу и шасси. Chromium без сети."""
+import argparse
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 import check_catalog_order as catalog
@@ -35,7 +37,16 @@ def check(page):
     assert "Галичанин КС-55713-1В-4 «Графит»" in road and "SANY STC250T5-8" in road
     assert len(results("25 тонн")) == 18
     assert results("4×2") == {"Ивановец КС-35714К-3"}
-    assert results("8×4") == {"Ивановец КС-65740-8"}
+    galich35 = {"Галичанин КС-55721-1В «Пионер»", "Галичанин КС-55721-1В-1 «Комсомолец»"}
+    assert results("8×4") == {"Ивановец КС-65740-8"} | galich35
+    assert results("КС-55721") == results("Галичанин 35 т") == results("35 тонн 8x4") == galich35
+    assert results("Пионер") == results("Галичанин Пионер") == {"Галичанин КС-55721-1В «Пионер»"}
+    assert results("Комсомолец") == {"Галичанин КС-55721-1В-1 «Комсомолец»"}
+    assert results("автокран Галичанин") == results("аренда автокрана Галичанин в Москве") == results("Галичанин")
+    assert results("аренда автокрана Либхер") == results("автокран Либхерр") == results("Liebherr")
+    assert results("аренда автокрана Либхер 50 тонн") == {"Liebherr LTM 1050-3.1"}
+    assert results("аренда автокрана liebherr ltm") == results("Liebherr LTM")
+    assert results("Галичанин 35 т 6x6") == set()
     assert not results("вездеход 6x4") and not results("25 т 8x8")
     assert results("KS-45717K-3R") == {"Ивановец КС-45717К-3Р"}
     assert results("STC250T5-8") == {"SANY STC250T5-8"}
@@ -63,4 +74,7 @@ def run():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--root', type=Path, default=catalog.ROOT)
+    catalog.ROOT = parser.parse_args().root.resolve()
     run()

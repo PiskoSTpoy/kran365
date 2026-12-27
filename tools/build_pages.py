@@ -32,6 +32,7 @@ import moscow_districts
 import city_estimate
 import mo_locations
 import order_privacy
+import brand_routes
 import roof_access
 import rental_terms
 import mo_city_examples
@@ -675,7 +676,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/shift-sheet.js?v=2"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/brand-index.css?v=1">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=3"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=4"></script>\n</body>')
     if rel_path.startswith("avtokrany/marki/"):
         doc = moscow_quote.add_location_fields(doc, area=False)
         slug = rel_path.split("/")[2]
@@ -691,7 +692,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('Рассчитать аренду и подачу <span', 'Запросить смету <span', 1)
         name = next(n for s, n, _ in MARKI if s == slug)
         model_classes = model_plan.classes(slug, name, MARKI_DATA[slug], class_models())
-        doc = model_plan.enhance(doc, model_classes, dict(AVTOKRAN))
+        doc = model_plan.enhance(doc, model_classes, dict(AVTOKRAN), crane_brands.brand_name(slug, name))
         if slug == "grove":
             doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/grove.css?v=1">\n</head>')
             doc = doc.replace('<a href="#orientiry-po-sopostavimym-klassam">Условия смены</a>',
@@ -811,6 +812,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                          "geo/moskovskaya-oblast/index.html") or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in {r[0] for r in GEO})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=23', doc)
+    doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -884,6 +886,8 @@ def pricing_md():
     for tonnes, price in AVTOKRAN:
         estimate = f"от {rub(price)} за смену" if price else "стоимость смены по заявке"
         lines.append(f"- [Автокран {tonnes} т](/avtokrany/{tonnes}-tonn/) — {estimate}.")
+        if tonnes == 25:
+            lines[-1] += " Для [вездехода 25 т с приводом 6×6](/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6) ставка и подача по запросу."
     lines.append(
         "\nОсновой расчёта послужило [коммерческое предложение «Арконы» от 19 марта 2026 года]"
         "(/arkona-price-list-2026-03-19.md). В архиве ставки указаны по конкретным комплектациям. "
@@ -2044,9 +2048,9 @@ def related_tonnages(active):
     links = "".join('<a href="/avtokrany/%d-tonn/"><b>%d</b> т</a>' % (t,t) for t,_ in AVTOKRAN if t!=active)
     return '<div class="related"><h3>Другие грузоподъёмности</h3><div class="related-grid">%s</div></div>' % links
 
-def related_geo(active_slug=None):
+def related_geo(active_slug=None, *, all_cities=False):
     # Для новых городов используем тематические ссылки из каталогов, области и соседних городов.
-    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk"}]
+    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and (all_cities or g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk"})]
     if active_slug is None:
         cities.insert(1, ("moskovskaya-oblast", "Московская область"))
     links = "".join(f'<a href="/geo/{slug}/">{esc(name)}</a>' for slug, name in cities)
@@ -3460,7 +3464,8 @@ def mo_delivery_prose():
         ) + '</li>' for direction, slugs in directions
     )
     return (
-        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO}) +
+        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO}).replace(
+            '<h3 id="ceny-vyshek-mo">', brand_routes.menu() + '<h3 id="ceny-vyshek-mo">') +
         '<h2>Из чего складывается смета</h2>'
         '<p><strong>Стоимость подачи автокрана за МКАД</strong> КРАН365 рассчитывает по адресу рабочего въезда, '
         'дате, маршруту и комплектации машины. Смену и подачу показываем отдельно. Если расчёт идёт за километр, '
@@ -3610,11 +3615,12 @@ def geo_mo_prose(slug, prep, neigh, faqs):
 
     place = next(g[2] for g in GEO if g[0] == slug)
     if slug == "moskva":
-        out += moscow_districts.picker() + moscow_districts.examples()
+        out += moscow_districts.picker() + brand_routes.menu() + moscow_districts.examples()
     if slug == 'odincovo':
         out += west_rental.region(dict(AVTOKRAN))
     out += city_crane_pair.city(slug, dict(AVTOKRAN))
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
+    out += brand_routes.project(slug)
     out += local_rental.details(slug)
     out += northeast_rental.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     if slug in city_lifts.CITIES:
@@ -5496,7 +5502,7 @@ def build():
         h1 = MARKA_H1_OVERRIDE.get(slug, "Аренда автокрана %s" % name)
         lead = d["intro"][0]
         prose = marka_prose(slug, name)
-        rel = related_marki(slug) + related_tonnages(-1) + related_geo()
+        rel = related_marki(slug) + related_tonnages(-1) + related_geo(all_cities=True)
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         description = (seo_desc("Аренда автокранов SANY в Москве и области",

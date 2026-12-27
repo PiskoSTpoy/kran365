@@ -8,12 +8,47 @@
     if (event.target.id === 'kk-type' || event.target.id === 'kk-shifts') craneChosen = true;
   });
 
-  function rentalSection() {
+  var home = location.pathname === '/' || location.pathname === '/index.html';
+  // У контактов на главной учитываем последний выбор до переноса в заявку.
+  // Копия и кнопки рядом с готовым текстом относятся только к самой заявке.
+  var homeIntent = '';
+  function rememberChoice(event) {
+    var field = event.target;
+    if (field.id === 'kk-type' || field.id === 'kk-shifts' || field.id === 'kk-overnight') {
+      homeIntent = 'calculator';
+    } else if (['pk-load', 'pk-height', 'pk-radius'].includes(field.id)) {
+      homeIntent = 'picker';
+    } else if (field.form && field.form.id === 'orderForm') {
+      homeIntent = '';
+    }
+  }
+  if (home) {
+    document.addEventListener('change', rememberChoice);
+    document.addEventListener('input', rememberChoice);
+  }
+
+  function machineSection(value) {
+    return ['Автокран', 'Автовышка'].includes(value) ? value : '';
+  }
+
+  function rentalSection(directContact) {
     var path = location.pathname;
-    if (path === '/' || path === '/index.html') {
+    if (home) {
+      if (directContact && homeIntent === 'calculator') {
+        var calc = document.getElementById('kk-type');
+        if (calc && calc.value) return machineSection(calc.selectedOptions[0].dataset.orderType);
+      }
+      if (directContact && homeIntent === 'picker' && ['pk-load', 'pk-height', 'pk-radius'].some(function (id) {
+        var field = document.getElementById(id);
+        return field && field.value;
+      })) return 'Подбор крана';
       var machine = document.getElementById('f-type');
       if (!machine || !machine.value) return 'Главная';
-      return ['Автокран', 'Автовышка'].includes(machine.value) ? machine.value : '';
+      if (machine.value === 'Не знаю — нужен подбор') {
+        var picker = document.getElementById('f-picker');
+        return picker && picker.value.trim() ? 'Подбор крана' : 'Подбор техники';
+      }
+      return machineSection(machine.value);
     }
     if (path === '/kontakty/') return 'Контакты';
     if (path.startsWith('/avtovyshki/') || document.getElementById('f-platform-class')) return 'Автовышка';
@@ -40,7 +75,7 @@
   }
 
   function rentalAction(action, category) {
-    var section = category || rentalSection();
+    var section = category === undefined ? rentalSection() : category;
     if (!section) return;
     var params = {};
     params[section] = action;
@@ -56,9 +91,10 @@
     if (e.target.closest('#kk-request, #mo-crane')) craneChosen = true;
     var a = e.target.closest('a');
     if (!a) return;
-    if (a.href === 'tel:+79055535869') rentalAction('Нажатие на телефон');
-    if (a.origin === 'https://t.me' && a.pathname === '/usdctrc2o') rentalAction('Переход в Telegram');
-    if (a.origin === 'https://wa.me' && a.pathname === '/79055535869') rentalAction('Переход в WhatsApp');
+    var section = rentalSection(!a.closest('[data-order-next]'));
+    if (a.href === 'tel:+79055535869') rentalAction('Нажатие на телефон', section);
+    if (a.origin === 'https://t.me' && a.pathname === '/usdctrc2o') rentalAction('Переход в Telegram', section);
+    if (a.origin === 'https://wa.me' && a.pathname === '/79055535869') rentalAction('Переход в WhatsApp', section);
     if (a.origin === location.origin && a.pathname === '/kran365-avtovyshki.csv') rentalAction('Нажатие на прайс', 'Автовышка');
     if (a.origin === location.origin && a.pathname === '/kran365-avtokrany.csv') rentalAction('Нажатие на прайс', 'Автокран');
   });
@@ -353,6 +389,7 @@
       var message = orderMessage();
       if (!message) return;
 
+      homeIntent = '';
       resetCopy();
       var revision = copyRevision;
       try {

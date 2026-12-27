@@ -3,6 +3,7 @@ from html import escape, unescape
 
 import crane_brands
 import crane_comparisons
+from data_marki import GALICH_35_REQUEST
 
 COMPARE = (
     (crane_comparisons.LTM_REQUEST, "Сравнить три LTM 1100", 100),
@@ -82,13 +83,13 @@ FIELDS = """
     </div>"""
 
 
-def enhance(doc, model_classes, rates):
+def enhance(doc, model_classes, rates, brand):
     start = doc.index('id="f-crane-model"')
     stop = doc.index('</select>', start)
     options = doc[start:stop]
     for name, tonnes in model_classes.items():
         label = escape(name)
-        compare = any(name == key for key, _, _ in (*COMPARE, GROVE_PAIR))
+        compare = any(name == key for key, _, _ in (*COMPARE, GROVE_PAIR, GALICH_PAIR))
         marker = f'<option value="{label}">' if compare else f'<option>{label}</option>'
         if options.count(marker) != 1:
             raise ValueError(name)
@@ -100,11 +101,12 @@ def enhance(doc, model_classes, rates):
         attrs = f' data-tonnes="{tonnes}" data-rate="{rate or 0}"{extra}'
         options = options.replace(marker, marker.replace('<option', '<option' + attrs))
     end = doc.index('</div>', stop) + len('</div>')
-    doc = doc[:start] + options + doc[stop:end] + FIELDS + doc[end:]
+    brand_field = f'<input type="hidden" data-lift-detail="Марка автокрана" value="{escape(brand)}">'
+    doc = doc[:start] + options + doc[stop:end] + brand_field + FIELDS + doc[end:]
     doc = doc.replace('Две смены, нужна повторная подача', 'Работа с 9 до 17, въезд с 8')
     doc = doc.replace('Часы на объекте, число смен', 'Часы на объекте и время въезда')
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/model-plan.css?v=1">\n</head>')
-    return doc.replace('</body>', '<script src="/assets/model-plan.js?v=2"></script>\n</body>')
+    return doc.replace('</body>', '<script src="/assets/model-plan.js?v=3"></script>\n</body>')
 
 
 def liebherr(rates, money):
@@ -144,8 +146,11 @@ GROVE_PAIR = (
 )
 
 
+GALICH_PAIR = (GALICH_35_REQUEST, "Сравнить две модели 35 т", 35)
+
+
 def comparisons(slug):
-    return {"liebherr": COMPARE, "grove": (GROVE_PAIR,)}.get(slug, ())
+    return {"liebherr": COMPARE, "grove": (GROVE_PAIR,), "galichanin": (GALICH_PAIR,)}.get(slug, ())
 
 
 def grove(rates, money):
