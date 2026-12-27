@@ -47,6 +47,7 @@ import city_lifts
 import platform_order
 import platform_prices
 import lift_spec
+import lift_22
 import lift_terms
 import lift_fast
 import boom_shift
@@ -764,7 +765,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if guide and guide[1] == slab_order.SLUG:
         doc = slab_order.enhance(moscow_quote.add_location_fields(doc, area=False))
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
-    if platform or rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (lift_22.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -772,6 +773,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if platform:
         doc = lift_terms.controls(doc, not platform[1])
         doc = lift_fast.enhance(doc, int(platform[1]) if platform[1] else None)
+    if rel_path == lift_22.FILE:
+        doc = lift_22.enhance(doc)
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
     if rel_path == lighting.FILE:
@@ -783,7 +786,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=7"></script>\n</body>')
-    if (platform or crane or rel_path == "avtokrany/index.html" or
+    if (platform or crane or rel_path in ("avtokrany/index.html", lift_22.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     if rel_path == "geo/moskva/index.html":
@@ -938,7 +941,7 @@ def pricing_md():
         two = f"от {rub(2 * rate)}" if rate else "По запросу"
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
-        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/#avtovyshka-20-m), [22 м](/avtovyshki/#avtovyshka-22-m), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
+        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/#avtovyshka-20-m), [22 м](/avtovyshki/22-metra/), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
         "До заказа согласуйте длительность смены, переработку и [условия по НДС и документам]"
@@ -2740,8 +2743,14 @@ def tonnage_prose(tn, pr, faqs):
                 '<p>Для «Графита» завод отдельно указывает высоту крюка до 32 м и вылет до 29,6 м на основной стреле. '
                 'Эти максимумы достигаются в разных положениях. Если груз нужно поставить в 31 м от оси крана, '
                 'основной стрелы этой модели по вылету недостаточно.</p>'
-                '<p><a href="/avtokrany/strela-30-metrov/#zavodskie-primery-avtokranov">Сравнить версии на 31 и 31,2 м</a> · '
-                '<a href="#f-required-boom" data-move-link>Указать требование к стреле</a></p>'
+                '<p>При выборе Ивановца КС-45717К-1Р проверьте обе точки. Завод указывает для основной стрелы '
+                'вылет 1,9–26 м. Например, если при заборе груза нужен вылет 9 м, а при установке 27 м, '
+                'вторая точка выходит за этот диапазон. Для сравнения передайте схему другой стоянки.</p>'
+                '<p><a href="#f-required-boom" data-move-link data-boom-minimum="31">Указать в заявке основную стрелу от 31 м</a> · '
+                '<a href="/avtokrany/strela-30-metrov/#zavodskie-primery-avtokranov">Сравнить версии на 31 и 31,2 м</a></p>'
+                '<p>Если длина по проекту больше 31,2 м, у '
+                '<a href="/avtokrany/marki/xcmg/#primery-modeley-xcmg">XCMG XCT25L5_S1 класса 25 т</a> '
+                'телескопическая стрела до 43 м. Наличие этой модели, условия подачи и ставку уточним отдельно.</p>'
             )
         if tn == 60:
             h += (
@@ -5543,6 +5552,17 @@ def build():
              body(prose, rel, platform=h), ld)
         pages += 1
 
+    # Класс по техзаданию, без ставки в таблице цен.
+    crumbs = [home, ("Автовышки", "/avtovyshki/"), ("22 метра", lift_22.URL)]
+    prose = lift_22.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_22.FAQ)
+    page(lift_22.FILE, lift_22.TITLE, lift_22.DESC, crumbs,
+         hero("Автовышки · 22 м", lift_22.H1, lift_22.LEAD, None, show_hour=False,
+              cta_label="Запросить стоимость", comparison_link=("#proezd-22", "Проверить въезд")),
+         body(prose, related_geo(), platform=True),
+         [breadcrumb_ld(crumbs), service_ld(lift_22.H1, lift_22.LEAD, None),
+          faq_ld(lift_22.FAQ), local_business_ld()])
+    pages += 1
+
     # --- манипуляторы по грузоподъёмности стрелы
     for t, pr in MANIP:
         d = MANIP_DATA[t]
@@ -6660,6 +6680,7 @@ def build():
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:
         urls.append("/avtovyshki/%d-metrov/" % h)
+    urls.append(lift_22.URL)
     for s,_,_,_ in EKSK:
         urls.append("/ekskavatory/%s/" % s)
     for s,_,_,_ in SAMOSVAL:

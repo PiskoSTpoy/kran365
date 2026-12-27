@@ -17,9 +17,10 @@
   if (!form || !place || !address || !estimate || !height || !shifts || !hourly || !total) return;
 
   const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
+  const gatePath = '/avtovyshki/22-metra/';
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"]'))
     .map(a => [a, a.getAttribute('href')])
-    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path));
+    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path) || path === gatePath);
 
   const key = name => name.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
   const towns = new Map([...byId('platform-towns').options].map(o => [key(o.value), o.value]));
@@ -45,6 +46,10 @@
   const validShifts = /^[1-9]\d{0,3}$/;
   const validHours = /^[0-7]$/;
   const classPage = /^\/avtovyshki\/\d+-metrov\/$/.test(location.pathname);
+  // Только готовая кнопка может добавить высоту в ссылку. Самостоятельный ввод остаётся в заявке.
+  const presetFields = {point: byId('f-platform-height'), floor: byId('f-platform-floor')};
+  const presetPattern = /^(point|floor)-(20|22|28|30)$/;
+  let need = '';
   let previousQuery;
   function updateLinks() {
     const name = locality(place.value);
@@ -68,7 +73,9 @@
     const query = terms.join('&');
     if (cls) terms.push('height=' + cls[1]);
     const withClass = terms.join('&');
-    const signature = (cls ? cls[1] : '') + ':' + withClass;
+    const serviceQuery = need && !cls && !selected?.dataset.spec && height.selectedIndex === 0 ?
+      [...terms, 'need=' + need].join('&') : withClass;
+    const signature = (cls ? cls[1] : '') + ':' + withClass + ':' + serviceQuery;
     if (signature === previousQuery) return;
     previousQuery = signature;
     // Срок в ячейке важнее предыдущего выбора в форме. Точный адрес не передаётся.
@@ -82,15 +89,33 @@
     }
     for (const [link, path] of links) {
       // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
-      const params = path.includes('-metrov/') ? cardQuery : withClass;
+      const params = path.includes('-metrov/') ? cardQuery :
+        path === gatePath ? (need?.endsWith('-22') ? serviceQuery : selected?.dataset.metres === '22' ? query : cardQuery) :
+        tasks.includes(path) ? serviceQuery : withClass;
       const separator = path.includes('#') ? '?' : '#';
       link.setAttribute('href', path + (params ? separator + params : ''));
     }
   }
 
+  for (const field of Object.values(presetFields)) {
+    field?.addEventListener('input', () => { need = ''; });
+  }
+  height.addEventListener('input', () => { need = ''; });
+  for (const link of document.querySelectorAll('[data-lift-need]')) {
+    link.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      const raw = link.dataset.liftNeed;
+      const preset = presetPattern.exec(raw === 'point' ? 'point-22' : raw);
+      if (preset && presetFields[preset[1]]?.value === preset[2]) {
+        need = preset[0];
+        updateLinks();
+      }
+    });
+  }
+
   function fromFragment() {
     const fragment = location.hash.slice(1);
-    const anchor = /^(order|sravnenie-smen|avtovyshka-dlya-organizacii)\?/.exec(fragment);
+    const anchor = /^(order|proezd-22|sravnenie-smen|avtovyshka-dlya-organizacii)\?/.exec(fragment);
     const params = new URLSearchParams(anchor ? fragment.slice(anchor[0].length) : fragment);
     if (params.has('place')) {
       const name = locality(params.get('place'));
@@ -115,6 +140,21 @@
     if (two && params.get('two') === '1') {
       two.checked = true;
       two.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    const preset = presetPattern.exec(params.get('need') || '');
+    const gatePreset = location.pathname === gatePath && preset?.[2] === '22';
+    if (preset && (tasks.includes(location.pathname) || gatePreset) && !params.has('spec') && !params.has('height')) {
+      const field = presetFields[preset[1]];
+      const initial22 = gatePreset && height.selectedOptions[0]?.defaultSelected;
+      if (field && !Object.values(presetFields).some(f => f?.value) && (!height.selectedIndex || initial22)) {
+        if (initial22) height.selectedIndex = 0;
+        field.value = preset[2];
+        const details = field.closest('details');
+        if (details) details.open = true;
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+        need = preset[0];
+        updateLinks();
+      }
     }
     if (!classPage && params.has('spec')) {
       const option = Array.from(height.options).find(o =>
@@ -161,7 +201,7 @@
   place.addEventListener('input', onPlaceChange);
   place.addEventListener('change', () => {
     onPlaceChange();
-    if (/^#(?:(?:order|sravnenie-smen|avtovyshka-dlya-organizacii)\?)?place=/.test(location.hash)) {
+    if (/^#(?:(?:order|proezd-22|sravnenie-smen|avtovyshka-dlya-organizacii)\?)?place=/.test(location.hash)) {
       history.replaceState(null, '', location.pathname + location.search + '#order');
     }
   });

@@ -137,7 +137,7 @@ def enhance(doc, tn=None):
     doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/crane-class.css?v={version_css}">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
-    version = 11 if tn else 10
+    version = 13 if tn == 25 else (11 if tn else 10)
     sheet = 5 if tn else 4
     if tn in (90, 150, 250):
         # Доставка плит за весь заказ не зависит от числа выездов самого крана.

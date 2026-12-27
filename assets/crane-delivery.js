@@ -90,6 +90,40 @@
   review.setAttribute('role','status');
   get('rental-plan').after(review);
 
+  // В карточке 25 т сопоставляем исполнение с его строкой в паспортной таблице.
+  // Высота подъёма из соседнего столбца не определяет длину стрелы.
+  const booms25 = new Map();
+  if (boom && type.value === '/avtokrany/25-tonn/') {
+    for (const link of document.querySelectorAll('.model-list [data-request-model]')) {
+      const cell = link.closest('tr')?.cells[2]?.textContent;
+      const range = /(\d+(?:[.,]\d+)?)\s*[-–—]\s*(\d+(?:[.,]\d+)?)\s*м\s*$/.exec(cell);
+      if (range) booms25.set(link.dataset.requestModel, {
+        min: Number(range[1].replace(',', '.')), max: Number(range[2].replace(',', '.'))
+      });
+    }
+  }
+
+  function checkBoom25(request, name) {
+    if (!request) return '';
+    const text = request.toLowerCase().replace(/\s+без\s+гуська$/, '').trim();
+    if (/гус[её]к|гуськ/.test(text))
+      return 'Для работы с гуськом уточните комплектацию и доставку. Цена по запросу.';
+    const length = /^(?:основная\s+)?(?:стрела\s*)?(?:(от|не менее)\s*)?(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?(?:\s*(?:[-–—]|до)\s*(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?)?$/.exec(text);
+    const low = length && Number(length[2].replace(',', '.'));
+    const high = length?.[3] ? Number(length[3].replace(',', '.')) : low;
+    if (!low || high < low)
+      return 'Уточните длину основной стрелы в метрах. Цена по запросу.';
+    const limits = booms25.get(name);
+    if (name && !limits)
+      return 'Длину основной стрелы выбранной модели нужно сверить по паспорту. Цена по запросу.';
+    // «От 31 м» допускает более длинную стрелу, а для диапазона нужны обе границы.
+    const minimumOnly = length[1] && !length[3];
+    const fits = ({min, max}) => (minimumOnly || low >= min) && high <= max;
+    if (limits ? fits(limits) : [...booms25.values()].some(fits)) return '';
+    return (limits ? 'Основная стрела выбранной модели — ' + limits.min.toLocaleString('ru-RU') + '–' + limits.max.toLocaleString('ru-RU') + ' м.'
+      : 'В таблице нет модели с такой длиной основной стрелы.') + ' Нужен подбор, цена по запросу.';
+  }
+
   // Только противоречия исходным данным. Допуск нагрузки по вылету требует таблицы машины.
   function checkRequest() {
     const card = /^\/avtokrany\/(\d+)-tonn\/$/.exec(type.value);
@@ -102,11 +136,25 @@
       if (Number(parsed[1].replace(',', '.')) > Number(card[1]))
         return 'Указанная масса превышает класс ' + card[1] + ' т. Нужен подбор другого крана, цена по запросу.';
     }
-    if (card[1] !== '60' || !boom) return '';
+    if (!boom) return '';
     const name = model?.value || '';
+    const requested = boom.value.trim();
+    if (card[1] === '25') {
+      const warning = checkBoom25(requested, name);
+      if (warning) return warning;
+      // Паспорт КС-45717К-1Р, основная стрела. Контроль вылетов не заменяет грузовую характеристику.
+      if (name === 'Ивановец КС-45717К-1Р' && [pickup, reach].some(field => {
+        const raw = field?.value.trim();
+        if (!raw) return false;
+        const metres = /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(raw);
+        const value = metres && Number(metres[1].replace(',', '.'));
+        return !value || value < 1.9 || value > 26;
+      })) return 'Проверьте вылеты при заборе и установке. Для основной стрелы КС-45717К-1Р завод указывает 1,9–26 м. Нужен подбор, цена по запросу.';
+      return '';
+    }
+    if (card[1] !== '60') return '';
     const galich = name.includes('КС-65721');
     const maxBoom = galich ? 42 : name.includes('STC600T5') ? 46 : 48;
-    const requested = boom.value.trim();
     if (requested) {
       const length = /^(?:основная\s+)?(?:стрела\s*)?(?:от\s*|не менее\s*)?(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(requested);
       if (!length || !Number(length[1].replace(',', '.')))
@@ -128,6 +176,11 @@
     if (!focus) continue;
     a.addEventListener('click', event => {
       if (event.button || event.metaKey || event.shiftKey || event.ctrlKey || event.altKey) return;
+      if (focus === boom && a.dataset.boomMinimum === '31') {
+        boom.value = 'основная стрела от 31 м';
+        changed(boom);
+        boom.dispatchEvent(new Event('change', {bubbles:true}));
+      }
       requestAnimationFrame(() => {
         focus.focus({preventScroll:true});
         focus.scrollIntoView({block:'center', behavior:'instant'});
@@ -140,11 +193,15 @@
     const ratePerShift = Number(choice?.dataset.rate);
     const special = !!offroad();
     const wasSpecial = estimate.hasAttribute('data-offroad');
+    const wasBlocked = estimate.hasAttribute('data-review');
+    const warning = checkRequest();
+    const blocked = !!warning;
     estimate.toggleAttribute('data-offroad', special);
-    if (special) {
+    estimate.toggleAttribute('data-review', blocked);
+    if (blocked || special) {
       get('kk-price').textContent = 'По запросу';
-      get('kk-note').textContent = 'Для вездехода 25 т 6×6 уточним ставку и подачу по адресу.';
-    } else if (wasSpecial) {
+      get('kk-note').textContent = warning || 'Для вездехода 25 т 6×6 уточним ставку и подачу по адресу.';
+    } else if (wasSpecial || wasBlocked) {
       // Обновить только базовую оценку app.js, не запуская повторный пересчёт подачи.
       type.dispatchEvent(new Event('change'));
     }
@@ -164,13 +221,14 @@
     const count = shifts.valueAsNumber;
     const valid = shifts.validity.valid && Number.isInteger(count);
     const deliveryQuote = priced() ? quote() : null;
-    const warning = checkRequest();
-    const blocked = !!warning;
-    review.value = warning || (special ? 'Вездеход 25 т 6×6. Ставку за смену и подачу уточнить по адресу.' : '');
+    const message = warning || (special ? 'Вездеход 25 т 6×6. Ставку за смену и подачу уточнить по адресу.' : '');
+    if (review.value !== message) {
+      review.value = message;
+      changed(review);
+    }
     review.hidden = !review.value;
     review.style.display = review.value ? 'block' : 'none';
     get('kk-price').parentElement.hidden = blocked;
-    get('autocrane-estimate').toggleAttribute('data-review', blocked);
     const problem = warning || (!type.value ? 'Сначала выберите класс автокрана.' :
       valid ? deliveryQuote?.error : 'Для расчёта укажите от 1 до 60 полных смен.');
     const complete = !problem && !!deliveryQuote;
