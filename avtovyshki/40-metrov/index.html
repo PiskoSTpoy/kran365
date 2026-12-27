@@ -130,11 +130,12 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
         <label for="f-platform-terrain">Условия подъезда</label>
         <select class="input" id="f-platform-terrain">
           <option value="">Без особых требований</option>
-          <option value="Нужна автовышка-вездеход, наличие и цена по запросу">Нужна автовышка-вездеход</option>
-          <option value="Сравнить две сметы с подачей — работа с твёрдого покрытия или заезд автовышки-вездехода, цена по запросу">Сравнить работу с проезда и заезд вездехода</option>
+          <option value="Нужна автовышка-вездеход, наличие и цена по запросу">Нужен вездеход</option>
+          <option value="Сравнить две сметы с подачей — работа с твёрдого покрытия или заезд автовышки-вездехода, цена по запросу">Сравнить два варианта</option>
         </select>
       </div>
       <div id="platform-approach" hidden>
+        <p>Для сравнения посчитаем отдельно работу с проезда и заезд автовышки-вездехода ближе к фасаду. Уточним цену и наличие по адресу.</p>
         <div class="field">
           <label for="f-platform-soil">Как проехать к месту работы</label>
           <input class="input ym-disable-keys" id="f-platform-soil" maxlength="180" placeholder="Например, 80 м по грунту, въезд по пропуску">
