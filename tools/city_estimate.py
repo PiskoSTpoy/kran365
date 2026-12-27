@@ -40,8 +40,8 @@ def add_controls(doc, slug, prep, rate, *, keep_lead=False):
     <div class="field" style="margin-top:12px" hidden>
       <label for="f-drive">Шасси для автокрана 25 т</label>
       <select class="input" id="f-drive" data-lift-detail="Требования к крану">
-        <option value="">По условиям площадки</option>
-        <option>Автокран 25 т, шасси 6×6 — уточнить наличие и ставку</option>
+        <option value="">По условиям</option>
+        <option value="Автокран 25 т, шасси 6×6 — уточнить наличие и ставку">6×6 по запросу</option>
       </select>
     </div>"""
     return doc[:pos] + field + doc[pos:]

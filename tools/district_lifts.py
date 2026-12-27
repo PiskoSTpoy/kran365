@@ -4,10 +4,15 @@ import re
 
 from city_lifts import _table, rub
 from mo_locations import AREAS
+import district_jobs
 
 
 def section(slug, city, prep, lifts, date):
-    if slug == 'himki':
+    heading = f'<h2 id="avtovyshka">Аренда автовышки в {prep} с оператором</h2>'
+    if slug in district_jobs.PLANS:
+        heading = ''
+        example = district_jobs.section(slug, city, prep, lifts)
+    elif slug == 'himki':
         example = (
             '<p>В <a href="https://greentown-group.ru/projects/khimki/">описании комплекса «Заводская 1»</a> '
             'в Химках у каждой складской секции свои ворота. Одного адреса для подачи мало. '
@@ -50,8 +55,7 @@ def section(slug, city, prep, lifts, date):
             f'три — от {rub(lifts[28]*3)}. Автокран, подача каждой машины и доплаты считаются отдельно.</p>')
     else:
         return ""
-    return (f'<h2 id="avtovyshka">Аренда автовышки в {prep} с оператором</h2>'
-            + example +
+    return (heading + example +
             f'<h3 id="ceny-avtovyshek">Сколько стоит автовышка в {prep} на одну или две смены</h3>'
             f'<p>Ориентиры без подачи по <a href="/kran365-avtovyshki.csv" download>прайсу КРАН365 '
             f'от {escape(date)} года</a>.</p>' + _table(city, lifts))

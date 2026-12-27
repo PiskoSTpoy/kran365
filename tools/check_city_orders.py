@@ -83,17 +83,24 @@ def run():
                 assert "47760" in "".join(q("#kk-price").inner_text().split())
                 click("#kk-request")
                 text = draft()
-                if city == 'shchelkovo':
-                    assert q('#local-crane-shifts').input_value() == "2"
-                    assert "47760" in ''.join(text.split())
-                    assert all(x in text for x in (label, "Автокран 25 т", "× 2", "возвращается")), text
-                else:
-                    assert all(x in text for x in (label, "Автокран 25 т", "смен: 2", "возвращается")), text
+                assert q('#local-crane-shifts').input_value() == "2"
+                assert "47760" in ''.join(text.split())
+                assert all(x in text for x in (label, "Автокран 25 т", "× 2", "возвращается")), text
                 if city == "balashiha":
                     q("#f-comment").fill("Станок на палете")
-                    click("[data-city-offroad]")
+                    click("[data-local-offroad]")
                     text = draft()
-                    assert all(x in text for x in ("Дятловка", "6×6", "25 т", "Станок на палете", "смен: 2"))
+                    assert all(x in text for x in ("Дятловка", "6×6", "25 т", "Станок на палете", "смен — 2")), text
+                    assert "₽" not in text and q("#local-crane-card").is_hidden()
+                    assert q("#f-drive").is_visible()
+                    assert "по запросу" in q('#local-crane-class option:checked').text_content()
+                    q('#local-crane summary').click()
+                    q('#f-crane-access').fill("Проём 317")
+                    assert 'Проём 317' in draft()
+                    q('#local-mode').select_option('lift')
+                    text = draft()
+                    assert '6×6' not in text and 'Проём 317' not in text
+                    q('#local-mode').select_option('crane')
                 click("#kk-print")
                 assert "47760" in "".join(p.evaluate("window.sheet").split())
                 p.evaluate("window.dispatchEvent(new Event('afterprint'))")

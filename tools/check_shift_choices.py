@@ -41,13 +41,11 @@ def run(browser, width):
         for days in (1, 2):
             choice = f'Автокран {tonnes} т, смен: {days}'
             q(f'[data-order-crane="{choice}"]').first.click()
-            if city == 'shchelkovo':
-                assert q('#local-mode').input_value() == 'crane'
-                assert q('#local-crane-class').input_value() == str(tonnes)
-                assert q('#local-crane-shifts').input_value() == str(days)
-                assert str(days * 27870) in ''.join(q('#local-quote').input_value().split())
-            else:
-                assert choice in q('#f-rental-plan').input_value()
+            assert q('#local-mode').input_value() == 'crane'
+            assert q('#local-crane-class').input_value() == str(tonnes)
+            assert q('#local-crane-shifts').input_value() == str(days)
+            rate = {25: 23880, 32: 27870}[tonnes]
+            assert str(days * rate) in ''.join(q('#local-quote').input_value().split())
             layout()
     for h, cost in [(18, 19110), (21, 19900), (28, 21300), (32, 23880)]:
         for shifts in (1, 2):

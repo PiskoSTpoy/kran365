@@ -56,7 +56,7 @@ def check(browser, width):
         town = q('#f-order-area').input_value()
         assert town
         assert not q('#local-crane').is_visible() and not q('#local-lift').is_visible()
-        q('[data-local-mode=lift]').click()
+        q('.local-start [data-local-mode=lift]').click()
         assert mode.input_value() == 'lift'
         assert q('#local-lift').is_visible() and not q('#local-crane').is_visible()
         q('#f-phone').fill('70000000000')
@@ -71,7 +71,7 @@ def check(browser, width):
         for item in (town, 'Улица 235','Во вторник',f'Автовышка {h} м',local_rental.rub(dict(b.VYSHKI)[h]), 'Нагрузка в люльке (кг): 178'):
             assert item in msg,(slug,item,msg)
         assert 'Автокран' not in msg
-        click('[data-local-mode=both]')
+        click('.local-start [data-local-mode=both]')
         click('#local-crane summary')
         q('#f-lift-mass').fill('5,5')
         q('#local-crane-when').fill('Утром')
@@ -105,7 +105,7 @@ def check(browser, width):
         assert '112 260 ₽' in msg and '5,5' not in msg and 'Утром' not in msg and '178' in msg
         mode.select_option('')
         assert '₽' not in copy()
-        if slug in {'himki', 'shchelkovo'}:
+        if slug in b.city_estimate.ENTRIES:
             assert q('#autocrane-estimate').is_visible()
             assert q('#f-rental-plan').count() == 0
             mode.select_option('lift')
@@ -121,6 +121,13 @@ def check(browser, width):
             assert 'Уезжает после смены' not in copy()
             mode.select_option('lift')
             assert 'Автокран' not in copy()
+        if slug in ('balashiha', 'mytishchi', 'podolsk'):
+            pick = q('[data-order-area][data-local-mode]')
+            town = pick.get_attribute('data-order-area')
+            pick.click()
+            assert mode.input_value() == pick.get_attribute('data-local-mode')
+            text = copy()
+            assert town in text and 'Улица 235' not in text and 'Автовышка' in text
         if slug == 'ramenskoe':
             click('[data-order-area="Игумново"]')
             assert 'Игумново' in copy() and 'Улица 235' not in copy()

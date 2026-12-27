@@ -20,6 +20,9 @@
   const places = el('local-towns');
   const normalize = t => t.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
   const towns = new Map([...(places?.options || [])].map(o => [normalize(o.value), o.value]));
+  const drive = el('f-drive');
+  const standard25 = drive && machines[0].model.querySelector('option[value="25"]');
+  const label25 = standard25?.textContent;
   const overnight = el('local-overnight');
   const near = form.querySelector('.local-near');
   if (near) {
@@ -47,7 +50,7 @@
   function routes() {
     if (!area || !places) return;
     const town = towns.get(normalize(area.value)) || '';
-    const signature = [town, choice.value, overnight.value, area.value.trim() !== '',
+    const signature = [town, choice.value, drive?.value, overnight.value, area.value.trim() !== '',
       ...machines.flatMap(m => [m.model.value, m.count.value])].join('|');
     if (lastState === signature) return;
     lastState = signature;
@@ -85,7 +88,7 @@
       const crane = key === 'crane';
       const n = model.value;
       const exact = term(count.value) || (!crane && count.value === 'short');
-      card.hidden = !(selected(key) && n && exact);
+      card.hidden = !(selected(key) && n && exact) || !!(crane && drive?.value);
       if (card.hidden) {
         card.removeAttribute('href');
         continue;
@@ -98,6 +101,12 @@
   area?.addEventListener('input', routes);
 
   function update() {
+    if (drive) {
+      drive.parentElement.hidden = machines[0].model.value !== '25';
+      if (drive.parentElement.hidden) drive.value = '';
+      const nextLabel = drive.value ? '25 т · по запросу' : label25;
+      if (standard25.textContent !== nextLabel) standard25.textContent = nextLabel;
+    }
     routes();
     const lines = [];
     let sum = 0;
@@ -112,7 +121,8 @@
         else field.removeAttribute('data-lift-detail');
       });
       if (!active) continue;
-      const price = Number(model.selectedOptions[0]?.dataset.price);
+      // У полноприводной машины нет подтверждённой ставки за смену.
+      const price = key === 'crane' && drive?.value ? 0 : Number(model.selectedOptions[0]?.dataset.price);
       const title = label + (model.value ? ' ' + model.value + ' ' + unit : ', нужен подбор');
       const shifts = Number(count.value);
       if (price && shifts > 0) {
@@ -144,6 +154,11 @@
     requestAnimationFrame(() => el('order').scrollIntoView({block:'start'}));
   }
 
+  document.querySelector('[data-local-offroad]')?.addEventListener('click', () => {
+    machines[0].model.value = '25';
+    drive.selectedIndex = 1;
+    selectMode(choice.value === 'lift' || choice.value === 'both' ? 'both' : 'crane');
+  });
   form.addEventListener('change', update);
   form.addEventListener('input', event => {
     if (event.target.tagName === 'SELECT') update();
@@ -161,6 +176,7 @@
       (selected ? shifts : source).focus();
       return;
     }
+    if (drive) drive.selectedIndex = 0;
     machines[0].model.value = selected[1];
     machines[0].count.value = String(shifts.valueAsNumber);
     const parking = el('kk-overnight');
@@ -194,6 +210,7 @@
     link.addEventListener('click', () => {
       const mode = link.dataset.localMode;
       if (link.dataset.class) {
+        if (drive && mode !== 'lift') drive.selectedIndex = 0;
         const defaults = link.dataset.class.split(',');
         for (const machine of machines) {
           if (mode !== 'both' && mode !== machine.key) continue;
@@ -208,6 +225,7 @@
     link.parentElement.hidden = false;
     link.addEventListener('click', () => {
       const plan = link.dataset.localPlan.split(',');
+      if (drive) drive.selectedIndex = 0;
       machines.forEach(({model,count}, i) => {
         model.value = plan[2*i];
         count.value = plan[2*i+1];

@@ -2,12 +2,14 @@
 
 from urllib.parse import quote
 
+import district_jobs
 from district_lifts import move_location
 from city_lifts import CITIES, intro as city_intro, rub
 
 
 # Грузоподъёмность и число смен крана, высота и число смен вышки в примере.
 PLANS = {
+    **district_jobs.PLANS,
     "korolev": (25, 1, 28, 1),
     "shchelkovo": (32, 1, 18, 1),
     "odincovo": (25, 1, 28, 1),
@@ -21,6 +23,7 @@ PLANS = {
 
 # Другая организация работ или другой класс техники. Это взаимоисключающие сметы.
 ALTERNATIVES = {
+    **district_jobs.ALTERNATIVES,
     'reutov': (50, 1, 28, 1, 'Если для подъёма блока на крышу по грузовой таблице нужен кран 50 т'),
     'himki': (25, 1, 28, 2, 'Если доступ ко второму фасаду откроют на следующий день'),
     'korolev': (25, 1, 28, 2, 'Если у второго корпуса монтаж продолжится на следующий день'),
@@ -33,6 +36,7 @@ ALTERNATIVES = {
 
 
 def scenarios(slug, cranes, lifts):
+    base = district_jobs.JOBS[slug][2] if slug in district_jobs.JOBS else 'По графику из примера'
     def row(t, c, h, v, reason):
         total = rub(cranes[t] * c + lifts[h] * v)
         return (f'<p>{reason} — <a href="/avtokrany/{t}-tonn/">кран {t} т</a> × {c} и '
@@ -42,7 +46,7 @@ def scenarios(slug, cranes, lifts):
                 f'Выбрать вариант от {total}</a></p>')
     return ('<h3>Что изменится в смете</h3><p>Множитель показывает число полных смен каждой машины. '
             'Для заявки выберите один вариант. Подходящий класс проверим по условиям работ.</p>'
-            + row(*PLANS[slug], 'По графику из примера') + row(*ALTERNATIVES[slug]))
+            + row(*PLANS[slug], base) + row(*ALTERNATIVES[slug]))
 
 
 def lead(slug, prep, cranes, lifts):
@@ -50,6 +54,7 @@ def lead(slug, prep, cranes, lifts):
         return city_intro(slug, prep, cranes, lifts)
     t, _, h, _ = PLANS[slug]
     topic = {
+        **district_jobs.LEADS,
         "odincovo": "Для установки бытовки и ремонта водостока укажите въезд на участок.",
         "lyubercy": "Для склада укажите ворота разгрузки и часы доступа к рампе.",
         "reutov": "Для подъёма на крышу укажите массу блока, для работ с фасада — высоту креплений.",
@@ -63,6 +68,8 @@ def lead(slug, prep, cranes, lifts):
 
 
 def question(slug, lifts):
+    if slug in district_jobs.PLANS:
+        return district_jobs.question(slug, lifts)
     shift = rub(lifts[28])
     pairs = {
         "korolev": (
@@ -173,7 +180,11 @@ def enhance(doc, slug, cranes, lifts):
     t, c, h, v = PLANS[slug]
     example = scenarios(slug, cranes, lifts)
     marker = '<p><a href="#order">Рассчитать подачу автокрана</a>'
-    once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
+    if slug in district_jobs.PLANS:
+        marker = '<h3 id="ceny-avtovyshek">'
+        once(marker, example + marker)
+    else:
+        once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
     marker = '<div class="actions"><a class="btn btn--primary btn--lg" href="#order">'
     with_rates = 'class="local-rates"' in doc
     crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>от {rub(cranes[t])}</b></a>'
@@ -203,13 +214,25 @@ def enhance(doc, slug, cranes, lifts):
         <option value="Остаётся на объекте">Остаётся на объекте</option>
         <option value="Уезжает после смены и возвращается">Повторный выезд</option>
       </select></div></div>"""
-    if slug in {'himki', 'shchelkovo'}:
+    if 'id="f-lift-window"' in doc:
         # Оставляем подробный расчёт со скачиванием. Классы и смены в заявке общие.
         first = doc.index('<div id="rental-plan"')
         end = doc.index('</div>', doc.index('id="f-lift-window"')) + len('</div>')
         extra = doc[doc.rindex('<div class="field"', first, end):end]
         crane_params += extra.replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:first].rstrip() + doc[end:]
+    if 'id="f-crane-access"' in doc:
+        field = doc.index('id="f-crane-access"')
+        start = doc.rindex('<div class="field"', 0, field)
+        end = doc.index('</div>', field) + len('</div>')
+        crane_params += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
+        doc = doc[:start].rstrip() + doc[end:]
+    if slug == 'balashiha':
+        field = doc.index('id="f-drive"')
+        start = doc.rindex('<div class="field"', 0, field)
+        end = doc.index('</div>', field) + len('</div>')
+        overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
+        doc = doc[:start].rstrip() + doc[end:]
     crane_details = overnight + f'<details><summary>Параметры груза и подъёма</summary>{crane_params}</details>'
     lift_details = """<details><summary>Люлька и доступ к фасаду</summary>
       <div class="field"><label for="f-local-height">Высота рабочей точки, м</label>
@@ -243,5 +266,5 @@ def enhance(doc, slug, cranes, lifts):
     version = 3
     once('</head>', f'<link rel="stylesheet" href="/assets/local-rental.css?v={version}">\n</head>')
     once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    once('</body>', f'<script src="/assets/local-rental.js?v={version}"></script>\n</body>')
+    once('</body>', f'<script src="/assets/local-rental.js?v={4 if slug == "balashiha" else version}"></script>\n</body>')
     return doc

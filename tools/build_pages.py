@@ -37,6 +37,7 @@ import northeast_rental
 import tree_platform
 import local_rental
 import district_lifts
+import district_jobs
 import city_lifts
 import platform_order
 import platform_prices
@@ -3630,7 +3631,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
                 '<a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">автокраны 25 т на шасси 6×6</a>. '
                 'Длину стрелы подбираем по массе груза с оснасткой, высоте и рабочему вылету, '
                 'а размеры проезда и площадки под опоры проверяем для конкретной модели. '
-                '<a href="#order" data-order-area="Балашиха, Дятловка" data-city-offroad>Запросить автокран 25 т на шасси 6×6 в Дятловку</a>.</p>')
+                '<a href="#order" data-order-area="Дятловка" data-local-offroad>Запросить автокран 25 т на шасси 6×6 в Дятловку</a>.</p>')
         out += ('<span id="stoimost-arendy-avtokrana-v-balashihe"></span><h2 id="tehnika-i-tseny">Стоимость аренды автокрана в Балашихе</h2><div class="price-terms">'
                 '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для '
                 '<a href="/avtokrany/25-tonn/">автокрана 25 т</a> — <strong>%s за смену с оператором и топливом</strong>. '
@@ -5352,6 +5353,7 @@ def build():
         faqs = platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) if h == 45 else d["faqs"]
         prose = vyshka_prose(h, pr, faqs)
         prose = mo_locations.with_link(prose, "вышки", h)
+        prose = district_jobs.lift_routes(prose, h, dict(AVTOKRAN), dict(VYSHKI))
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
         service_text = rental_terms.description(lead, f"{h} м", pr)
         ld = [breadcrumb_ld(crumbs), service_ld(h1, service_text, None), faq_ld(faqs), local_business_ld()]
