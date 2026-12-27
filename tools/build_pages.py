@@ -37,6 +37,8 @@ import boom_shift
 import mo_access_examples
 import steel_example
 import sign_platform
+import lighting
+import access_compare
 import fix_geo2026
 import brand_voice
 from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
@@ -634,7 +636,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path.startswith("avtovyshki/") or rel_path == sign_platform.FILE:
+    if rel_path.startswith("avtovyshki/") or rel_path in (sign_platform.FILE, lighting.FILE):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=2"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
@@ -721,11 +723,13 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if guide and guide[1] in BLOG_SITE_ORDERS:
         doc = site_order_fields(doc, *BLOG_SITE_ORDERS[guide[1]][:2])
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
-    if platform or rel_path == sign_platform.FILE:
+    if platform or rel_path in (sign_platform.FILE, lighting.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
-    if rel_path in (sign_platform.FILE, "uslugi/podem-na-kryshu/index.html"):
+    if rel_path == lighting.FILE:
+        doc = lighting.enhance(doc)
+    if rel_path in (sign_platform.FILE, lighting.FILE, "uslugi/podem-na-kryshu/index.html"):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=1">\n</head>')
@@ -3114,6 +3118,9 @@ def vyshka_prose(h_, pr, faqs):
     out += "<h2>Для каких работ подходит</h2><ul>%s</ul>" % ( "".join("<li>%s</li>" % esc(x) for x in d["works"]))
 
     out += "<h2>Что важно знать</h2><p>%s</p>" % d["note"]
+    if h_ in (18, 40, 45):
+        out += (f'<p>Для нескольких опор или фасадов <a href="/uslugi/{lighting.SLUG}/">'
+                'укажите светильники по зонам</a>. Высоту крепления и часы доступа можно задать отдельно для каждой группы.</p>')
     if h_ == 21:
         out += ('<h3>Замена вывески над входом</h3><p>Если крепёж находится на отметке 20 м, '
                 'в заявке укажите 20 м в поле «Высота точки работы». Высоту пола люльки заполняйте, '
@@ -3443,6 +3450,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     out += local_rental.details(slug)
     out += mo_locations.local(slug, place, prep, dict(VYSHKI))
     out += mo_access_examples.site_example(slug)
+    out += lighting.local_link(slug, place)
     out += "<h2>Подача техники в %s</h2>" % esc(prep)
     out += "<p>Подачу рассчитываем по маршруту до конкретного въезда, условиям проезда и согласованному времени работ.</p>"
     out += spec_table(d["logistics"], ["Параметр", "Как обстоит"])
@@ -4916,6 +4924,7 @@ def build():
                      '<a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">дорожный автокран и вездеход 25 т</a> '
                      'по шасси, высоте и массе. Для класса 32 т сравните '
                      '<a href="/avtokrany/32-tonn/#pasportnye-harakteristiki-modeley">вездеходы 6×6 и 8×8</a> по длине стрелы и опорному контуру.</p>'
+                     f'{access_compare.prose("crane")}'
                      '<p>Для тяжёлой машины сравните '
                      '<a href="/avtokrany/50-tonn/#transportnye-gabarity-galichanin-50-t">транспортные габариты двух автокранов 50 т</a> '
                      'и уточните ограничения проезда по длине и массе.</p>'
@@ -5007,7 +5016,8 @@ def build():
                      '<p>В карточке <a href="/avtovyshki/45-metrov/">автовышки 45 м</a> показано, как направление '
                      'поворота влияет на доступную рабочую зону. У <a href="/avtovyshki/50-metrov/">автовышки 50 м</a> '
                      'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
-                     '<h2>Для каких работ</h2><ul><li>Монтаж и обслуживание освещения</li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li>Обрезка деревьев, клининг высотных объектов</li></ul>'
+                     f'{access_compare.prose("lift")}'
+                     '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li>Обрезка деревьев, клининг высотных объектов</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (param_table(VYSHKI,"/avtovyshki/",("метров","metrov"), show_hour=False, estimate=True),
                                                      price_terms(estimate=True),
                                                      ", ".join(f'{money(pr*2, estimate=True)} для <a href="/avtovyshki/{h}-metrov/">{h} м</a>'
@@ -5387,16 +5397,20 @@ def build():
         pages += 1
 
     rates = dict(VYSHKI)
-    crumbs = [home, ("Услуги", "/uslugi/"), (sign_platform.H1, f"/uslugi/{sign_platform.SLUG}/")]
-    faqs = sign_platform.faqs(rates)
-    prose = mo_locations.with_link(sign_platform.prose(rates, PRICE_UPDATED_HUMAN), "вышки") + "<h2>Частые вопросы</h2>" + faq_html(faqs)
-    rel = related_param(VYSHKI, "/avtovyshki/", ("метров", "metrov"), -1, "Высота подъёма") + related_geo()
-    page(sign_platform.FILE, sign_platform.TITLE, sign_platform.DESC, crumbs,
-         hero("Услуги", sign_platform.H1, sign_platform.LEAD, None, show_hour=False,
-              cta_label="Указать адреса и время", comparison_link=("#sign-rates", "Сравнить смены")),
-         body(prose, rel, platform=True),
-         [breadcrumb_ld(crumbs), service_ld(sign_platform.H1, sign_platform.LEAD, None), faq_ld(faqs), local_business_ld()])
-    pages += 1
+    for task, cta, anchor in (
+        (sign_platform, "Указать адреса и время", "#sign-rates"),
+        (lighting, "Указать зоны и время", "#light-rates"),
+    ):
+        crumbs = [home, ("Услуги", "/uslugi/"), (task.H1, f"/uslugi/{task.SLUG}/")]
+        faqs = task.faqs(rates)
+        prose = mo_locations.with_link(task.prose(rates, PRICE_UPDATED_HUMAN), "вышки") + "<h2>Частые вопросы</h2>" + faq_html(faqs)
+        rel = related_param(VYSHKI, "/avtovyshki/", ("метров", "metrov"), -1, "Высота подъёма") + related_geo()
+        page(task.FILE, task.TITLE, task.DESC, crumbs,
+             hero("Услуги", task.H1, task.LEAD, None, show_hour=False,
+                  cta_label=cta, comparison_link=(anchor, "Сравнить смены")),
+             body(prose, rel, platform=True),
+             [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(faqs), local_business_ld()])
+        pages += 1
 
     # --- хаб услуг
     crumbs = [home, ("Услуги","/uslugi/")]
@@ -5404,6 +5418,8 @@ def build():
         s, esc(n), esc(t), (money(p, estimate=True) + " за смену машины") if p else "По смете") for s, n, _, _, t, p, _ in TASKS)
     cards += (f'<tr><td><a href="/uslugi/{sign_platform.SLUG}/">Монтаж и замена вывесок</a></td>'
               '<td>Автовышка с оператором</td><td><b>По адресу и высоте</b></td></tr>')
+    cards += (f'<tr><td><a href="/uslugi/{lighting.SLUG}/">Автовышка для замены светильников</a></td>'
+              '<td>С оператором, без электромонтажа</td><td><b>По адресу и высоте</b></td></tr>')
     prose = (
         '<p>Заказчику редко нужен «автокран 32 тонны» — ему нужно поставить ангар, поднять оборудование '
         'на крышу или вывезти грунт. КРАН365 подбирает технику, рассчитывает подачу по адресу '
@@ -6304,6 +6320,7 @@ def build():
     for s,_,_,_,_,_,_ in TASKS:
         urls.append("/uslugi/%s/" % s)
     urls.append(f"/uslugi/{sign_platform.SLUG}/")
+    urls.append(f"/uslugi/{lighting.SLUG}/")
     urls.append(MO_DELIVERY_PATH)
     for g in GEO:
         urls.append("/geo/%s/" % g[0])

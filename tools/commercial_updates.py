@@ -69,6 +69,7 @@ COMMERCIAL_PATHS = (
     "/uslugi/",
     "/uslugi/podem-na-kryshu/",
     "/uslugi/avtovyshka-dlya-montazha-vyvesok/",
+    "/uslugi/avtovyshka-dlya-zameny-svetilnikov/",
     "/uslugi/montazh-metallokonstrukciy/",
     "/uslugi/montazh-angara/",
     "/uslugi/razgruzka-fur/",

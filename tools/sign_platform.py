@@ -31,18 +31,22 @@ def faqs(rates):
     ]
 
 
-def prose(rates, price_date):
+def shift_table(rates, price_date, table_id):
     rows = []
     for height, rate in sorted(rates.items()):
         costs = (f"<td>от {money(rate)}</td><td>от {money(rate * 2)}</td>"
                  if rate else '<td colspan="2">По запросу</td>')
         rows.append(f'<tr><th scope="row"><a href="/avtovyshki/{height}-metrov/">{height} м</a></th>{costs}</tr>')
+    return f"""<div class="ptable-wrap"><table class="ptable" id="{table_id}"><caption>Аренда без подачи и доплат по прайсу от {escape(price_date)}</caption>
+<thead><tr><th scope="col">Класс</th><th scope="col">1 смена</th><th scope="col">2 смены</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table></div>"""
+
+
+def prose(rates, price_date):
     return f"""
 <h2>Сколько стоит автовышка для вывески</h2>
 <p>Если сначала снимаете старый короб, а новый привезут в другой день, сравните стоимость одной и двух смен. Для короткой работы до открытия магазина <a href="#order">запросите расчёт на несколько часов</a>. Часовую ставку из цены смены вывести нельзя.</p>
-<div class="ptable-wrap"><table class="ptable" id="sign-rates"><caption>Аренда без подачи и доплат по прайсу от {escape(price_date)}</caption>
-<thead><tr><th scope="col">Класс</th><th scope="col">1 смена</th><th scope="col">2 смены</th></tr></thead>
-<tbody>{''.join(rows)}</tbody></table></div>
+{shift_table(rates, price_date, "sign-rates")}
 <h2>Как описать фасад для подбора вышки</h2>
 <ul>
 <li><strong>Объёмные буквы над входом.</strong> Укажите высоту верхнего крепления и длину надписи. Если стену закрывает козырёк, добавьте его ширину и насколько он выступает за фасад.</li>
@@ -98,7 +102,7 @@ def enhance(doc):
     for marker, addition in (
         ('<input class="input" id="f-platform-time"', None),
         ('<label for="f-platform-access">Площадка и препятствия</label>', None),
-        ('</head>', '<link rel="stylesheet" href="/assets/sign-platform.css?v=1">\n'),
+        ('</head>', '<link rel="stylesheet" href="/assets/platform-task.css?v=1">\n'),
         ('</body>', '<script src="/assets/sign-platform.js?v=1"></script>\n'),
     ):
         if doc.count(marker) != 1:
