@@ -48,6 +48,7 @@ import platform_order
 import platform_prices
 import lift_spec
 import lift_terms
+import lift_fast
 import boom_shift
 import mo_access_examples
 import steel_example
@@ -770,6 +771,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = lift_spec.fields(doc)
     if platform:
         doc = lift_terms.controls(doc, not platform[1])
+        doc = lift_fast.enhance(doc, int(platform[1]) if platform[1] else None)
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
     if rel_path == lighting.FILE:
@@ -812,6 +814,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                          "geo/moskovskaya-oblast/index.html") or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in {r[0] for r in GEO})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=23', doc)
+    if rel_path == "geo/korolev/index.html":
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/korolev-lift.css?v=1">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/korolev-lift.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     out = os.path.join(ROOT, rel_path)

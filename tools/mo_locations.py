@@ -254,6 +254,7 @@ def with_link(prose, machine, height=None, *, moscow=False):
                  'сравните одну и две смены вышки 18 м в Щёлково</a>. Уточните стоимость повторной подачи.</p>')
     elif height == 28:
         text += ('<p>Для работы у двух подъездов <a href="/geo/korolev/#avtovyshka">сравните графики вышки в Королёве</a>. '
+                 'При двух сменах <a href="/geo/korolev/#stoyanka-28">проверьте разницу между стоянкой и повторной подачей</a>. '
                  'Если под витриной козырёк, посмотрите <a href="/geo/reutov/#avtovyshka">пример выбора между 21 и 28 м в Реутове</a>.</p>')
     if height:
         text = text.replace("#okruga", f"#mo-{height}m")

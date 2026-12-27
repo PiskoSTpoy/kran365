@@ -14,6 +14,16 @@
     model: el('local-' + key + '-class'),
     count: el('local-' + key + '-shifts')
   }));
+  const summary = el('local-summary');
+  const selection = el('local-selection');
+  const subtotal = el('local-subtotal');
+  const phone = el('f-phone');
+  el('local-contact')?.addEventListener('click', event => {
+    if (!phone || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    phone.focus({preventScroll:true});
+    phone.scrollIntoView({block:'center', behavior:'instant'});
+  });
   const routeJob = el('route-job');
   const routeDays = el('route-days');
   const chassis = key => el('drive-' + key)?.value;
@@ -247,6 +257,15 @@
     job.addEventListener('change', setDays);
   }
 
+  function shiftLabel(count) {
+    const n = Number(count.value);
+    if (!n) return count.selectedOptions[0].textContent.toLowerCase();
+    const last = n % 10;
+    const label = n % 100 >= 11 && n % 100 <= 14 ? 'смен'
+      : last === 1 ? 'смена' : last >= 2 && last <= 4 ? 'смены' : 'смен';
+    return n + ' ' + label;
+  }
+
   function update() {
     if (docks && job.selectedIndex === 2 && dockDays.value === '1') job.selectedIndex = 0;
     if (drive) {
@@ -368,6 +387,23 @@
       if (choice.value === 'both') lines.push('В обоих вариантах оставьте график автокрана без изменений.');
       lines.push('Прошу два отдельных расчёта для одной вышки по одному адресу — на указанные часы и на полную смену. В каждом укажите минимальную оплату, подачу, время на объекте и итог с доплатами.');
     }
+    // Детальная разбивка и текст заявки остаются у контактов. Итог берём из того же расчёта.
+    if (summary) {
+      const labels = [];
+      for (const {key, label, model, unit, count} of machines) {
+        if (choice.value !== 'both' && choice.value !== key) continue;
+        const size = isPair(model.value) ? pairClasses(model.value).join(' или ') : model.value;
+        const name = key === 'crane' && route === 'two' ? 'Два крана' : label;
+        const term = key === 'crane' && route === 'two'
+          ? shiftLabel(count) + ' и ' + shiftLabel(routeDays) : shiftLabel(count);
+        labels.push(name + (size ? ' ' + size + ' ' + unit : ', нужен подбор') + ' · ' + term);
+      }
+      selection.textContent = labels.join('\n');
+      subtotal.textContent = !labels.length ? 'Поможем подобрать технику'
+        : complete ? 'От ' + money(sum) + ' без подачи и доплат'
+        : pair ? 'Сравнение смет ниже. Подача отдельно.'
+        : 'Стоимость и подача по запросу';
+    }
     result.textContent = lines.join('\n');
     quote.value = result.textContent;
     if (lines.length && !compareTime?.checked) quote.value += '\nПрошу указать стоимость подачи, часы в смене и итог с доплатами.';
@@ -434,7 +470,7 @@
       if (link.dataset.localPick) lift.model.value = link.dataset.localPick;
       lift.count.value = link.dataset.shifts;
       selectMode(choice.value === 'both' ? 'both' : 'lift');
-      lift.model.focus({preventScroll: true});
+      (summary || lift.model).focus({preventScroll: true});
     });
   });
   document.querySelectorAll('[data-order-crane]').forEach(link => {

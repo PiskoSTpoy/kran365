@@ -1,0 +1,13 @@
+#stoyanka-28 {scroll-margin-top:90px;padding-block:0;}
+#kl-compare,#kl-applied {background:var(--paper-2);color:var(--ink);padding:16px;border-radius:14px;margin:14px 0;}
+#kl-compare label {display:block;font-size:.94rem;font-weight:600;}
+#kl-compare .input {display:block;width:100%;margin-top:5px;font-size:1rem;}
+#kl-compare input[aria-invalid=true] {border:2px solid #ac2605;}
+#kl-compare .kl-prices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;align-items:end;}
+#kl-result,#kl-applied span {display:block;white-space:pre-line;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:.96rem;line-height:1.55;}
+#kl-result {margin:16px 0;font-weight:600;}
+#kl-compare #kl-help {margin-top:0;font-size:.95rem;}
+#kl-compare .btn {margin-top:14px;white-space:normal;text-align:center;max-width:100%;}
+#kl-applied button {border:0;background:none;color:#903708;cursor:pointer;font:inherit;text-decoration:underline;min-height:44px;padding:6px 0;}
+@media(max-width:760px){body:has(#kl-compare:focus-within) .fab{display:none;}}
+@media(max-width:440px) {#kl-compare,#kl-applied{padding:12px;}#kl-compare .btn{font-size:.93rem;padding:12px;}}

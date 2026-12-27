@@ -36,7 +36,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Аренда автокрана и автовышки в Сергиевом Посаде","provider":{"@id":"https://kran365.ru/#business"},"areaServed":"Сергиев Посад","description":"Сравните установку модулей с машин и повторный выезд из-за хранения. КРАН365 уточнит стоимость выезда по адресу и дате."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Можно ли заказать кран и вышку в Сергиев Посад на разные дни?","acceptedAnswer":{"@type":"Answer","text":"Да. Например, смена автовышки 28 м стоит от 21 300 ₽ без подачи. Укажите отдельные даты разгрузки и высотных работ. Диспетчер уточнит стоимость выезда каждой машины и доступ к месту монтажа. Срок подачи на ваш адрес КРАН365 называет при заявке — по телефону или через форму на сайте."}},{"@type":"Question","name":"Как заказать автокран в Пересвет для монтажа котельной?","acceptedAnswer":{"@type":"Answer","text":"Укажите число секций, массу каждой с оснасткой, высоту установки и вылеты при заборе и монтаже. Пришлите график машин и дату готовности основания. По мощности котельной подобрать кран нельзя. Оставьте адрес, дату и задачу в заявке, чтобы уточнить срок подачи в КРАН365."}},{"@type":"Question","name":"Почему разгрузка и монтаж могут потребовать двух выездов?","acceptedAnswer":{"@type":"Answer","text":"Если к приезду секций основание не готово, их сначала выгружают на площадку хранения. Для установки в другой день нужен повторный подъём. В смете будут учтены отдельные смены и условия подачи. Срок подачи на ваш адрес КРАН365 называет при заявке — по телефону или через форму на сайте."}},{"@type":"Question","name":"Можно ли вызвать только автовышку в Хотьково?","acceptedAnswer":{"@type":"Answer","text":"Да. Выберите в форме только автовышку, укажите Хотьково, дату, высоту и горизонтальное расстояние до точки работы. Если нужно несколько часов, запросите минимальную оплату с выездом."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","telephone":"+79055535869","url":"https://kran365.ru/","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","postalCode":"115432","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1","https://2gis.ru/moscow/firm/70000001116721863"],"contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}}}</script>
-<link rel="stylesheet" href="/assets/local-rental.css?v=5">
+<link rel="stylesheet" href="/assets/local-rental.css?v=6">
 </head>
 <body>
 <noscript><div><img src="https://mc.yandex.ru/watch/111188532" width="1" height="1" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
@@ -86,6 +86,11 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <aside class="aside reveal" id="order" style="position:static">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
+    <div id="local-summary" tabindex="-1">
+      <span id="local-selection"></span>
+      <strong id="local-subtotal"></strong>
+      <a id="local-contact" href="#f-phone">Перейти к телефону и адресу</a>
+    </div>
     <div class="field local-mode">
       <label for="local-mode">Какая техника нужна</label>
       <select class="input" id="local-mode">
@@ -225,6 +230,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/local-rental.js?v=12"></script>
+<script src="/assets/local-rental.js?v=13"></script>
 </body>
 </html>

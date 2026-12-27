@@ -122,7 +122,7 @@ def question(slug, lifts):
         "korolev": (
             "Сколько стоит автовышка 28 м на две смены в Королёве?",
             f"При ставке от {shift} за смену ориентир за две смены — от {rub(lifts[28] * 2)} без подачи и доплат. "
-            "Сообщите, нужны ли перестановки между подъездами и повторный выезд на второй день."),
+            "При одинаковой цене первого выезда сравните стоимость ночной стоянки и повторной подачи. Возможность оставить машину на ночь согласуйте с владельцем площадки."),
         "shchelkovo": (
             "Как рассчитать аренду автовышки для замены светильников в Щёлково?",
             f"Смена автовышки 18 м стоит от {rub(lifts[18])} без подачи. Для подбора укажите высоту светильников, "
@@ -343,7 +343,12 @@ def _order_fields(doc, slug, cranes, lifts):
       <input class="input" id="f-local-obstacle" data-local-detail="Помехи у фасада" placeholder="Козырёк, ограда, деревья" maxlength="140"></div>
     </details>"""
     once('    ' + old + '\n', '')
-    mode = """<div class="field local-mode">
+    mode = """<div id="local-summary" tabindex="-1">
+      <span id="local-selection"></span>
+      <strong id="local-subtotal"></strong>
+      <a id="local-contact" href="#f-phone">Перейти к телефону и адресу</a>
+    </div>
+    <div class="field local-mode">
       <label for="local-mode">Какая техника нужна</label>
       <select class="input" id="local-mode">
         <option value="">Помогите выбрать</option><option value="crane">Автокран</option>
@@ -454,7 +459,7 @@ def _order_fields(doc, slug, cranes, lifts):
     once('Техника и задача</label>', 'Что нужно сделать</label>')
     once('placeholder="Например, разгрузить фуру"', 'placeholder="Опишите задачу и условия въезда"')
     doc = moscow_districts.move_area(doc) if slug == "moskva" else move_location(doc)
-    version = 5
+    version = 6
     once('</head>', f'<link rel="stylesheet" href="/assets/local-rental.css?v={version}">\n</head>')
     if slug == "moskva":
         once('<a href="#rayony-moskvy" class="msk-back">', '<small id="local-transfer" role="status"></small>'
@@ -463,6 +468,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    script = 12
+    script = 13
     once('</body>', f'<script src="/assets/local-rental.js?v={script}"></script>\n</body>')
     return doc

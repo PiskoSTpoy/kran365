@@ -36,7 +36,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Аренда автовышки и автокрана в Реутове","provider":{"@id":"https://kran365.ru/#business"},"areaServed":"Реутов","description":"КРАН365 подберёт вышку для работы над козырьком и рассчитает аренду крана для подъёма на кровлю."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Как заказать автовышку в Реутове для работы над входом в магазин?","acceptedAnswer":{"@type":"Answer","text":"Покажите на фото высоту креплений, глубину козырька и доступную стоянку. Укажите число монтажников, суммарную массу людей и инструмента и согласованные часы работы у входа. Если входов два, отметьте каждый, чтобы оценить необходимость перестановки. Оставьте адрес, дату и задачу в заявке, чтобы уточнить срок подачи в КРАН365."}},{"@type":"Question","name":"Что сообщить для подачи крана в Реутове?","acceptedAnswer":{"@type":"Answer","text":"Адрес и точку рабочего въезда с нужной стороны железной дороги, дату, габариты проезда и размеры доступного места под опоры. Добавьте параметры груза и согласованное окно доступа. Оставьте адрес, дату и задачу в заявке, чтобы уточнить срок подачи в КРАН365."}},{"@type":"Question","name":"Что нужно для подъёма оборудования на кровлю?","acceptedAnswer":{"@type":"Answer","text":"Укажите массу и габариты оборудования с оснасткой, точку забора, высоту установки, вылет и препятствия на пути. Эти данные проверяем по выбранной машине при <a href=\"/uslugi/podem-na-kryshu/\">расчёте подъёма на кровлю</a>."}},{"@type":"Question","name":"Как проверить, встанет ли кран в узком дворе?","acceptedAnswer":{"@type":"Answer","text":"Пришлите схему и фото проезда, свободной зоны и основания. Размеры и условия установки проверяем по документации конкретной машины. Место установки и порядок доступа согласуйте с ответственной стороной на объекте."}},{"@type":"Question","name":"Как рассчитывается подача автокрана в Реутов?","acceptedAnswer":{"@type":"Answer","text":"Учитываем адрес, фактический въезд, доступные маршруты и согласованное окно. Стоимость подачи уточняем отдельно от смены после проверки заявки."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","telephone":"+79055535869","url":"https://kran365.ru/","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","postalCode":"115432","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1","https://2gis.ru/moscow/firm/70000001116721863"],"contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}}}</script>
-<link rel="stylesheet" href="/assets/local-rental.css?v=5">
+<link rel="stylesheet" href="/assets/local-rental.css?v=6">
 </head>
 <body>
 <noscript><div><img src="https://mc.yandex.ru/watch/111188532" width="1" height="1" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
@@ -86,6 +86,11 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <aside class="aside reveal" id="order" style="position:static">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
+    <div id="local-summary" tabindex="-1">
+      <span id="local-selection"></span>
+      <strong id="local-subtotal"></strong>
+      <a id="local-contact" href="#f-phone">Перейти к телефону и адресу</a>
+    </div>
     <div class="field local-mode">
       <label for="local-mode">Какая техника нужна</label>
       <select class="input" id="local-mode">
@@ -218,7 +223,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/local-rental.js?v=12"></script>
+<script src="/assets/local-rental.js?v=13"></script>
 <script src="/assets/brand-route.js?v=1"></script>
 </body>
 </html>

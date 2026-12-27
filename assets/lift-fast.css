@@ -1,0 +1,46 @@
+.lift-head .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(350px, .8fr);column-gap:clamp(24px,5vw,80px);align-items:start;grid-template-rows:auto 1fr}
+.lift-head .lift-title{grid-column:1;align-self:end;padding-top:24px}
+.lift-description{grid-column:1}
+.lift-description .meta-row{font-size:.84rem;margin-top:18px}
+.lift-head .lift-panel{grid-column:2;grid-row:1/3;align-self:center;background:#fff;border-radius:20px;box-shadow:0 9px 40px #16203312;border:1px solid #dfe3e7;padding:clamp(18px,2vw,28px);color:#151a21;min-width:0}
+.lift-panel .price-badge:not([hidden]),.lift-panel .lift-inquiry:not([hidden]){min-height:108px}
+.lift-panel-top,.lift-choices{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lift-panel-top{font-size:.95rem}
+.lift-panel-top a{color:#954000;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;font-weight:700}
+.lift-head .lift-panel .price-badge,.lift-head .lift-panel .lift-inquiry{border:none;background:none;box-shadow:none;margin:16px 0 0;padding:0;display:block;font-weight:800}
+.lift-head .lift-panel .price-badge span{color:#485565;display:block}
+.lift-choices{margin-top:16px}
+.lift-choices label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;flex:1 1 0;min-width:0;font-size:.86rem;color:#414b56;font-weight:700}
+.lift-choices select{width:100%;min-width:0;min-height:46px;padding:6px;border-radius:10px;border:1px solid #bcc5cf;background:#f6f8fa;color:#151a21;line-height:1.2;font-family:inherit;font-size:1rem;font-weight:600}
+.lift-panel :focus-visible{outline:3px solid #ae4b00;outline-offset:2px}
+#lift-fast-output{display:block;margin-top:16px;font-size:1.56rem;line-height:1.25;font-weight:850;color:#151a21;letter-spacing:-.02em}
+#lift-fast-output.is-note{font-size:1.03rem;letter-spacing:0}
+.lift-panel .lift-includes{font-size:.88rem;color:#485565;margin:4px 0 0}
+.lift-head .lift-panel .actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap;justify-content:space-between}
+.lift-head .lift-panel .actions .btn{min-height:45px;font-size:.96rem;padding:8px 12px;white-space:normal;justify-content:center}
+.lift-head .lift-panel .actions .btn--primary{width:100%;background:#ff842b;color:#19130c;box-shadow:none}
+.lift-head .lift-panel .actions .btn--primary:hover{background:#ff963b}
+.lift-head .lift-panel .actions .btn--ghost{background:transparent;color:#334050;border:0;min-height:34px;padding:2px 0;font-size:.87rem;text-decoration:underline;text-underline-offset:3px}
+.lift-head .lift-panel .actions .btn--ghost:last-child{margin-inline:auto}
+.lift-panel [hidden],.lift-head .lift-panel .price-badge[hidden]{display:none!important}
+@media(max-width:760px){
+  .lift-head .wrap{display:flex;flex-direction:column;gap:14px}
+  .lift-head .lift-title{padding-top:0;align-self:start}
+  .lift-head .lift-title .eyebrow{display:none}
+  .lift-head .lift-title h1{font-size:clamp(1.55rem,7.25vw,2rem);margin-top:4px;max-width:26ch;line-height:1.12}
+  .lift-head .lift-panel{width:100%;padding:16px;border-radius:16px}
+  .lift-panel-top{font-size:.84rem;flex-wrap:wrap;gap:4px}
+  .lift-choices,#lift-fast-output,.lift-head .lift-panel .actions{margin-top:12px}
+  .lift-head .lift-panel .actions{gap:5px}
+  .lift-head .lift-panel .actions .btn--ghost{width:auto;margin-inline:auto;min-height:38px}
+  .lift-description .meta-row{color:#c2cad2;margin-top:10px}
+  .lift-head .lift-description .lead{margin-top:0;font-size:1rem}
+}
+@media(max-width:350px){
+  .lift-head .lift-panel{padding:12px}
+  .lift-panel-top{font-size:.78rem}
+  .lift-choices select{padding:4px}
+  .lift-choices{gap:6px}
+  .lift-panel .lift-includes{font-size:.8rem}
+  #lift-fast-output{font-size:1.28rem}
+}

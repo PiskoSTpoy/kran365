@@ -78,3 +78,15 @@
 .local-near button:is(:focus-visible,:hover) {background:#ffeadb;color:#7a2e02;}
 #order .local-card:not([hidden]) {display:flex;align-items:center;min-height:44px;margin-top:8px;text-decoration:underline;text-underline-offset:4px;}
 .local-card[hidden],.local-near[hidden] {display:none;}
+#local-summary {
+  background:#fff5ea;color:#392313;border:1px solid #f0cda9;
+  border-radius:12px;padding:12px 14px 4px;margin-bottom:14px;
+  font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere;
+}
+#local-selection:not(:empty) {display:block;white-space:pre-line;font-size:.92rem;margin-bottom:4px;}
+#local-summary strong {display:block;font-size:1rem;}
+#order #local-contact {
+  display:inline-flex;align-items:center;min-height:44px;
+  color:#883806;font-size:.92rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;
+}
+#local-summary:focus-visible,#local-contact:focus-visible {outline:3px solid #903708;outline-offset:2px;}

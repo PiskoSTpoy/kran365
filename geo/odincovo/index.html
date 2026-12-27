@@ -36,7 +36,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Аренда автокрана и автовышки в Одинцово","provider":{"@id":"https://kran365.ru/#business"},"areaServed":"Одинцово","description":"КРАН365 сравнит краны 50 и 60 т и подберёт вышку для фасада."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Как сравнить стоимость крана 50 и 60 т в Одинцово на две смены?","acceptedAnswer":{"@type":"Answer","text":"За две смены кран 50 т обойдётся от 103 900 ₽, а 60 т — от 135 740 ₽. Для сопоставимых смет укажите одинаковые точки подъёма и время работ. Подачу и перевозку оснастки согласуют отдельно. Сообщите, можно ли оставить кран на объекте между сменами. Точную цену по адресу и дате КРАН365 подтверждает при расчёте."}},{"@type":"Question","name":"Сколько стоит вызвать автовышку на два часа в Одинцово?","acceptedAnswer":{"@type":"Answer","text":"Короткий выезд рассчитываем по адресу и дате. Смена вышки 28 м стоит от 21 300 ₽ без подачи. Делить эту сумму на часы нельзя. Укажите, сколько займёт работа и на какое время можно занять проезд. Запросите минимальную оплату с выездом до участка. Сумму на конкретную дату и адрес КРАН365 считает в ответ на заявку или звонок."}},{"@type":"Question","name":"Заедет ли автокран на участок между заборами?","acceptedAnswer":{"@type":"Answer","text":"Пришлите ширину и высоту самого узкого участка, размеры ворот и фото поворота с улицы. Сверим эти данные с габаритами и манёвренностью выбранной машины."}},{"@type":"Question","name":"Что делать, если кран не проходит в ворота?","acceptedAnswer":{"@type":"Answer","text":"Сообщите, где можно поставить машину снаружи и хватит ли там места для опор. Отметьте на плане забор, точки забора и установки груза. Возможность такой схемы проверяем по площадке и диаграмме крана."}},{"@type":"Question","name":"Что сообщить о покрытии и благоустройстве?","acceptedAnswer":{"@type":"Answer","text":"Нужны фотографии проезда и площадки. Отметьте участки с плиткой, мягким грунтом, люки и известные подземные коммуникации. Эти данные учитываем при выборе машины и места установки."}},{"@type":"Question","name":"Как узнать срок подачи в Одинцово и посёлки округа?","acceptedAnswer":{"@type":"Answer","text":"КРАН365 проверяет маршрут, условия подъезда и доступность техники по адресу и дате. Время подачи и стоимость подтверждаем при расчёте."}},{"@type":"Question","name":"Можно ли заказать вывоз снега или расчистку проезда?","acceptedAnswer":{"@type":"Answer","text":"Формат работ КРАН365 подбирает после проверки подъезда и площадки. <a href=\"/uslugi/vyvoz-snega/\">Вывоз снега</a> и <a href=\"/uslugi/uborka-snega-mtz/\">расчистка щёткой</a> рассчитываются по задаче."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","telephone":"+79055535869","url":"https://kran365.ru/","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","postalCode":"115432","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1","https://2gis.ru/moscow/firm/70000001116721863"],"contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}}}</script>
-<link rel="stylesheet" href="/assets/local-rental.css?v=5">
+<link rel="stylesheet" href="/assets/local-rental.css?v=6">
 </head>
 <body>
 <noscript><div><img src="https://mc.yandex.ru/watch/111188532" width="1" height="1" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
@@ -100,6 +100,11 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <aside class="aside reveal" id="order" style="position:static">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
+    <div id="local-summary" tabindex="-1">
+      <span id="local-selection"></span>
+      <strong id="local-subtotal"></strong>
+      <a id="local-contact" href="#f-phone">Перейти к телефону и адресу</a>
+    </div>
     <div class="field local-mode">
       <label for="local-mode">Какая техника нужна</label>
       <select class="input" id="local-mode">
@@ -238,7 +243,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/local-rental.js?v=12"></script>
+<script src="/assets/local-rental.js?v=13"></script>
 <script src="/assets/brand-route.js?v=1"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ def intro(slug, prep, cranes, lifts):
         "shchelkovo": "КРАН365 подберёт вышку для замены светильников и автокран для разгрузки фур. Укажите график каждой машины.",
     }[slug]
     focus = {
-        "korolev": "Для фасадов в Юбилейном укажите сторону дома.",
+        "korolev": "Сравните стоянку и выезд на второй день.",
         "reutov": "Уточните время доступа к витрине или кровле.",
         "shchelkovo": "Сравните смены для склада и уличного освещения.",
     }[slug]
@@ -56,6 +56,30 @@ def _table(city, lifts):
         'Минимальную оплату уточним по адресу и дате.</p>')
 
 
+def _parking(rate):
+    return f'''<section id="stoyanka-28">
+<h3>Автовышка 28 м в Королёве на два дня с ночной стоянкой или повторной подачей</h3>
+<p>Две смены по одной ставке стоят от <strong>{rub(rate * 2)}</strong> до подачи и доплат.
+Если первый выезд стоит одинаково, разница в сметах равна разнице между платой за ночь и повторным выездом.</p>
+<p>Например, у <a href="https://tc-gelios-korolev.ru/">ТЦ «Гелиос» на проспекте Космонавтов, 20А</a>
+есть наземная парковка. Для работ на таком объекте заранее уточните у администрации,
+разрешат ли оставить вышку до утра и когда её пропустят на второй день.</p>
+<div id="kl-compare" hidden data-rate="{rate}">
+<p id="kl-help">Введите только согласованные суммы в целых рублях. Бесплатную услугу отметьте нулём.
+Если стоимость пока неизвестна, оставьте поле пустым и запросите расчёт.</p>
+<div class="kl-prices">
+<label>Первая подача, ₽<input id="kl-first" class="input ym-disable-keys" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="kl-help"></label>
+<label>Стоянка за ночь, ₽<input id="kl-night" class="input ym-disable-keys" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="kl-help"></label>
+<label>Повторная подача, ₽<input id="kl-again" class="input ym-disable-keys" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="kl-help"></label>
+</div>
+<output id="kl-result" aria-live="polite" for="kl-first kl-night kl-again"></output>
+<label>Что включить в заявку
+<select class="input" id="kl-plan"><option>Сравнить оба варианта</option>
+<option>Ночная стоянка</option><option>Повторная подача</option></select></label>
+<button class="btn btn--primary" id="kl-apply" type="button">В заявку на две смены</button>
+</div></section>'''
+
+
 def section(slug, city, prep, cranes, lifts, price_date):
     if slug not in CITIES:
         return ""
@@ -68,7 +92,7 @@ def section(slug, city, prep, cranes, lifts, price_date):
             f'одна смена стоит от {rub(lifts[28])}. Если ко второму подъезду можно попасть только '
             f'на следующий день, две смены обойдутся от {rub(lifts[28] * 2)} без подачи.</p>'
         )
-        after = (
+        after = _parking(lifts[28]) + (
             '<h3>К какому входу подать вышку для монтажа вывески</h3>'
             '<p>В <a href="https://minzhil.mosreg.ru/sobytiya/novosti-ministerstva/gotovnost-pervogo-korpusa-zhk-kosmicheskii-kvartal-v-koroleve-prevysila">проекте первого корпуса ЖК «Космический Квартал»</a> '
             'шесть секций со сквозными подъездами, а магазины запланированы с внешней стороны дома. '
@@ -143,6 +167,8 @@ def catalog_links():
         'для монтажа над входом — <a href="/geo/reutov/#avtovyshka">пример с козырьком в Реутове</a>. '
         'Если опоры освещения доступны в разные дни, '
         '<a href="/geo/shchelkovo/#avtovyshka">сравните графики работ в Щёлково</a>.</p>'
+        '<p>Если вышка 28 м нужна два дня подряд, <a href="/geo/korolev/#stoyanka-28">'
+        'сравните ночную стоянку и второй выезд в Королёве</a> по согласованным суммам.</p>'
         '<p>Для склада в Клину <a href="/geo/moskovskaya-oblast/#kran-i-avtovyshka-v-klinu">'
         'сравните стоимость вышки 21 м и работы двух машин</a>. Вторая машина нужна, '
         'если требуется отдельно разгрузить оборудование краном.</p>'
