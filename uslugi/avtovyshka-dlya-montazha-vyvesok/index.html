@@ -200,6 +200,11 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         </fieldset>
       </template>
     </div>
+    <div class="field ym-hide-content" style="margin-top:12px">
+      <label for="f-quote-documents">Требования к счёту и документам (необязательно)</label>
+      <input class="input" id="f-quote-documents" name="quote-documents" type="text" maxlength="160"
+             data-lift-detail="Требования к счёту и документам" placeholder="Например, счёт с НДС и ЭДО">
+    </div>
     <div class="hp" aria-hidden="true"><input class="hp__f" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
     <div class="field" style="margin-top:12px"><div class="consent"><input class="consent__box" id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err"><label class="consent__label" for="f-consent">Я даю согласие на обработку моих персональных данных</label><span class="consent__docs"><a href="/politika-obrabotki-personalnyh-dannyh/">Политика обработки данных</a><a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Текст согласия</a></span><p class="consent__err" id="f-consent-err" role="alert" hidden>Чтобы скопировать заявку, отметьте согласие на обработку персональных данных.</p></div></div>
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Скопировать заявку <span class="arr">→</span></button>

@@ -30,6 +30,7 @@ import moscow_quote
 import city_estimate
 import mo_locations
 import roof_access
+import rental_terms
 import mo_city_examples
 import local_rental
 import platform_order
@@ -483,9 +484,9 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
       <input class="input" id="f-tower-stages" name="tower-stages" type="text" maxlength="160"
              data-lift-detail="Высота под крюком по этапам" placeholder="Например, 30 м на первом этапе, 45 м на втором">
     </div>'''
-    if quote_documents:
+    if quote_documents or platform:
         fields += '''
-    <div class="field" style="margin-top:12px">
+    <div class="field ym-hide-content" style="margin-top:12px">
       <label for="f-quote-documents">Требования к счёту и документам (необязательно)</label>
       <input class="input" id="f-quote-documents" name="quote-documents" type="text" maxlength="160"
              data-lift-detail="Требования к счёту и документам" placeholder="Например, счёт с НДС и ЭДО">
@@ -3165,6 +3166,9 @@ def vyshka_prose(h_, pr, faqs):
                 'Для короткой работы отметьте «Нужно на несколько часов» и укажите время доступа. '
                 'Минимальную оплату и стоимость дополнительных часов согласуем отдельно.</p>')
     out += price_terms(estimate=True)
+    if h_ in (40, 45):
+        out += ('<p>Для заказа от компании <a href="/avtovyshki/#avtovyshka-dlya-organizacii">сравните две сметы с подачей</a> '
+                'и укажите <a href="#f-quote-documents">требования к счёту, НДС и ЭДО</a>. Условия согласуем по заявке.</p>')
     out += param_table(VYSHKI, "/avtovyshki/", ("метров", "metrov"), active=h_, show_hour=False,
                        estimate=True)
 
@@ -3456,6 +3460,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += local_rental.details(slug)
     out += mo_locations.local(slug, place, prep, dict(VYSHKI))
+    if slug == "moskva":
+        out += rental_terms.moscow_pair(dict(AVTOKRAN), dict(VYSHKI))
     out += mo_access_examples.site_example(slug)
     out += lighting.local_link(slug, place)
     out += "<h2>Подача техники в %s</h2>" % esc(prep)
@@ -4997,6 +5003,7 @@ def build():
                    + related_types(t["slug"]))
             prose = mo_locations.with_link(prose, "автокрана")
         elif t["slug"] == "avtovyshki":
+            faqs = [*faqs, rental_terms.LIFT_DOCS]
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p>В каталоге классы 18, 21, 28, 32, 40, 45 и 50 м. Опубликованные ориентиры относятся к смене. '
                      'Подачу, условия работы и наличие машины подтверждаем по заявке.</p>%s%s'
@@ -5034,7 +5041,7 @@ def build():
                       + ' · '.join(f'<a href="#order" data-hour-plan="{n} часа">{n} часа</a>' for n in (2, 3, 4))
                       + '</p>')
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
-            prose = prose.replace(marker, short + marker)
+            prose = prose.replace(marker, short + rental_terms.lift_budget(dict(VYSHKI)) + marker)
             prose = sign_link() + mo_locations.with_link(prose, "вышки")
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
@@ -5176,7 +5183,10 @@ def build():
                      seo_title(h1, None, extra_title))
         price_estimate = is_autocrane_hub or is_manip_hub or bool(estimate_class)
         service_name = "Аренда автокрана с оператором" if is_autocrane_hub else "Аренда " + t["one"]
-        service = service_ld(service_name, t["lead"], None if price_estimate else displayed_price,
+        service_text = t["lead"]
+        if is_autocrane_hub or t["slug"] == "avtovyshki":
+            service_text = rental_terms.description(service_text, "25 т" if is_autocrane_hub else "18 м", displayed_price)
+        service = service_ld(service_name, service_text, None if price_estimate else displayed_price,
                              unit_code="MON" if _month else None)
         price_unit = "/ месяц" if _month else "/ смена"
         if is_autocrane_hub:
@@ -5219,11 +5229,16 @@ def build():
                 leadb = d["intro"][0]
                 if tn == 50:
                     leadb = ("Аренда автокрана 50 т в Москве и Московской области включает работу крановщика и топливо. "
-                             "Подачу считаем отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
+                             "Подачу КРАН365 считает отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
                 faqs = [(question, answer.replace("{shift_rate}", money(pr))) for question, answer in d["faqs"]]
+                if tn in (50, 70):
+                    desc2 = rental_terms.crane_snippet(tn, pr)
+                if tn == 50:
+                    faqs.append(rental_terms.NIGHT)
+                service_text = rental_terms.description(leadb, f"{tn} т", pr)
                 prose2 = mo_locations.crane_route(tonnage_prose(tn, pr, faqs), tn)
                 rel2 = related_tonnages(tn) + related_geo()
-                ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, None), faq_ld(faqs),
+                ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, service_text, None), faq_ld(faqs),
                        local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
                 if tn == 150:
                     desc2 = (f"Аренда автокрана 150 тонн в Москве и области {money(pr)} за смену. "
@@ -5231,7 +5246,7 @@ def build():
                 page("avtokrany/%d-tonn/index.html" % tn, title2, desc2, crumbs2,
                      crane_quote.intro(tn, leadb, money(pr) if pr else None, PHONE_TEL, PHONE_DISP),
                      body(prose2, rel2, lift_details=True, accepts_rental_plan=True, access_details=True, two_points=True,
-                          crane_class=tn, quote_documents=tn == 50,
+                          crane_class=tn, quote_documents=True,
                           crane_models=tuple(tonnage_model_name(row[0]) for row in d["models"])), ld2)
                 pages += 1
 
@@ -5246,13 +5261,16 @@ def build():
         prose = vyshka_prose(h, pr, faqs)
         prose = mo_locations.with_link(prose, "вышки", h)
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
-        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, None), faq_ld(faqs), local_business_ld()]
+        service_text = rental_terms.description(lead, f"{h} м", pr)
+        ld = [breadcrumb_ld(crumbs), service_ld(h1, service_text, None), faq_ld(faqs), local_business_ld()]
         if h == 50:
             desc = seo_desc("Аренда автовышки 50 м с оператором в Москве и области",
                             "Рабочая высота, высота пола люльки и вылет. Смена и подача по заявке")
         else:
             desc = seo_desc("Аренда автовышки %d м в Москве и области" % h,
                             "Ориентир %s за смену" % money(pr), d["focus"])
+        if h in (40, 45):
+            desc = rental_terms.lift_snippet(h, dict(VYSHKI))
         page("avtovyshki/%d-metrov/index.html" % h,
              seo_title(h1, "в Москве", shift_title_options(pr)), desc, crumbs,
              hero("Автовышки · %d м" % h, h1, lead, pr,
@@ -5326,6 +5344,8 @@ def build():
             title = "Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365"
             description = ("Автокраны «Ивановец» с оператором в Москве и области. Для класса 25 т смена от 23 880 ₽. "
                            "Сравните стрелы 21 и 30,7 м и размеры восьми моделей. Подача отдельно.")
+        if slug in ("kato", "grove"):
+            description = rental_terms.brand_snippet(slug, dict(AVTOKRAN))
         page("avtokrany/marki/%s/index.html" % slug,
              title, description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
