@@ -24,8 +24,8 @@ def catalog_order(doc):
     # Порядок важен. Сначала калькулятор записывает текущую сумму, затем её читает печатный лист.
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
     doc = doc.replace('<script src="/assets/shift-sheet.js?v=2"></script>',
-                      '<script src="/assets/crane-delivery.js?v=8"></script>\n'
-                      '<script src="/assets/shift-sheet.js?v=3"></script>')
+                      '<script src="/assets/crane-delivery.js?v=10"></script>\n'
+                      '<script src="/assets/shift-sheet.js?v=4"></script>')
     doc = doc.replace('Что нужно и на какой объект</label>', 'Задача и требования к крану</label>')
     doc = doc.replace('Техника или задача, адрес и дата', 'Например, монтаж фермы, нужен гусёк')
     extra = """
@@ -134,7 +134,7 @@ def enhance(doc, tn=None):
     doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/crane-class.css?v={version_css}">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
-    version = 8 if 'id="kk-delivery"' in doc else 2
+    version = 10
     if tn in (90, 150, 250):
         # Доставка плит за весь заказ не зависит от числа выездов самого крана.
         marker = '<div role="status" aria-atomic="true">\n    <p id="kk-travel">'
@@ -146,7 +146,7 @@ def enhance(doc, tn=None):
   </div>
   """ + marker)
     doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={version}"></script>\n'
-                      '<script src="/assets/shift-sheet.js?v=2"></script>\n</body>')
+                      '<script src="/assets/shift-sheet.js?v=4"></script>\n</body>')
     doc = doc.replace('Укажите технику, адрес и дату работ.', 'Укажите адрес и дату работ. Наличие машины подтвердит диспетчер.')
     doc = doc.replace('<div class="field"><label for="f-phone">',
                       '<p class="order-steps">Скопируйте готовую заявку и отправьте её в Telegram. Можно также позвонить.</p>'

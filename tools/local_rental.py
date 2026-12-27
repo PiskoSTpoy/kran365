@@ -2,6 +2,7 @@
 
 from urllib.parse import quote
 import city_crane_pair
+import west_rental
 
 import district_jobs
 import moscow_districts
@@ -204,6 +205,9 @@ def enhance(doc, slug, cranes, lifts, town):
     if slug in ('balashiha', 'podolsk'):
         once('<strong>Аренда за смену</strong>', '<strong>Аренда за смену</strong>'
              '<div class="local-quick"><a href="#kran-25-32">Сравнить 25 и 32 т</a></div>')
+    if slug == 'odincovo':
+        once('<strong>Аренда за смену</strong>', '<strong>Аренда за смену</strong>'
+             '<div class="local-quick"><a href="#odincovo-50-60">Сравнить 50 и 60 т</a></div>')
     doc = _order_fields(doc, slug, cranes, lifts)
     if slug == 'istra':
         once('</body>', '<script src="/assets/istra.js?v=1"></script>\n</body>')
@@ -271,6 +275,9 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
+    if slug == "odincovo":
+        crane_params = crane_params.replace("Рабочий вылет", "Вылет при установке")
+        crane_params += west_rental.ORIGIN + west_rental.MOVE.replace('data-lift-detail=', 'data-local-detail=')
     crane_details = overnight + city_crane_pair.extra(slug) + f'<details><summary>Параметры груза и подъёма</summary>{crane_params}</details>'
     lift_details = """<label class="local-time-compare" hidden>
       <input type="checkbox" id="local-time-compare" disabled>
@@ -305,12 +312,17 @@ def _order_fields(doc, slug, cranes, lifts):
           </select>
           <small>Для сравнения укажите график, массу с оснасткой и вылет. Итоги по вариантам подтвердим отдельно.</small>
         </div>''' + crane_details
+    if slug == 'odincovo':
+        lift_details = west_rental.LIFT + lift_details
     controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details)
                 + _machine('lift', 'Автовышка', lifts, 'м', lift_details) + """
     <output id="local-total" aria-live="polite"></output>
     <input id="local-quote" type="hidden" data-lift-detail="Запрос по технике">
     <p id="local-note">Подачу по адресу и условия смены уточним отдельно. Выбор класса не подтверждает, что машина подходит для работы.</p>""")
     marker = '<div class="field"><label for="f-phone">'
+    if slug == 'odincovo':
+        pair = '<option value="pair">Сравнить 25 и 32 т</option>'
+        controls = controls.replace(pair, pair + '<option value="heavy">Сравнить 50 и 60 т</option>')
     once(marker, controls + '\n    ' + marker)
     once('Техника и задача</label>', 'Что нужно сделать</label>')
     once('placeholder="Например, разгрузить фуру"', 'placeholder="Опишите задачу и условия въезда"')
@@ -322,5 +334,5 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    once('</body>', '<script src="/assets/local-rental.js?v=7"></script>\n</body>')
+    once('</body>', '<script src="/assets/local-rental.js?v=8"></script>\n</body>')
     return doc

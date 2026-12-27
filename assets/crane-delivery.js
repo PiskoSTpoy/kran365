@@ -75,6 +75,63 @@
     return null;
   }
 
+  const mass = get('f-lift-mass');
+  const boom = get('f-required-boom');
+  const pickup = get('f-lift-pickup');
+  const reach = get('f-lift-reach');
+  const review = document.createElement('output');
+  review.id = 'crane-review';
+  review.hidden = true;
+  review.style.cssText = 'padding:10px 12px;background:#fff1de;border-left:3px solid #c85000;color:#682600;line-height:1.45';
+  review.dataset.liftDetail = 'Подбор';
+  review.setAttribute('role','status');
+  get('rental-plan').after(review);
+
+  // Только противоречия исходным данным. Допуск нагрузки по вылету требует таблицы машины.
+  function checkRequest() {
+    const card = /^\/avtokrany\/(\d+)-tonn\/$/.exec(type.value);
+    if (!card) return '';
+    const raw = mass?.value.trim();
+    if (raw) {
+      const parsed = /^(\d+(?:[.,]\d+)?)\s*(?:т|тонн[ыа]?)?$/i.exec(raw);
+      if (!parsed || !Number(parsed[1].replace(',', '.')))
+        return 'Уточните массу с оснасткой в тоннах. До проверки стоимость по запросу.';
+      if (Number(parsed[1].replace(',', '.')) > Number(card[1]))
+        return 'Указанная масса превышает класс ' + card[1] + ' т. Нужен подбор другого крана, цена по запросу.';
+    }
+    if (card[1] !== '60' || !boom) return '';
+    const name = model?.value || '';
+    const galich = name.includes('КС-65721');
+    const maxBoom = galich ? 42 : name.includes('STC600T5') ? 46 : 48;
+    const requested = boom.value.trim();
+    if (requested) {
+      const length = /^(?:основная\s+)?(?:стрела\s*)?(?:от\s*|не менее\s*)?(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(requested);
+      if (!length || !Number(length[1].replace(',', '.')))
+        return 'Требование к стреле нужно уточнить по проекту. Стоимость по запросу.';
+      if (Number(length[1].replace(',', '.')) > maxBoom)
+        return 'Запрошенная длина больше ' + maxBoom + ' м основной стрелы ' +
+          (name ? 'выбранной модели' : 'в приведённых примерах') + '. Нужен подбор, цена по запросу.';
+    }
+    if (galich && [pickup,reach].some(field => {
+      const raw = field?.value.trim();
+      if (!raw) return false;
+      const metres = /^(\d+(?:[.,]\d+)?)\s*м?$/i.exec(raw);
+      return !metres || Number(metres[1].replace(',', '.')) > 34;
+    })) return 'Сверьте оба вылета. В паспорте приведённой версии КС-65721 максимум 34 м. Нужен подбор, цена по запросу.';
+    return '';
+  }
+  for (const a of document.querySelectorAll('[data-move-link]')) {
+    const focus = get(a.hash.slice(1));
+    if (!focus) continue;
+    a.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.shiftKey || event.ctrlKey || event.altKey) return;
+      requestAnimationFrame(() => {
+        focus.focus({preventScroll:true});
+        focus.scrollIntoView({block:'center', behavior:'instant'});
+      });
+    });
+  }
+
   function refresh() {
     const choice = type.selectedOptions[0];
     const ratePerShift = Number(choice?.dataset.rate);
@@ -94,8 +151,15 @@
     const count = shifts.valueAsNumber;
     const valid = shifts.validity.valid && Number.isInteger(count);
     const deliveryQuote = priced() ? quote() : null;
-    const problem = !type.value ? 'Сначала выберите класс автокрана.' :
-      valid ? deliveryQuote?.error : 'Для расчёта укажите от 1 до 60 полных смен.';
+    const warning = checkRequest();
+    const blocked = !!warning;
+    review.value = warning;
+    review.hidden = !blocked;
+    review.style.display = blocked ? 'block' : 'none';
+    get('kk-price').parentElement.hidden = blocked;
+    get('autocrane-estimate').toggleAttribute('data-review', blocked);
+    const problem = warning || (!type.value ? 'Сначала выберите класс автокрана.' :
+      valid ? deliveryQuote?.error : 'Для расчёта укажите от 1 до 60 полных смен.');
     const complete = !problem && !!deliveryQuote;
     const amount = complete ? rub(ratePerShift * count * 100 + deliveryQuote.cost) : '';
     if (priced()) {
@@ -121,7 +185,7 @@
     }
     if (!manual) planClass = className;
     get('rental-plan').hidden = multiClass && !description && !manual;
-    note.hidden = !manual && !(usingCalculator && problem);
+    note.hidden = !manual && !(usingCalculator && problem && !blocked);
     note.textContent = manual
       ? (catalog && className ? 'Выбрано в каталоге — ' + className + '. Сверьте класс и смены с вашим текстом. ' : 'В заявке ваш текст. ') +
         'Чтобы заменить текст расчётом, нажмите «Перенести в заявку».'
@@ -141,6 +205,11 @@
     return !problem;
   }
 
+  for (const field of [mass, model, boom, pickup, reach].filter(Boolean)) {
+    field.addEventListener('input', refresh);
+    field.addEventListener('change', refresh);
+  }
+  plan.form?.addEventListener('submit', refresh, true);
   plan.addEventListener('input', event => {
     // app.js сам меняет это поле при явном переносе и сбросе предыдущего плана.
     if (writing || !event.isTrusted) return;

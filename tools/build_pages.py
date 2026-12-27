@@ -36,6 +36,7 @@ import roof_access
 import rental_terms
 import mo_city_examples
 import city_crane_pair
+import west_rental
 import northeast_rental
 import tree_platform
 import local_rental
@@ -736,6 +737,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if crane:
         doc = moscow_quote.add_location_fields(doc)
         doc = crane_quote.enhance(doc, int(crane[1]))
+        if crane[1] == '60':
+            doc = west_rental.equipment(doc)
     if rel_path in ("geo/moskva/index.html", "geo/moskovskaya-oblast/index.html", "geo/balashiha/index.html"):
         doc = doc.replace("/assets/app.js?v=15", "/assets/app.js?v=17")
     guide = re.fullmatch(r"blog/([^/]+)/index.html", rel_path)
@@ -785,7 +788,6 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if crane or rel_path == "geo/moskovskaya-oblast/index.html":
         if not crane:
             doc = mo_locations.pair_form(doc, dict(VYSHKI))
-            doc = doc.replace('/assets/crane-delivery.js?v=8', '/assets/crane-delivery.js?v=9')
         doc = mo_locations.route_fields(doc).replace('/assets/app.js?v=18', '/assets/app.js?v=22')
     if (rel_path.startswith(("avtokrany/", "avtovyshki/", "uslugi/")) or
             rel_path in ("kontakty/index.html", "blog/montazh-metallokonstrukciy-avtokranom/index.html",
@@ -2564,6 +2566,8 @@ def tonnage_prose(tn, pr, faqs):
               'два выезда — 80 км. Введите свою ставку за километр для сравнения.</p>')
         h += ('<p>Если кран нельзя оставить на объекте на ночь, согласуйте повторную подачу. '
               'Для разной стоимости рейсов укажите сумму за весь заказ.</p>')
+    if tn == 60:
+        h += west_rental.detail(dict(AVTOKRAN))
     h += crane_quote.site_examples(tn, dict(AVTOKRAN))
     if tn == 25:
         h += ('<h3 id="rent">Как посчитать аренду автокрана 25 т для склада</h3>'
@@ -2631,7 +2635,7 @@ def tonnage_prose(tn, pr, faqs):
                 'Эти максимумы достигаются в разных положениях. Если груз нужно поставить в 31 м от оси крана, '
                 'основной стрелы этой модели по вылету недостаточно.</p>'
                 '<p><a href="/avtokrany/strela-30-metrov/#zavodskie-primery-avtokranov">Сравнить версии на 31 и 31,2 м</a> · '
-                '<a href="#order">Указать требование к стреле</a></p>'
+                '<a href="#f-required-boom" data-move-link>Указать требование к стреле</a></p>'
             )
         if tn == 60:
             h += (
@@ -2642,7 +2646,7 @@ def tonnage_prose(tn, pr, faqs):
                 '<p>Если 42 м — расстояние по горизонтали от оси крана до груза, вылет этой модели меньше требуемого на 8 м. '
                 'Если 42 м — отметка монтажа, для проверки высоты крюка нужны уровень стоянки, габариты груза и высота оснастки. '
                 'Допустимую нагрузку проверяют по диаграмме на рабочем вылете.</p>'
-                '<p><a href="#order">Указать требование к стреле</a> · '
+                '<p><a href="#f-required-boom" data-move-link>Указать требование к стреле</a> · '
                 '<a href="/avtokrany/strela-60-metrov/#zavodskie-primery-avtokranov">Если нужна стрела 60 м, сравнить другие модели</a></p>'
             )
         if tn == 40:
@@ -3560,6 +3564,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     place = next(g[2] for g in GEO if g[0] == slug)
     if slug == "moskva":
         out += moscow_districts.picker() + moscow_districts.examples()
+    if slug == 'odincovo':
+        out += west_rental.region(dict(AVTOKRAN))
     out += city_crane_pair.city(slug, dict(AVTOKRAN))
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += local_rental.details(slug)
@@ -5985,6 +5991,12 @@ def build():
             hero_lead = "Сравните автокраны 25 и 32 т или подберите вышку. " + example
             desc = (f"Аренда автокрана в {prep} с оператором. 25 т {money(dict(AVTOKRAN)[25])}, "
                     f"32 т {money(dict(AVTOKRAN)[32])} за смену. Подача отдельно. " + example)
+        if slug == 'odincovo':
+            faqs = [west_rental.faq(dict(AVTOKRAN)), *faqs]
+            hero_lead = "Сравните краны 50 и 60 т для разгрузки оборудования. Для вышки укажите высоту, тип привода и доступ к фасаду."
+            desc = ("Аренда автокрана и автовышки в Одинцово с оператором. "
+                    f"Смена крана 50 т {money(dict(AVTOKRAN)[50])}, 60 т {money(dict(AVTOKRAN)[60])}. "
+                    "Подача отдельно. Подбор вышки по заданию.")
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>, Лобня')

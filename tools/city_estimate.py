@@ -30,7 +30,7 @@ def add_controls(doc, slug, prep, rate, *, keep_lead=False):
         raise ValueError(f"Не найдено поле смен в {slug}")
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/city-estimate.css?v=1">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=1">\n</head>')
-    doc = doc.replace('</body>', '<script src="/assets/shift-sheet.js?v=1"></script>\n</body>')
+    doc = doc.replace('</body>', '<script src="/assets/shift-sheet.js?v=4"></script>\n</body>')
     pos = doc.index('</div></div>', doc.index(marker)) + len('</div></div>')
     field = (f'\n    <div class="field" style="margin-top:12px"><label for="f-lift-window">{escape(label)}</label>'
              f'<input class="input" id="f-lift-window" type="text" maxlength="140" placeholder="{escape(example)}" '

@@ -20,6 +20,7 @@
   }
 
   function valid() {
+    if (calc.hasAttribute('data-review')) return false;
     const delivery = get('kk-delivery');
     const needsCost = delivery && !delivery.hidden && get('kk-mode').value;
     return (!needsCost || !get('kk-total').hidden) && type.value && shifts.validity.valid && Number.isInteger(shifts.valueAsNumber);

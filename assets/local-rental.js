@@ -89,7 +89,7 @@
       const crane = key === 'crane';
       const n = model.value;
       const exact = term(count.value) || (!crane && count.value === 'short');
-      card.hidden = !(selected(key) && n && n !== 'pair' && exact) || !!(crane && drive?.value);
+      card.hidden = !(selected(key) && n && !isPair(n) && exact) || !!(crane && drive?.value);
       if (card.hidden) {
         card.removeAttribute('href');
         continue;
@@ -135,14 +135,79 @@
     }
   }
 
+  const mass = el('f-lift-mass');
+  const west = el('west-lift');
+  const isPair = value => value === 'pair' || value === 'heavy';
+  const pairClasses = value => value === 'heavy' ? [50,60] : [25,32];
+
+  function needsReview(limit) {
+    const raw = mass?.value.trim();
+    if (!limit || !raw) return false;
+    const tonnes = /^(\d+(?:[.,]\d+)?)\s*(?:т|тонн[ыа]?)?$/i.exec(raw);
+    const value = tonnes && Number(tonnes[1].replace(',', '.'));
+    return !value || value > limit;
+  }
+
+  if (calc && mass) {
+    const message = document.createElement('p');
+    message.setAttribute('role','status');
+    message.textContent = 'Сверьте массу груза с выбранным классом крана. Цена по запросу.';
+    const line = el('kk-price').parentElement;
+    line.after(message);
+    const check = () => {
+      const choicePath = /^\/avtokrany\/(\d+)-tonn\/$/.exec(el('kk-type').value);
+      const blocked = !!choicePath && ['crane','both'].includes(choice.value) && needsReview(+choicePath[1]);
+      message.hidden = !blocked;
+      line.hidden = blocked;
+      calc.toggleAttribute('data-review', blocked);
+      const print = el('kk-print');
+      if (print) print.disabled = blocked || !choicePath || !el('kk-shifts').checkValidity();
+    };
+    for (const input of [mass,calc,choice]) {
+      input.addEventListener('input', check);
+      input.addEventListener('change', check);
+    }
+    window.addEventListener('pageshow', check);
+    check();
+  }
+  if (west) {
+    const lift = machines[1].model;
+    for (const event of ['input','change']) {
+      lift.addEventListener(event, () => { if (lift.value) west.value = ''; });
+      west.addEventListener(event, () => { if (west.value) lift.value = ''; });
+    }
+    document.querySelectorAll('[data-west]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const crane = link.dataset.west === 'pair';
+        if (crane) {
+          machines[0].model.value = 'heavy';
+          el('f-move-distance').closest('details').open = true;
+        } else {
+          lift.value = '';
+          west.selectedIndex = link.dataset.west === 'basket' ? 1 : 2;
+        }
+        selectMode(choice.value === 'both' ? 'both' : crane ? 'crane' : 'lift');
+        const focus = crane ? machines[0].model : west;
+        requestAnimationFrame(() => {
+          focus.focus({preventScroll:true});
+          focus.scrollIntoView({block:'center',behavior:'instant'});
+        });
+      });
+    });
+  }
+
   function compareCranes(model, count) {
     const rate = tonnes => Number(model.querySelector('option[value="' + tonnes + '"]').dataset.price);
     const days = Number(count.value);
-    const heading = 'Нужен один кран. Сравнить 25 и 32 т';
+    const [a,b] = pairClasses(model.value);
+    const heading = 'Нужен один кран. Сравнить ' + a + ' и ' + b + ' т';
+    if (needsReview(a)) return heading + ', смен — ' + count.selectedOptions[0].textContent +
+      '. Сверьте массу с оснасткой и класс крана. Нужен подбор, цена по запросу.';
     if (!(days > 0)) return heading + ', срок — ' + count.selectedOptions[0].textContent.toLowerCase() + '. Две сметы по запросу.';
-    return heading + ', смен — ' + days + '.\n25 т — от ' + money(days * rate(25)) +
-      '.\n32 т — от ' + money(days * rate(32)) + '.\nРазница без подачи и доплат — ' +
-      money(days * (rate(32) - rate(25))) + '.';
+    return heading + ', смен — ' + days + '.\n' + a + ' т — от ' + money(days * rate(a)) +
+      '.\n' + b + ' т — от ' + money(days * rate(b)) + '.\nРазница без подачи и доплат — ' +
+      money(days * (rate(b) - rate(a))) + '.';
   }
 
   function update() {
@@ -159,10 +224,11 @@
       if (!available) compareTime.checked = false;
     }
     routes();
+    if (west && machines[1].model.value) west.value = '';
     const lines = [];
     let sum = 0;
     let complete = true;
-    const pair = choice.value !== 'lift' && choice.value !== '' && machines[0].model.value === 'pair';
+    const pair = choice.value !== 'lift' && choice.value !== '' && isPair(machines[0].model.value);
     for (const machine of machines) {
       const {key, label, group, model, count, unit} = machine;
       const active = choice.value === 'both' || choice.value === key;
@@ -179,6 +245,12 @@
         continue;
       }
       // У полноприводной машины нет подтверждённой ставки за смену.
+      if (key === 'crane' && needsReview(Number(model.value))) {
+        lines.push('Автокран ' + model.value + ' т, смен — ' + count.selectedOptions[0].textContent +
+          '. Сверьте массу с оснасткой и класс крана. Нужен подбор, цена по запросу.');
+        complete = false;
+        continue;
+      }
       const raw = key === 'lift' && el('f-local-height')?.value.trim();
       const metres = raw && /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(raw);
       const conflict = raw && model.value && (!metres || !Number(metres[1].replace(',', '.')) ||
@@ -236,7 +308,7 @@
   });
   form.addEventListener('change', update);
   form.addEventListener('input', event => {
-    if (event.target.tagName === 'SELECT' || event.target.id === 'f-local-height') update();
+    if (event.target.tagName === 'SELECT' || event.target.id === 'f-local-height' || event.target === mass) update();
   });
   form.addEventListener('submit', update, true);
   window.addEventListener('pageshow', update);
