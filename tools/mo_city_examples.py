@@ -3,6 +3,7 @@
 from urllib.parse import quote
 
 import esipovo
+import kolomna_yards
 import stupino_park
 
 
@@ -17,7 +18,7 @@ def render(slug, cranes, lifts):
 
     city, title, example = _EXAMPLES[slug]
     content = example(cranes, lifts)
-    height = {"vidnoe": 45, "stupino": 21, "chekhov": 18}.get(slug, 28)
+    height = {"vidnoe": 45, "stupino": 21, "chekhov": 18, "kolomna": 18, "zhukovskiy": 21}.get(slug, 28)
     return (
         f'<h2 id="primer-smety-kran-i-vyshka">{title}</h2>'
         f'{content}'
@@ -250,7 +251,33 @@ def _chekhov(cranes, lifts):
             '<a href="#order" data-local-mode="crane" data-class="25" data-order-area="Сергеево, Чехов">Сергеево</a>.</p>')
 
 
+def _kolomna(cranes, lifts):
+    return (f'<p>Смена автокрана 25 т для разгрузки плит в Коломне стоит от {_rub(cranes[25])} без подачи. '
+            'Укажите массу самой тяжёлой плиты с оснасткой и вылет до дальней точки укладки. '
+            'Если нужно только снять плиты на площадку, отметьте место складирования вместо контура дома.</p>'
+            '<p><a href="#order" data-local-mode="crane" data-class="25">Запросить автокран 25 т для разгрузки</a></p>'
+            + kolomna_yards.section(cranes, lifts))
+
+
+def _zhukovskiy(cranes, lifts):
+    return (
+        f'<p>Аренда автокрана 25 т в Жуковском стоит от <strong>{_rub(cranes[25])}</strong> за смену, '
+        f'32 т — от {_rub(cranes[32])}. Разница за смену составляет {_rub(cranes[32] - cranes[25])}. '
+        'Крановщик и топливо включены, подача рассчитывается отдельно.</p>'
+        '<h3 id="dve-stoyanki">Как сравнить две стоянки у дока</h3>'
+        '<p>Условный пример. Агрегат вместе с оснасткой весит 3,2 т. Слева от фуры вылет от оси вращения крана '
+        'при заборе составляет 6 м, при установке за пандусом — 12 м. Справа получается 8 и 9 м соответственно. '
+        'Во втором случае груз дальше при заборе, зато на 3 м ближе при установке.</p>'
+        '<p>Для каждой стоянки проверяют обе точки по грузовой характеристике конкретной машины, '
+        'а также высоту подъёма, препятствия и место для опор. По номиналу 25 т определить возможность подъёма нельзя.</p>'
+        '<p><a href="#order" data-local-mode="crane" data-class="pair">Запросить два расчёта на 25 и 32 т</a> · '
+        '<a href="#order" data-local-mode="crane" data-class="25">Нужен только автокран 25 т</a></p>'
+    )
+
+
 _EXAMPLES = {
+    "kolomna": ("Коломна", "Сколько стоит автокран для разгрузки плит в Коломне", _kolomna),
+    "zhukovskiy": ("Жуковский", "Сколько стоит аренда автокрана 25 т в Жуковском", _zhukovskiy),
     "solnechnogorsk": ("Солнечногорск", "Смена автокрана и автовышки в Солнечногорском округе", _solnechnogorsk),
     "stupino": ("Ступино", "Аренда техники для приёмки оборудования в Ступине", _stupino),
     "chekhov": ("Чехов", "Сколько стоят разгрузка и работа с вышки в Чехове", _chekhov),

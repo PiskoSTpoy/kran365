@@ -10,7 +10,8 @@ import check_catalog_order as catalog
 CRANE = "Автокран"
 LIFT = "Автовышка"
 REGION = "Город или область"
-LOCAL = {"sergiev-posad", "noginsk", "dmitrov", "kotelniki", "vidnoe", "istra", "balashiha", "mytishchi", "pushkino", "domodedovo", "podolsk", "korolev", "shchelkovo", "himki", "krasnogorsk", "lyubercy", "odincovo", "ramenskoe", "reutov"}
+LOCAL = {"sergiev-posad", "noginsk", "dmitrov", "kotelniki", "vidnoe", "istra", "balashiha", "mytishchi", "pushkino", "domodedovo", "podolsk", "korolev", "shchelkovo", "himki", "krasnogorsk", "lyubercy", "odincovo", "ramenskoe", "reutov",
+         "chekhov", "stupino", "solnechnogorsk", "kolomna", "zhukovskiy"}
 CALCULATORS = {"himki", "balashiha", "moskovskaya-oblast", "mytishchi", "podolsk", "pushkino", "shchelkovo"}
 CITIES = LOCAL | CALCULATORS | {"moskva", "domodedovo"}
 CONTACTS = {
@@ -66,6 +67,40 @@ def verify(page, section):
             expected = [[111188532, "params", {"Аренда техники": {section: CONTACTS[link]}}]]
         assert calls == expected, (url, section, link, calls)
     assert page.url == url
+
+
+def verify_budget(page):
+    assert page.locator("#orderForm textarea[data-lift-detail]").evaluate_all("""
+        fields => fields.length === 2 && fields.every(field =>
+            field.classList.contains('ym-disable-keys') && field.closest('.ym-hide-content'))
+    """), page.url
+    page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+        value: {writeText: async text => { window.draft = text; }}
+    })""")
+
+    def check_selection(section):
+        verify(page, section)
+        page.evaluate("""() => {
+            window.calls = [];
+            window.draft = '';
+            document.getElementById('f-consent').checked = true;
+            document.getElementById('orderForm').requestSubmit();
+        }""")
+        page.wait_for_function("window.calls.length > 0")
+        assert page.evaluate("window.calls") == [
+            [111188532, "params", {"Аренда техники": {section: "Заявка скопирована"}}]
+        ], (page.url, section)
+        assert ("Автовышка 28 м" in page.evaluate("window.draft")) == (section != CRANE), page.url
+
+    lift = page.locator("#roof-lift")
+    lift.select_option("28")
+    page.locator("#roof-lift-shifts").select_option("2")
+    check_selection(LIFT)
+    page.locator("#steel-budget [data-stage] select").first.select_option(label="32 т")
+    page.locator("#steel-budget [data-stage] input").first.fill("1")
+    check_selection("Автокран и автовышка")
+    lift.select_option(index=0)
+    check_selection(CRANE)
 
 
 def run(browser, root):
@@ -126,6 +161,8 @@ def run(browser, root):
             '/uslugi/podem-na-kryshu/', '/uslugi/montazh-angara/', '/uslugi/montazh-metallokonstrukciy/'
         ) else 'Услуги'
         verify(page, section)
+        if section == CRANE:
+            verify_budget(page)
     visit('/kontakty/')
     verify(page, 'Контакты')
     visit('/blog/montazh-metallokonstrukciy-avtokranom/')

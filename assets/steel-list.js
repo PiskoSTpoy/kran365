@@ -14,11 +14,12 @@
   let removed;
 
   const preview = document.createElement('details');
+  preview.className = 'ym-hide-content';
   const title = document.createElement('summary');
   const detail = document.createElement('textarea');
   detail.readOnly = true;
   detail.rows = 6;
-  detail.className = 'input';
+  detail.className = 'input ym-disable-keys';
   detail.setAttribute('aria-label', 'Перечень позиций для расчёта');
   detail.setAttribute('data-lift-detail', 'Ведомость подъёмов');
   const edit = document.createElement('a');
@@ -115,8 +116,9 @@
   }));
   const answer = budget.querySelector('[data-budget-result]');
   const sheet = document.createElement('div');
+  sheet.className = 'ym-hide-content';
   const quote = document.createElement('textarea');
-  quote.className = 'input';
+  quote.className = 'input ym-disable-keys';
   quote.rows = 4;
   quote.readOnly = true;
   quote.setAttribute('aria-label', 'Смены по этапам для проверки');
@@ -247,6 +249,7 @@
     });
     const hasCrane = lines.length > 0;
     const hasLift = liftFields && !!lift.value;
+    budget.dataset.rentalMode = hasLift ? (hasCrane ? 'both' : 'lift') : (hasCrane ? 'crane' : '');
     const craneCost = total;
     if (liftFields) total += addLift(lines, warnings);
     const ready = total > 0 && !warnings.length;

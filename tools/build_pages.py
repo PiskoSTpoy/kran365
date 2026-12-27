@@ -824,6 +824,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         "geo/reutov/index.html": "reutov-compare",
         "geo/solnechnogorsk/index.html": "esipovo",
         "geo/stupino/index.html": "stupino-park",
+        "geo/kolomna/index.html": "kolomna-yards",
         "geo/moskovskaya-oblast/index.html": "klin-order",
     }.get(rel_path)
     if access_widget:
@@ -833,6 +834,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/chekhov.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
+    if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html"):
+        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', '/assets/steel-list.js?v=6', doc)
+        doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -1883,6 +1887,10 @@ GEO = [
    "Север области — дачные посёлки и небольшие производства. Востребованы вездеходные манипуляторы и краны для участков с грунтовым подъездом."),
   ("sergiev-posad", "Сергиевом Посаде", "Сергиев Посад", "Ярославское шоссе", "Хотьково, Пересвет, Краснозаводск, Скоропусковский",
    "Выезд для приёмки модулей и работы на высоте в отдельную дату."),
+  ("kolomna", "Коломне", "Коломна", "Новорязанское шоссе", "Озёры, Колычёво, Биорки",
+   "Выберите место разгрузки автокраном или соберите адреса для выезда автовышки по дворам."),
+  ("zhukovskiy", "Жуковском", "Жуковский", "Новорязанское шоссе", "Быково, Раменское",
+   "Сравните аренду кранов 25 и 32 т для разгрузки у дока и уточните вылет вышки над пандусом."),
   ("solnechnogorsk", "Солнечногорске", "Солнечногорск", "Ленинградское шоссе", "Есипово, Алабушево, Поварово",
    "Раздельная подача к корпусам и подбор полного привода."),
   ("chekhov", "Чехове", "Чехов", "Симферопольское шоссе", "Новосёлки, Сергеево",
@@ -2076,7 +2084,7 @@ def related_tonnages(active):
 
 def related_geo(active_slug=None, *, all_cities=False):
     # Для новых городов используем тематические ссылки из каталогов, области и соседних городов.
-    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and (all_cities or g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino"})]
+    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and (all_cities or g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"})]
     if active_slug is None:
         cities.insert(1, ("moskovskaya-oblast", "Московская область"))
     links = "".join(f'<a href="/geo/{slug}/">{esc(name)}</a>' for slug, name in cities)
@@ -2645,6 +2653,7 @@ def tonnage_prose(tn, pr, faqs):
     h += crane_quote.site_examples(tn, dict(AVTOKRAN))
     if tn == 25:
         h += ('<h3 id="rent">Как посчитать аренду автокрана 25 т для склада</h3>'
+              '<p>Если у дока есть два места для стоянки, <a href="/geo/zhukovskiy/#dve-stoyanki">сравните вылеты и ставки кранов 25 и 32 т на примере Жуковского</a>.</p>'
               '<p>Если фура уже в пути, уточните номер ворот и согласованное время разгрузки. '
               'На складе могут различаться часы приёмки и выдачи. Посмотрите '
               '<a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">пример для Долгопрудного</a>. '
@@ -3441,7 +3450,7 @@ def zemlya_prose(group, slug, name, price, table):
 
 
 LOCAL_AUTOCRANE_PAGES = {
-    "solnechnogorsk", "chekhov", "stupino",
+    "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino",
     "sergiev-posad", "noginsk",
     "istra", "vidnoe", "dmitrov", "kotelniki",
     "odincovo", "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
@@ -3486,7 +3495,7 @@ def mo_delivery_prose():
         ("Запад", ("odincovo", "krasnogorsk", "istra")),
         ("Север и северо-восток", ("solnechnogorsk", "dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
         ("Восток", ("balashiha", "reutov", "noginsk")),
-        ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe")),
+        ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe", "zhukovskiy", "kolomna")),
         ("Юг", ("vidnoe", "podolsk", "domodedovo", "chekhov", "stupino")),
     ]
     city_names = {slug: name for slug, _, name, *_ in GEO}
@@ -6120,6 +6129,8 @@ def build():
                 h1 = service_name = f"Аренда автовышки и автокрана в {prep}"
                 title = seo_title(h1)
             hero_lead, desc = local_rental.lead(slug, prep, dict(AVTOKRAN), dict(VYSHKI))
+            if slug == "zhukovskiy":
+                title = seo_title("Аренда автокрана 25 т и автовышки в Жуковском")
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
         if slug in ("balashiha", "podolsk"):
             faqs = [city_crane_pair.faq(slug, dict(AVTOKRAN)), *faqs]
@@ -6147,7 +6158,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
+                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

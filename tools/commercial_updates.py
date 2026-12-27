@@ -91,6 +91,8 @@ COMMERCIAL_PATHS = (
     "/geo/solnechnogorsk/",
     "/geo/chekhov/",
     "/geo/stupino/",
+    "/geo/kolomna/",
+    "/geo/zhukovskiy/",
     "/geo/shchelkovo/",
     "/geo/korolev/",
     "/geo/lyubercy/",

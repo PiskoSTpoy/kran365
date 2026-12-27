@@ -52,10 +52,16 @@
     }
     if (path === '/kontakty/') return 'Контакты';
     if (path.startsWith('/avtovyshki/') || document.getElementById('f-platform-class')) return 'Автовышка';
-    if (path.startsWith('/avtokrany/') || [
-      '/uslugi/podem-na-kryshu/', '/uslugi/montazh-angara/',
-      '/uslugi/montazh-metallokonstrukciy/', '/blog/montazh-metallokonstrukciy-avtokranom/'
-    ].includes(path)) return 'Автокран';
+    if (path.startsWith('/avtokrany/') || path === '/blog/montazh-metallokonstrukciy-avtokranom/') return 'Автокран';
+    if ([
+      '/uslugi/podem-na-kryshu/', '/uslugi/montazh-angara/', '/uslugi/montazh-metallokonstrukciy/'
+    ].includes(path)) {
+      var budget = document.getElementById('steel-controls') || document.getElementById('steel-budget');
+      var selected = budget && budget.dataset.rentalMode;
+      if (selected === 'both') return 'Автокран и автовышка';
+      if (selected === 'lift') return 'Автовышка';
+      return 'Автокран';
+    }
     if (path.startsWith('/blog/') && path !== '/blog/') return 'Статья';
     // Для разгрузки фур и других задач заказчик может выбрать несколько видов техники.
     if (path.startsWith('/uslugi/')) return 'Услуги';
