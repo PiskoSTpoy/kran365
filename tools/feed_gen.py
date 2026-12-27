@@ -42,6 +42,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 from build_pages import autocrane_price_block, sign_link, VYSHKI
 import platform_prices
+import steel_example
+from build_pages import AVTOKRAN
 from data_blog_base import BLOG_BASE
 from data_rf import BLOG_RF
 from data_blog_new import BLOG_NEW
@@ -535,6 +537,9 @@ def render_content(slug, blocks, article_url):
             ))
     if slug == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
         example = platform_prices.guide(dict(VYSHKI)) + sign_link()
+        parts.append(example.replace('href="/', f'href="{SITE}/'))
+    if slug == "montazh-metallokonstrukciy-avtokranom":
+        example = steel_example.example(dict(AVTOKRAN))
         parts.append(example.replace('href="/', f'href="{SITE}/'))
     return "".join(parts), cover
 

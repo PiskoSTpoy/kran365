@@ -32,6 +32,9 @@ import mo_locations
 import mo_city_examples
 import platform_order
 import platform_prices
+import boom_shift
+import mo_access_examples
+import steel_example
 import sign_platform
 import fix_geo2026
 import brand_voice
@@ -728,6 +731,18 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
+    long_boom = re.fullmatch(r"avtokrany/strela-(60|70)-metrov/index.html", rel_path)
+    if long_boom or rel_path in ("blog/montazh-metallokonstrukciy-avtokranom/index.html",
+                                "uslugi/montazh-metallokonstrukciy/index.html"):
+        doc = moscow_quote.add_location_fields(doc, area=False)
+        doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=20', doc)
+    if rel_path in ("blog/montazh-metallokonstrukciy-avtokranom/index.html",
+                    "uslugi/montazh-metallokonstrukciy/index.html"):
+        doc = steel_example.order(doc)
+    if long_boom:
+        metres = int(long_boom[1])
+        models = [tonnage_model_name(r[0]) for r in STRELA_DATA[metres]["model_examples"]]
+        doc = boom_shift.extend_order(doc, models, BOOM_MODEL_CLASSES[metres], dict(AVTOKRAN))
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -1182,7 +1197,7 @@ BLOG_META_DESCRIPTION = {
     "montazh-kryshnogo-ventilyatora-avtokranom": "Масса двух исполнений ВКР-8, схема кровли и место приёмки. Что указать при заказе автокрана для замены крышного вентилятора.",
     "podem-ventilyacionnoy-ustanovki-avtokranom": "Как подготовить секции вентиляционной установки к подаче на кровлю. Ведомость грузовых мест, очерёдность подъёма и расчёт смены автокрана.",
     "razgruzka-chillera-avtokranom": "Что запросить у поставщика чиллера для разгрузки автокраном. Как разделить в смете снятие с машины, подачу на кровлю и перемещение до рамы.",
-    "montazh-metallokonstrukciy-avtokranom": "Пример ведомости для колонн и ферм. Какие данные нужны для подбора автокрана и как сравнить сметы на монтаж в Москве и области.",
+    "montazh-metallokonstrukciy-avtokranom": "Сравните две смены одного автокрана с выездом двух машин по очереди. Ведомость для колонн и ферм, пример расчёта и заявка в Москве и области.",
     "kran-dlya-montazha-angara": "Как подобрать автокран для ангара по ведомости колонн, ферм и прогонов. Что включить в заявку и от чего зависит число смен.",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen":
         "Масса плит ПК по заводским таблицам. Как проверить автокран на вылетах 10 и 18 м "
@@ -2672,12 +2687,12 @@ BOOM_MODEL_CLASSES = {
     30: (32, 25, 25),
     50: (70, 80),
     60: (100, 100, 90, 80, 150, 250),
-    70: (120, 250, 230),
+    70: (120, 250, 230, 200),
 }
 
 
 def boom_quote_option(length):
-    limits = {30: '25 и 32 т', 50: '70 и 80 т', 60: '90 и 100 т', 70: '120, 230 и 250 т'}
+    limits = {30: '25 и 32 т', 50: '70 и 80 т', 60: '90 и 100 т', 70: '120, 200, 230 и 250 т'}
     pair = limits[length]
     return (
         f'Сравнить подходящие варианты {pair} по одной схеме. Указать оплачиваемые часы, подачу, '
@@ -2708,7 +2723,7 @@ def boom_model_prices(length):
         30: 'В смете на монтаж секций уточните, входит ли перестановка крана между точками в рабочее время.',
         50: 'Ставка класса 70 т относится к примеру с Liebherr. Для Grove GMK4080-3 класса 80 т стоимость рассчитываем отдельно.',
         60: 'Для сравнения возьмите одну схему подъёма. Уточните массу противовеса для каждого предложения и сколько стоит его перевозка.',
-        70: 'Из трёх классов ориентир в прайсе есть только для 250 т. В смете на 120 или 230 т нужна ставка за выбранную машину.',
+        70: 'Из четырёх классов ориентир в прайсе есть только для 250 т. В смете на 120, 200 или 230 т нужна ставка за выбранную машину.',
     }
     if length in (30, 60):
         a, b = (25, 32) if length == 30 else (90, 100)
@@ -2798,7 +2813,7 @@ def boom_access(length):
     return ''
 
 
-def strela_prose(m_, pr, tn):
+def strela_prose(m_, pr, tn, faqs):
     """Уникальный текст страницы по длине стрелы. Ось раскрытия — геометрия работы,
     чтобы не дублировать страницы по грузоподъёмности (это та же машина)."""
     d = STRELA_DATA[m_]
@@ -2850,6 +2865,13 @@ def strela_prose(m_, pr, tn):
     if m_ == 50:
         h += ('<p>У <a href="/avtokrany/strela-60-metrov/#zavodskie-primery-avtokranov">Grove GMK4080L со стрелой до 60 м</a> '
               'тот же класс 80 т, что у GMK4080-3 со стрелой до 51 м. Укажите в заявке полный индекс или нужную длину.</p>')
+    if m_ == 70:
+        h += ('<h3 id="strela-200-tonn">У всех ли кранов 200 т стрела достигает 70 м?</h3>'
+              '<p>Нет. У <a href="https://www.liebherr.com/shared/media/corporate/news/news-2019/05/08/liebherr-press-information-1000-ltm1200-5-1-all-crane.pdf#page=1">Liebherr LTM 1200-5.1</a> '
+              'основная стрела выдвигается до 72 м. У <a href="https://www.manitowoc.com/grove/all-terrain-cranes/gmk5200-1">Grove GMK5200-1</a> '
+              'того же класса максимум 64 м. Если по проекту требуется основная стрела от 70 м, '
+              'из этих двух моделей по длине подходит только Liebherr. Допустимую нагрузку на нужном вылете '
+              'проверяют отдельно по грузовой таблице конкретной комплектации.</p>')
     h += boom_access(m_)
     h += d.get("load_example_html", "")
     h += "<h2>Параметры стрелы %d м</h2>" % m_
@@ -2929,7 +2951,7 @@ def strela_prose(m_, pr, tn):
     if d.get("sources"):
         h += crane_sources_html(d["sources"])
 
-    h += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
+    h += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
     return h
 
 
@@ -3356,6 +3378,7 @@ def mo_delivery_prose():
         'ЮЛА</a> сообщает, что плата за проезд по этой дороге пока не взимается. На дату подачи сверяем статус оплаты на каждом '
         'участке согласованного маршрута, включая обратный выезд, если он входит в смету.</p>'
         '<p><a data-order-area="Видное" href="#order">Запросить смету подачи в Видное</a></p>'
+        + mo_access_examples.site_example("vidnoe") +
         '<h2 id="podacha-avtokrana-v-dolgoprudnom">Аренда автокрана в Долгопрудном</h2>'
         '<p>Для разгрузки фуры в Долгопрудном сообщите, привозите вы груз на склад или забираете его. Например, для '
         '<a href="https://3plmo.ru/">склада 3PLmo на Новом шоссе, 34А</a> в <a '
@@ -3414,6 +3437,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     place = next(g[2] for g in GEO if g[0] == slug)
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += mo_locations.local(slug, place, prep, dict(VYSHKI))
+    out += mo_access_examples.site_example(slug)
     out += "<h2>Подача техники в %s</h2>" % esc(prep)
     out += "<p>Подачу рассчитываем по маршруту до конкретного въезда, условиям проезда и согласованному времени работ.</p>"
     out += spec_table(d["logistics"], ["Параметр", "Как обстоит"])
@@ -4127,6 +4151,10 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
         out += "<h2>От чего зависит стоимость%s</h2>" % of
     if steel:
         out += steel_budget_html(slug, d["price"])
+        if slug == "montazh-metallokonstrukciy":
+            out += ('<p><a href="/blog/montazh-metallokonstrukciy-avtokranom/#dva-grafika-montazha">'
+                    'Пример сметы на две смены для четырёх колонн и двух ферм</a>. '
+                    'В заявке можно попросить сравнить два выезда с ночной стоянкой крана.</p>')
     elif slug == "demontazh-zdaniy":
         out += ('<p>Демонтаж рассчитываем по смете для конкретного здания. Ставка за смену одного экскаватора '
                 'покрывает только работу этой машины на согласованных условиях. Отдельно уточните стоимость навесного '
@@ -5439,14 +5467,18 @@ def build():
                 30: f'Смена крана 25 т — {money(rates[25])}, 32 т — {money(rates[32])}',
                 50: f'Смена крана 70 т — {money(rates[70])}. Для 80 т цену уточняем по запросу',
                 60: f'Смена крана 90 т — {money(rates[90])}, 100 т — {money(rates[100])}',
-                70: f'Смена крана 250 т — {money(rates[250])}. Для 120 и 230 т цену уточняем по запросу',
+                70: f'Смена крана 250 т — {money(rates[250])}. Для 120, 200 и 230 т цену уточняем по запросу',
             }
             lead += f' {highlights[m_]}. Подачу рассчитываем отдельно.'
-        prose = strela_prose(m_, pr, tn)
+        faqs = d["faqs"]
+        if m_ in (60, 70):
+            faqs = [(q, a.format(rate90=money(rates[90]), rate100=money(rates[100]),
+                                 rate250=money(rates[250]))) for q, a in faqs]
+        prose = strela_prose(m_, pr, tn, faqs)
         rel = related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),m_,"Другие длины стрелы") + related_tonnages(-1) + related_geo()
         class_rate = bool(pr and tn)
         service = service_ld(h1, lead, None)
-        ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
+        ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         if class_rate:
             description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области",
                                    f"Ориентир для класса {tn} т {money(pr).lower()} за смену",
@@ -5476,8 +5508,8 @@ def build():
             details = {
                 30: "Галичанин 25 и 32 т, цены за одну и две смены, расчёт высоты и вылета",
                 50: "Ставка за смену для 70 т, расчёт по запросу для 80 т, вылет и подача",
-                60: "Шесть моделей Grove и Liebherr, стоимость одной и двух смен по классам, доставка противовеса",
-                70: "Сравнение SANY, Grove и Liebherr, ориентир для 250 т, расчёт по вылету и адресу",
+                60: f"Смена 90 т {money(rates[90])}, 100 т {money(rates[100])} без подачи. Сравните шесть моделей",
+                70: f"Смена 250 т {money(rates[250])} без подачи. Краны 120, 200 и 230 т по запросу",
             }
             description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области", details[m_])
         page("avtokrany/strela-%d-metrov/index.html" % m_,
@@ -5590,6 +5622,8 @@ def build():
         extra = BLOG_EXTRA.get(s)
         if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
             prose += platform_prices.guide(dict(VYSHKI)) + sign_link()
+        if s == "montazh-metallokonstrukciy-avtokranom":
+            prose += steel_example.example(dict(AVTOKRAN))
         if extra:
             prose += "<h2>Частые вопросы</h2>" + faq_html(extra["faqs"])
             # Блок ставим, когда в статье есть источники для приведённых норм или цифр.
@@ -5616,6 +5650,8 @@ def build():
         sheet_target = {"montazh-metallokonstrukciy-avtokranom": "montazh-metallokonstrukciy",
                         "kran-dlya-montazha-angara": "montazh-angara"}.get(s)
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
+        if s == "montazh-metallokonstrukciy-avtokranom":
+            sheet_link = ("#dva-grafika-montazha", "Сравнить два графика")
         if s == "montazh-ktp-kranom":
             sheet_link = ("#vedomost", "Заполнить ведомость")
         if s in MASS_CALCULATORS:

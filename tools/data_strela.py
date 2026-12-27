@@ -543,11 +543,11 @@ STRELA_DATA = {
      "11,4–60 м",
      '<a href="/avtokrany/90-tonn/#liebherr-1090-4-2-na-vylete-40-m">Нагрузка на вылетах 40 и 42 м</a> для модели класса 90 т.'),
     ('<a href="https://www.manitowoc.com/company/news/german-crane-rental-company-sms-autokrane-strengthens-fleet-new-grove-gmk4080l">Grove GMK4080L</a>',
-     "До 60 м", 'Класс 80 т. У <a href="/avtokrany/strela-50-metrov/#zavodskie-primery-avtokranov">GMK4080-3 того же класса</a> стрела до 51 м.'),
+     "До 60 м", '<span>Класс 80 т. У <a href="/avtokrany/strela-50-metrov/#zavodskie-primery-avtokranov">GMK4080-3 того же класса</a> стрела до 51 м.</span>'),
     ('<a href="https://www.manitowoc.com/company/news/schaak-kran-transporte-expands-its-lifting-capabilities-new-grove-gmk5150l">Grove GMK5150L</a>',
-     "До 60 м", 'Пять осей. <a href="/avtokrany/150-tonn/#pasportnye-harakteristiki-modeley">Сравнить с моделями 150 т со стрелой 66 м</a>.'),
+     "До 60 м", '<span>Пять осей. <a href="/avtokrany/150-tonn/#pasportnye-harakteristiki-modeley">Сравнить с моделями 150 т со стрелой 66 м</a>.</span>'),
     ('<a href="https://www.liebherr.com/en-int/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1250-5-1-5387267">Liebherr LTM 1250-5.1</a>',
-     "13,1–60 м", 'Пять осей. <a href="/avtokrany/250-tonn/#pasportnye-harakteristiki-modeley">Сравнить с вариантами 250 т со стрелой 70 м</a>.'),
+     "13,1–60 м", '<span>Пять осей. <a href="/avtokrany/250-tonn/#pasportnye-harakteristiki-modeley">Сравнить с вариантами 250 т со стрелой 70 м</a>.</span>'),
   ],
   load_example_html=(
     '<h2 id="grove-gmk4100l-2-strela-60-m">Нагрузка на стреле 60 м у Grove GMK4100L-2</h2>'
@@ -608,7 +608,7 @@ STRELA_DATA = {
      "Отдельный транспорт может потребоваться в зависимости от модели, набора противовесов и ограничений маршрута. "
      "Состав перевозки согласуют при расчёте."),
     ("Сколько стоит аренда автокрана со стрелой 60 м?",
-     'Уточните класс и комплектацию. Например, для LTM 1090-4.2 смотрите <a href="/avtokrany/90-tonn/">ставку класса 90 т</a>, '
+     'Смена автокрана 90 т — {rate90}, 100 т — {rate100} без подачи. Для LTM 1090-4.2 смотрите <a href="/avtokrany/90-tonn/">ставку класса 90 т</a>, '
      'для LTM 1100-4.2 и Grove GMK4100L-2 — <a href="/avtokrany/100-tonn/">автокрана 100 тонн</a>. '
      'Сравните <a href="#stoimost">цены за одну и две смены</a>. Стоимость подачи и перевозки противовеса зависит от адреса и состава заказа.'),
   ],
@@ -640,6 +640,7 @@ STRELA_DATA = {
     ("SANY STC1200T5", "13–70 м", "Автокран класса 120 т. Максимальная высота подъёма с основной стрелой по брошюре 70,5 м."),
     ("Grove GMK5250L-1", "13,3–70 м", "Пятиосный кран All Terrain, паспортный максимум 250 т"),
     ("Liebherr LTM 1230-5.1", "12,7–75 м", "Пятиосный кран All Terrain, паспортный максимум 230 т при вылете 3 м"),
+    ("Liebherr LTM 1200-5.1", "До 72 м", '<a href="/avtokrany/200-tonn/#pasportnye-harakteristiki-modeley">Сравнить модели класса 200 т</a>'),
   ],
   load_example_html=(
     '<h2 id="grove-strela-70-m-vylet-30-m">Grove со стрелой 70 м на рабочем вылете 30 м</h2>'
@@ -669,6 +670,10 @@ STRELA_DATA = {
     '<a href="/avtokrany/70-tonn/">автокраны 70 т</a> по рабочему вылету и высоте.</p>'
   ),
   sources=[
+    ("Liebherr — длина стрелы LTM 1200-5.1, стр. 1",
+     "https://www.liebherr.com/shared/media/corporate/news/news-2019/05/08/liebherr-press-information-1000-ltm1200-5-1-all-crane.pdf#page=1"),
+    ("Manitowoc — длина стрелы Grove GMK5200-1",
+     "https://www.manitowoc.com/grove/all-terrain-cranes/gmk5200-1"),
     ("SANY STC1200T5 — длина основной стрелы и высота подъёма, стр. 9",
      "https://www.palfsany.com/upload/iblock/21e/STC1200T5_7132695.pdf#page=9"),
     ("Manitowoc — характеристики Grove GMK5250L-1",
@@ -705,8 +710,8 @@ STRELA_DATA = {
      "Пришлите план с въездом, возможным местом стоянки и точками забора и установки груза. "
      "Укажите ограничения проезда, покрытие и подземные сооружения, если они есть."),
     ("Можно ли взять цену крана 250 т для любой стрелы 70 м?",
-     'Ставка класса 250 т подходит как ориентир для сравнения предложений на Grove GMK5250L-1. '
-     'Для SANY STC1200T5 класса 120 т и Liebherr LTM 1230-5.1 класса 230 т запросите отдельный расчёт.'),
+     'Нет. Смена автокрана 250 т — {rate250} без подачи, возврата и доставки противовеса. По этой ставке можно оценить аренду Grove GMK5250L-1. '
+     'Стоимость машин 120, 200 и 230 т рассчитаем отдельно по заявке.'),
     ("Можно ли выбрать конкретную модель?",
      "Укажите предпочтительную модель в заявке. Проверим доступность на нужную дату и подходящую комплектацию. "
      'Паспортные параметры техники этого типа собраны в разделе <a href="/krany-na-spetsshassi-all-terrain/">кранов All Terrain</a>.'),
