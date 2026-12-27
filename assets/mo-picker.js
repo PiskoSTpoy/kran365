@@ -16,6 +16,7 @@
   const links = [...root.querySelectorAll('[data-mo-height]')].map(el => [el, el.getAttribute('href')]);
   const norm = value => value.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim();
   let choice = '';
+  let applied = '';
   const type = byId('kk-type');
   function showClass() {
     const opt = type.selectedOptions[0];
@@ -96,6 +97,12 @@
   root.querySelector('.mo-search').hidden = false;
   input.addEventListener('input', filter);
   byId('mo-reset').addEventListener('click', () => {
+    if (applied && area && area.value === applied) {
+      area.value = '';
+      area.dispatchEvent(new Event('change', {bubbles: true}));
+      area.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+    applied = '';
     input.value = '';
     filter();
     input.focus();
@@ -103,6 +110,7 @@
   crane.addEventListener('click', () => {
     if (choice && area) {
       area.value = choice;
+      applied = choice;
       area.dispatchEvent(new Event('change', { bubbles: true }));
       area.dispatchEvent(new Event('input', { bubbles: true }));
     }

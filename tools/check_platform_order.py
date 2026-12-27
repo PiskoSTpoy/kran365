@@ -141,6 +141,11 @@ def check_browser(browser, width):
     page.goto(url(45) + '#order?place=' + quote('Балашиха'))
     page.wait_for_function("document.getElementById('f-platform-place').value==='Балашиха'")
     assert not address.input_value()
+    address.fill('Старый адрес')
+    place.fill('Раменское')
+    assert not address.input_value()
+    place.fill('Раменское, Ленина 12, квартира 23')
+    assert not field('a[href*="#place="]').count()
     for bad in ['<img src=x onerror=alert(1)>', 'Щёлково\nТелефон', 'я' * 71, 'город 70000000000']:
         page.goto(url(None) + '#order?place=' + quote(bad))
         assert not place.input_value() and not field('img[src="x"]').count()

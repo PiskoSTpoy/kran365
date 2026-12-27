@@ -66,6 +66,15 @@ def test_picker(p):
     q('[data-mo-height]').first.click()
     p.wait_for_function("document.querySelector('#f-platform-place')?.value==='Барвиха'")
     assert q('#f-platform-class').input_value() == '28 м'
+    p.goto(cat.HOST + ROUTE)
+    q('#mo-query').fill('Истра')
+    q('[data-town="Истра"] a.mo-town').click()
+    q('#mo-crane').click()
+    q('#kk-mode').select_option('flat')
+    q('#kk-flat').fill('12777')
+    q('#f-order-address').fill('Старый адрес')
+    q('#mo-reset').click()
+    assert not any(q(k).input_value() for k in ('#kk-mode','#kk-flat','#f-order-address','#f-order-area'))
     for n in CRANE_TASKS:
         p.goto(cat.HOST + ROUTE + '#mo-' + str(n) + 't')
         p.wait_for_function("n=>document.querySelector('#kk-type').value === '/avtokrany/'+n+'-tonn/'",arg=n)

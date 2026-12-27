@@ -1,5 +1,8 @@
 """Адрес подачи и перенос сметы в заявку на автовышку."""
 
+from html import escape
+from mo_locations import AREAS
+
 
 def enhance(doc, height, rates):
     """Используем готовые поля времени, класса и срока из aside_form."""
@@ -41,6 +44,13 @@ def enhance(doc, height, rates):
     </div>
     <div class="field">
       <label for="f-platform-time">''')
+    places = {"Москва"} | {t for rows in AREAS.values() for _, _, town, _, names in rows for t in [town, *names]}
+    options = ''.join(f'<option value="{escape(name)}"></option>' for name in sorted(places))
+    replace_once('id="f-platform-place"', 'id="f-platform-place" list="platform-towns"')
+    replace_once('<p id="platform-place-hint">', f'<datalist id="platform-towns">{options}</datalist>'
+                 '<p id="platform-place-hint" role="status">')
+    replace_once('В ссылках на другие высоты сохраняется только место подачи. Улицу и дом впишите ниже.',
+                 'В другую карточку переносится только название из списка. Улицу и дом впишите ниже.')
     replace_once('</head>', '<link rel="stylesheet" href="/assets/platform-order.css?v=1">\n</head>')
     replace_once('</body>', '<script src="/assets/platform-order.js?v=1"></script>\n</body>')
     return doc
