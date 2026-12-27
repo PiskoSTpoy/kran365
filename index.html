@@ -375,7 +375,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
             </select>
           </label>
           <label class="calc__field calc__field--wide"><span>Количество смен</span>
-            <input id="kk-shifts" type="number" min="1" max="60" step="1" value="1" inputmode="numeric">
+            <input class="ym-disable-keys" id="kk-shifts" type="number" min="1" max="60" step="1" value="1" inputmode="numeric">
           </label>
         </div>
       </div>
@@ -523,11 +523,11 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <div class="form__row">
           <div class="field">
             <label for="f-name">Ваше имя</label>
-            <input class="input" id="f-name" name="name" type="text" placeholder="Как к вам обращаться" autocomplete="name">
+            <input class="input ym-disable-keys" id="f-name" name="name" type="text" placeholder="Как к вам обращаться" autocomplete="name">
           </div>
           <div class="field">
             <label for="f-phone">Телефон *</label>
-            <input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required>
+            <input class="input ym-disable-keys" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required>
           </div>
         </div>
         <div class="field">
@@ -547,29 +547,29 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         </div>
         <div class="field">
           <label for="f-address">Адрес объекта и въезд</label>
-          <input class="input" id="f-address" data-lift-detail="Адрес и въезд" maxlength="220" placeholder="Город, улица, дом, номер ворот или КПП">
+          <input class="input ym-disable-keys" id="f-address" data-lift-detail="Адрес и въезд" maxlength="220" placeholder="Город, улица, дом, номер ворот или КПП">
         </div>
         <div class="field">
           <label for="f-window">Дата и время подачи</label>
-          <input class="input" id="f-window" data-lift-detail="Дата и время подачи" maxlength="120" placeholder="Например, завтра с 9 до 10 утра">
+          <input class="input ym-disable-keys" id="f-window" data-lift-detail="Дата и время подачи" maxlength="120" placeholder="Например, завтра с 9 до 10 утра">
         </div>
         <div class="field">
           <label for="f-comment">Задача и условия на объекте</label>
-          <textarea class="input" id="f-comment" name="comment" rows="2" placeholder="Например, разгрузить станок 8 т. На въезде арка высотой 4 м."></textarea>
+          <textarea class="input ym-disable-keys" id="f-comment" name="comment" rows="2" placeholder="Например, разгрузить станок 8 т. На въезде арка высотой 4 м."></textarea>
         </div>
         <div id="picker-plan" hidden style="margin-top:12px"><div class="field">
             <label for="f-picker">Параметры из подбора</label>
-            <textarea class="input" id="f-picker" rows="3" data-lift-detail="Параметры подъёма"></textarea>
+            <textarea class="input ym-disable-keys" id="f-picker" rows="3" data-lift-detail="Параметры подъёма"></textarea>
           </div></div>
         <div id="rental-plan" hidden style="margin-top:12px"><div class="field">
             <label for="f-rental-plan">Техника и число смен</label>
-            <input class="input" id="f-rental-plan" name="rental-plan" type="text">
+            <input class="input ym-disable-keys" id="f-rental-plan" name="rental-plan" type="text">
           </div></div>
-        <div class="hp" aria-hidden="true"><input class="hp__f" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
+        <div class="hp" aria-hidden="true"><input class="hp__f ym-disable-keys" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
         <div class="consent"><input class="consent__box" id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err"><label class="consent__label" for="f-consent">Я даю согласие на обработку моих персональных данных</label><span class="consent__docs"><a href="/politika-obrabotki-personalnyh-dannyh/">Политика обработки данных</a><a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Текст согласия</a></span><p class="consent__err" id="f-consent-err" role="alert" hidden>Чтобы скопировать заявку, отметьте согласие на обработку персональных данных.</p></div>
         <button class="btn btn--primary btn--block btn--lg" type="submit" aria-describedby="order-help">Скопировать заявку <span class="arr">→</span></button>
         <small id="order-help" style="display:block;margin-top:10px">Скопируйте заявку и вставьте текст в чат КРАН365 в Telegram.</small>
-        <div data-order-copy hidden style="margin-top:12px"><small data-copy-status role="status" style="display:block"></small><div data-copy-draft hidden style="margin-top:8px"><div class="field"><label for="order-copy-text">Текст заявки</label><textarea class="input" id="order-copy-text" rows="5" readonly></textarea></div></div><div data-order-next hidden style="margin-top:12px"><a class="btn btn--primary" href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Открыть Telegram</a><p style="margin:10px 0">Или позвоните <a href="tel:+79055535869">+7 (905) 553-58-69</a>. Копирование не отправляет заявку.</p></div></div>
+        <div data-order-copy hidden style="margin-top:12px"><small data-copy-status role="status" style="display:block"></small><div data-copy-draft hidden style="margin-top:8px"><div class="field"><label for="order-copy-text">Текст заявки</label><textarea class="input ym-disable-keys" id="order-copy-text" rows="5" readonly></textarea></div></div><div data-order-next hidden style="margin-top:12px"><a class="btn btn--primary" href="https://t.me/usdctrc2o" target="_blank" rel="noopener">Открыть Telegram</a><p style="margin:10px 0">Или позвоните <a href="tel:+79055535869">+7 (905) 553-58-69</a>. Копирование не отправляет заявку.</p></div></div>
       </form>
       <p id="orderFallback" class="order-fallback">Позвоните <a href="tel:+79055535869">+7 (905) 553-58-69</a> или <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">откройте Telegram</a>, чтобы отправить заявку.</p>
     </div>
@@ -640,6 +640,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   </a>
 </div>
 
-<script src="assets/app.js?v=23"></script>
+<script src="assets/app.js?v=24"></script>
 </body>
 </html>

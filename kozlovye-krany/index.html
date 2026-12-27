@@ -110,8 +110,8 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <aside class="aside reveal" id="order" style="position:static">
   <h3>Расчёт стоимости</h3><p>Укажите адрес и задачу. Заполните только известные параметры. Приложить план и фото можно в чате после копирования заявки.</p>
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
-    <div class="field"><label for="f-phone">Ваш телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
-    <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
+    <div class="field"><label for="f-phone">Ваш телефон</label><input class="input ym-disable-keys" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
+    <div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label><input class="input ym-disable-keys" id="f-comment" name="comment" type="text" placeholder="Техника или задача, адрес и дата"></div>
     <div class="field" style="margin-top:12px">
       <label for="f-gantry-site">Тип площадки или пример крана</label>
       <select class="input" id="f-gantry-site" name="gantry-site" data-lift-detail="Площадка или кран">
@@ -128,41 +128,41 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     </div>
     <div class="field" style="margin-top:8px">
       <label for="f-gantry-dates">Срок аренды и график</label>
-      <input class="input" id="f-gantry-dates" name="gantry-dates" type="text" maxlength="160" data-lift-detail="Срок аренды и график" placeholder="Даты получения и возврата">
+      <input class="input ym-disable-keys" id="f-gantry-dates" name="gantry-dates" type="text" maxlength="160" data-lift-detail="Срок аренды и график" placeholder="Даты получения и возврата">
     </div>
     <div class="field" style="margin-top:8px">
       <label for="f-gantry-mass">Масса с оснасткой, кг</label>
-      <input class="input" id="f-gantry-mass" name="gantry-mass" type="text" maxlength="160" data-lift-detail="Масса с оснасткой, кг" placeholder="Например, 760">
+      <input class="input ym-disable-keys" id="f-gantry-mass" name="gantry-mass" type="text" maxlength="160" data-lift-detail="Масса с оснасткой, кг" placeholder="Например, 760">
     </div>
     <div class="field" style="margin-top:8px">
       <label for="f-gantry-dimensions">Габариты груза, м</label>
-      <input class="input" id="f-gantry-dimensions" name="gantry-dimensions" type="text" maxlength="160" data-lift-detail="Габариты груза, м" placeholder="Длина × ширина × высота">
+      <input class="input ym-disable-keys" id="f-gantry-dimensions" name="gantry-dimensions" type="text" maxlength="160" data-lift-detail="Габариты груза, м" placeholder="Длина × ширина × высота">
     </div>
     <div class="field" style="margin-top:8px">
       <label for="f-gantry-hook">Нужная высота крюка от пола, м</label>
-      <input class="input" id="f-gantry-hook" name="gantry-hook" type="text" maxlength="160" data-lift-detail="Нужная высота крюка от пола, м" placeholder="Например, 2,4">
+      <input class="input ym-disable-keys" id="f-gantry-hook" name="gantry-hook" type="text" maxlength="160" data-lift-detail="Нужная высота крюка от пола, м" placeholder="Например, 2,4">
     </div>
     <div class="field" style="margin-top:8px">
       <label for="f-gantry-room">Место для крана, м</label>
-      <input class="input" id="f-gantry-room" name="gantry-room" type="text" maxlength="160" data-lift-detail="Место для крана, м" placeholder="Длина, ширина, высота до помех">
+      <input class="input ym-disable-keys" id="f-gantry-room" name="gantry-room" type="text" maxlength="160" data-lift-detail="Место для крана, м" placeholder="Длина, ширина, высота до помех">
     </div>
     <div class="field" style="margin-top:8px">
       <label for="f-gantry-span">Пролёт между осями рельсов, м</label>
-      <input class="input" id="f-gantry-span" name="gantry-span" type="text" maxlength="80" data-lift-detail="Пролёт по осям рельсов, м" placeholder="Для рельсового крана, например 25">
+      <input class="input ym-disable-keys" id="f-gantry-span" name="gantry-span" type="text" maxlength="80" data-lift-detail="Пролёт по осям рельсов, м" placeholder="Для рельсового крана, например 25">
     </div>
     <div class="field" style="margin-top:8px">
       <label for="f-gantry-access">Проём или параметры путей</label>
-      <input class="input" id="f-gantry-access" name="gantry-access" type="text" maxlength="160" data-lift-detail="Проём или параметры путей" placeholder="Размеры ворот или тип рельса и длина пути">
+      <input class="input ym-disable-keys" id="f-gantry-access" name="gantry-access" type="text" maxlength="160" data-lift-detail="Проём или параметры путей" placeholder="Размеры ворот или тип рельса и длина пути">
     </div>
     <div class="field" style="margin-top:8px">
       <label for="f-gantry-kit">Комплект и услуги</label>
-      <input class="input" id="f-gantry-kit" name="gantry-kit" type="text" maxlength="160" data-lift-detail="Комплект и услуги" placeholder="Таль, тележка, сборка, вывоз">
+      <input class="input ym-disable-keys" id="f-gantry-kit" name="gantry-kit" type="text" maxlength="160" data-lift-detail="Комплект и услуги" placeholder="Таль, тележка, сборка, вывоз">
     </div>
-    <div class="hp" aria-hidden="true"><input class="hp__f" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
+    <div class="hp" aria-hidden="true"><input class="hp__f ym-disable-keys" id="f-site-url" name="site-url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
     <div class="field" style="margin-top:12px"><div class="consent"><input class="consent__box" id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err"><label class="consent__label" for="f-consent">Я даю согласие на обработку моих персональных данных</label><span class="consent__docs"><a href="/politika-obrabotki-personalnyh-dannyh/">Политика обработки данных</a><a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Текст согласия</a></span><p class="consent__err" id="f-consent-err" role="alert" hidden>Чтобы скопировать заявку, отметьте согласие на обработку персональных данных.</p></div></div>
     <button class="btn btn--primary btn--block" type="submit" aria-describedby="order-help" style="margin-top:12px">Скопировать заявку <span class="arr">→</span></button>
     <small id="order-help" style="color:var(--muted-2);font-size:.78rem;display:block;text-align:center;margin-top:10px">Скопируйте заявку и вставьте текст в чат КРАН365 в Telegram.</small>
-    <div data-order-copy hidden style="margin-top:12px"><small data-copy-status role="status" style="display:block"></small><div data-copy-draft hidden style="margin-top:8px"><div class="field"><label for="order-copy-text">Текст заявки</label><textarea class="input" id="order-copy-text" rows="5" readonly></textarea></div></div></div>
+    <div data-order-copy hidden style="margin-top:12px"><small data-copy-status role="status" style="display:block"></small><div data-copy-draft hidden style="margin-top:8px"><div class="field"><label for="order-copy-text">Текст заявки</label><textarea class="input ym-disable-keys" id="order-copy-text" rows="5" readonly></textarea></div></div></div>
   </form>
   <p id="orderFallback" class="order-fallback">Позвоните <a href="tel:+79055535869">+7 (905) 553-58-69</a> или <a href="https://t.me/usdctrc2o" target="_blank" rel="noopener">откройте Telegram</a>, чтобы отправить заявку.</p>
 </aside>
@@ -213,7 +213,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <a class="fab__call" href="tel:+79055535869" aria-label="Позвонить" title="Позвонить">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
-<script src="/assets/app.js?v=9"></script>
+<script src="/assets/app.js?v=24"></script>
 <script src="/assets/gantry-order.js?v=1"></script>
 </body>
 </html>

@@ -30,6 +30,7 @@ import manipulator_order
 import moscow_quote
 import city_estimate
 import mo_locations
+import order_privacy
 import roof_access
 import rental_terms
 import mo_city_examples
@@ -66,8 +67,7 @@ WA = "https://wa.me/79055535869"
 # kran-network-core-web-vitals): webvisor:true — тяжёлая опция, tag.js
 # ощутимо грузит главный поток на throttled CPU, а к моменту load LCP/FCP
 # уже случились. Флаг __ymBooted — от двойного срабатывания (load +
-# таймаут). ym() в этом сайте больше нигде не вызывается (grep по tools/ —
-# ноль совпадений), очередь не нужно заводить раньше самого init.
+# таймаут). При раннем обращении assets/app.js может запустить ту же очередь до load.
 METRIKA = '''<!-- Yandex.Metrika counter -->
 <script type="text/javascript">
 function __ymBoot(){
@@ -788,6 +788,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                          "geo/moskovskaya-oblast/index.html") or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in {r[0] for r in GEO})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=23', doc)
+    doc = order_privacy.protect(doc)
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -4396,6 +4397,14 @@ ROOF_GUIDES = {
 
 BLOG_CREW_DOCUMENTS = {"stropalshik-i-takelazh", "dokumenty-na-avtokran-chto-proverit-pered-arendoy"}
 BLOG_SITE_ORDERS = {
+    "arenda-krana-bez-ekipazha": (
+        "Срок и график аренды с машинистом", "Например, 2 смены в разные дни",
+        'В заявке на автокран с машинистом укажите место работ, груз и даты. Если кран нужен на несколько дней, '
+        'сообщите, можно ли оставить машину на объекте.'),
+    "paukoobraznyy-mini-kran-ili-avtokran-dlya-uzkogo-dvora": (
+        "Ограничения на пути во двор", "Ширина и высота арки, место поворота",
+        'Для сравнения двух вариантов укажите размеры самого узкого проезда, где стоит машина с грузом и куда его нужно подать. '
+        'Если масса или вылет пока неизвестны, оставьте соответствующее поле пустым.'),
     "opasnaya-zona-raboty-krana-raschet-ograzhdenie": (
         "Что находится рядом с местом подъёма", "Например, тротуар и въезд в паркинг",
         'Для расчёта аренды укажите, откуда и куда нужно переместить груз. Опишите проходы и проезды рядом с площадкой. '
@@ -5800,7 +5809,7 @@ def build():
               local_business_ld()]
         if article_cover:
             ld[1]["image"] = [SITE + article_cover[0]]
-        lift_guide = s in BLOG_LIFT_GUIDES or s.startswith("skolko-vesit-") or bool(pair_models)
+        lift_guide = s in BLOG_LIFT_GUIDES or s in BLOG_SITE_ORDERS or s.startswith("skolko-vesit-") or bool(pair_models)
         sheet_target = {"montazh-metallokonstrukciy-avtokranom": "montazh-metallokonstrukciy",
                         "kran-dlya-montazha-angara": "montazh-angara"}.get(s)
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None

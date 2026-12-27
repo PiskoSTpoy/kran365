@@ -21,6 +21,7 @@
       '/uslugi/podem-na-kryshu/', '/uslugi/montazh-angara/',
       '/uslugi/montazh-metallokonstrukciy/', '/blog/montazh-metallokonstrukciy-avtokranom/'
     ].includes(path)) return 'Автокран';
+    if (path.startsWith('/blog/') && path !== '/blog/') return 'Статья';
     // Для разгрузки фур и других задач заказчик может выбрать несколько видов техники.
     if (path.startsWith('/uslugi/')) return 'Услуги';
     if (!path.startsWith('/geo/') || !document.getElementById('f-order-area')) return '';
@@ -30,6 +31,8 @@
       if (local.value === 'lift') return 'Автовышка';
       if (local.value === 'both') return 'Автокран и автовышка';
     }
+    var pair = document.getElementById('mo-pair-on');
+    if (pair && pair.checked) return 'Автокран и автовышка';
     var model = document.getElementById('kk-type');
     // Предзаполненный пример расчёта ещё не означает выбор автокрана.
     if (!local && craneChosen && model && /^\/avtokrany\/\d+-tonn\/$/.test(model.value)) return 'Автокран';
@@ -37,12 +40,15 @@
   }
 
   function rentalAction(action, category) {
-    if (typeof window.ym !== 'function') return;
     var section = category || rentalSection();
     if (!section) return;
     var params = {};
     params[section] = action;
-    try { window.ym(111188532, 'params', {'Аренда техники': params}); } catch (_) {}
+    // Номер доступен ещё до load. Штатная очередь принимает и первое нажатие.
+    try {
+      if (typeof window.ym !== 'function' && typeof window.__ymBoot === 'function') window.__ymBoot();
+      if (typeof window.ym === 'function') window.ym(111188532, 'params', {'Аренда техники': params});
+    } catch (_) {}
   }
 
   document.addEventListener('click', function (e) {
