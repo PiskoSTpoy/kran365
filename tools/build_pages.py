@@ -822,11 +822,15 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     access_widget = {
         "geo/shchelkovo/index.html": "schelkovo-times",
         "geo/reutov/index.html": "reutov-compare",
+        "geo/solnechnogorsk/index.html": "esipovo",
+        "geo/stupino/index.html": "stupino-park",
         "geo/moskovskaya-oblast/index.html": "klin-order",
     }.get(rel_path)
     if access_widget:
         doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{access_widget}.css?v=1">\n</head>')
         doc = doc.replace('</body>', f'<script src="/assets/{access_widget}.js?v=1"></script>\n</body>')
+    if rel_path == "geo/chekhov/index.html":
+        doc = doc.replace('</body>', '<script src="/assets/chekhov.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     out = os.path.join(ROOT, rel_path)
@@ -1879,6 +1883,12 @@ GEO = [
    "Север области — дачные посёлки и небольшие производства. Востребованы вездеходные манипуляторы и краны для участков с грунтовым подъездом."),
   ("sergiev-posad", "Сергиевом Посаде", "Сергиев Посад", "Ярославское шоссе", "Хотьково, Пересвет, Краснозаводск, Скоропусковский",
    "Выезд для приёмки модулей и работы на высоте в отдельную дату."),
+  ("solnechnogorsk", "Солнечногорске", "Солнечногорск", "Ленинградское шоссе", "Есипово, Алабушево, Поварово",
+   "Раздельная подача к корпусам и подбор полного привода."),
+  ("chekhov", "Чехове", "Чехов", "Симферопольское шоссе", "Новосёлки, Сергеево",
+   "Разгрузка по времени приёмки и работа над воротами."),
+  ("stupino", "Ступине", "Ступино", "Каширское шоссе", "Шматово, Михнево",
+   "Подача к производственному корпусу и работа с фасадом."),
   ("noginsk", "Ногинске", "Ногинск", "М-7, восток области", "Обухово, Электроугли, Старая Купавна, Большое Буньково",
    "Подача к складским докам и производственным корпусам."),
   ("dmitrov", "Дмитрове", "Дмитров", "Дмитровское шоссе", "Яхрома, Икша, Белый Раст, Деденево, Некрасовский",
@@ -2066,7 +2076,7 @@ def related_tonnages(active):
 
 def related_geo(active_slug=None, *, all_cities=False):
     # Для новых городов используем тематические ссылки из каталогов, области и соседних городов.
-    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and (all_cities or g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk"})]
+    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and (all_cities or g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino"})]
     if active_slug is None:
         cities.insert(1, ("moskovskaya-oblast", "Московская область"))
     links = "".join(f'<a href="/geo/{slug}/">{esc(name)}</a>' for slug, name in cities)
@@ -3431,6 +3441,7 @@ def zemlya_prose(group, slug, name, price, table):
 
 
 LOCAL_AUTOCRANE_PAGES = {
+    "solnechnogorsk", "chekhov", "stupino",
     "sergiev-posad", "noginsk",
     "istra", "vidnoe", "dmitrov", "kotelniki",
     "odincovo", "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
@@ -3473,10 +3484,10 @@ def mo_delivery_prose():
     ], ["Объект", "Что указать диспетчеру"])
     directions = [
         ("Запад", ("odincovo", "krasnogorsk", "istra")),
-        ("Север и северо-восток", ("dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
+        ("Север и северо-восток", ("solnechnogorsk", "dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
         ("Восток", ("balashiha", "reutov", "noginsk")),
         ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe")),
-        ("Юг", ("vidnoe", "podolsk", "domodedovo")),
+        ("Юг", ("vidnoe", "podolsk", "domodedovo", "chekhov", "stupino")),
     ]
     city_names = {slug: name for slug, _, name, *_ in GEO}
     city_rows = ''.join(
@@ -4394,6 +4405,13 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 f'<p>Ориентир опубликован {PRICE_UPDATED_HUMAN} года. '
                 '<a href="/uslugi/#smeta-na-tehniku">Рассчитать смены техники для объекта</a>.</p>')
     elif slug == "razgruzka-fur":
+        out += ('<h3 id="vezd-na-sklad">Как согласовать разгрузку на складе в Подмосковье</h3>'
+                '<ul><li>Если фура приедет раньше, чем освободят док, '
+                '<a href="/geo/chekhov/#sklad">укажите время приёмки груза на складе в Чехове</a>.</li>'
+                '<li>Если на территории несколько КПП, '
+                '<a href="/geo/solnechnogorsk/#esipovo">выберите въезд для каждой машины в Есипове</a>.</li>'
+                '<li>Если в накладной только Индустриальная, вл. 4, '
+                '<a href="/geo/stupino/#industrialnaya">уточните, в Ступино или Шматово направить автокран</a>.</li></ul>')
         out += ('<p>Для <a href="/manipulyatory/3-tonn/">манипулятора со стрелой класса 3 т</a> опубликован '
                 'ориентир <strong>%s за смену с оператором и топливом</strong>. %s</p>'
                 % (money(dict(MANIP)[3], estimate=True), d["price"]))
@@ -6129,7 +6147,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk"}) + TRUST, ld)
+                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

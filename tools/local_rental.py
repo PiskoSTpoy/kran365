@@ -13,6 +13,9 @@ from city_lifts import CITIES, intro as city_intro, rub
 # Грузоподъёмность и число смен крана, высота и число смен вышки в примере.
 PLANS = {
     **district_jobs.PLANS,
+    "solnechnogorsk": (32, 1, 28, 1),
+    "chekhov": (25, 1, 18, 1),
+    "stupino": (32, 1, 21, 1),
     "sergiev-posad": (50, 1, 28, 1),
     "noginsk": (32, 1, 28, 1),
     "dmitrov": (32, 1, 28, 1),
@@ -33,6 +36,9 @@ PLANS = {
 # Другая организация работ или другой класс техники. Это взаимоисключающие сметы.
 ALTERNATIVES = {
     **district_jobs.ALTERNATIVES,
+    "solnechnogorsk": (32, 1, 28, 2, "Если для освещения второго блока вышке нужна ещё одна смена"),
+    "chekhov": (25, 1, 18, 2, "Если часть светильников доступна только на второй день"),
+    "stupino": (32, 2, 21, 1, "Если для приёмки второй партии нужна ещё одна смена крана"),
     "sergiev-posad": (50, 2, 28, 1, "Если за секцией на хранении кран вернётся на второй день"),
     "noginsk": (32, 1, 28, 2, "Если вторые ворота доступны только на следующий день"),
     'reutov': (50, 1, 28, 1, 'Если для подъёма блока на крышу по грузовой таблице нужен кран 50 т'),
@@ -70,6 +76,9 @@ def lead(slug, prep, cranes, lifts):
     t, _, h, _ = PLANS[slug]
     topic = {
         **district_jobs.LEADS,
+        "solnechnogorsk": "Укажите въезды в Есипово. Вышка-вездеход по запросу.",
+        "stupino": "Уточните площадку на Индустриальной и график поставок.",
+        "chekhov": "Укажите время прибытия фуры и доступ к фасаду после разгрузки.",
         "sergiev-posad": "Сравните установку модулей с машин и повторный выезд из-за хранения.",
         "noginsk": "Укажите КПП и время доступа к докам. Сравните один и два выезда вышки.",
         "dmitrov": "Для грунтового подъезда запросите полный привод отдельно для крана или вышки.",
@@ -93,6 +102,12 @@ def question(slug, lifts):
         return district_jobs.question(slug, lifts)
     shift = rub(lifts[28])
     pairs = {
+        "solnechnogorsk": ("Сколько стоят две смены автовышки 28 м в Солнечногорске?",
+                          f"При обычном подъезде две смены по одинаковой ставке стоят от {rub(2*lifts[28])} без подачи. Оператор и топливо включены. Если нужен вездеход, подтвердим другую ставку по условиям подъезда."),
+        "chekhov": ("Сколько стоит аренда автовышки 18 м в Чехове для замены освещения?",
+                    f"Одна полная смена с оператором и топливом стоит от {rub(lifts[18])}, две — от {rub(2*lifts[18])}. При коротком доступе к светильникам запросите минимальную оплату. Подачу считаем отдельно."),
+        "stupino": ("Как считается смена вышки 21 м для работы на двух сторонах корпуса в Ступине?",
+                    f"Если обе стороны удаётся обслужить за одну смену, аренда с оператором и топливом стоит от {rub(lifts[21])} без подачи. Уточните, нужен ли выезд за территорию между точками и когда откроют второй проезд."),
         "sergiev-posad": (
             "Можно ли заказать кран и вышку в Сергиев Посад на разные дни?",
             f"Да. Например, смена автовышки 28 м стоит от {shift} без подачи. Укажите отдельные даты разгрузки "
@@ -320,7 +335,7 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    if slug in ("vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk"):
+    if slug in ("vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino"):
         crane_params = crane_params.replace("Рабочий вылет", "Вылет при установке")
         crane_params += west_rental.ORIGIN
     if slug == "odincovo":
@@ -382,7 +397,14 @@ def _order_fields(doc, slug, cranes, lifts):
           <input class="input" id="dock-first" data-local-detail="Первый док" maxlength="120" placeholder="Ворота 4, до 11 утра"></div>
           <div class="field"><label for="dock-next">Второй док и часы доступа</label>
           <input class="input" id="dock-next" data-local-detail="Второй док" maxlength="120" placeholder="Ворота 9, завтра с 10"></div>""" + lift_details
-    if slug == "dmitrov":
+    if slug == "chekhov":
+        crane_details = """<div class="field"><label for="ch-arrival">Прибытие фуры к КПП</label>
+          <input class="input" id="ch-arrival" data-local-detail="Прибытие фуры" maxlength="90" placeholder="Например, к 8 утра"></div>
+          <div class="field"><label for="ch-ready">Когда готовы принять груз</label>
+          <input class="input" id="ch-ready" data-local-detail="Готовность места разгрузки" maxlength="120" placeholder="Номер дока и время доступа"></div>
+          <div class="field"><label for="ch-wait">Где согласовано ожидание</label>
+          <input class="input" id="ch-wait" data-local-detail="Место ожидания" maxlength="140" placeholder="Площадка или уточнить"></div>""" + crane_details
+    if slug in ("dmitrov", "solnechnogorsk"):
         crane_details = _chassis('crane', 'Кран') + crane_details
         lift_details = _chassis('lift', 'Вышка') + lift_details
     if slug == "kotelniki":

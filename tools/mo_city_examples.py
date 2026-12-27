@@ -2,6 +2,9 @@
 
 from urllib.parse import quote
 
+import esipovo
+import stupino_park
+
 
 def _rub(value):
     return f"{value:,} ₽".replace(",", " ")
@@ -14,7 +17,7 @@ def render(slug, cranes, lifts):
 
     city, title, example = _EXAMPLES[slug]
     content = example(cranes, lifts)
-    height = 45 if slug == "vidnoe" else 28
+    height = {"vidnoe": 45, "stupino": 21, "chekhov": 18}.get(slug, 28)
     return (
         f'<h2 id="primer-smety-kran-i-vyshka">{title}</h2>'
         f'{content}'
@@ -217,7 +220,40 @@ def _vidnoe(cranes, lifts):
     )
 
 
+def _solnechnogorsk(cranes, lifts):
+    return (f'<p>Например, на разгрузку узлов у одного корпуса нужен автокран 32 т на смену '
+            f'от {_rub(cranes[32])}, а на освещение у соседнего блока — вышка 28 м на смену от {_rub(lifts[28])}. '
+            'Это ставки при обычном подъезде без подачи. Для <a href="#vezdehod">вышки-вездехода</a> запросите отдельную цену.</p>'
+            + esipovo.section(cranes, lifts))
+
+
+def _stupino(cranes, lifts):
+    return (f'<p>Для примера возьмём одну смену автокрана 32 т для приёмки оборудования '
+            f'от {_rub(cranes[32])} и одну смену автовышки 21 м для осмотра навеса от {_rub(lifts[21])}. '
+            'Подачу считаем до въезда получателя. При двух партиях сравните стоимость по графикам ниже.</p>'
+            + stupino_park.section(cranes, lifts))
+
+
+def _chekhov(cranes, lifts):
+    return (f'<p>Для примера возьмём автокран 25 т на разгрузку от {_rub(cranes[25])} за смену '
+            f'и автовышку 18 м для освещения от {_rub(lifts[18])} за смену. Подачу уточним по месту въезда.</p>'
+            '<h3 id="sklad">Какой склад указан в заявке</h3>'
+            '<p><a href="https://www.mlprussia.com/project/chehov">СК «Чехов»</a> находится в селе Новосёлки, '
+            'промзона «Новосёлки», строение 11. <a href="https://psk-chehovskiy.ru/contacts/">ПСК «Чеховский»</a> '
+            'указывает другой адрес — деревня Сергеево, промзона, владение 2, строение 2. '
+            'Это ориентиры. Попросите получателя показать проезд к своему корпусу.</p>'
+            '<p>Например, фура прибывает к 8 утра, а док открывается в 9. Если кран можно вызвать сразу к разгрузке, '
+            'укажите для него 9 часов, отдельно заполните время прибытия фуры и согласованное место ожидания. '
+            'Когда вышка нужна у тех же ворот, укажите, когда фура их освободит.</p>'
+            '<p>Выберите место разгрузки для расчёта крана 25 т. '
+            '<a href="#order" data-local-mode="crane" data-class="25" data-order-area="Новосёлки, Чехов">Новосёлки</a> · '
+            '<a href="#order" data-local-mode="crane" data-class="25" data-order-area="Сергеево, Чехов">Сергеево</a>.</p>')
+
+
 _EXAMPLES = {
+    "solnechnogorsk": ("Солнечногорск", "Смена автокрана и автовышки в Солнечногорском округе", _solnechnogorsk),
+    "stupino": ("Ступино", "Аренда техники для приёмки оборудования в Ступине", _stupino),
+    "chekhov": ("Чехов", "Сколько стоят разгрузка и работа с вышки в Чехове", _chekhov),
     "sergiev-posad": ("Сергиев Посад", "Сколько стоит монтаж секций котельной в Сергиево-Посадском округе", _sergiev),
     "noginsk": ("Ногинск", "Автокран и автовышка для склада в Богородском округе", _noginsk),
     "dmitrov": ("Дмитров", "Стоимость аренды автокрана в Дмитровском округе", _dmitrov),
