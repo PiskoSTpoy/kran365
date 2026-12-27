@@ -362,7 +362,7 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    if slug in ("vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy", "krasnogorsk", "lyubercy", "ramenskoe") or slug in district_sites.PLANS:
+    if slug in ("pushkino", "shchelkovo", "vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy", "krasnogorsk", "lyubercy", "ramenskoe") or slug in district_sites.PLANS:
         crane_params = crane_params.replace("Рабочий вылет", "Вылет при установке")
         crane_params += west_rental.ORIGIN
     if slug == "odincovo":
@@ -549,7 +549,7 @@ def _order_fields(doc, slug, cranes, lifts):
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
     script = 14 if slug in crane_clock.NOTES else 13
     if slug in {"chekhov", "elektrostal", "istra", "kotelniki", "noginsk", "serpuhov", "stupino",
-                "volokolamsk", "krasnogorsk", "ramenskoe", "lyubercy"}:
+                "volokolamsk", "krasnogorsk", "ramenskoe", "lyubercy", "pushkino", "shchelkovo", "balashiha"}:
         script = 15
     once('</body>', f'<script src="/assets/local-rental.js?v={script}"></script>\n</body>')
     return doc

@@ -159,7 +159,7 @@ def nearby(h, rates):
             'или <a href="/avtovyshki/#teleskopicheskaya">уточнить требования к телескопической стреле</a>.</p>' + extra)
 
 
-def fields(doc):
+def fields(doc, multiple_stops=False):
     marker = '<option value="Подобрать по задаче">Нужен подбор</option>'
     start = '<label for="f-platform-shifts">'
     assert doc.count(marker) == 1 and doc.count(start) == 1
@@ -226,4 +226,5 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
 #platform-sheet { white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif; color:#111 }
 </style>
 </head>''')
-    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=11')
+    version = 12 if multiple_stops else 11
+    return doc.replace('platform-quote.js?v=6', f'platform-quote.js?v={version}')

@@ -768,7 +768,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
-        doc = lift_spec.fields(doc)
+        doc = lift_spec.fields(doc, multiple_stops=rel_path in (lighting.FILE, winter_platform.FILE))
     if platform:
         doc = lift_terms.controls(doc, not platform[1])
         doc = lift_fast.enhance(doc, int(platform[1]) if platform[1] else None)
@@ -6149,6 +6149,8 @@ def build():
             hero_lead, desc = local_rental.lead(slug, prep, dict(AVTOKRAN), dict(VYSHKI))
             if slug in {"zhukovskiy", "pavlovskiy-posad", "kashira", "mozhaysk"}:
                 title = seo_title(f"Аренда автокрана 25 т и автовышки в {prep}")
+            if slug in {"pushkino", "shchelkovo"}:
+                title = seo_title(f"Аренда автокрана и автовышки в {prep} — цены за смену")
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
         if slug in ("balashiha", "podolsk"):
             faqs = [city_crane_pair.faq(slug, dict(AVTOKRAN)), *faqs]
@@ -6176,7 +6178,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"ramenskoe", "odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
+                  access_details=slug in {"pushkino", "shchelkovo", "ramenskoe", "odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

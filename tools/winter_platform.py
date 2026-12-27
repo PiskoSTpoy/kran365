@@ -98,6 +98,7 @@ ROUTE = """
           <button type="button" class="winter-remove">Убрать дом</button>
         </fieldset>
       </template>
+      <small>Для каждого дома укажите высоту и отступ отдельно. Если хотя бы один дом выходит за пределы выбранного класса, стоимость уточним после подбора вышки.</small>
       <button type="button" id="winter-add" class="btn btn--ghost">Добавить дом</button>
       <small id="winter-status" role="status"></small>
       <textarea hidden id="winter-list" data-lift-detail="Другие дома"></textarea>

@@ -55,6 +55,7 @@
   const pads = document.getElementById('f-platform-pads');
   const check = document.getElementById('platform-check');
   const fieldLabel = height.dataset.liftDetail;
+  const route = form.querySelector('#light-zones, #winter-route');
   // Нестандартную запись (например, диапазон) передаём диспетчеру без расчёта.
   function exceeds(field, limit, floor) {
     const raw = field?.value.trim();
@@ -63,6 +64,14 @@
     if (!number) return true;
     const n = Number(number[1].replace(',', '.'));
     return !n || (floor ? n >= limit : n > limit);
+  }
+  // В шаблонах зон и домов разные названия полей. Проверяем каждую заполненную точку.
+  function stopOver(selector, limit) {
+    if (!route || !limit) return '';
+    for (const field of route.querySelectorAll(selector)) {
+      if (exceeds(field, limit, false)) return field.closest('fieldset').querySelector('legend').textContent;
+    }
+    return '';
   }
   // Сверка только с примерами из каталогов заводов. Разрешение на работу она не даёт.
   function modelWarning(classes) {
@@ -77,11 +86,13 @@
       [32, 'Multitel MJ 320', 30.2, 24.7, 280]
     ]) {
       if (!classes.includes(size)) continue;
-      if (exceeds(floorHeight, floor, false) || exceeds(reach, distance, false) || kg > capacity ||
-          (size === 32 && kg === 280 && exceeds(reach, 23, false))) {
+      const maxReach = size === 32 && kg === 280 ? 23 : distance;
+      if (exceeds(floorHeight, floor, false) || exceeds(reach, maxReach, false) || kg > capacity) {
         return 'Нужна проверка по диаграмме. Сверьте высоту пола, вылет и нагрузку с примером ' + name +
           '. Для вашей задачи подберём машину отдельно, цена по запросу.';
       }
+      const stop = stopOver('[data-part="offset"], [data-part="отступ, м"]', maxReach);
+      if (stop) return stop + '. Проверьте отступ по диаграмме ' + name + '. Нужен подбор, цена по запросу.';
     }
     return '';
   }
@@ -147,7 +158,8 @@
     const limit = pair ? Math.min(...pair.split('-').map(Number)) :
       spec === 'exact' ? Number(option.dataset.metres || '22') : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
     const model = modelWarning(pair ? pair.split('-').map(Number) : [limit]);
-    const conflict = !!model || exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
+    const highStop = stopOver('[data-part="height"], [data-part="высота, м"]', limit);
+    const conflict = !!model || !!highStop || exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
     const review = conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
     if (access) {
       const needed = !!access.value;
@@ -172,7 +184,9 @@
         pads.removeAttribute('data-lift-detail');
       }
     }
-    const warning = model || 'Проверьте высоту точки и пола люльки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.';
+    const warning = model || (highStop
+      ? highStop + '. Проверьте высоту точки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.'
+      : 'Проверьте высоту точки и пола люльки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.');
     if (check) {
       check.hidden = !conflict;
       check.textContent = conflict ? warning : '';
@@ -252,7 +266,8 @@
       }
     }
   }
-  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, two, compact, access].filter(Boolean)) {
+  // Удаление точки вызывает input на скрытом списке внутри route.
+  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, two, compact, access, route].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }

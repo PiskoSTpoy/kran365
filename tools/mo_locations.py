@@ -237,6 +237,11 @@ def local(slug, place, prep, lifts):
     if slug not in LOCAL:
         return ''
     h, title, task = LOCAL[slug]
+    if slug == "balashiha":
+        task += f' <a href="/uslugi/avtovyshka-dlya-montazha-vyvesok/#order?place={quote(place)}">Рассчитать вышку для замены вывески</a>.'
+    elif slug == "pushkino":
+        task += (f' Если нужно <a href="/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/#order?place={quote(place)}">'
+                 'убрать снег с крыши</a>, укажите длину карниза и время, когда двор будет свободен.')
     link = f'/avtovyshki/{h}-metrov/#order?place={quote(place)}'
     return (f'<h2 id="avtovyshka">{title}</h2><p>{task}</p>'
             f'<p>Ориентир для аренды автовышки {h} м в {prep} — от {rub(lifts[h])} за смену без подачи. '
