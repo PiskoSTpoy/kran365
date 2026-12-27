@@ -24,6 +24,7 @@
   const standard25 = drive && machines[0].model.querySelector('option[value="25"]');
   const label25 = standard25?.textContent;
   const overnight = el('local-overnight');
+  const compareTime = el('local-time-compare');
   const near = form.querySelector('.local-near');
   if (near) {
     near.hidden = false;
@@ -70,7 +71,7 @@
         if (crane && +shifts > 1 && overnight.selectedIndex > 0)
           params.set('night', overnight.selectedIndex === 1 ? 'stay' : 'return');
       } else if (!crane && shifts === 'short') params.set('hours', '0');
-      if (!crane && active && m.model.value && !path.includes('-metrov/') && !sale)
+      if (!crane && active && m.model.value && !path.includes('-metrov/') && (!sale || sale === 'short'))
         params.set('height', m.model.value);
       if (!params.size) return path;
       return path + (crane ? '#rent?' : order ? '#order?' : '#') + params.toString();
@@ -107,6 +108,12 @@
       const nextLabel = drive.value ? '25 т · по запросу' : label25;
       if (standard25.textContent !== nextLabel) standard25.textContent = nextLabel;
     }
+    if (compareTime) {
+      const available = ['lift','both'].includes(choice.value) && machines[1].count.value === 'short';
+      compareTime.parentElement.hidden = !available;
+      compareTime.disabled = !available;
+      if (!available) compareTime.checked = false;
+    }
     routes();
     const lines = [];
     let sum = 0;
@@ -135,16 +142,20 @@
           ? 'Уточните минимальную оплату и выезд.' : 'Цена по запросу.'));
       }
     }
-    const overnight = el('local-overnight');
     const showStay = !machines[0].group.hidden &&
       (Number(machines[0].count.value) > 1 || machines[0].count.value === 'long');
     overnight.closest('[data-local-stay]').hidden = !showStay;
     if (showStay) overnight.dataset.liftDetail = 'Кран между сменами';
     else overnight.removeAttribute('data-lift-detail');
     if (complete && lines.length) lines.push('Без подачи и доплат — от ' + money(sum) + '.');
-    else if (lines.length === 2) lines.push('Общая сумма после уточнения обеих ставок.');
+    else if (lines.length === 2 && !compareTime?.checked) lines.push('Общая сумма после уточнения обеих ставок.');
+    if (compareTime?.checked) {
+      if (choice.value === 'both') lines.push('В обоих вариантах оставьте график автокрана без изменений.');
+      lines.push('Прошу два отдельных расчёта для одной вышки по одному адресу — на указанные часы и на полную смену. В каждом укажите минимальную оплату, подачу, время на объекте и итог с доплатами.');
+    }
     result.textContent = lines.join('\n');
-    quote.value = lines.length ? result.textContent + '\nПрошу указать стоимость подачи, часы в смене и итог с доплатами.' : '';
+    quote.value = result.textContent;
+    if (lines.length && !compareTime?.checked) quote.value += '\nПрошу указать стоимость подачи, часы в смене и итог с доплатами.';
   }
 
   function selectMode(value) {
@@ -191,7 +202,7 @@
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const lift = machines[1];
       event.preventDefault();
-      lift.model.value = link.dataset.localPick;
+      if (link.dataset.localPick) lift.model.value = link.dataset.localPick;
       lift.count.value = link.dataset.shifts;
       selectMode(choice.value === 'both' ? 'both' : 'lift');
       lift.model.focus({preventScroll: true});

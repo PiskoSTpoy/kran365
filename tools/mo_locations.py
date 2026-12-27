@@ -43,6 +43,26 @@ def lift_prices(lifts):
     <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+LOCAL_EXAMPLES = {
+    "Клин": ("kran-i-avtovyshka-v-klinu", "Склад и фасад"),
+    "Видное": ("podacha-avtokrana-v-vidnom", "Въезд и работа у дома"),
+    "Долгопрудный": ("podacha-avtokrana-v-dolgoprudnom", "Разгрузка на складе"),
+}
+
+
+def klin(cranes, lifts):
+    town = quote("Клин")
+    return f"""
+<h2 id="kran-i-avtovyshka-v-klinu">Аренда автокрана и автовышки в Клину</h2>
+<p>Если оборудование привезут на склад, уточните у получателя, где его примут — на земле или у ворот дока. Например, <a href="https://klinarenda.ru/industrialnyj-park-klin-1/">парк «Клин 1» на Волоколамском шоссе, 4</a> указывает уровень пола 1,1 м. Для расчёта у конкретных ворот нужны отметка приёмки, масса груза с оснасткой и расстояния от стоянки крана до кузова и места разгрузки.</p>
+<h3>Сколько заложить на разгрузку и работу на фасаде</h3>
+<p>Допустим, разгрузка займёт одну смену, а на следующий день бригада закрепит вывеску над воротами. Для вышки укажите высоту креплений от места стоянки и насколько выступает козырёк. Приложите фото въезда со стороны дороги.</p>
+<ul><li><a href="/avtokrany/25-tonn/#rent?place={town}&amp;shifts=1">Автокран 25 т на смену в Клину</a> — от {rub(cranes[25])}.</li>
+<li><a href="/avtovyshki/21-metrov/#order?place={town}&amp;shifts=1">Автовышка 21 м на смену в Клину</a> — от {rub(lifts[21])}.</li></ul>
+<p>Если оба класса подходят, работа двух машин стоит от <strong>{rub(cranes[25]+lifts[21])}</strong> с операторами и топливом. Подачу каждой машины и доплаты считают отдельно. Для монтажа до открытия склада можно <a href="/avtovyshki/#order?place={town}&amp;hours=0">сравнить короткий выезд вышки с полной сменой</a>.</p>
+<p hidden><a href="#order" data-mo-plan="25,1,21,1" data-order-area="Клин">Выбрать обе машины для Клина</a></p>"""
+
+
 def picker(cranes, lifts, cities):
     sections = []
     ids = set()
@@ -59,6 +79,9 @@ def picker(cranes, lifts, cities):
             if restricted:
                 extra += '<strong class="mo-permit">ЗАТО · заранее уточните допуск</strong>'
             info = f'<a href="/geo/{slug}/">Условия подачи</a>' if slug else ''
+            if not info and town in LOCAL_EXAMPLES:
+                anchor, label = LOCAL_EXAMPLES[town]
+                info = f'<a href="#{anchor}">{label}</a>'
             cards.append(f'<li id="mo-{code}" data-mo-item data-town="{name}" data-district="{area}">'
                          f'<a class="mo-town" href="#mo-choice" data-mo-pick>{name}</a>'
                          f'<span class="mo-district">{area}</span>{extra}{info}</li>')
@@ -193,6 +216,12 @@ def delivery_link(machine):
 def with_link(prose, machine, height=None):
     marker = '<h2>Частые вопросы</h2>'
     text = delivery_link(machine)
+    if height == 18:
+        text += ('<p>Если опоры доступны в разные дни, <a href="/geo/shchelkovo/#avtovyshka">'
+                 'сравните одну и две смены вышки 18 м в Щёлково</a>. Уточните стоимость повторной подачи.</p>')
+    elif height == 28:
+        text += ('<p>Для работы у двух подъездов <a href="/geo/korolev/#avtovyshka">сравните графики вышки в Королёве</a>. '
+                 'Если под витриной козырёк, посмотрите <a href="/geo/reutov/#avtovyshka">пример выбора между 21 и 28 м в Реутове</a>.</p>')
     if height:
         text = text.replace("#okruga", f"#mo-{height}m")
     return prose.replace(marker, text + marker, 1) if marker in prose else prose + text

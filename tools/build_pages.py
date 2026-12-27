@@ -8,7 +8,7 @@
 """
 import os, json, html, re
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 # Разметка чекбокса согласия, поля-ловушки и правовой строки подвала живёт
 # в patch_forms_legal.py — там же, где ею правят уже существующие страницы.
@@ -762,7 +762,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     if rel_path.startswith("geo/") and rel_path.split("/")[1] in local_rental.PLANS:
-        doc = local_rental.enhance(doc, rel_path.split("/")[1], dict(AVTOKRAN), dict(VYSHKI))
+        doc = local_rental.enhance(doc, rel_path.split("/")[1], dict(AVTOKRAN), dict(VYSHKI),
+                                  next(g[2] for g in GEO if g[0] == rel_path.split("/")[1]))
     long_boom = re.fullmatch(r"avtokrany/strela-(60|70)-metrov/index.html", rel_path)
     if long_boom or rel_path in ("blog/montazh-metallokonstrukciy-avtokranom/index.html",
                                 "uslugi/montazh-metallokonstrukciy/index.html"):
@@ -2556,6 +2557,13 @@ def tonnage_prose(tn, pr, faqs):
         h += ('<p>Если кран нельзя оставить на объекте на ночь, согласуйте повторную подачу. '
               'Для разной стоимости рейсов укажите сумму за весь заказ.</p>')
     h += crane_quote.site_examples(tn, dict(AVTOKRAN))
+    if tn == 25:
+        h += ('<h3 id="rent">Как посчитать аренду автокрана 25 т для склада</h3>'
+              '<p>Если фура уже в пути, уточните номер ворот и согласованное время разгрузки. '
+              'На складе могут различаться часы приёмки и выдачи. Посмотрите '
+              '<a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">пример для Долгопрудного</a>. '
+              'Если после разгрузки понадобится доступ к фасаду, '
+              '<a href="/geo/moskovskaya-oblast/#kran-i-avtovyshka-v-klinu">сравните расходы на кран и вышку в Клину</a>.</p>')
     h += autocrane_shift_calculator(tn)
     if tn == 25:
         h += crane_quote.short_order(money(pr, estimate=True))
@@ -3488,10 +3496,11 @@ def mo_delivery_prose():
         'href="https://citi-el.ru/upload/docs/shema_skladNew.pdf">схеме проезда (PDF)</a> указаны разные часы приёмки '
         'и отгрузки. Перед заказом крана подтвердите у склада время своей операции и уточните, где могут одновременно '
         'встать фура и кран.</p>'
-        '<p>Если рассматриваете <a href="/avtokrany/25-tonn/">автокран 25 т</a>, приложите габариты и массу самого '
+        f'<p>Если рассматриваете <a href="/avtokrany/25-tonn/#rent?place={quote("Долгопрудный")}">автокран 25 т</a>, приложите габариты и массу самого '
         'тяжёлого места с оснасткой. На схеме отметьте кузов, точку разгрузки и стоянку крана. КРАН365 проверит вылет '
         'на обеих точках и отдельно посчитает подачу до нужных ворот.</p>'
         '<p><a data-order-area="Долгопрудный" href="#order">Рассчитать подачу в Долгопрудный</a></p>'
+        + mo_locations.klin(dict(AVTOKRAN), dict(VYSHKI)) +
         '<h2>Что проверить на объекте</h2>' + scenarios +
         '<p>Для подбора укажите массу груза с оснасткой, высоту установки и рабочий вылет. '
         'Если вылет ещё неизвестен, на плане отметьте стоянку крана и места забора и установки. '
@@ -5937,7 +5946,7 @@ def build():
         if slug in local_rental.PLANS:
             title = seo_title(f"Аренда автокрана и автовышки в {prep}")
             h1 = service_name = f"Аренда автокрана и автовышки в {prep}"
-            if slug in {"korolev", "reutov"}:
+            if slug in city_lifts.CITIES:
                 h1 = service_name = f"Аренда автовышки и автокрана в {prep}"
                 title = seo_title(h1)
             hero_lead, desc = local_rental.lead(slug, prep, dict(AVTOKRAN), dict(VYSHKI))

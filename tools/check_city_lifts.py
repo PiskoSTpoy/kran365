@@ -39,6 +39,27 @@ def run(browser, width, rates):
         assert tile.is_visible() and tile.bounding_box()["y"] < 610, slug
         assert "автовышки" in q("h1").inner_text().lower()
         assert q(".local-rates tbody tr").count() == len(rates)
+        quick = q(".local-hourly")
+        assert quick.is_visible() and quick.bounding_box()["y"] < 610, slug
+        quick.click()
+        assert q("#local-mode").input_value() == "lift"
+        assert q("#local-lift-shifts").input_value() == "short"
+        q("#local-time-compare").check()
+        assert "два отдельных расчёта" in q("#local-quote").input_value()
+        q("#local-lift-class").select_option("21")
+        quick.click()
+        assert q("#local-lift-class").input_value() == "21"
+        assert "height=21" in quick.get_attribute("href")
+        q("#local-lift-shifts").select_option("3")
+        assert not q("#local-time-compare").is_checked() and q("#local-time-compare").is_hidden()
+        assert "два отдельных расчёта" not in q("#local-quote").input_value()
+        for example in q("[data-local-plan]").all():
+            t, c, h, v = example.get_attribute('data-local-plan').split(',')
+            row = example.locator("xpath=../preceding-sibling::p[1]")
+            for path, n in [(f"/avtokrany/{t}-tonn/", c), (f"/avtovyshki/{h}-metrov/", v)]:
+                dest = urlsplit(row.locator(f'a[href^="{path}"]').get_attribute("href"))
+                assert parse_qs(dest.fragment.split('?')[-1]) == {"place":[town], "shifts":[n]}, (slug, path, dest, n)
+        page.goto(url)
         q(".local-compare").click()
         assert q('#ceny-avtovyshek').evaluate('e=>e.getBoundingClientRect().top<innerHeight')
         q("#f-phone").fill("70000000000")
@@ -71,7 +92,7 @@ def run(browser, width, rates):
                 assert amount in compact(draft).lower()
                 card_links.append((href, h, shifts, rate))
                 count += 1
-        q('[data-local-pick][data-shifts="short"]').click()
+        q('.prose [data-local-pick][data-shifts="short"]').click()
         assert q("#local-lift-shifts").input_value() == "short"
         assert "₽" not in q("#local-total").inner_text()
         assert "минимальную оплату" in q("#local-quote").input_value()

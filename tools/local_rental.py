@@ -39,8 +39,8 @@ def scenarios(slug, cranes, lifts):
     base = district_jobs.JOBS[slug][2] if slug in district_jobs.JOBS else 'По графику из примера'
     def row(t, c, h, v, reason):
         total = rub(cranes[t] * c + lifts[h] * v)
-        return (f'<p>{reason} — <a href="/avtokrany/{t}-tonn/">кран {t} т</a> × {c} и '
-                f'<a href="/avtovyshki/{h}-metrov/">вышка {h} м</a> × {v}. '
+        return (f'<p>{reason} — <a href="/avtokrany/{t}-tonn/" data-shifts="{c}">кран {t} т</a> × {c} и '
+                f'<a href="/avtovyshki/{h}-metrov/" data-shifts="{v}">вышка {h} м</a> × {v}. '
                 f'<b>От {total}</b> без подачи.</p>'
                 f'<p class="local-preset" hidden><a href="#order" data-local-plan="{t},{c},{h},{v}">'
                 f'Выбрать вариант от {total}</a></p>')
@@ -170,7 +170,7 @@ def _machine(key, label, rates, unit, extra):
     </fieldset>"""
 
 
-def enhance(doc, slug, cranes, lifts):
+def enhance(doc, slug, cranes, lifts, town):
     def once(before, after):
         nonlocal doc
         if doc.count(before) != 1:
@@ -190,7 +190,11 @@ def enhance(doc, slug, cranes, lifts):
     crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>от {rub(cranes[t])}</b></a>'
     lift_pick = f'<a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span> <b>от {rub(lifts[h])}</b></a>'
     if with_rates:
-        compare = '<a class="local-compare" href="#ceny-avtovyshek">Все высоты и цены вышек</a>'
+        compare = (
+            '<div class="local-quick"><a class="local-compare" href="#ceny-avtovyshek">Цены вышек</a>'
+            f'<a class="local-hourly" href="/avtovyshki/#order?place={quote(town)}&amp;hours=0" '
+            'data-local-pick="" data-shifts="short">На несколько часов</a></div>'
+        )
         picks = (compare, lift_pick, crane_pick)
     else:
         picks = (crane_pick, lift_pick)
@@ -234,7 +238,10 @@ def enhance(doc, slug, cranes, lifts):
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
     crane_details = overnight + f'<details><summary>Параметры груза и подъёма</summary>{crane_params}</details>'
-    lift_details = """<details><summary>Люлька и доступ к фасаду</summary>
+    lift_details = """<label class="local-time-compare" hidden>
+      <input type="checkbox" id="local-time-compare" disabled>
+      <span>Сравнить короткий выезд вышки с полной сменой по этому адресу</span></label>
+      <details><summary>Люлька и доступ к фасаду</summary>
       <div class="field"><label for="f-local-height">Высота рабочей точки, м</label>
       <input class="input" id="f-local-height" data-local-detail="Высота рабочей точки (м)" inputmode="decimal" maxlength="16"></div>
       <div class="field"><label for="f-local-distance">От стоянки до фасада, м</label>
@@ -263,8 +270,8 @@ def enhance(doc, slug, cranes, lifts):
     once('Техника и задача</label>', 'Что нужно сделать</label>')
     once('placeholder="Например, разгрузить фуру"', 'placeholder="Опишите задачу и условия въезда"')
     doc = move_location(doc)
-    version = 3
+    version = 5
     once('</head>', f'<link rel="stylesheet" href="/assets/local-rental.css?v={version}">\n</head>')
     once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    once('</body>', f'<script src="/assets/local-rental.js?v={4 if slug == "balashiha" else version}"></script>\n</body>')
+    once('</body>', f'<script src="/assets/local-rental.js?v={version}"></script>\n</body>')
     return doc
