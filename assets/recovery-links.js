@@ -21,13 +21,16 @@
       "ekskavatory"
     ],
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen": [
-      "blog/skolko-vesit-plita-pag-14-kakoy-kran-nuzhen"
+      "blog/skolko-vesit-plita-pag-14-kakoy-kran-nuzhen",
+      "avtokrany"
     ],
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": [
-      "blog/skolko-vesit-plita-pag-14-kakoy-kran-nuzhen"
+      "blog/skolko-vesit-plita-pag-14-kakoy-kran-nuzhen",
+      "avtokrany"
     ],
     "skolko-vesit-dorozhnaya-plita-2p30-18-30-kakoy-kran-nuzhen": [
-      "bortovye-dlinnomery"
+      "bortovye-dlinnomery",
+      "avtokrany/25-tonn"
     ],
     "betononasos-ili-kran-s-badey": [
       "avtobetononasosy",

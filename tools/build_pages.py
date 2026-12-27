@@ -28,6 +28,9 @@ import crane_ballast
 import manipulator_order
 import moscow_quote
 import city_estimate
+import mo_locations
+import mo_city_examples
+import platform_order
 import fix_geo2026
 import brand_voice
 from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
@@ -690,6 +693,15 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     guide = re.fullmatch(r"blog/([^/]+)/index.html", rel_path)
     if guide and guide[1] in BLOG_SITE_ORDERS:
         doc = site_order_fields(doc, *BLOG_SITE_ORDERS[guide[1]][:2])
+    platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
+    if platform:
+        doc = platform_order.enhance(doc, int(platform[1]) if platform[1] else None, dict(VYSHKI))
+    if rel_path == "geo/moskovskaya-oblast/index.html":
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=1">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=1"></script>\n</body>')
+    if (platform or crane or rel_path == "avtokrany/index.html" or
+            (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
+        doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -3224,6 +3236,7 @@ def mo_delivery_prose():
         ) + '</li>' for direction, slugs in directions
     )
     return (
+        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO}) +
         '<h2>Из чего складывается смета</h2>'
         '<p><strong>Стоимость подачи автокрана за МКАД</strong> КРАН365 рассчитывает по адресу рабочего въезда, '
         'дате, маршруту и комплектации машины. Смену и подачу показываем отдельно. Если расчёт идёт за километр, '
@@ -3281,6 +3294,7 @@ def mo_delivery_prose():
         'Для расчёта нужен конкретный въезд в терминал или на стройплощадку. В Верее областной портал сообщил о продлении '
         '<a href="https://mosreg.ru/sobytiya/novosti/myn-obrazovaniya/naro-fominskiy-rayon/ogranichenie-dvizheniya-gruzovikov-po-centru-verei-naro-fominska-prodlili-eshe-na-2-goda">ограничения для грузовых машин свыше 8 т на отдельных центральных улицах</a> '
         'до 1 ноября 2027 года. Для заказа сверяем конкретную улицу и действующие знаки.</p>'
+        + mo_locations.projects(dict(AVTOKRAN), dict(VYSHKI)) +
         '<h2 id="podacha-avtokrana-v-obukhovo">Подача автокрана в Обухово</h2>'
         '<p>С 00:00 <time datetime="2027-01-01">1 января 2027 года</time> до 00:00 '
         '<time datetime="2029-01-01">1 января 2029 года</time> на участке дороги «Обухово — Балобаново» (46К‑7420) '
@@ -3360,6 +3374,9 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     for p in d["intro"]:
         out += "<p>%s</p>" % esc(p)
 
+    place = next(g[2] for g in GEO if g[0] == slug)
+    out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
+    out += mo_locations.local(slug, place, prep, dict(VYSHKI))
     out += "<h2>Подача техники в %s</h2>" % esc(prep)
     out += "<p>Подачу рассчитываем по маршруту до конкретного въезда, условиям проезда и согласованному времени работ.</p>"
     out += spec_table(d["logistics"], ["Параметр", "Как обстоит"])
@@ -4889,6 +4906,7 @@ def build():
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
                    + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
                    + related_types(t["slug"]))
+            prose = mo_locations.with_link(prose, "автокрана")
         elif t["slug"] == "avtovyshki":
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p>В каталоге классы 18, 21, 28, 32, 40, 45 и 50 м. Опубликованные ориентиры относятся к смене. '
@@ -4921,6 +4939,7 @@ def build():
                                                      price_terms(estimate=True),
                                                      ", ".join(f'{money(pr*2, estimate=True)} для <a href="/avtovyshki/{h}-metrov/">{h} м</a>'
                                                                for h, pr in VYSHKI if h in (32, 40, 45)), faq_html(faqs))
+            prose = mo_locations.with_link(prose, "вышки")
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
         elif t["slug"] == "manipulyatory":
@@ -5106,7 +5125,7 @@ def build():
                     leadb = ("Аренда автокрана 50 т в Москве и Московской области включает работу крановщика и топливо. "
                              "Подачу считаем отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
                 faqs = [(question, answer.replace("{shift_rate}", money(pr))) for question, answer in d["faqs"]]
-                prose2 = tonnage_prose(tn, pr, faqs)
+                prose2 = mo_locations.crane_route(tonnage_prose(tn, pr, faqs), tn)
                 rel2 = related_tonnages(tn) + related_geo()
                 ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, leadb, None), faq_ld(faqs),
                        local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
@@ -5128,6 +5147,7 @@ def build():
         h1 = "Аренда автовышки " + height
         lead = d["intro"][0]
         prose = vyshka_prose(h, pr)
+        prose = mo_locations.with_link(prose, "вышки")
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
         ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, None), faq_ld(d["faqs"]), local_business_ld()]
         if h == 50:
@@ -5599,18 +5619,17 @@ def build():
     pages += 1
 
     # --- подача автокранов по Московской области
-    mo_h1 = "Подача автокрана в Московской области"
-    mo_lead = ("КРАН365 подбирает автокран с крановщиком для объектов в Московской области. "
-               "Чтобы рассчитать смену и подачу, пришлите рабочий въезд, дату и параметры подъёма. "
-               "Подтвердим доступную модель и согласуем маршрут до площадки.")
+    mo_h1 = "Аренда автокрана и автовышки в Московской области"
+    mo_lead = (f"В КРАН365 смена автокрана 25 т стоит {money(dict(AVTOKRAN)[25])}, "
+               f"автовышки 18 м — {money(dict(VYSHKI)[18])}. Подачу и возврат считаем отдельно. "
+               "Выберите округ и населённый пункт, чтобы перенести место подачи в заявку.")
     mo_crumbs = [home, ("Автокраны", "/avtokrany/"), ("Московская область", MO_DELIVERY_PATH)]
     mo_service = service_ld(mo_h1, mo_lead, None, area="Московская область")
     mo_ld = [breadcrumb_ld(mo_crumbs), mo_service, faq_ld(MO_DELIVERY_FAQS), local_business_ld(include_registration=True)]
     page(MO_DELIVERY_PATH.strip('/') + "/index.html",
-         seo_title("Аренда автокрана в Московской области", None, "подача по адресу"),
-         seo_desc("Аренда автокрана в Московской области",
-                  f"Ориентир для 25 т — {money(dict(AVTOKRAN)[25])} за смену. Рассчитайте подачу за МКАД и возврат по вашей смете."),
-         mo_crumbs, hero("Московская область", mo_h1, mo_lead, None, cta_label="Рассчитать подачу по адресу"),
+         seo_title(mo_h1), seo_desc(mo_lead),
+         mo_crumbs, hero("Московская область", mo_h1, mo_lead, None,
+                         cta_label="Выбрать округ и технику", cta_href="#okruga"),
          body(mo_delivery_prose(), "", lift_details=True, two_points=True, access_details=True, accepts_rental_plan=True), mo_ld)
     pages += 1
 
@@ -5663,6 +5682,12 @@ def build():
             hero_lead = desc = city_estimate.lead(slug, prep, money(dict(AVTOKRAN)[25]))
             faqs = [(question, answer.format(rate_25=money(dict(AVTOKRAN)[25]), price_date=PRICE_UPDATED_HUMAN))
                     for question, answer in faqs]
+        if slug in {"krasnogorsk", "odincovo", "lyubercy", "ramenskoe", "reutov", "himki"}:
+            title = seo_title(f"Аренда автокрана и автовышки в {prep}")
+            h1 = service_name = f"Аренда автокрана и автовышки в {prep}"
+            desc = (f"Автокран 25 т {money(dict(AVTOKRAN)[25])}, автовышка 28 м {money(dict(VYSHKI)[28])} "
+                    f"за смену в {prep}. Расчёт по адресу объекта. Подачу каждой машины считаем отдельно.")
+            hero_lead = desc
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>, Лобня')

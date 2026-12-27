@@ -2,6 +2,30 @@
 (function () {
   'use strict';
 
+  // Параметры визита содержат только фиксированные категории. Текста полей в них нет.
+  function rentalAction(action) {
+    if (typeof window.ym !== 'function') return;
+    var path = location.pathname;
+    var section = path.startsWith('/avtovyshki/') ? 'Автовышка' :
+      path.startsWith('/avtokrany/') ? 'Автокран' :
+      path.startsWith('/geo/') && document.getElementById('f-order-area') ? 'Город или область' : '';
+    if (!section) return;
+    if (section === 'Город или область' && action === 'Заявка скопирована') {
+      var model = document.getElementById('kk-type');
+      if (model && /^\/avtokrany\/\d+-tonn\/$/.test(model.value)) section = 'Автокран';
+    }
+    var params = {};
+    params[section] = action;
+    try { window.ym(111188532, 'params', {'Аренда техники': params}); } catch (_) {}
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    if (a.protocol === 'tel:') rentalAction('Нажатие на телефон');
+    if (a.hostname === 't.me' && a.pathname === '/usdctrc2o') rentalAction('Переход в Telegram');
+  });
+
   /* ---------- Навбар: класс scrolled ---------- */
   var nav = document.getElementById('nav');
   function onScroll() {
@@ -297,6 +321,7 @@
       try {
         await navigator.clipboard.writeText(message);
         if (revision !== copyRevision) return;
+        rentalAction('Заявка скопирована');
         copyStatus.textContent = nextStep ? 'Текст скопирован. Вставьте его в чат и отправьте.' : 'Заявка скопирована.';
         if (nextStep) {
           if (orderFallback) orderFallback.hidden = true;

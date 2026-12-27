@@ -1,0 +1,30 @@
+.mo-picker{--edge:#ced8e1;--ink:#10263d;margin:1.25rem 0 2rem;color:var(--ink)}
+.mo-picker [hidden]{display:none!important}
+.mo-search label,.mo-group summary{font-weight:700}
+.mo-row{display:flex;gap:.6rem;margin:.5rem 0}
+.mo-row .input{min-width:0;flex:1;background:white;color:var(--ink);border:1px solid #92a1ad}
+.mo-row button{padding:0 .8rem;border-radius:9px;background:var(--ink);color:white;border:0;cursor:pointer;font:inherit}
+.mo-picker small,.mo-district{font-size:.9rem;line-height:1.5;color:#46596a;display:block}
+.mo-list{margin:1rem 0}
+.mo-picker .mo-group{border:1px solid var(--edge);padding:.65rem 1rem;margin:.4rem 0;background:white;border-radius:10px}
+.mo-group summary{cursor:pointer;list-style:revert;padding:.35rem 0}
+.mo-picker .mo-towns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:.5rem 1rem;margin:.65rem 0;padding:0;list-style:none}
+.mo-picker .mo-towns li{padding:.65rem .35rem;list-style:none;margin:0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+.mo-picker .mo-towns li::before{display:none}
+.mo-town{font-size:1.08rem;font-weight:700}
+.mo-town__alias{display:flex;flex-wrap:wrap;gap:.25rem;margin:.3rem 0}
+.mo-town__alias button{border:1px solid var(--edge);border-radius:7px;cursor:pointer;background:#f2f6fa;padding:.35rem .5rem;color:#143750;font:inherit;font-size:.91rem;min-height:36px}
+.mo-town__alias button:hover,.mo-towns li.is-selected{background:#fff3cf}
+.mo-permit{font-size:.9rem;display:block}
+#mo-choice{scroll-margin-top:100px;border-radius:14px;background:#eff4f8;padding:clamp(14px,3vw,24px);overflow-wrap:anywhere}
+#mo-selected{font-size:1.17rem;line-height:1.3}
+#mo-choice p{margin:.6rem 0 1rem;color:#344858}
+.mo-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.7rem}
+.mo-actions a{background:var(--ink);display:flex;flex-direction:column;padding:1rem;border-radius:10px;line-height:1.45;color:#fff!important;text-decoration:none!important}
+.mo-actions b{font-size:1.23rem}
+.mo-actions a span:last-child{margin-top:.8rem;color:#ffcf48;font-weight:650}
+.mo-actions a:hover span{text-decoration:underline}
+.mo-picker :focus-visible{outline:3px solid #0369aa;outline-offset:3px}
+.mo-other{font-size:.95rem}
+#mo-class{color:inherit;margin:0;font-weight:400}
+#okruga{scroll-margin-top:90px}

@@ -1,0 +1,9 @@
+#order .platform-location { margin-top:12px; }
+#order .platform-location .field + .field { margin-top:12px; }
+#order #platform-place-hint {
+  margin:6px 0 0;
+  font-size:.86rem;
+  line-height:1.4;
+  color:var(--muted);
+}
+.platform-location .input:focus-visible { outline:2px solid #9d3b04; outline-offset:2px; }
