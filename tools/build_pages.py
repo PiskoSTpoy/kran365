@@ -383,7 +383,7 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <option value="">Выбрать задачу</option>
         <option>Подъём оборудования</option>
         <option>Спуск оборудования</option>
-        <option value="Замена. Проверить спуск и подъём за одну смену">Замена за одну смену</option>
+        <option value="Замена оборудования">Замена оборудования</option>
       </select>
       <a href="#vedomost">Указать несколько грузов в ведомости</a>
     </div>"""
@@ -778,9 +778,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if long_boom:
         metres = int(long_boom[1])
         models = [tonnage_model_name(r[0]) for r in STRELA_DATA[metres]["model_examples"]]
-        doc = boom_shift.extend_order(doc, models, BOOM_MODEL_CLASSES[metres], dict(AVTOKRAN))
+        doc = boom_shift.extend_order(doc, models, BOOM_MODEL_CLASSES[metres], dict(AVTOKRAN), metres)
     if rel_path == roof_access.FILE:
-        doc = roof_access.enhance(doc)
+        doc = roof_access.enhance(doc, dict(VYSHKI))
     if crane or rel_path == "geo/moskovskaya-oblast/index.html":
         if not crane:
             doc = mo_locations.pair_form(doc, dict(VYSHKI))
@@ -5475,6 +5475,8 @@ def build():
         h1 = project_title + " в Москве и области" if project_title else TASK_H1_OVERRIDE.get(slug, name + " краном в Москве и области")
         # intro[0] — развёрнутый ответ с фактом; выносим его в hero-lead (это intro-ответ страницы),
         # кроме случая с доверенной ссылкой в первом абзаце (hero экранирует). Тогда — angle.
+        if slug == "podem-na-kryshu":
+            faqs = [*roof_access.questions(dict(AVTOKRAN), dict(VYSHKI)), *faqs]
         _t_intro = TASKS_DATA[slug]["intro"]
         _t_promote = bool(_t_intro) and "<a " not in _t_intro[0]
         _hero_lead = _t_intro[0] if _t_promote else TASKS_DATA[slug]["angle"]

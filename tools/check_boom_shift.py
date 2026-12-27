@@ -71,7 +71,30 @@ def test(browser, width):
         assert '₽' not in draft()
         days.select_option(label='3')
         select.select_option(index=len(rows)+1)
-        assert '₽' not in draft() and 'Сравнить подходящие' in draft()
+        msg = draft()
+        assert 'Сравнить подходящие' in msg and ('₽' in msg) == (m == 60)
+        if m == 60:
+            days.select_option(label='2')
+            q('a[data-boom-compare]').click()
+            msg = draft()
+            for number in (2*rates[90], 2*rates[100], 2*abs(rates[100]-rates[90])):
+                assert f"{number:,} ₽".replace(',', ' ') in msg, msg
+            assert 'Нужен один кран' in msg
+        q('#f-lift-reach').fill('25')
+        q('#f-lift-pickup').fill('10')
+        q('a[data-boom-need="Горизонтальный рабочий вылет"]').click()
+        assert not q('#order-copy-text').input_value()
+        msg = draft()
+        assert '₽' not in msg and 'в какой точке нужен вылет' in msg, msg
+        assert '25' in msg and '10' in msg and q('#boom-warning').is_visible()
+        q('#f-lift-reach').fill(str(m)+',0')
+        assert 'Уточнение по схеме' not in draft()
+        q('#f-lift-height').fill('28')
+        q('a[data-boom-need="Высота крюка"]').click()
+        assert 'Уточнить высоту крюка' in draft() and '₽' not in draft()
+        q('a[data-boom-need="Длина основной стрелы"]').first.click()
+        assert 'Уточнение по схеме' not in draft()
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
     for path in ['/uslugi/montazh-metallokonstrukciy/', '/blog/montazh-metallokonstrukciy-avtokranom/']:
         visit(path)

@@ -109,7 +109,7 @@
   const budget = document.getElementById('steel-budget');
   if (!budget) return;
   const stages = Array.from(budget.querySelectorAll('[data-stage]'), stage => ({
-    label: stage.querySelector('legend').textContent,
+    get label() { return stage.querySelector('legend').textContent; },
     crane: stage.querySelector('select'),
     shifts: stage.querySelector('input')
   }));
@@ -133,6 +133,77 @@
   const joint = budget.querySelector('[data-joint-shift]');
   const jointPanel = budget.querySelector('[data-joint-panel]');
   const jointCrane = jointPanel && jointPanel.querySelector('select');
+
+  const operation = document.getElementById('f-roof-operation');
+  const work = document.getElementById('roof-work');
+  const lift = document.getElementById('roof-lift');
+  const term = document.getElementById('roof-lift-shifts');
+  const point = document.getElementById('roof-lift-point');
+  const roof = !!(operation && work && lift && term && point);
+  const saved = new Map();
+  let mode;
+
+  function setTask(source) {
+    const next = source.value;
+    work.value = operation.value = next;
+    const key = next || 'Подъём оборудования';
+    if (key === mode) return;
+    if (mode) {
+      saved.set(mode, {
+        stages: stages.map(s => [s.crane.value, s.shifts.value]),
+        joint: joint.checked,
+        crane: jointCrane.value
+      });
+    }
+    mode = key;
+    const prior = saved.get(mode);
+    const [one, two, hint] = mode === 'Спуск оборудования'
+      ? ['Спуск с кровли', 'Погрузка на машину', 'Если кран ставит груз с крыши сразу на машину, заполните только спуск.']
+      : mode === 'Замена оборудования'
+      ? ['Спуск старого блока', 'Подъём нового блока', 'Если обе операции выполняет один кран за смену, отметьте общую смену. Укажите массу каждого блока в ведомости.']
+      : ['Разгрузка на объекте', 'Подъём на кровлю', 'При подаче с машины прямо на крышу заполните только подъём.'];
+    document.getElementById('roof-help').textContent = hint;
+    stages.forEach((stage, i) => {
+      stage.crane.closest('fieldset').querySelector('legend').textContent = i ? two : one;
+      stage.crane.value = prior?.stages[i][0] || '';
+      stage.shifts.value = prior?.stages[i][1] || '';
+    });
+    joint.checked = !!prior?.joint;
+    jointCrane.value = prior?.crane || '';
+  }
+  if (roof) {
+    work.replaceChildren(...Array.from(operation.options, o => o.cloneNode(true)));
+    setTask(operation);
+    work.addEventListener('input', () => {
+      setTask(work);
+      operation.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+    for (const event of ['change', 'input']) {
+      operation.addEventListener(event, () => { setTask(operation); calculate(); });
+    }
+  }
+
+  function addLift(lines, warnings) {
+    const enabled = !!lift.value;
+    document.getElementById('roof-lift-term').hidden = !enabled;
+    document.getElementById('roof-lift-site').hidden = !enabled;
+    if (!enabled) return 0;
+    const rate = Number(lift.selectedOptions[0].dataset.rate);
+    const count = Number(term.value);
+    const name = lift.value === 'match' ? 'Автовышка, нужен подбор' : 'Автовышка ' + lift.value + ' м';
+    const length = count ? 'смен — ' + count : term.value === 'hours' ? 'несколько часов' : 'срок уточнить';
+    const location = point.value.trim() ? '. Место и время работы вышки — ' + point.value.trim() : '';
+    const draft = name + ', ' + length + location;
+    if (!rate || !count) {
+      warnings.push('Для вышки уточним ' + (!term.value ? 'срок и цену.' : 'стоимость по заявке.'));
+      lines.push({draft});
+      return 0;
+    }
+    const amount = count * rate;
+    const priced = name + ' — ' + count + ' × ' + rub(rate) + ' = ' + rub(amount) + location;
+    lines.push({draft, priced});
+    return amount;
+  }
 
   function calculate() {
     const together = !!(joint && joint.checked);
@@ -171,8 +242,14 @@
         priced: line + ' — ' + count + ' × ' + rub(Number(crane.value)) + ' = ' + rub(amount)
       });
     });
+    const hasCrane = lines.length > 0;
+    const hasLift = roof && !!lift.value;
+    if (roof) total += addLift(lines, warnings);
     const ready = total > 0 && !warnings.length;
-    const result = (together ? 'За общую смену от ' : 'За смены от ') + rub(total) + ' без подачи и дополнительных работ.';
+    const costLabel = hasLift
+      ? (hasCrane ? 'Кран и вышка вместе от ' : 'Только вышка от ')
+      : (together ? 'За общую смену от ' : 'За смены от ');
+    const result = costLabel + rub(total) + ' без подачи и дополнительных работ.';
     const message = ready ? lines.map(x => x.priced).concat(result).join('\n') :
       lines.map(x => x.draft).join('\n');
     sheet.hidden = !message;
@@ -193,12 +270,20 @@
     calculate();
   });
   budget.querySelector('[data-reset-budget]').addEventListener('click', () => {
+    if (roof) {
+      saved.clear();
+      lift.value = term.value = point.value = '';
+    }
     stages.forEach(({ crane, shifts }) => { crane.value = ''; shifts.value = ''; });
     if (joint) joint.checked = false;
     if (jointCrane) jointCrane.value = '';
     calculate();
     stages[0].crane.focus();
   });
+  if (roof) {
+    form.addEventListener('submit', calculate, true);
+    window.addEventListener('pageshow', () => { setTask(operation); calculate(); });
+  }
   calculate();
   budget.hidden = false;
 })();

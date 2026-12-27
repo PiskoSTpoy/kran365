@@ -23,7 +23,50 @@ def field(key, label, example, extra=""):
     </div>"""
 
 
-def enhance(doc):
+def questions(cranes, lifts):
+    def rub(value):
+        return f"{value:,} ₽".replace(",", " ")
+
+    return [
+        ("Сколько стоит заменить чиллер на кровле за одну смену?",
+         f"Если для спуска старого и подъёма нового блока согласован один автокран 50 т на одну смену, "
+         f"ориентир за работу крана — от {rub(cranes[50])}. За две отдельные смены того же класса — от {rub(2*cranes[50])}. "
+         "Подачу, оснастку, демонтаж и вывоз старого блока считают отдельно. Нужны масса каждого блока и время доступа к кровле."),
+        ("Можно ли заказать кран на крышу и вышку для фасада на разные сроки?",
+         f"Да. Например, автокран 50 т на одну смену и автовышка 28 м на две смены стоят вместе от "
+         f"{rub(cranes[50]+2*lifts[28])} без подачи и доплат. Для расчёта укажите даты работы каждой машины, "
+         "точку приёмки груза и место работы бригады. Подходящие модели проверим по схеме объекта."),
+    ]
+
+
+def budget(lifts):
+    options = ''.join(f'<option value="{h}" data-rate="{rate or ""}">{h} м</option>'
+                      for h, rate in lifts.items())
+    shifts = ''.join(f'<option value="{n}">{n}</option>' for n in range(1, 11))
+    return f"""
+    <fieldset style="padding:0;border:0;min-width:0;margin:14px 0">
+      <legend style="font-weight:700">Автовышка для бригады на фасаде</legend>
+      <div class="price-terms__cols">
+        <label class="field">Класс вышки<select id="roof-lift" class="input">
+          <option value="">Не нужна</option><option value="match">Подобрать</option>{options}
+        </select></label>
+        <div id="roof-lift-term" hidden>
+          <label class="field">Срок вышки в сменах<select id="roof-lift-shifts" class="input">
+            <option value="">Уточнить</option><option value="hours">Несколько часов</option>{shifts}
+          </select></label>
+        </div>
+      </div>
+      <div id="roof-lift-site" class="ym-hide-content" hidden>
+        <label class="field" style="margin-top:10px">Когда и где нужна вышка
+          <input class="input" id="roof-lift-point" autocomplete="off" maxlength="180"
+                 placeholder="Дата и место работы">
+        </label>
+        <small>Укажите высоту, отступ от фасада, нагрузку в люльке и часы доступа. Подачу каждой машины согласуем отдельно.</small>
+      </div>
+    </fieldset>"""
+
+
+def enhance(doc, lifts):
     if 'id="f-roof-operation"' not in doc or 'id="f-roof-access"' in doc:
         raise ValueError("Ожидается исходная форма подъёма на кровлю")
 
@@ -44,7 +87,7 @@ def enhance(doc):
               '<label for="f-comment">Оборудование и условия работы</label>')
     replace('placeholder="Техника или задача, адрес и дата"', 'placeholder="Например, чиллер на раме"')
     anchor = '<a href="#vedomost">Указать несколько грузов в ведомости</a>\n    </div>'
-    replace(anchor, anchor + """
+    replace(anchor, '<a href="#raschet-smen-na-obekte">Посчитать смены крана и вышки</a>' + anchor + """
     <details class="ym-hide-content" style="margin-top:12px">
       <summary>Доставка, доступ на кровлю и вывоз</summary>
       <small>Заполните известные интервалы. Если дни разные, укажите даты.</small>"""
@@ -57,4 +100,19 @@ def enhance(doc):
             'data-lift-detail="Продолжительность работы крана" placeholder="Например, две смены"')
     marker = '<h2 id="chto-vhodit-v-podyom-oborudovaniya-na-krovlyu">'
     replace(marker, EXAMPLE + marker)
+    replace('/assets/steel-list.js?v=3', '/assets/steel-list.js?v=4')
+    replace('<h3>Расчёт смен по этапам</h3>', '''<h3>Расчёт смен по этапам</h3>
+    <label class="field">Что нужно сделать на кровле
+      <select class="input" id="roof-work"></select>
+    </label>
+    <p id="roof-help" role="status"></p>''')
+    result = '<p role="status" data-budget-result>'
+    replace(result, budget(lifts) + result)
+    replace('Высота подъёма, м</label><input class="input" id="f-lift-height"',
+            'Отметка кровли от стоянки, м</label><input class="input" id="f-lift-height"')
+    replace('data-lift-detail="Высота подъёма (м)"', 'data-lift-detail="Отметка кровли от стоянки (м)"')
+    first = '<h2 id="oborudovanie-na-krovlyu">'
+    replace(first, '<p>При замене оборудования посчитайте сначала спуск старого блока и подъём нового. '
+            'Если нужны работы на фасаде, в <a href="#raschet-smen-na-obekte">расчёте смен крана и вышки</a> '
+            'для бригады можно выбрать свой срок. Демонтаж, монтаж и вывоз в ставки машин не входят.</p>' + first)
     return doc

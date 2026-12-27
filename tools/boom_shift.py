@@ -2,7 +2,7 @@
 from html import escape
 
 
-def extend_order(doc, models, classes, rates):
+def extend_order(doc, models, classes, rates, metres):
     for model, tonnes in zip(models, classes, strict=True):
         label = escape(model)
         before = f'<option>{label}</option>'
@@ -10,6 +10,33 @@ def extend_order(doc, models, classes, rates):
             raise ValueError(f'Проверьте модель в списке вариантов: {model}')
         after = f'<option data-tonnes="{tonnes}" data-shift="{rates.get(tonnes) or ""}">{label}</option>'
         doc = doc.replace(before, after)
+    dimension = 'id="f-boom-dimension"'
+    doc = doc.replace(dimension, f'{dimension} data-metres="{metres}"')
+    link = f'<h2 id="{"vylet-strely-60-m" if metres == 60 else "vysota-kryuka-70-m"}">'
+    paragraph = doc.index('</p>', doc.index(link)) + len('</p>')
+    quick = (
+        f'<p>Что указать в заявке на {metres} м? '
+        f'<a href="#order" data-boom-need="Длина основной стрелы">Длину стрелы</a>, '
+        '<a href="#order" data-boom-need="Высота крюка">высоту крюка</a> или '
+        '<a href="#order" data-boom-need="Горизонтальный рабочий вылет">рабочий вылет</a>. '
+        'Если это расстояние до здания, отметьте на плане стоянку крана и обе точки перемещения груза.</p>')
+    if metres == 60:
+        lower, upper = rates[90], rates[100]
+        choice = '<option value="Сравнить подходящие варианты 90 и 100 т'
+        if doc.count(choice) != 1:
+            raise ValueError(choice)
+        doc = doc.replace(choice, f'<option data-compare="{lower},{upper}" value="Сравнить подходящие варианты 90 и 100 т')
+        delta = f"{abs(upper-lower)*2:,} ₽".replace(',', ' ')
+        quick += (
+            f'<p>Если нужны именно 60 м основной стрелы и оба класса подходят, за две смены разница '
+            f'между ставками кранов 90 и 100 т составит {delta} без подачи и доплат. '
+            '<a href="#order" data-boom-need="Длина основной стрелы" data-boom-compare>'
+            'Сравнить 90 и 100 т на свой срок</a>.</p>')
+    doc = doc[:paragraph] + quick + doc[paragraph:]
+    start = doc.index('</select>', doc.index(dimension)) + len('</select>')
+    doc = doc[:start] + """
+      <p id="boom-warning" role="status" hidden></p>
+      <input type="hidden" id="f-boom-warning" data-lift-detail="Уточнение по схеме">""" + doc[start:]
     selected = ''.join(f'<option>{n}</option>' for n in range(1, 11))
     block = f"""
     <div class="field" style="margin-top:12px">
@@ -24,4 +51,4 @@ def extend_order(doc, models, classes, rates):
     end = doc.index('</div>', doc.index('id="f-crane-model"')) + len('</div>')
     doc = doc[:end] + block + doc[end:]
     return doc.replace('Часы на объекте, число смен', 'Часы работы, перерывы, выезды').replace(
-        '</body>', '<script src="/assets/boom-shift.js?v=1"></script>\n</body>')
+        '</body>', '<script src="/assets/boom-shift.js?v=2"></script>\n</body>')

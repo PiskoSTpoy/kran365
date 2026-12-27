@@ -44,7 +44,7 @@ def check(browser, width, html):
     assert 'Установка на раму 307' in short and 'Доступ на кровлю:' not in short
     assert '₽' not in short and 'Ведомость подъёмов' not in short
 
-    field('#f-roof-operation').select_option(label='Замена за одну смену')
+    field('#f-roof-operation').select_option(label='Замена оборудования')
     field('#orderForm details:has(#f-roof-access) summary').click()
     values = {
         'f-order-area': 'Люберцы',
@@ -76,7 +76,7 @@ def check(browser, width, html):
     assert copy() == full
     for message in (full, combined):
         for token in (*values.values(), 'Установка 779', 'Блок 332', 'Ведомость подъёмов',
-                      'Замена. Проверить спуск и подъём за одну смену', URL):
+                      'Задача на кровле: Замена оборудования', URL):
             assert message.count(token) == 1, (width, token)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     field('#f-roof-removal').fill('')
@@ -84,11 +84,55 @@ def check(browser, width, html):
     field('#f-roof-operation').select_option(label='Спуск оборудования')
     final = copy()
     assert 'Спуск оборудования' in final and values['f-roof-removal'] not in final
-    assert 'Замена. Проверить' not in final
+    assert 'Замена оборудования' not in final and '₽' not in final
+    assert field('#roof-work').input_value() == 'Спуск оборудования'
+    for i in range(2):
+        stages.nth(i).locator('select').select_option(label='50 т')
+        stages.nth(i).locator('input').fill('1')
+    for single in (False, True):
+        joint.set_checked(single)
+        msg = copy()
+        assert 'Спуск с кровли' in msg and 'Погрузка на машину' in msg
+        assert 'Разгрузка на объекте' not in msg and 'Подъём на кровлю' not in msg
+        assert (amount in msg) == (not single)
+    field('#roof-work').select_option(label='Замена оборудования')
+    assert not field('#order-copy-text').input_value()
+    assert 'Спуск старого блока' in copy() and 'Подъём нового блока' in copy()
+    assert not joint.is_checked() and amount in copy()
+    joint.check()
+    lift = field('#roof-lift')
+    length = field('#roof-lift-shifts')
+    lift.select_option(label='28 м')
+    assert '₽' not in copy()
+    length.select_option(label='2')
+    point = field('#roof-lift-point')
+    point.fill('Фасад 549')
+    msg = copy()
+    assert '94 550 ₽' in msg and 'Фасад 549' in msg and '42 600 ₽' in msg, msg
+    assert '104 000' not in msg and 'Общая смена' in msg
+    for value in ('match', '50'):
+        lift.select_option(value)
+        msg = copy()
+        assert '₽' not in msg and 'Автовышка' in msg
+    lift.select_option('28')
+    length.select_option('hours')
+    assert 'несколько часов' in copy() and '₽' not in copy()
+    lift.select_option('')
+    msg = copy()
+    assert 'Автовышка' not in msg and 'Фасад 549' not in msg and '51 950 ₽' in msg
+    field('#roof-work').select_option(label='Подъём оборудования')
+    assert '₽' not in copy()
+    field('#f-roof-operation').select_option(label='Спуск оборудования')
+    assert 'Общая смена' in copy() and 'Спуск с кровли' in copy()
+    field('[data-reset-budget]').click()
+    assert '₽' not in copy() and 'КПП 341' in copy() and 'Блок 332' in copy()
+    field('#f-roof-operation').select_option(label='Замена оборудования')
+    assert '₽' not in copy() and not point.input_value()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     urls = [unquote(url) for url in field('a[href]').evaluate_all('links=>links.map(a=>a.href)')]
     urls += [url for _, url in requests] + [unquote(page.url)]
     assert all(method == 'GET' for method, _ in requests)
-    assert not any(value in url for value in (*values.values(), 'Установка 779', 'Блок 332') for url in urls)
+    assert not any(value in url for value in (*values.values(), 'Установка 779', 'Блок 332', 'Фасад 549') for url in urls)
     assert not errors, errors
     page.close()
     print(width, 'OK')
@@ -102,7 +146,8 @@ if __name__ == '__main__':
     catalog.ROOT = args.root.resolve()
     html = (catalog.ROOT / roof_access.FILE).read_text('utf8')
     if args.preview:
-        html = roof_access.enhance(html)
+        import build_pages
+        html = roof_access.enhance(html, dict(build_pages.VYSHKI))
     soup = BeautifulSoup(html, 'html.parser')
     assert soup.select_one('link[rel=canonical]')['href'] == URL
     assert soup.select_one('#grafik-zameny-na-krovle')
