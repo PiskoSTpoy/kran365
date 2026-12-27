@@ -16,8 +16,7 @@ def classes(slug, name, data, models):
               for i, model in enumerate(crane_brands.model_names(slug, name, data))}
     for model, tonnes, _ in crane_brands.secondary_models(slug, name, data, models):
         result[model] = tonnes
-    if slug == "liebherr":
-        result.update({key: tonnes for key, _, tonnes in COMPARE})
+    result.update({key: tonnes for key, _, tonnes in comparisons(slug)})
     return result
 
 
@@ -79,7 +78,7 @@ def enhance(doc, model_classes, rates):
     options = doc[start:stop]
     for name, tonnes in model_classes.items():
         label = escape(name)
-        compare = any(name == key for key, _, _ in COMPARE)
+        compare = any(name == key for key, _, _ in (*COMPARE, GROVE_PAIR))
         marker = f'<option value="{label}">' if compare else f'<option>{label}</option>'
         if options.count(marker) != 1:
             raise ValueError(name)
@@ -120,4 +119,44 @@ def pair(rates, money):
         'и даты. Попросите две сметы с отдельными суммами за аренду, подачу и перевозку противовеса. '
         'Если проект допускает только одно исполнение, выберите точный индекс в форме и отметьте «Только указанная модель».</p>'
         + crane_comparisons.request(COMPARE[1][0], "Сравнить две версии LTM 1150 в одной заявке")
+    )
+
+
+GROVE_PAIR = (
+    "Сравнить Grove GMK4100 и GMK4100L-1 по одному заданию. Нужна одна машина. "
+    "Для каждой прошу указать размер шин, габариты в пути, число рейсов с противовесом, "
+    "стоимость доставки и порядок оплаты времени сборки",
+    "Сравнить два Grove 100 т", 100,
+)
+
+
+def comparisons(slug):
+    return {"liebherr": COMPARE, "grove": (GROVE_PAIR,)}.get(slug, ())
+
+
+def grove(rates, money):
+    return (
+        '<h2 id="grove-100-tonn">Аренда Grove 100 т в Москве и области с подачей</h2>'
+        f'<p>Для одного автокрана класса 100 т смена с оператором и топливом стоит {money(rates[100])}. '
+        f'При одной и той же ставке две смены стоят {money(2 * rates[100])}. '
+        'Подачу и перевозку противовеса рассчитывают отдельно. Если по проекту допустимы обе модели, '
+        'запросите две сметы на одну задачу и сравните полную стоимость каждой.</p>'
+        '<h3 id="gabarity-grove">Как отличаются GMK4100 и GMK4100L-1 по ширине и высоте</h3>'
+        '<p>В заводских чертежах на шинах 14.00 R25 разница по ширине составляет 20 см. '
+        'На шинах 16.00 R25 у этих же машин ширина одинаковая. '
+        'В таблице указаны ширина B и высота A в транспортном положении без понижения шасси.</p>'
+        '<div class="ptable-wrap"><table class="ptable grove-sizes">'
+        '<thead><tr><th scope="col">Шины</th><th scope="col">GMK4100</th><th scope="col">GMK4100L-1</th></tr></thead>'
+        '<tbody><tr><th scope="row">14.00 R25</th><td>2,75 × 3,94 м</td><td>2,55 × 3,94 м</td></tr>'
+        '<tr><th scope="row">16.00 R25</th><td>2,75 × 3,99 м</td><td>2,75 × 3,99 м</td></tr>'
+        '<tr><th scope="row">20.5 R25</th><td>2,88 × 3,99 м</td><td>2,88 × 3,99 м</td></tr>'
+        '</tbody></table></div>'
+        '<p>Чертежи Manitowoc для <a href="https://www.manitowoc.com/sites/default/files/media/divers/file/2020-01/GMK41000813.pdf#page=11">'
+        'GMK4100 со стрелой до 52 м, стр. 11</a> и <a href="https://www.manitowoc.com/media/14864/download#page=5">'
+        'GMK4100L-1 со стрелой до 60 м, стр. 5</a>. Размеры конкретной машины и возможность проезда '
+        'через ворота с поворотом нужно подтвердить по маршруту. Приложите в чате фото въезда и схему поворота.</p>'
+        + crane_comparisons.request(GROVE_PAIR[0], "Запросить две сметы на Grove 100 т")
+        + '<p>Укажите одну схему подъёма, адрес и даты. По каждой машине запросите число рейсов с балластом '
+        'и уточните, входит ли сборка в оплачиваемое время смены. Когда получите предложения, '
+        '<a href="/blog/skolko-stoit-arenda-krana/#sravnit-smety">сравните сметы с учётом подачи и переработки</a>.</p>'
     )

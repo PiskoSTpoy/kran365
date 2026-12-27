@@ -671,6 +671,11 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         name = next(n for s, n, _ in MARKI if s == slug)
         model_classes = model_plan.classes(slug, name, MARKI_DATA[slug], class_models())
         doc = model_plan.enhance(doc, model_classes, dict(AVTOKRAN))
+        if slug == "grove":
+            doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/grove.css?v=1">\n</head>')
+            doc = doc.replace('<a href="#orientiry-po-sopostavimym-klassam">Условия смены</a>',
+                              '<a href="#grove-100-tonn">Сравнить две модели 100 т</a>'
+                              '<a href="#orientiry-po-sopostavimym-klassam">Условия смены</a>')
     if (re.fullmatch(r'avtokrany/strela-\d+-metrov/index.html', rel_path)
             or (rel_path.startswith("blog/") and ('id="reach-plan"' in doc or 'id="f-crane-model"' in doc))):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
@@ -734,6 +739,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if platform or rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
+        if platform and platform[1] in {"45", "50"}:
+            doc = platform_prices.offer_option(doc)
         if winter_platform.URL in doc:
             doc = doc.replace("platform-order.js?v=5", "platform-order.js?v=6")
     if rel_path == sign_platform.FILE:
@@ -3091,6 +3098,8 @@ def marka_prose(slug, name):
         h += model_plan.liebherr(dict(AVTOKRAN), money)
         h += crane_comparisons.liebherr(dict(AVTOKRAN), money)
         h += model_plan.pair(dict(AVTOKRAN), money)
+    if slug == "grove":
+        h += model_plan.grove(dict(AVTOKRAN), money)
     additional = list(crane_brands.secondary_models(slug, name, d, class_models()))
     if additional:
         h += "<h3>Другие модели в каталоге по грузоподъёмности</h3><ul>"
@@ -3206,6 +3215,8 @@ def vyshka_prose(h_, pr, faqs):
                 '<p><a href="/blog/avtovyshka-arenda-vysota-teleskop-ili-kolenchataya/#opory-ploschadka-i-chto-sprosit-do-zakaza">'
                 'Какие сведения о площадке передать диспетчеру</a></p>')
 
+    if h_ == 50:
+        out += platform_prices.high_reach()
     out += "<h2>Стоимость аренды автовышки %d м</h2>" % h_
     if pr is None:
         out += ('<p>Для 50 м ставку за смену с оператором и подачу считаем по модели, адресу и дате. '
@@ -3227,6 +3238,8 @@ def vyshka_prose(h_, pr, faqs):
 
     if h_ == 45:
         out += platform_prices.compare(dict(VYSHKI))
+    if h_ in (45, 50):
+        out += platform_prices.two_offers(h_, dict(VYSHKI))
     out += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
     return out
 
@@ -5332,8 +5345,8 @@ def build():
         service_text = rental_terms.description(lead, f"{h} м", pr)
         ld = [breadcrumb_ld(crumbs), service_ld(h1, service_text, None), faq_ld(faqs), local_business_ld()]
         if h == 50:
-            desc = seo_desc("Аренда автовышки 50 м с оператором в Москве и области",
-                            "Рабочая высота, высота пола люльки и вылет. Смена и подача по заявке")
+            desc = ("Аренда автовышки 50 м с оператором в Москве и области. Ставка и подача по запросу. "
+                    "Укажите высоту, вылет и вес в люльке. Сравните сметы на 45 и 50 м.")
         else:
             desc = seo_desc("Аренда автовышки %d м в Москве и области" % h,
                             "Ориентир %s за смену" % money(pr), d["focus"])
@@ -5343,7 +5356,8 @@ def build():
              seo_title(h1, "в Москве", shift_title_options(pr)), desc, crumbs,
              hero("Автовышки · %d м" % h, h1, lead, pr,
                   price_unit="ориентир за смену", show_hour=False, from_price=True,
-                  cta_label="Рассчитать стоимость и подачу"),
+                  cta_label="Запросить смету" if h == 50 else "Рассчитать стоимость и подачу",
+                  comparison_link=("#dve-smety", "Сравнить 45 и 50 м") if h == 50 else None),
              body(prose, rel, platform=h), ld)
         pages += 1
 
@@ -5377,8 +5391,7 @@ def build():
         sany = slug == "sany"
         crane_models = crane_brands.model_names(slug, name, d)
         crane_models += tuple(model for model, _, _ in crane_brands.secondary_models(slug, name, d, class_models()))
-        if slug == "liebherr":
-            crane_models += tuple((key, label) for key, label, _ in model_plan.COMPARE)
+        crane_models += tuple((key, label) for key, label, _ in model_plan.comparisons(slug))
         crumbs = [home, ("Автокраны","/avtokrany/"), (name, "/avtokrany/marki/%s/" % slug)]
         h1 = MARKA_H1_OVERRIDE.get(slug, "Аренда автокрана %s" % name)
         lead = d["intro"][0]
@@ -5412,6 +5425,8 @@ def build():
             title = "Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365"
             description = ("Автокраны «Ивановец» с оператором в Москве и области. Для класса 25 т смена от 23 880 ₽. "
                            "Сравните стрелы 21 и 30,7 м и размеры восьми моделей. Подача отдельно.")
+        if slug == "grove":
+            title = "Аренда автокрана Grove GMK в Москве — модели и цены | КРАН365"
         if slug in ("kato", "grove"):
             description = rental_terms.brand_snippet(slug, dict(AVTOKRAN))
         page("avtokrany/marki/%s/index.html" % slug,

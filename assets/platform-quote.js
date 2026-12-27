@@ -17,11 +17,30 @@
     });
   });
 
+  const pair = height.querySelector('[data-pair]');
+  for (const link of document.querySelectorAll('[data-pair-request],[data-floor-request]')) {
+    link.addEventListener('click', () => {
+      const compare = link.hasAttribute('data-pair-request');
+      if (compare && !pair) return;
+      height.selectedIndex = compare ? pair.index : 0;
+      height.dispatchEvent(new Event('change', {bubbles:true}));
+      if (!compare) {
+        const floor = document.getElementById('f-platform-floor');
+        floor.closest('details').open = true;
+        requestAnimationFrame(() => {
+          floor.focus({preventScroll:true});
+          floor.scrollIntoView({block:'center',behavior:'instant'});
+        });
+      }
+    });
+  }
+
   function update() {
     const rate = Number(height.selectedOptions[0]?.dataset.rate);
     const shifts = count.value.trim();
     const valid = /^[1-9][0-9]{0,3}$/.test(shifts);
     const short = hourly.checked;
+    const comparing = pair && pair.selected;
     count.disabled = short;
     if (duration) {
       document.getElementById('platform-duration').hidden = !short;
@@ -35,12 +54,16 @@
     hourly.removeAttribute('data-lift-detail');
     if (short) {
       hourly.dataset.liftDetail = 'Срок';
-      result.textContent = 'Укажите время начала и окончания. Уточним минимальную оплату и подачу.';
+      result.textContent = comparing
+        ? 'Уточним минимальную оплату и подачу для каждого варианта на указанные часы.'
+        : 'Укажите время начала и окончания. Уточним минимальную оплату и подачу.';
     } else if (shifts && !valid) {
       result.textContent = 'Введите целое число смен от 1 до 9999 или оставьте поле пустым.';
     } else {
       if (valid) count.dataset.liftDetail = 'Число смен';
-      if (!height.selectedOptions[0]?.hasAttribute("data-rate")) {
+      if (comparing) {
+        result.textContent = 'Запросим две отдельные сметы на одну задачу. Цена 50 м по запросу.';
+      } else if (!height.selectedOptions[0]?.hasAttribute("data-rate")) {
         result.textContent = 'Выберите высоту для расчёта или запросите подбор.';
       } else if (!rate) {
         result.textContent = 'Для 50 м стоимость смены и подачу уточним по заявке.';

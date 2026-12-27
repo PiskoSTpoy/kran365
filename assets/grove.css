@@ -1,0 +1,9 @@
+.ptable-wrap:has(> .grove-sizes) {background:var(--card);}
+.prose table.grove-sizes {min-width:0;width:100%;font-variant-numeric:tabular-nums;}
+.grove-sizes :is(th,td) {text-align:right;padding:12px 9px;}
+.grove-sizes th:first-child {text-align:left;}
+.grove-sizes tbody th {background:var(--paper-2);color:var(--ink);}
+@media(max-width:540px) {
+  .prose table.grove-sizes {font-size:clamp(.72rem,3.35vw,.92rem);}
+  .prose .grove-sizes :is(th,td) {padding:12px 6px;white-space:nowrap;letter-spacing:0;text-transform:none;}
+}

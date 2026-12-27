@@ -51,9 +51,12 @@ def verify(root, page):
         values = {}
         for name, tonnes, rate, multi in options:
             if multi:
-                assert 'liebherr' in path
-                assert ('1100' in name and tonnes == '100') or ('1150' in name and tonnes == '150')
-                comparisons.add(tonnes)
+                if 'grove' in path:
+                    assert 'GMK4100 и GMK4100L-1' in name and tonnes == '100'
+                else:
+                    assert 'liebherr' in path
+                    assert ('1100' in name and tonnes == '100') or ('1150' in name and tonnes == '150')
+                comparisons.add((path.split('/')[3], tonnes))
             else:
                 assert classes[prefix + name] == tonnes, (path, name, tonnes)
                 seen.add(prefix + name)
@@ -91,7 +94,7 @@ def verify(root, page):
                 '.model-cost, .model-cost a, .model-list, .model-list td, #model-plan'
             )].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>[e.className,e.clientWidth,e.scrollWidth])""")
             assert not issues, (path, width, issues[:3])
-    assert seen == set(classes) and comparisons == {'100', '150'}
+    assert seen == set(classes) and comparisons == {('liebherr','100'), ('liebherr','150'), ('grove','100')}
     page.goto(cat.HOST + '/avtokrany/marki/liebherr/')
     q('#f-phone').fill('70000000000')
     q('#f-consent').evaluate('el=>el.checked=true')

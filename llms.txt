@@ -45,7 +45,7 @@
 - [Автокраны со стрелой 40 м](/avtokrany/strela-40-metrov/): заводские примеры XCMG и SANY, рабочий вылет и высота крюка, расчёт смены и подачи.
 - [Автокраны со стрелой 46 м](/avtokrany/strela-46-metrov/) и [56 м](/avtokrany/strela-56-metrov/): различие между длиной стрелы, высотой крюка и рабочим вылетом, заводские примеры и ориентиры за смену по классам.
 - [Автокраны со стрелой 60 м](/avtokrany/strela-60-metrov/): [нагрузка Grove GMK4100L-2 на вылетах 20 и 30 м](/avtokrany/strela-60-metrov/#grove-gmk4100l-2-strela-60-m) и [нагрузка Liebherr LTM 1090-4.2 на вылетах 40 и 42 м](/avtokrany/90-tonn/#liebherr-1090-4-2-na-vylete-40-m) по заводским таблицам.
-- [Автокраны Grove](/avtokrany/marki/grove/): сравнение 100-тонных GMK4100 и GMK4100L-1, заводские значения для GMK4100 на вылете 20 м и условия заказа в Москве и области.
+- [Автокраны Grove GMK](/avtokrany/marki/grove/). [Сравнение GMK4100 и GMK4100L-1](/avtokrany/marki/grove/#grove-100-tonn) для аренды одной машины. Габариты на трёх типоразмерах шин, ставка класса 100 т и запрос двух смет с доставкой противовеса.
 - [Автокраны со стрелой 70 м](/avtokrany/strela-70-metrov/): заводские примеры Grove GMK5250L-1, Liebherr LTM 1230-5.1 и SANY STC1200T5. [Сравнение стрел 64 и 72 м у двух кранов 200 т](/avtokrany/strela-70-metrov/#strela-200-tonn). [Табличные нагрузки Grove на вылете 30 м](/avtokrany/strela-70-metrov/#grove-strela-70-m-vylet-30-m) при двух противовесах, смета по модели и адресу.
 - [Автокраны «Ивановец»](/avtokrany/marki/ivanovec/), [«Галичанин»](/avtokrany/marki/galichanin/) и [«Клинцы»](/avtokrany/marki/klincy/): заводские индексы моделей, транспортные габариты и опоры, подбор и смета подачи по объекту.
 - [Галичанин 35 т](/avtokrany/marki/galichanin/#galichanin-35-tonn): заводские стрела и опорный контур «Пионера» и «Комсомольца». У «Пионера» со стрелой 33,2 м приведены паспортные нагрузки на вылетах 10 и 15 м с тремя противовесами.
@@ -80,7 +80,7 @@
 - [Автовышка для замены светильников](/uslugi/avtovyshka-dlya-zameny-svetilnikov/) в Москве и области. [Цены на аренду с оператором](/uslugi/avtovyshka-dlya-zameny-svetilnikov/#light-rates) без электромонтажа и подачи. В заявке можно перечислить зоны и время доступа.
 - [Автовышка для очистки крыш от снега](/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/) с оператором для бригады заказчика в Москве и области. [Сравнение одной и двух смен](/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/#winter-rates) без подачи и работ по очистке. Можно указать несколько домов и время въезда к каждому.
 - [Автовышка для монтажа вывесок](/uslugi/avtovyshka-dlya-montazha-vyvesok/) в Москве и области. [Цены за одну и две смены](/uslugi/avtovyshka-dlya-montazha-vyvesok/#sign-rates), заявка на выезды по нескольким адресам.
-- [Автовышка 45 м](/avtovyshki/45-metrov/) — заводская схема рабочих зон Horyong и [сравнение стоимости смен](/avtovyshki/45-metrov/#sravnenie-smen). [Автовышка 50 м](/avtovyshki/50-metrov/) — различие между рабочей высотой, высотой пола люльки и боковым вылетом по данным RUTHMANN.
+- [Автовышка 45 м](/avtovyshki/45-metrov/) — заводская схема рабочих зон Horyong и [сравнение стоимости смен](/avtovyshki/45-metrov/#sravnenie-smen). [Автовышка 50 м](/avtovyshki/50-metrov/) — различие между рабочей высотой, высотой пола люльки и боковым вылетом по данным RUTHMANN. [Пример XCMG GKH50TL](/avtovyshki/50-metrov/#vysota-i-vylet) и [запрос двух смет на 45 и 50 м](/avtovyshki/50-metrov/#dve-smety).
 
 ## Другая спецтехника
 

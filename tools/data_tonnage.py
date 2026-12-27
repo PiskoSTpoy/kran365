@@ -860,6 +860,8 @@ TONNAGE = {
           'Длины стрел моделей собраны на странице <a href="/avtokrany/marki/liebherr/">кранов Liebherr</a>. '
           'Отдельно приведены <a href="/avtokrany/marki/grove/#grove-gmk4100-na-vylete-20-m">'
           'заводские нагрузки Grove GMK4100 при двух противовесах</a>. '
+          'Если есть ограничение по ширине ворот, <a href="/avtokrany/marki/grove/#grove-100-tonn">'
+          'сравните размеры и сметы Grove GMK4100 и GMK4100L-1</a>. '
           'Какие статьи входят в смету тяжёлой техники, разобрано в '
           '<a href="/blog/skolko-stoit-arenda-krana/">справке о стоимости аренды крана</a>.',
   faqs=[
