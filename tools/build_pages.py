@@ -50,6 +50,7 @@ import lift_terms
 import boom_shift
 import mo_access_examples
 import steel_example
+import slab_order
 import sign_platform
 import lighting
 import winter_platform
@@ -744,6 +745,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     guide = re.fullmatch(r"blog/([^/]+)/index.html", rel_path)
     if guide and guide[1] in BLOG_SITE_ORDERS:
         doc = site_order_fields(doc, *BLOG_SITE_ORDERS[guide[1]][:2])
+    if guide and guide[1] == slab_order.SLUG:
+        doc = slab_order.enhance(moscow_quote.add_location_fields(doc, area=False))
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if platform or rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
@@ -5778,6 +5781,11 @@ def build():
                 parts.append('<p>%s</p>' % esc(txt))
             if len(b) > 2 and b[2]:
                 parts.append(b[2])   # готовая разметка: таблица или список
+            if s == slab_order.SLUG:
+                if index == 0:
+                    parts.append(slab_order.options())
+                if anchor == slab_order.PRICE_ID:
+                    parts.append(slab_order.prices(dict(AVTOKRAN), PRICE_UPDATED_HUMAN))
             if s == tree_platform.SLUG and anchor == "sroki-i-stoimost":
                 rows = tree_platform.prices(dict(VYSHKI), PRICE_UPDATED_HUMAN)
                 parts.append(rows.replace('<a href=', '<a style="color:#963b00;font-weight:600" href='))
@@ -5841,6 +5849,8 @@ def build():
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
         if s == "montazh-metallokonstrukciy-avtokranom":
             sheet_link = ("#dva-grafika-montazha", "Сравнить два графика")
+        if s == slab_order.SLUG:
+            sheet_link = ("#" + slab_order.PRICE_ID, "Сравнить цены за смену")
         if s == tree_platform.SLUG:
             sheet_link = ("#sroki-i-stoimost", "Сравнить цены за смену")
         if s == "montazh-ktp-kranom":
@@ -5887,10 +5897,10 @@ def build():
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
                              quote_documents=s in BLOG_CREW_DOCUMENTS,
                              crane_models=pair_models,
-                             two_points=bool(pair_models) or local_plan or s in MASS_CALCULATORS
+                             two_points=s == slab_order.SLUG or bool(pair_models) or local_plan or s in MASS_CALCULATORS
                              or s in {"montazh-lestnichnyh-marshey-kranom", "montazh-ktp-kranom"},
                              steel_schedule=s == "montazh-ktp-kranom",
-                             access_details=bool(pair_models) or local_plan or MASS_CALCULATORS.get(s) == "fbs" or s in {"montazh-ktp-kranom", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
+                             access_details=s == slab_order.SLUG or bool(pair_models) or local_plan or MASS_CALCULATORS.get(s) == "fbs" or s in {"montazh-ktp-kranom", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
              ld, article_cover=article_cover)
         pages += 1
 

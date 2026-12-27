@@ -45,6 +45,7 @@ import tree_platform
 import platform_prices
 import lift_terms
 import steel_example
+import slab_order
 from build_pages import AVTOKRAN
 from data_blog_base import BLOG_BASE
 from data_rf import BLOG_RF
@@ -537,6 +538,9 @@ def render_content(slug, blocks, article_url):
                 ),
                 markup,
             ))
+        if slug == slab_order.SLUG and len(b) > 3 and b[3] == slab_order.PRICE_ID:
+            summary = table_to_dzen(slab_order.prices(dict(AVTOKRAN), PRICE_UPDATED_HUMAN))
+            parts.append(summary.replace('href="/', f'href="{SITE}/'))
         if slug == tree_platform.SLUG and len(b) > 3 and b[3] == "sroki-i-stoimost":
             summary = table_to_dzen(tree_platform.prices(dict(VYSHKI), PRICE_UPDATED_HUMAN))
             parts.append(summary.replace('href="/', f'href="{SITE}/'))

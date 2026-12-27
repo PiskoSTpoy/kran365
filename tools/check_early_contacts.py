@@ -40,19 +40,26 @@ class Inputs(HTMLParser):
 
 def check_pages(root):
     count = fields = 0
+    without_order = {
+        'politika-obrabotki-personalnyh-dannyh',
+        'soglasie-na-obrabotku-personalnyh-dannyh',
+        'video/arenda-avtokrana-25-tonn-na-dve-smeny',
+    }
     for node in ET.parse(root / 'sitemap.xml').findall('{*}url'):
         path = urlsplit(node.findtext('{*}loc')).path.strip('/')
         file = root / path / 'index.html'
         raw = file.read_text('utf8')
         p = Inputs()
         p.feed(raw)
-        if not p.forms:
+        if path in without_order:
+            assert not p.forms, path
+            without_order.remove(path)
             continue
         assert p.forms == 1 and protect(raw) == raw, file
         assert 'f-phone' in p.fields and 'order-copy-text' in p.fields, file
         count += 1
         fields += len(p.fields)
-    assert count == 328, count
+    assert not without_order and count >= 329, (without_order, count)
     print(count, 'forms and', fields, 'masked fields')
 
 

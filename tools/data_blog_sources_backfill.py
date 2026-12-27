@@ -201,7 +201,7 @@ BLOG_SOURCES_BACKFILL = {
         ],
     },
     "razgruzka-plit-perekrytiya-kranom": {
-        "checked": "2026-12-12",
+        "checked": "2026-12-27",
         "sources": [
             ("ЖБИ-1, каталог многопустотных плит и массы по маркам",
              "https://jbi-1.ru/produkciya/plity-perekrytij/"),
