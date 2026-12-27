@@ -21,9 +21,13 @@
   const money = value => value.toLocaleString('ru-RU') + '\u00a0₽';
 
   const area = el('f-order-area');
-  const places = el('local-towns');
+  // moscow-districts.js наполняет список из справочника районов до запуска расчёта.
+  const moscow = el('msk-suggestions');
+  const places = moscow || el('local-towns');
   const normalize = t => t.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
   const towns = new Map([...(places?.options || [])].map(o => [normalize(o.value), o.value]));
+  if (moscow) towns.set('москва', 'Москва');
+  const selectedPlace = () => towns.get(normalize(area.value)) || (moscow && !area.value.trim() ? 'Москва' : '');
   const drive = el('f-drive');
   const standard25 = drive && machines[0].model.querySelector('option[value="25"]');
   const label25 = standard25?.textContent;
@@ -51,12 +55,23 @@
       /^\/uslugi\/avtovyshka-.*\/#order\?place=/.test(a.getAttribute('href'))))
     .map(a => ({a, path:a.pathname, crane:a.pathname.startsWith('/avtokrany/'),
       order:a.hash.startsWith('#order?'), sale:a.dataset.shifts || ''}));
+  function heightConflict(limit) {
+    const raw = el('f-local-height')?.value.trim();
+    if (!raw || !limit) return false;
+    const metres = /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(raw);
+    const value = metres && Number(metres[1].replace(',', '.'));
+    return !value || value > limit;
+  }
+  function blockedRoute(machine) {
+    const limit = Number(machine.model.value);
+    return special(machine.key) || (machine.key === 'lift' ? heightConflict(limit) : needsReview(limit));
+  }
   let lastState;
   function routes() {
     if (!area || !places) return;
-    const town = towns.get(normalize(area.value)) || '';
+    const town = selectedPlace();
     const signature = [town, choice.value, drive?.value, overnight.value, area.value.trim() !== '',
-      ...machines.flatMap(m => [m.model.value, m.count.value, special(m.key)])].join('|');
+      ...machines.flatMap(m => [m.model.value, m.count.value, blockedRoute(m)])].join('|');
     if (lastState === signature) return;
     lastState = signature;
     const selected = key => choice.value === key || choice.value === 'both';
@@ -68,7 +83,7 @@
       const params = new URLSearchParams();
       if (town) params.set('place', town);
       const m = machines[crane ? 0 : 1];
-      const active = selected(m.key) && !special(m.key);
+      const active = selected(m.key) && !blockedRoute(m);
       const shifts = sale || (active ? m.count.value : '');
       if (term(shifts)) {
         params.set('shifts', shifts);
@@ -88,12 +103,13 @@
           a.dataset.localPick + ' м, ' + length + ', ' + a.textContent);
       }
     }
-    for (const {key,model,count,label,unit} of machines) {
+    for (const machine of machines) {
+      const {key,model,count,label,unit} = machine;
       const card = el('local-' + key + '-card');
       const crane = key === 'crane';
       const n = model.value;
       const exact = term(count.value) || (!crane && count.value === 'short');
-      card.hidden = special(key) || !(selected(key) && n && !isPair(n) && !model.selectedOptions[0].hasAttribute('data-inquiry') && exact) || !!(crane && drive?.value);
+      card.hidden = blockedRoute(machine) || !(selected(key) && n && !isPair(n) && !model.selectedOptions[0].hasAttribute('data-inquiry') && exact) || !!(crane && drive?.value);
       if (card.hidden) {
         card.removeAttribute('href');
         continue;
@@ -111,7 +127,7 @@
     const selected = el('kk-type')?.value;
     if (!calcLink || !/^\/avtokrany\/\d+-tonn\/$/.test(selected)) return;
     const params = new URLSearchParams();
-    const place = towns.get(normalize(area.value));
+    const place = selectedPlace();
     if (place) params.set('place', place);
     const days = el('kk-shifts').value;
     if (/^(?:[1-9]|[1-5]\d|60)$/.test(days)) {
@@ -307,10 +323,7 @@
         complete = false;
         continue;
       }
-      const raw = key === 'lift' && el('f-local-height')?.value.trim();
-      const metres = raw && /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(raw);
-      const conflict = raw && model.value && (!metres || !Number(metres[1].replace(',', '.')) ||
-        Number(metres[1].replace(',', '.')) > Number(model.value));
+      const conflict = key === 'lift' && heightConflict(Number(model.value));
       const note = el('local-lift-check');
       if (key === 'lift' && note) {
         note.hidden = !conflict;

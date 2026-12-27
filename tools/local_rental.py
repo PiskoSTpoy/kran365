@@ -457,10 +457,12 @@ def _order_fields(doc, slug, cranes, lifts):
     version = 5
     once('</head>', f'<link rel="stylesheet" href="/assets/local-rental.css?v={version}">\n</head>')
     if slug == "moskva":
+        once('<a href="#rayony-moskvy" class="msk-back">', '<small id="local-transfer" role="status"></small>'
+             '<a href="#rayony-moskvy" class="msk-back">')
         once('</head>', '<link rel="stylesheet" href="/assets/moscow-districts.css?v=1">\n</head>')
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    script = 11 if slug in ("noginsk", "sergiev-posad") else 10 if slug in ("dmitrov", "kotelniki", "reutov") else 9 if slug == "vidnoe" else 8
+    script = 12
     once('</body>', f'<script src="/assets/local-rental.js?v={script}"></script>\n</body>')
     return doc

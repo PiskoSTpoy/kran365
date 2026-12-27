@@ -1,6 +1,14 @@
 """Условия аренды автовышки, для которых нет ставки в прайсе."""
 
 
+QUESTION_20 = (
+    "Сколько стоит аренда автовышки 20 метров с оператором?",
+    "КРАН365 уточняет цену смены 20 м и стоимость подачи по адресу на дату заказа. "
+    "Если на высоте 20 м должен находиться пол люльки, сообщите об этом отдельно. "
+    "Приложите фото фасада, укажите расстояние до стены и вес людей с инструментом.",
+)
+
+
 QUESTION = (
     "Сколько стоит аренда автовышки 22 метра в Москве?",
     "У КРАН365 нет отдельной ставки на 22 м. Для сметы укажите, нужны ли именно 22 м по техзаданию "
@@ -19,16 +27,34 @@ QUESTION_30 = (
 
 def catalog():
     return '''<section class="lift-spec" id="avtovyshka-16-m">
-<h2>Аренда автовышки 16 м для узкого двора</h2>
+<h2 id="arenda-avtovyshki-16-m-dlya-uzkogo-dvora">Аренда автовышки 15 или 16 м для узкого двора</h2>
 <p>Для заказа мини-автовышки в Москве или области укажите ширину и высоту ворот в самом узком месте,
 расстояние от ворот до поворота и размеры свободной площадки под опоры. Машина может пройти
 в арку, а места для установки у фасада окажется мало. Если есть фото, приложите его в чате.</p>
-<p>Уточните, нужен ли именно класс 16 м или допустима вышка выше. Если 16 м — высота окна,
+<p>Если по проекту нужна автовышка 15 м, отметьте, можно ли заменить её более высокой. Если 16 м — высота окна,
 укажите её в поле «Высота точки работы» и добавьте расстояние до стены.
 Возможность подачи и цену проверим по запросу. Ставка для 18 м здесь не применяется.</p>
-<p class="lift-spec-links"><a href="#order" data-lift-need="exact-16">Именно 16 м</a>
+<p class="lift-spec-links"><a href="#order" data-lift-need="exact-15">Именно 15 м</a>
+<a href="#order" data-lift-need="min-15">От 15 м</a>
+<a href="#order" data-lift-need="exact-16">Именно 16 м</a>
 <a href="#order" data-lift-need="min-16">От 16 м</a>
 <a href="#order" data-lift-need="compact">Нужна компактная вышка</a></p></section>
+<section class="lift-spec" id="avtovyshka-20-m">
+<h2>Аренда автовышки 20 м в Москве и области</h2>
+<p>Смену с оператором и подачу рассчитаем по адресу. Для 20 м цена по запросу.
+Если в проекте указан класс машины, выберите «Именно 20 м» или «От 20 м».</p>
+<p class="lift-spec-links"><a href="#order" data-lift-need="exact-20">Именно 20 м</a>
+<a href="#order" data-lift-need="min-20">От 20 м</a></p>
+<h3>На высоте 20 м должна быть люлька или вывеска?</h3>
+<p>У <a href="https://www.palfinger.com/africa/en/our-products/aerial-platforms/aerial-work-platforms/models/p-200-txe-e-smart-plus.html" target="_blank" rel="noopener">PALFINGER P 200 TXE-E Smart Plus</a>
+рабочая высота до 20 м, пол люльки поднимается до 18 м. У
+<a href="/avtovyshki/21-metrov/">Multitel MX 210</a> эти значения составляют 21,2 и 19,2 м.
+Если пол нужен на отметке 20 м, обеим моделям по паспортным данным не хватает высоты.</p>
+<p>Для крепежа на высоте 20 м укажите расстояние от машины до стены, выступ козырька
+и общий вес людей с инструментом. Проверим доступ по рабочей диаграмме конкретной вышки.
+Модели приведены для сравнения, наличие уточним на дату работ.</p>
+<p class="lift-spec-links"><a href="#order" data-lift-need="point-20">Крепёж на 20 м</a>
+<a href="#order" data-lift-need="floor-20">Пол люльки на 20 м</a></p></section>
 <section class="lift-spec" id="avtovyshka-22-m">
 <h2>Аренда автовышки 22 м в Москве и области</h2>
 <p>Цена и подача по запросу. Если в задании указан класс 22 м, отметьте это в форме.
@@ -121,6 +147,14 @@ def nearby(h, rates):
               if h == 21 else 'Если по техзаданию нужна вышка 22 м, запросите отдельный расчёт без ставки 28 м.')
     action, label = (('point', 'Указать точку на 22 м') if h == 21 else ('exact', 'Запросить класс 22 м'))
     lead = compare_28(rates) if h == 28 else ''
+    if h == 21:
+        lead = ('<section class="lift-spec" id="vysota-20-m"><h2>Если в заявке указано 20 м</h2>'
+                '<p>При монтаже у края кровли уточните, на какой отметке нужна сама люлька. '
+                'У MX 210 пол поднимается до 19,2 м. Для пола на высоте 20 м нужна другая машина. '
+                'Если в проекте указан класс автовышки 20 м, цену проверим отдельно.</p>'
+                '<p class="lift-spec-links"><a href="#order" data-lift-need="exact-20">Запросить класс 20 м</a>'
+                '<a href="#order" data-lift-need="floor-20">Пол люльки на 20 м</a>'
+                '<a href="/avtovyshki/#avtovyshka-20-m">Сравнить 20 и 21 м</a></p></section>')
     return lead + (f'<p class="lift-spec">{reason} <a href="#order" data-lift-need="{action}">{label}</a> '
             'или <a href="/avtovyshki/#teleskopicheskaya">уточнить требования к телескопической стреле</a>.</p>' + extra)
 
@@ -132,7 +166,7 @@ def fields(doc):
     options = ''.join(f'''
           <option data-spec="exact" data-metres="{m}" value="Именно {m} м по ТЗ, ставка по запросу">{m} м по ТЗ</option>
           <option data-spec="min" data-metres="{m}" value="От {m} м по ТЗ, ставка по запросу">От {m} м по ТЗ</option>'''
-                      for m in (16, 22, 30, 60, 70))
+                      for m in (15, 16, 20, 22, 30, 60, 70))
     if 'data-pair-request="28-32"' in doc:
         end = doc.index('</select>', doc.index('id="f-platform-class"'))
         doc = (doc[:end] + '<option data-pair="28-32" value="Сравнить 28 и 32 м, нужна одна вышка на выбор">'
@@ -192,4 +226,4 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
 #platform-sheet { white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif; color:#111 }
 </style>
 </head>''')
-    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=10')
+    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=11')

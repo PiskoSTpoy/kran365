@@ -13,13 +13,23 @@ def rub(n):
     return f'{n:,} ₽'.replace(',', ' ')
 
 
-def route_fields(doc):
+def route_places(include_moscow=True):
     names = {name for rows in AREAS.values() for _, _, town, _, aliases in rows for name in (town, *aliases)}
+    if include_moscow:
+        import moscow_districts
+        names.add('Москва')
+        names.update(moscow_districts.location(name, group['district'])
+                     for group in moscow_districts.DISTRICTS for _, name in group['areas'])
+    return names
+
+
+def route_fields(doc):
+    names = route_places(include_moscow='id="mo-choice"' not in doc)
     options = ''.join(f'<option value="{escape(town)}"></option>' for town in sorted(names))
     if doc.count('id="f-order-area"') != 1:
         raise ValueError("Проверьте поле города подачи")
     doc = doc.replace('id="f-order-area"', 'id="f-order-area" list="mo-route-towns"')
-    tip = ('<small>При смене карточки крана сохраняются населённый пункт из списка, '
+    tip = ('<small>При смене карточки крана сохраняются место из списка, '
            'смены и стоянка между ними. Адрес, параметры груза и подачу укажите в выбранной карточке.</small>')
     start = doc.index('>', doc.index('id="f-order-area"')) + 1
     doc = doc[:start] + f'<datalist id="mo-route-towns">{options}</datalist>' + tip + doc[start:]
@@ -55,6 +65,8 @@ def klin(cranes, lifts):
     return f"""
 <h2 id="kran-i-avtovyshka-v-klinu">Аренда автокрана и автовышки в Клину</h2>
 <p>Если оборудование привезут на склад, уточните у получателя, где его примут — на земле или у ворот дока. Например, <a href="https://klinarenda.ru/industrialnyj-park-klin-1/">парк «Клин 1» на Волоколамском шоссе, 4</a> указывает уровень пола 1,1 м. Для расчёта у конкретных ворот нужны отметка приёмки, масса груза с оснасткой и расстояния от стоянки крана до кузова и места разгрузки.</p>
+<h3>Сколько стоит аренда автовышки в Клину для работ у ворот</h3>
+<p>Если груз уже на месте, в смету можно включить только вышку с оператором. Для 21 м ориентир за смену от <strong>{rub(lifts[21])}</strong> без подачи и доплат. Укажите высоту крепежа от площадки машины, глубину рампы и номер ворот. Высота склада из описания здания не даёт отметку крепления на фасаде.</p>
 <h3>Сколько заложить на разгрузку и работу на фасаде</h3>
 <p>Допустим, разгрузка займёт одну смену, а на следующий день бригада закрепит вывеску над воротами. Для вышки укажите высоту креплений от места стоянки и насколько выступает козырёк. Приложите фото въезда со стороны дороги.</p>
 <ul><li><a href="/avtokrany/25-tonn/#rent?place={town}&amp;shifts=1">Автокран 25 т на смену в Клину</a> — от {rub(cranes[25])}.</li>

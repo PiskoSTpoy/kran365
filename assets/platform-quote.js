@@ -66,12 +66,13 @@
   }
   // Сверка только с примерами из каталогов заводов. Разрешение на работу она не даёт.
   function modelWarning(classes) {
-    if (!classes.includes(28) && !classes.includes(32)) return '';
+    if (!classes.includes(21) && !classes.includes(28) && !classes.includes(32)) return '';
     const raw = load?.value.trim();
     const weight = raw ? /^(\d+(?:[.,]\d+)?)\s*(?:кг)?$/i.exec(raw) : null;
     const kg = weight ? Number(weight[1].replace(',', '.')) : 0;
     if (raw && !kg) return 'Уточните общий вес людей и снаряжения в килограммах. Цена по запросу.';
     for (const [size, name, floor, distance, capacity] of [
+      [21, 'Multitel MX 210', 19.2, 9.8, 200],
       [28, 'PALFINGER P 280 CK', 26, 18.8, 300],
       [32, 'Multitel MJ 320', 30.2, 24.7, 280]
     ]) {

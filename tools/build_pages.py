@@ -780,7 +780,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=5"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=6"></script>\n</body>')
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -913,6 +913,7 @@ def pricing_md():
         two = f"от {rub(2 * rate)}" if rate else "По запросу"
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
+        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/#avtovyshka-20-m), [22 м](/avtovyshki/#avtovyshka-22-m), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
         "До заказа согласуйте длительность смены, переработку и [условия по НДС и документам]"
@@ -5185,7 +5186,7 @@ def build():
                    + related_types(t["slug"]))
             prose = mo_locations.with_link(prose, "автокрана", moscow=True)
         elif t["slug"] == "avtovyshki":
-            faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), lift_spec.QUESTION, lift_spec.QUESTION_30, *faqs, rental_terms.LIFT_DOCS]
+            faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), lift_spec.QUESTION_20, lift_spec.QUESTION, lift_spec.QUESTION_30, *faqs, rental_terms.LIFT_DOCS]
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p><a href="/kran365-avtovyshki.csv" download>Скачать прайс на 7 классов автовышек (CSV)</a>. '
                      'В файле указаны ориентиры за смену с оператором и топливом. Для 50 м цена по запросу. '
@@ -5216,7 +5217,7 @@ def build():
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
             prose = prose.replace(marker, lift_spec.catalog() + short + rental_terms.lift_budget(dict(VYSHKI)) + platform_prices.compare_40_45(dict(VYSHKI)) + marker)
             quick_lift = ('<p><a href="/geo/moskovskaya-oblast/#okruga">Выбрать город в Подмосковье</a> · '
-                          '<a href="#avtovyshka-16-m">Компактная вышка 16 м</a> · '
+                          '<a href="#avtovyshka-16-m">Вышки 15 и 16 м</a> · <a href="#avtovyshka-20-m">Вышка 20 м</a> · '
                           '<a href="#avtovyshka-vyshe-50-m">Высоты 60 и 70 м по запросу</a></p>')
             prose = quick_lift + sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки", moscow=True)
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links() + '<h2>Частые вопросы</h2>', 1)
@@ -5353,7 +5354,7 @@ def build():
                             "Срок подачи согласуем по адресу и дате")
         if t["slug"] == "avtovyshki":
             desc = (f"Аренда автовышки в Москве и области с оператором. Смена 18 м {money(displayed_price)}. "
-                    "Подача отдельно. Телескопическая вышка, 22 и 30 м по запросу.")
+                    "Подача отдельно. Вышки 15, 16, 20, 22 и 30 м по запросу.")
         if t["slug"] == "traly":
             title = seo_title("Аренда трала в Москве", None, "перевозка кранов и техники")
         elif is_autocrane_hub:

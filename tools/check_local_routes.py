@@ -51,6 +51,19 @@ def test(browser, width):
         q('#local-overnight').select_option(index=2)
         q('#local-lift-class').select_option('21')
         q('#local-lift-shifts').select_option('2')
+        def set_value(field, value):
+            q(field).evaluate("(el, value) => {el.value=value; el.dispatchEvent(new Event('input',{bubbles:true}));}", value)
+
+        set_value('#f-local-height', '22 м')
+        assert not link('lift') and link('crane'), slug
+        set_value('#f-local-height', '20')
+        assert link('lift'), slug
+        set_value('#f-local-height', '')
+        if q('#f-lift-mass').count():
+            set_value('#f-lift-mass', '33')
+            assert not link('crane') and link('lift'), slug
+            set_value('#f-lift-mass', '')
+            assert link('crane'), slug
         place = q('#f-order-area')
         home = place.input_value()
         for button in q('[data-local-town]').all():

@@ -8,6 +8,8 @@
   const height = byId('f-platform-class');
   const compact = byId('f-platform-compact');
   const access = byId('f-platform-terrain');
+  const boom = byId('f-platform-boom');
+  const two = byId('f-platform-two');
   const shifts = byId('f-platform-shifts');
   const hourly = byId('f-platform-short');
   const total = byId('platform-total');
@@ -51,14 +53,16 @@
     if (hourly.checked) {
       if (validHours.test(duration.selectedIndex)) terms.push('hours=' + duration.selectedIndex);
     } else if (validShifts.test(shifts.value.trim())) terms.push('shifts=' + shifts.value.trim());
-    const query = terms.join('&');
     const selected = height.selectedOptions[0];
     const options = [];
     if (compact?.checked) options.push('compact=1');
     if (access?.value) options.push('access=' + (access.selectedIndex === 1 ? 'offroad' : 'compare'));
+    if (boom?.value) options.push('boom=' + boom.selectedIndex);
+    if (two?.checked) options.push('two=1');
     terms.push(...options);
     const cardQuery = terms.join('&');
     if (selected?.dataset.spec) terms.push('spec=' + selected.dataset.spec + '-' + selected.dataset.metres);
+    const query = terms.join('&');
     if (cls && cardQuery) terms.push('height=' + cls[1]);
     const withClass = terms.join('&');
     const signature = (cls ? cls[1] : '') + ':' + withClass;
@@ -101,6 +105,14 @@
     if (compact && params.get('compact') === '1') {
       compact.checked = true;
       compact.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    if (boom && /^[1-3]$/.test(params.get('boom'))) {
+      boom.selectedIndex = Number(params.get('boom'));
+      boom.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    if (two && params.get('two') === '1') {
+      two.checked = true;
+      two.dispatchEvent(new Event('input', {bubbles:true}));
     }
     if (!classPage && params.has('spec')) {
       const option = Array.from(height.options).find(o =>

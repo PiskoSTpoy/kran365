@@ -1,4 +1,4 @@
-// В URL передаются только названия из справочника. Адрес объекта остаётся в форме.
+// В ссылки попадают только место из справочника, срок и готовые варианты техники.
 (() => {
   const root = document.querySelector('[data-mo-picker]');
   if (!root) return;
@@ -39,15 +39,49 @@
       (rate ? ' от ' + rate.toLocaleString('ru-RU') + ' ₽ за смену' : ' по запросу');
   }
   const defaultClass = byId('mo-class').textContent;
+  const metres = byId('mo-metres');
+  const period = byId('mo-period');
+  const hourly = byId('mo-hourly');
+  const hours = byId('mo-hours');
+  const requirements = new Map([
+    ['compact=1', 'компактная машина'],
+    ['access=offroad', 'вездеход'],
+    ['access=compare', 'сравнить работу с твёрдого покрытия и заезд вездехода'],
+    ['boom=1', 'телескопическая стрела'],
+    ['boom=2', 'коленчатая стрела'],
+    ['boom=3', 'комбинированная стрела'],
+    ['two=1', 'две вышки одновременно, срок на каждую']
+  ]);
+  let extras = [];
   let liftTerm = '';
-  function orderSuffix() {
+  function orderSuffix(spec) {
     const params = choice ? 'place=' + encodeURIComponent(choice) : '';
-    const query = [params, liftTerm].filter(Boolean).join('&');
+    const query = [params, liftTerm, ...extras, spec && 'spec=' + spec].filter(Boolean).join('&');
     return query ? '#order?' + query : '';
   }
-  let liftPath = '/avtovyshki/';
   const liftLabel = byId('mo-height');
   const defaultHeight = liftLabel.textContent;
+  function showLift() {
+    const active = links.find(([a]) => a.dataset.moHeight === metres.value);
+    const spec = metres.selectedOptions[0]?.dataset.spec;
+    const label = metres.value ? metres.selectedOptions[0].textContent : 'Подобрать высоту';
+    if (extras.length || spec || liftTerm.startsWith('hours=')) {
+      liftLabel.textContent = [label, ...extras.map(key => requirements.get(key)), 'цена по запросу'].join(', ');
+    } else if (active) {
+      const price = active[0].dataset.price;
+      liftLabel.textContent = label + ' ' + price + (price === 'по запросу' ? '' : ' за смену');
+    } else {
+      liftLabel.textContent = defaultHeight;
+    }
+    byId('mo-lift-action').textContent = metres.value ? 'Указать адрес и дату →' : 'Выбрать высоту →';
+    lift.href = (active ? active[1] : '/avtovyshki/') + orderSuffix(spec);
+    // У ссылки в таблице собственная фиксированная высота.
+    const suffix = orderSuffix();
+    for (const [link, path] of links) {
+      link.href = path + suffix;
+      link.closest('tr').classList.toggle('is-selected', link === active?.[0]);
+    }
+  }
   function linkedClass() {
     const match = location.hash.match(/^#(?:mo-(\d{2,3})(t|m)|okruga)(?:\?(.*))?$/);
     if (!match || (!match[2] && !match[3])) return;
@@ -59,17 +93,29 @@
       type.value = path;
       type.dispatchEvent(new Event('change', {bubbles: true}));
     }
-    liftPath = active ? active[1] : '/avtovyshki/';
-    liftLabel.textContent = active ? match[1] + ' м ' + active[0].dataset.price +
-      (active[0].dataset.price === 'по запросу' ? '' : ' за смену') : defaultHeight;
-    byId('mo-lift-action').textContent = active ? 'Указать адрес и дату →' : 'Выбрать высоту →';
-    for (const [link] of links) link.closest('tr').classList.toggle('is-selected', link === active?.[0]);
     const params = new URLSearchParams(match[3]);
     const name = params.get('place');
-    liftTerm = '';
     if (active || !match[2]) {
-      if (/^[0-7]$/.test(params.get('hours'))) liftTerm = 'hours=' + params.get('hours');
-      else if (/^[1-9]\d{0,3}$/.test(params.get('shifts'))) liftTerm = 'shifts=' + params.get('shifts');
+      extras = [...requirements.keys()].filter(key => {
+        const [field, value] = key.split('=');
+        return params.get(field) === value;
+      });
+      metres.querySelector('option[data-spec]')?.remove();
+      metres.value = active ? match[1] : '';
+      const spec = /^(exact|min)-(15|16|20|22|30|60|70)$/.exec(params.get('spec'));
+      if (!active && spec) {
+        const label = (spec[1] === 'exact' ? 'Именно ' : 'От ') + spec[2] + ' м по ТЗ';
+        const option = new Option(label, spec[0]);
+        option.dataset.spec = spec[0];
+        metres.add(option);
+        metres.value = spec[0];
+      }
+      hourly.checked = /^[0-7]$/.test(params.get('hours'));
+      hours.value = hourly.checked ? params.get('hours') : '0';
+      const full = /^[1-9]\d{0,3}$/.test(params.get('shifts'));
+      period.value = full ? params.get('shifts') : '1';
+      liftTerm = hourly.checked ? 'hours=' + hours.value : full ? 'shifts=' + period.value : '';
+      updatePair();
     }
     const row = name && places.find(item => item.dataset.town === name ||
       [...item.querySelectorAll('button')].some(button => button.textContent === name));
@@ -86,15 +132,21 @@
     const mode = byId('mo-mode');
     const tonnes = byId('mo-tonnes');
     const days = byId('mo-days');
-    const metres = byId('mo-metres');
-    const period = byId('mo-period');
-    const hourly = byId('mo-hourly');
-    const hours = byId('mo-hours');
     const shifts = byId('kk-shifts');
     const plan = byId('f-rental-plan');
     const text = byId('mo-pair-text');
     const total = byId('mo-sum');
     const trigger = byId('mo-both');
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'btn';
+    clear.textContent = 'Снять особые требования к вышке';
+    clear.addEventListener('click', () => {
+      extras = [];
+      if (metres.selectedOptions[0]?.dataset.spec) metres.value = '';
+      fire(metres, 'change');
+    });
+    total.after(clear);
     const form = byId('orderForm');
     const money = n => n.toLocaleString('ru-RU') + ' ₽';
     const fire = (node, name) => node.dispatchEvent(new Event(name, {bubbles:true}));
@@ -108,6 +160,9 @@
     };
     function update() {
       const on = enable.checked;
+      clear.hidden = !extras.length && !metres.selectedOptions[0]?.dataset.spec;
+      panel.querySelector('legend').textContent = extras.includes('two=1')
+        ? 'Кран и две вышки на один адрес' : 'Две машины на один адрес';
       panel.hidden = panel.disabled = !on;
       // Общая аналитика различает заявку на обе машины и выбор одного крана.
       mode.id = on ? 'local-mode' : 'mo-mode';
@@ -115,20 +170,24 @@
       byId('mo-short').hidden = !hourly.checked;
       const lines = [];
       if (on) {
+        liftTerm = hourly.checked ? 'hours=' + hours.value :
+          /^[1-9]\d{0,3}$/.test(period.value) ? 'shifts=' + period.value : '';
+        showLift();
         const c = tonnes.selectedOptions[0];
         const h = metres.selectedOptions[0];
         const manual = !byId('plan-sync').hidden && !!plan.value.trim();
         const valid = days.validity.valid && period.validity.valid;
         const craneAmount = Number(c.dataset.rate) * days.valueAsNumber;
-        const liftAmount = hourly.checked ? 0 : Number(h.dataset.rate) * period.valueAsNumber;
+        const liftAmount = hourly.checked || extras.length || h.dataset.spec ? 0 : Number(h.dataset.rate) * period.valueAsNumber;
         if (!valid) lines.push('Укажите целое число смен. Для крана от 1 до 60, для вышки от 1 до 9999.');
         else {
           if (manual) lines.push('Автокран по отдельным условиям. Проверьте текст заявки ниже.');
           else lines.push((tonnes.value ? 'Автокран ' + c.textContent : 'Автокран, нужен подбор') + ', смен: ' + days.value +
             (craneAmount ? ' — от ' + money(craneAmount) : ' — по запросу'));
           const term = hourly.checked ? (hours.value === '0' ? 'неполная смена' : 'часов: ' + hours.value) : 'смен: ' + period.value;
-          lines.push('Автовышка ' + (metres.value ? metres.value + ' м' : 'по подбору') + ', ' + term +
+          lines.push('Автовышка ' + (metres.value ? h.textContent : 'по подбору') + ', ' + term +
             (liftAmount ? ' — от ' + money(liftAmount) : ' — по запросу'));
+          if (extras.length) lines.push('Требования к вышке — ' + extras.map(key => requirements.get(key)).join(', ') + '.');
           if (hourly.checked) lines.push('Уточните минимальную оплату вышки.');
           lines.push(!manual && craneAmount && liftAmount
             ? 'Без подачи и доплат — от ' + money(craneAmount + liftAmount) + '.'
@@ -159,17 +218,6 @@
         metres.value = h;
         period.value = v;
         hourly.checked = false;
-      } else {
-        const active = links.find(([a]) => a.closest('tr').classList.contains('is-selected'));
-        if (active) metres.value = active[0].dataset.moHeight;
-        const params = new URLSearchParams(liftTerm);
-        if (params.has('hours')) {
-          hourly.checked = true;
-          hours.value = params.get('hours');
-        } else if (params.has('shifts')) {
-          hourly.checked = false;
-          period.value = params.get('shifts');
-        }
       }
       enable.checked = true;
       sync();
@@ -208,6 +256,7 @@
     }, true);
     window.addEventListener('pageshow', sync);
     sync();
+    return update;
   }
   type.addEventListener('change', showClass);
   showClass();
@@ -219,9 +268,7 @@
     instructions.textContent = !row ? defaults[2] : permit ?
       'Закрытая территория. До заказа уточните у принимающей стороны порядок допуска машины и экипажа. Подачу подтвердит диспетчер.' :
       'Название места перейдёт в заявку. Укажите улицу, номер дома и точку въезда на объект.';
-    const suffix = orderSuffix();
-    lift.href = liftPath + suffix;
-    for (const [link, path] of links) link.href = path + suffix;
+    showLift();
     for (const item of places) item.classList.toggle('is-selected', item === row);
   }
   function choose(row, name) {
@@ -283,7 +330,7 @@
       type.dispatchEvent(new Event('change', { bubbles: true }));
     }
   });
-  setupPair();
+  const updatePair = setupPair();
   filter();
   fromForm();
   window.addEventListener('hashchange', linkedClass);

@@ -1,7 +1,7 @@
 """Адрес подачи и перенос сметы в заявку на автовышку."""
 
 from html import escape
-from mo_locations import AREAS
+from mo_locations import route_places
 
 
 def enhance(doc, height, rates):
@@ -26,7 +26,7 @@ def enhance(doc, height, rates):
     marker = '<div class="platform-plan">'
     replace_once(marker, '''<div class="platform-location">
       <div class="field">
-        <label for="f-platform-place">Город, округ или посёлок</label>
+        <label for="f-platform-place">Район Москвы или населённый пункт</label>
         <input class="input" id="f-platform-place" data-lift-detail="Место подачи"
                placeholder="Например, Одинцово" maxlength="70" aria-describedby="platform-place-hint">
         <p id="platform-place-hint">В ссылках на другие высоты сохраняется только место подачи. Улицу и дом впишите ниже.</p>
@@ -44,13 +44,13 @@ def enhance(doc, height, rates):
     </div>
     <div class="field">
       <label for="f-platform-time">''')
-    places = {"Москва"} | {t for rows in AREAS.values() for _, _, town, _, names in rows for t in [town, *names]}
+    places = route_places()
     options = ''.join(f'<option value="{escape(name)}"></option>' for name in sorted(places))
     replace_once('id="f-platform-place"', 'id="f-platform-place" list="platform-towns"')
     replace_once('<p id="platform-place-hint">', f'<datalist id="platform-towns">{options}</datalist>'
                  '<p id="platform-place-hint" role="status">')
     replace_once('В ссылках на другие высоты сохраняется только место подачи. Улицу и дом впишите ниже.',
-                 'При смене высоты сохраняются срок аренды и населённый пункт из списка. Точный адрес укажите в выбранной карточке.')
+                 'При смене высоты сохраняются срок аренды и место из списка. Точный адрес укажите в выбранной карточке.')
     replace_once('</head>', '<link rel="stylesheet" href="/assets/platform-order.css?v=1">\n</head>')
-    replace_once('</body>', '<script src="/assets/platform-order.js?v=11"></script>\n</body>')
+    replace_once('</body>', '<script src="/assets/platform-order.js?v=12"></script>\n</body>')
     return doc
