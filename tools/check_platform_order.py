@@ -113,10 +113,22 @@ def check_browser(browser, width):
             assert 'уточним' in msg and '₽' not in msg, msg
         else:
             assert 'Расчёт смен' not in msg
-        short.check()
+        duration = field('#f-platform-duration')
+        assert not duration.is_visible()
+        if h is None:
+            for n in (2, 3, 4):
+                field(f'[data-hour-plan="{n} часа"]').click()
+                assert short.is_checked() and duration.input_value() == f'{n} часа'
+                assert field('#f-platform-time').input_value() == '10 января, 9 утра'
+        else:
+            short.check()
+        assert duration.is_visible()
+        duration.select_option(label='3 часа')
         hourly = copy()
+        assert 'Планируемая работа: 3 часа' in hourly
         assert 'Несколько часов' in hourly and '₽' not in hourly and 'Число смен' not in hourly
         short.uncheck()
+        assert not duration.is_visible() and 'Планируемая работа' not in copy()
         shifts.fill('1.5')
         assert copy() is None and shifts.get_attribute('aria-invalid') == 'true'
         shifts.fill('3')

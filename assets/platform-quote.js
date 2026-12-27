@@ -7,12 +7,28 @@
   const result = document.getElementById('platform-total');
   if (!form || !height || !count || !hourly || !result) return;
 
+  const duration = document.getElementById('f-platform-duration');
+  document.querySelectorAll('[data-hour-plan]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (!duration) return;
+      hourly.checked = true;
+      duration.value = link.dataset.hourPlan;
+      hourly.dispatchEvent(new Event('change', {bubbles: true}));
+    });
+  });
+
   function update() {
     const rate = Number(height.selectedOptions[0]?.dataset.rate);
     const shifts = count.value.trim();
     const valid = /^[1-9][0-9]{0,3}$/.test(shifts);
     const short = hourly.checked;
     count.disabled = short;
+    if (duration) {
+      document.getElementById('platform-duration').hidden = !short;
+      duration.disabled = !short;
+      if (short) duration.dataset.liftDetail = 'Планируемая работа';
+      else duration.removeAttribute('data-lift-detail');
+    }
     count.setAttribute('aria-invalid', String(!short && !!shifts && !valid));
     // app.js читает значения всех полей с data-lift-detail, включая скрытые.
     count.removeAttribute('data-lift-detail');

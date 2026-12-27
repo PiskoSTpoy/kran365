@@ -1,0 +1,39 @@
+#sign-rates caption {
+  text-align:left;
+  padding:12px;
+  color:var(--muted);
+  font-size:.9rem;
+}
+#sign-rates tbody th a { color:#9d3b04; }
+#sign-rates td { font-variant-numeric:tabular-nums; }
+#sign-route {
+  border-block:1px solid var(--line);
+  padding-block:16px;
+  margin-block:16px;
+}
+#sign-route fieldset {
+  min-width:0;
+  margin:0 0 14px;
+  padding:12px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--paper-2);
+}
+#sign-route legend { color:var(--ink); font-weight:700; padding-inline:6px; }
+#sign-route label { font-size:.9rem; font-weight:600; color:var(--ink-2); }
+#sign-route label + label { margin-top:12px; }
+#sign-route .input { font-weight:400; min-width:0; text-overflow:ellipsis; }
+#sign-route select { padding-right:34px; }
+#sign-route button { color:#903403; min-height:44px; }
+#sign-route .sign-remove {
+  display:block;
+  margin-top:8px;
+  background:transparent;
+  border:0;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+  font-size:.92rem;
+}
+#sign-status:not(:empty) { display:block; margin-top:10px; font-size:.86rem; }
+#sign-route :focus-visible { outline:2px solid #9d3b04; outline-offset:2px; }

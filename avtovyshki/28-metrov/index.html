@@ -106,6 +106,14 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <input class="input" id="f-platform-shifts" data-lift-detail="Число смен" inputmode="numeric" placeholder="Например, 2" aria-describedby="platform-total">
       </div>
       <label class="platform-short"><input type="checkbox" id="f-platform-short" value="Несколько часов, уточните минимальную оплату">Нужно на несколько часов</label>
+      <div id="platform-duration" hidden><div class="field">
+        <label for="f-platform-duration">Сколько времени займёт работа</label>
+        <select class="input" id="f-platform-duration">
+          <option value="">Уточню по графику</option>
+          <option>1 час</option><option>2 часа</option><option>3 часа</option><option>4 часа</option>
+          <option>5 часов</option><option>6 часов</option><option>7 часов</option>
+        </select>
+      </div></div>
       <output id="platform-total" for="f-platform-class f-platform-shifts f-platform-short"></output>
       <input type="hidden" id="f-platform-estimate" data-lift-detail="Расчёт смен">
     </div>
@@ -190,7 +198,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=18"></script>
-<script src="/assets/platform-quote.js?v=1"></script>
-<script src="/assets/platform-order.js?v=1"></script>
+<script src="/assets/platform-quote.js?v=2"></script>
+<script src="/assets/platform-order.js?v=2"></script>
 </body>
 </html>

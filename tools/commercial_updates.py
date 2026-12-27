@@ -68,6 +68,7 @@ COMMERCIAL_PATHS = (
     "/avtokrany/marki/liebherr/",
     "/uslugi/",
     "/uslugi/podem-na-kryshu/",
+    "/uslugi/avtovyshka-dlya-montazha-vyvesok/",
     "/uslugi/montazh-metallokonstrukciy/",
     "/uslugi/montazh-angara/",
     "/uslugi/razgruzka-fur/",

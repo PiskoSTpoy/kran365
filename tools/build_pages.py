@@ -31,6 +31,8 @@ import city_estimate
 import mo_locations
 import mo_city_examples
 import platform_order
+import platform_prices
+import sign_platform
 import fix_geo2026
 import brand_voice
 from commercial_updates import COMMERCIAL_PATHS, FEED_NAME, FEED_TITLE
@@ -245,7 +247,7 @@ RENTAL_PLAN_FIELD = '''<div id="rental-plan" hidden style="margin-top:12px"><div
 
 def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents=False, gantry_details=False,
                crane_models=(), access_details=False, boom_dimension=False, tower_schedule=False, loading=False,
-               equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False, freight=False):
+               equipment_route=False, roof_order=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False, freight=False):
     fields = RENTAL_PLAN_FIELD if accepts_rental_plan else ""
     if platform:
         heights = "".join(
@@ -265,6 +267,14 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <input class="input" id="f-platform-shifts" data-lift-detail="Число смен" inputmode="numeric" placeholder="Например, 2" aria-describedby="platform-total">
       </div>
       <label class="platform-short"><input type="checkbox" id="f-platform-short" value="Несколько часов, уточните минимальную оплату">Нужно на несколько часов</label>
+      <div id="platform-duration" hidden><div class="field">
+        <label for="f-platform-duration">Сколько времени займёт работа</label>
+        <select class="input" id="f-platform-duration">
+          <option value="">Уточню по графику</option>
+          <option>1 час</option><option>2 часа</option><option>3 часа</option><option>4 часа</option>
+          <option>5 часов</option><option>6 часов</option><option>7 часов</option>
+        </select>
+      </div></div>
       <output id="platform-total" for="f-platform-class f-platform-shifts f-platform-short"></output>
     </div>
     <div class="field">
@@ -348,6 +358,18 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
             lift_caption = "Параметры одного груза, если известны"
             if access_details:
                 lift_caption += ". Данные из ведомости повторять не нужно."
+                if roof_order:
+                    fields += """
+    <div class="field">
+      <label for="f-roof-operation">Задача на кровле</label>
+      <select id="f-roof-operation" class="input" data-lift-detail="Задача на кровле">
+        <option value="">Выбрать задачу</option>
+        <option>Подъём оборудования</option>
+        <option>Спуск оборудования</option>
+        <option value="Замена. Проверить спуск и подъём за одну смену">Замена за одну смену</option>
+      </select>
+      <a href="#vedomost">Указать несколько грузов в ведомости</a>
+    </div>"""
         fields += f'''
     <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
       <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">{lift_caption}</legend>
@@ -608,9 +630,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path.startswith("avtovyshki/"):
+    if rel_path.startswith("avtovyshki/") or rel_path == sign_platform.FILE:
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=1"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=2"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
     if rel_path == "avtokrany/index.html":
         doc = doc.replace('/assets/pages.css"', '/assets/pages.css?v=2"')
@@ -694,8 +716,12 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if guide and guide[1] in BLOG_SITE_ORDERS:
         doc = site_order_fields(doc, *BLOG_SITE_ORDERS[guide[1]][:2])
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
-    if platform:
-        doc = platform_order.enhance(doc, int(platform[1]) if platform[1] else None, dict(VYSHKI))
+    if platform or rel_path == sign_platform.FILE:
+        doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
+    if rel_path == sign_platform.FILE:
+        doc = sign_platform.enhance(doc)
+    if rel_path in (sign_platform.FILE, "uslugi/podem-na-kryshu/index.html"):
+        doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=1"></script>\n</body>')
@@ -1504,7 +1530,7 @@ TASK_H1_OVERRIDE = {
   "vyvoz-grunta": "Вывоз грунта с погрузкой в Москве и области",
   "vyvoz-snega": "Вывоз снега с погрузкой в Москве и области",
   "uborka-snega-mtz": "Уборка снега трактором МТЗ в Москве и области",
-  "podem-na-kryshu": "Подъём оборудования на кровлю краном в Москве и области",
+  "podem-na-kryshu": "Подъём оборудования на кровлю автокраном в Москве и области",
 }
 
 # Основа title по умолчанию — название услуги. Для вывоза снега в выдаче почти все
@@ -1567,6 +1593,10 @@ TASKS = [
    [("Сколько стоит подъём оборудования на кровлю?",
      "КРАН365 рассчитывает подъём оборудования на кровлю по объекту. В смете указываем подачу, смены автокрана "
      "с крановщиком и согласованную оснастку. Перемещение груза по кровле, монтаж и подключение согласуются отдельно."),
+    ("Можно ли спустить старый чиллер и поднять новый за одну смену?",
+     "Это зависит от обоих маршрутов и графика. Укажите массу, габариты, точки забора и приёмки каждого блока, "
+     "время готовности старого агрегата к спуску и доставки нового. Уточните, кто отключает, демонтирует и вывозит старый блок. "
+     "После проверки скажем, хватит ли одного крана и одной смены."),
     ("Какие параметры нужны для подбора крана?",
      "Сообщите транспортную массу и габариты оборудования, массу оснастки, высоту точки приёмки и рабочий вылет. "
      "Приложите фото въезда, документы на груз и схему площадки с парапетом, точками забора и установки."),
@@ -2039,7 +2069,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
 
 def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=False, quote_documents=False,
          gantry_details=False, crane_models=(), access_details=False, boom_dimension=False,
-         tower_schedule=False, loading=False, equipment_route=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False, freight=False):
+         tower_schedule=False, loading=False, equipment_route=False, roof_order=False, platform=False, two_points=False, steel_schedule=False, crane_class=None, bath_lift=False, freight=False):
     return '''<section style="padding-top:8px"><div class="wrap"><div class="page-cols">
   <div class="prose reveal">%s %s</div>
   %s
@@ -2048,7 +2078,7 @@ def body(prose_html, related_html, lift_details=False, *, accepts_rental_plan=Fa
                                       quote_documents=quote_documents, gantry_details=gantry_details,
                                       crane_models=crane_models, access_details=access_details,
                                       boom_dimension=boom_dimension, tower_schedule=tower_schedule, loading=loading,
-                                      equipment_route=equipment_route, platform=platform, two_points=two_points, steel_schedule=steel_schedule, crane_class=crane_class, bath_lift=bath_lift, freight=freight))
+                                      equipment_route=equipment_route, roof_order=roof_order, platform=platform, two_points=two_points, steel_schedule=steel_schedule, crane_class=crane_class, bath_lift=bath_lift, freight=freight))
 
 
 def model_request(model, tonnes, url):
@@ -3036,7 +3066,12 @@ def marka_prose(slug, name):
     return h
 
 
-def vyshka_prose(h_, pr):
+def sign_link():
+    return (f'<p><a href="/uslugi/{sign_platform.SLUG}/">Автовышка для монтажа вывесок</a>. '
+            'Укажите высоту крепления и часы доступа по каждому адресу в одной заявке.</p>')
+
+
+def vyshka_prose(h_, pr, faqs):
     """Уникальный текст страницы автовышки. Ось — работа человека на высоте."""
     d = VYSHKI_DATA[h_]
     out = ""
@@ -3093,7 +3128,9 @@ def vyshka_prose(h_, pr):
     out += param_table(VYSHKI, "/avtovyshki/", ("метров", "metrov"), active=h_, show_hour=False,
                        estimate=True)
 
-    out += "<h2>Частые вопросы</h2>%s" % faq_html(d["faqs"])
+    if h_ == 45:
+        out += platform_prices.compare(dict(VYSHKI))
+    out += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
     return out
 
 
@@ -3802,6 +3839,9 @@ def roof_schedule_html():
         'Если от места приёмки до основания груз перемещают по кровле, включите этот участок в запрос отдельной строкой.</p>'
         + routes +
         '<h2 id="vedomost">Ведомость грузовых мест для подъёма на кровлю</h2>'
+        '<p>При замене чиллера заполните две строки. В графе «Агрегат или секция» укажите '
+        '«Спуск старого» и «Подъём нового». Для первого блока запишите, когда он будет готов к спуску '
+        'и где его примут внизу. Для второго укажите время доставки и место установки на крыше.</p>'
         '<p>Для каждого агрегата или секции с отдельным маршрутом добавьте строку. '
         'В ведомости масса одного места указана в килограммах. Оснастку запишите отдельно. '
         'Если кран подаёт груз сразу на основание, точки приёмки и установки совпадают.</p>'
@@ -4939,7 +4979,13 @@ def build():
                                                      price_terms(estimate=True),
                                                      ", ".join(f'{money(pr*2, estimate=True)} для <a href="/avtovyshki/{h}-metrov/">{h} м</a>'
                                                                for h, pr in VYSHKI if h in (32, 40, 45)), faq_html(faqs))
-            prose = mo_locations.with_link(prose, "вышки")
+            short = platform_prices.short_rental(dict(VYSHKI))
+            short += ('<p>Запросить стоимость выезда на '
+                      + ' · '.join(f'<a href="#order" data-hour-plan="{n} часа">{n} часа</a>' for n in (2, 3, 4))
+                      + '</p>')
+            marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
+            prose = prose.replace(marker, short + marker)
+            prose = sign_link() + mo_locations.with_link(prose, "вышки")
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
         elif t["slug"] == "manipulyatory":
@@ -5146,10 +5192,11 @@ def build():
         crumbs = [home, ("Автовышки","/avtovyshki/"), (height, "/avtovyshki/%d-metrov/" % h)]
         h1 = "Аренда автовышки " + height
         lead = d["intro"][0]
-        prose = vyshka_prose(h, pr)
+        faqs = platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) if h == 45 else d["faqs"]
+        prose = vyshka_prose(h, pr, faqs)
         prose = mo_locations.with_link(prose, "вышки")
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
-        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, None), faq_ld(d["faqs"]), local_business_ld()]
+        ld = [breadcrumb_ld(crumbs), service_ld(h1, lead, None), faq_ld(faqs), local_business_ld()]
         if h == 50:
             desc = seo_desc("Аренда автовышки 50 м с оператором в Москве и области",
                             "Рабочая высота, высота пола люльки и вылет. Смена и подача по заявке")
@@ -5249,6 +5296,11 @@ def build():
         prose = task_prose(slug, tech, faqs, rod, skip_intro0=_t_promote)
         cabin = slug == "ustanovka-bytovki"
         roof_lift = slug == "podem-na-kryshu"
+        if roof_lift:
+            crane_price = money(dict(AVTOKRAN)[50])
+            _hero_lead = (f"Например, смена автокрана 50 т стоит {crane_price} с крановщиком и топливом. "
+                          "Подачу и оснастку считаем отдельно. Для подъёма чиллера или вентиляционной установки "
+                          "подберём кран по массе груза, вылету и высоте. При замене учтём спуск старого блока.")
         unloading = slug == "razgruzka-fur"
         haulage = slug in {"vyvoz-grunta", "vyvoz-snega"}
         single_machine = slug in {"ustanovka-stolbov", "uborka-snega-mtz"}
@@ -5257,8 +5309,8 @@ def build():
         service = service_ld(project_title or name, lead, None if single_machine else pr)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         description = (
-            "Подъём чиллеров и вентиляции автокраном на кровлю в Москве и области. "
-            "Сравните стоимость одной и двух смен крана, заполните ведомость грузов и запросите смету."
+            f"Подъём чиллеров и вентиляции на крышу в Москве и области. Смена автокрана 50 т — {crane_price} без подачи. "
+            "Запросите смету на спуск старого блока и подъём нового."
             if roof_lift else seo_desc("%s в Москве и области: %s" % (name, lc_first(TASKS_DATA[slug]["angle"])),
                                       "Как проходит работа и что подготовить",
                                       "Расчёт с учётом адреса и вылета" if estimate else "Оператор в стоимости, подача от 1 дня")
@@ -5279,7 +5331,7 @@ def build():
             trust = trust.replace("Оператор входит в стоимость", "Состав работ по смете")
         cta_label = {
             "ustanovka-bytovki": "Рассчитать перевозку и установку",
-            "podem-na-kryshu": "Рассчитать стоимость смен",
+            "podem-na-kryshu": "Запросить смету по объекту",
             "razgruzka-fur": "Рассчитать разгрузку",
             "vyvoz-grunta": "Рассчитать вывоз грунта",
             "vyvoz-snega": "Рассчитать вывоз снега",
@@ -5290,20 +5342,35 @@ def build():
         }.get(slug, "Заказать")
         lift_details = cabin or roof_lift or project_title is not None or slug == "razgruzka-fur"
         page("uslugi/%s/index.html" % slug,
+             "Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365" if roof_lift else
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", ["ставка за смену"] if single_machine else title_price(pr)),
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
                           price_unit=("ориентир за смену · " + tech) if single_machine else "/ смена",
-                          cta_label=cta_label, comparison_link=("#vedomost", "Заполнить ведомость") if steel or roof_lift else None,
-                          cta_href="#raschet-smen-na-obekte" if roof_lift else "#order"),
+                          cta_label=cta_label, comparison_link=("#raschet-smen-na-obekte", "Рассчитать смены") if roof_lift else
+                          ("#vedomost", "Заполнить ведомость") if steel else None),
              body(prose, rel, lift_details=lift_details, access_details=steel or roof_lift, loading=haulage,
-                  equipment_route=roof_lift, two_points=steel or roof_lift, steel_schedule=steel) + trust, ld)
+                  equipment_route=roof_lift, roof_order=roof_lift, two_points=steel or roof_lift, steel_schedule=steel) + trust, ld)
         pages += 1
+
+    rates = dict(VYSHKI)
+    crumbs = [home, ("Услуги", "/uslugi/"), (sign_platform.H1, f"/uslugi/{sign_platform.SLUG}/")]
+    faqs = sign_platform.faqs(rates)
+    prose = mo_locations.with_link(sign_platform.prose(rates, PRICE_UPDATED_HUMAN), "вышки") + "<h2>Частые вопросы</h2>" + faq_html(faqs)
+    rel = related_param(VYSHKI, "/avtovyshki/", ("метров", "metrov"), -1, "Высота подъёма") + related_geo()
+    page(sign_platform.FILE, sign_platform.TITLE, sign_platform.DESC, crumbs,
+         hero("Услуги", sign_platform.H1, sign_platform.LEAD, None, show_hour=False,
+              cta_label="Указать адреса и время", comparison_link=("#sign-rates", "Сравнить смены")),
+         body(prose, rel, platform=True),
+         [breadcrumb_ld(crumbs), service_ld(sign_platform.H1, sign_platform.LEAD, None), faq_ld(faqs), local_business_ld()])
+    pages += 1
 
     # --- хаб услуг
     crumbs = [home, ("Услуги","/uslugi/")]
     cards = "".join('<tr><td><a href="/uslugi/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td><b>%s</b></td></tr>' % (
         s, esc(n), esc(t), (money(p, estimate=True) + " за смену машины") if p else "По смете") for s, n, _, _, t, p, _ in TASKS)
+    cards += (f'<tr><td><a href="/uslugi/{sign_platform.SLUG}/">Монтаж и замена вывесок</a></td>'
+              '<td>Автовышка с оператором</td><td><b>По адресу и высоте</b></td></tr>')
     prose = (
         '<p>Заказчику редко нужен «автокран 32 тонны» — ему нужно поставить ангар, поднять оборудование '
         'на крышу или вывезти грунт. КРАН365 подбирает технику, рассчитывает подачу по адресу '
@@ -5521,6 +5588,8 @@ def build():
         # лид уже выведен в шапке страницы — в тексте его не повторяем
         prose = content
         extra = BLOG_EXTRA.get(s)
+        if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
+            prose += platform_prices.guide(dict(VYSHKI)) + sign_link()
         if extra:
             prose += "<h2>Частые вопросы</h2>" + faq_html(extra["faqs"])
             # Блок ставим, когда в статье есть источники для приведённых норм или цифр.
@@ -6194,6 +6263,7 @@ def build():
     urls.append("/uslugi/")
     for s,_,_,_,_,_,_ in TASKS:
         urls.append("/uslugi/%s/" % s)
+    urls.append(f"/uslugi/{sign_platform.SLUG}/")
     urls.append(MO_DELIVERY_PATH)
     for g in GEO:
         urls.append("/geo/%s/" % g[0])

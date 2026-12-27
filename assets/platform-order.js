@@ -11,9 +11,10 @@
   const total = byId('platform-total');
   if (!form || !place || !address || !estimate || !height || !shifts || !hourly || !total) return;
 
-  const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"]'))
+  const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href="/uslugi/avtovyshka-dlya-montazha-vyvesok/"]'))
     .map(a => [a, a.getAttribute('href')])
-    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?$/.test(path));
+    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?$/.test(path) ||
+      path === '/uslugi/avtovyshka-dlya-montazha-vyvesok/');
 
   const key = name => name.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
   const towns = new Map([...byId('platform-towns').options].map(o => [key(o.value), o.value]));
