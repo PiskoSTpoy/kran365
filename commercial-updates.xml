@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-27T14:23:31Z</updated>
+  <updated>2026-12-27T14:37:02Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
-    <updated>2026-12-27T14:07:29Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -149,13 +149,13 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве и области — цена смены | КРАН365</title>
-    <updated>2026-12-27T13:53:32Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/18-metrov/</id>
     <title>Аренда автовышки 18 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/18-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -179,13 +179,13 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/40-metrov/</id>
     <title>Аренда автовышки 40 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/40-metrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/45-metrov/</id>
     <title>Аренда автовышки 45 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-27T13:53:32Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/45-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -317,7 +317,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/</id>
     <title>Услуги спецтехники в Москве и области — цены за смену | КРАН365</title>
-    <updated>2026-12-27T13:53:32Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/" type="text/html" />
   </entry>
   <entry>
@@ -331,6 +331,12 @@
     <title>Автовышка для монтажа вывесок в Москве и МО — аренда | КРАН365</title>
     <updated>2026-12-27T13:53:32Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-montazha-vyvesok/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/uslugi/avtovyshka-dlya-zameny-svetilnikov/</id>
+    <title>Автовышка для замены светильников в Москве и МО | КРАН365</title>
+    <updated>2026-12-27T14:37:02Z</updated>
+    <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-zameny-svetilnikov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/montazh-metallokonstrukciy/</id>
@@ -371,7 +377,7 @@
   <entry>
     <id>https://kran365.ru/geo/domodedovo/</id>
     <title>Аренда автокрана в Домодедово — подача по адресу | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/domodedovo/" type="text/html" />
   </entry>
   <entry>
@@ -401,7 +407,7 @@
   <entry>
     <id>https://kran365.ru/geo/shchelkovo/</id>
     <title>Аренда автокрана в Щёлково — цены за смену и подача | КРАН365</title>
-    <updated>2026-12-27T13:34:48Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/shchelkovo/" type="text/html" />
   </entry>
   <entry>
@@ -413,7 +419,7 @@
   <entry>
     <id>https://kran365.ru/geo/lyubercy/</id>
     <title>Аренда автокрана и автовышки в Люберцах | КРАН365</title>
-    <updated>2026-12-27T14:23:31Z</updated>
+    <updated>2026-12-27T14:37:02Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/lyubercy/" type="text/html" />
   </entry>
   <entry>
