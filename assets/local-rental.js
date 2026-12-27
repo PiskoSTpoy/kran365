@@ -62,7 +62,7 @@
     .filter(a => !a.hasAttribute('data-local-card') && !a.id && (
       /^\/avtokrany\/\d+-tonn\/$/.test(a.getAttribute('href')) ||
       /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:order\?)?place=.*)?$/.test(a.getAttribute('href')) ||
-      /^\/uslugi\/avtovyshka-.*\/#order\?place=/.test(a.getAttribute('href'))))
+      /^\/uslugi\/avtovyshka-[a-z-]+\/(?:#order\?place=.*)?$/.test(a.getAttribute('href'))))
     .map(a => ({a, path:a.pathname, crane:a.pathname.startsWith('/avtokrany/'),
       order:a.hash.startsWith('#order?'), sale:a.dataset.shifts || ''}));
   function heightConflict(limit) {
@@ -170,8 +170,9 @@
   const mass = el('f-lift-mass');
   const west = el('west-lift');
   const gross = el('f-gross');
-  const isPair = value => ['pair','heavy','container','roof'].includes(value);
-  const pairClasses = value => value === 'heavy' ? [50,60] : value === 'container' ? [40,50] : value === 'roof' ? [32,50] : [25,32];
+  const pairs = {pair:[25,32], heavy:[50,60], container:[40,50], roof:[32,50], courtyard:[25,40]};
+  const isPair = value => Object.prototype.hasOwnProperty.call(pairs, value);
+  const pairClasses = value => pairs[value];
 
   function needsReview(limit) {
     if (!limit) return false;

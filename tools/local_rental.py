@@ -362,7 +362,7 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    if slug in ("vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy") or slug in district_sites.PLANS:
+    if slug in ("vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy", "krasnogorsk", "lyubercy", "ramenskoe") or slug in district_sites.PLANS:
         crane_params = crane_params.replace("Рабочий вылет", "Вылет при установке")
         crane_params += west_rental.ORIGIN
     if slug == "odincovo":
@@ -424,6 +424,20 @@ def _order_fields(doc, slug, cranes, lifts):
           <input class="input" id="dock-first" data-local-detail="Первый док" maxlength="120" placeholder="Ворота 4, до 11 утра"></div>
           <div class="field"><label for="dock-next">Второй док и часы доступа</label>
           <input class="input" id="dock-next" data-local-detail="Второй док" maxlength="120" placeholder="Ворота 9, завтра с 10"></div>""" + lift_details
+    arrivals = {
+        "krasnogorsk": ("Отступ блока от края кровли и высота парапета, м", "Когда свободен проезд во двор"),
+        "lyubercy": ("Корпус, номер дока и положение фуры", "Расписание фур и свободный интервал у рампы"),
+        "ramenskoe": ("Длина и масса ферм по рейсам, место складирования", "Порядок рейсов и время прибытия"),
+    }
+    if slug in arrivals:
+        place, time = arrivals[slug]
+        crane_details = f"""<div class="field"><label for="arrival-point">{place}</label>
+          <input id="arrival-point" class="input" data-local-detail="{place}" maxlength="180"></div>
+          <div class="field"><label for="arrival-time">{time}</label>
+          <input id="arrival-time" class="input" data-local-detail="{time}" maxlength="140"></div>""" + crane_details
+        if slug == "lyubercy":
+            lift_details = """<div class="field"><label for="ramp-slot">Док и время между фурами</label>
+              <input id="ramp-slot" class="input" data-local-detail="Док и время для вышки" maxlength="120"></div>""" + lift_details
     if slug in district_sites.FIELDS:
         machine, fields = district_sites.fields(slug)
         if machine == "crane":
@@ -506,6 +520,9 @@ def _order_fields(doc, slug, cranes, lifts):
     <input id="local-quote" type="hidden" data-lift-detail="Запрос по технике">
     <p id="local-note">Подачу по адресу и условия смены уточним отдельно. Выбор класса не подтверждает, что машина подходит для работы.</p>""")
     marker = '<div class="field"><label for="f-phone">'
+    if slug == 'krasnogorsk':
+        pair = '<option value="pair">Сравнить 25 и 32 т</option>'
+        controls = controls.replace(pair, pair + '<option value="courtyard">Сравнить 25 и 40 т</option>')
     if slug == 'odincovo':
         pair = '<option value="pair">Сравнить 25 и 32 т</option>'
         controls = controls.replace(pair, pair + '<option value="heavy">Сравнить 50 и 60 т</option>')
@@ -531,5 +548,8 @@ def _order_fields(doc, slug, cranes, lifts):
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
     script = 14 if slug in crane_clock.NOTES else 13
+    if slug in {"chekhov", "elektrostal", "istra", "kotelniki", "noginsk", "serpuhov", "stupino",
+                "volokolamsk", "krasnogorsk", "ramenskoe", "lyubercy"}:
+        script = 15
     once('</body>', f'<script src="/assets/local-rental.js?v={script}"></script>\n</body>')
     return doc

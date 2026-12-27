@@ -13,6 +13,7 @@
   const shifts = byId('f-platform-shifts');
   const hourly = byId('f-platform-short');
   const total = byId('platform-total');
+  const check = byId('platform-check');
   if (!form || !place || !address || !estimate || !height || !shifts || !hourly || !total) return;
 
   const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
@@ -47,7 +48,9 @@
   let previousQuery;
   function updateLinks() {
     const name = locality(place.value);
-    const cls = /^(\d+) м$/.exec(height.value);
+    // Параметры площадки остаются здесь. Не предлагаем на другой странице класс,
+    // для которого расчёт уже остановлен из-за высоты, вылета или нагрузки.
+    const cls = check && !check.hidden ? null : /^(\d+) м$/.exec(height.value);
     const terms = [];
     if (name) terms.push('place=' + encodeURIComponent(name));
     if (hourly.checked) {
@@ -63,7 +66,7 @@
     const cardQuery = terms.join('&');
     if (selected?.dataset.spec) terms.push('spec=' + selected.dataset.spec + '-' + selected.dataset.metres);
     const query = terms.join('&');
-    if (cls && cardQuery) terms.push('height=' + cls[1]);
+    if (cls) terms.push('height=' + cls[1]);
     const withClass = terms.join('&');
     const signature = (cls ? cls[1] : '') + ':' + withClass;
     if (signature === previousQuery) return;
@@ -79,8 +82,7 @@
     }
     for (const [link, path] of links) {
       // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
-      const params = path.includes('-metrov/') ? cardQuery :
-        withClass || (cls && link.hasAttribute('data-winter-link') ? 'height=' + cls[1] : '');
+      const params = path.includes('-metrov/') ? cardQuery : withClass;
       const separator = path.includes('#') ? '?' : '#';
       link.setAttribute('href', path + (params ? separator + params : ''));
     }

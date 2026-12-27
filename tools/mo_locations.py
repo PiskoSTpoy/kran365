@@ -40,13 +40,17 @@ def lift_prices(lifts):
     rows = []
     for h, rate in sorted(lifts.items()):
         price = f"от {rub(rate)}" if rate else "по запросу"
-        costs = (f'<td>{price}</td><td>от {rub(rate * 2)}</td>' if rate
-                 else '<td colspan="2">По запросу</td>')
+        costs = ''
+        for days, term in ((1, "1 смена"), (2, "2 смены")):
+            total = f"от {rub(rate * days)}" if rate else "Уточнить"
+            costs += (f'<td><a data-mo-days="{days}" data-mo-size="{h}" '
+                      f'href="/avtovyshki/{h}-metrov/#order?shifts={days}" '
+                      f'aria-label="Автовышка {h} м, {term}, {total}">{total}</a></td>')
         rows.append(f'<tr><th scope="row"><a href="/avtovyshki/{h}-metrov/" data-mo-height="{h}" '
                     f'data-price="{price}">{h} м</a></th>{costs}</tr>')
     return f"""
     <h3 id="ceny-vyshek-mo">Сколько стоит автовышка в Московской области</h3>
-    <p>Выберите высоту, чтобы перейти к заявке для выбранного города. Если на второй день нужен только короткий выезд, запросите его стоимость отдельно.</p>
+    <p>Нажмите на сумму за одну или две смены. В заявку перейдут высота вышки, срок и выбранный населённый пункт. Если срок пока неизвестен, выберите ссылку с высотой.</p>
     <div class="ptable-wrap"><table class="ptable">
     <caption>С оператором и топливом, без подачи и доплат. <a href="/pricing.md">Прайс КРАН365</a></caption>
     <thead><tr><th scope="col">Вышка</th><th scope="col">1 смена</th><th scope="col">2 смены</th></tr></thead>

@@ -782,7 +782,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=6"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=7"></script>\n</body>')
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -6132,6 +6132,9 @@ def build():
                      f"По каталогу КРАН365 от {PRICE_UPDATED_HUMAN} года расчётный ориентир составляет "
                      f"{rate_25} за смену с оператором и топливом. Ставку и длительность смены подтверждаем в смете. "
                      "Подачу рассчитываем отдельно по рабочему въезду и дате.")] + faqs
+        if slug in {"krasnogorsk", "lyubercy", "ramenskoe"}:
+            prices = {f"rate_{t}": money(dict(AVTOKRAN)[t]) for t in (25, 32, 40)}
+            faqs = [(question, answer.format(**prices)) for question, answer in faqs]
         if slug in city_estimate.ENTRIES:
             title = f"{h1} — цены за смену и подача | КРАН365"
             hero_lead = desc = city_estimate.lead(slug, prep, money(dict(AVTOKRAN)[25]))
@@ -6173,7 +6176,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
+                  access_details=slug in {"ramenskoe", "odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

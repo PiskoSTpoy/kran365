@@ -128,6 +128,76 @@ def test_picker(p):
     print("12 classes OK")
 
 
+def test_change_destination(p):
+    p.goto(cat.HOST + ROUTE)
+    q = p.locator
+    q('#f-phone').fill('70000000000')
+    q('#f-consent').evaluate('e=>e.checked=true')
+    pair = q('#mo-pair-on')
+    area = q('#f-order-area')
+
+    def pick(name):
+        q('#mo-query').fill(name)
+        q(f'[data-town="{name}"] [data-mo-pick]').click()
+
+    def draft():
+        # Проверяем и Enter в поле города, пока оно ещё не потеряло фокус.
+        message = p.evaluate("""() => {
+            window.draft = '';
+            document.getElementById('orderForm').requestSubmit();
+            return window.draft;
+        }""")
+        assert message and message == q('#order-copy-text').input_value(), message
+        return message.replace(chr(160), ' ')
+
+    def details(town):
+        q('#mo-when').fill(town + ' утром')
+        q('#mo-access').fill(town + ' балкон 83')
+        q('#f-order-address').fill(town + ' въезд 16')
+
+    pick('Руза')
+    q('#mo-both').click()
+    q('#mo-tonnes').select_option('/avtokrany/25-tonn/')
+    q('#mo-metres').select_option('28')
+    q('#mo-period').fill('2')
+    details('Руза')
+    q('#kk-request').evaluate('e=>e.click()')
+    assert '66 480 ₽' in draft() and 'Руза балкон 83' in draft()
+    pick('Одинцово')
+    assert pair.is_checked() and 'Руза' not in draft()
+    assert not any(q(i).input_value() for i in ('#mo-when','#mo-access','#f-order-address'))
+    details('Одинцово')
+    q('#mo-crane').click()
+    q('#kk-request').evaluate('e=>e.click()')
+    text = draft()
+    assert not pair.is_checked() and q('#mo-pair-fields').is_hidden()
+    assert 'Одинцово въезд 16' in text and 'Автокран 25 т' in text, text
+    assert not any(x in text for x in ('Автовышка', '66 480', 'балкон 83', 'Руза')), text
+    q('#mo-both').click()
+    text = draft()
+    assert '66 480 ₽' in text and 'Одинцово балкон 83' in text and 'Руза' not in text, text
+    q('#kk-mode').select_option('flat')
+    q('#kk-flat').fill('8597')
+    area.fill('Руза')
+    text = draft()
+    assert 'Руза утром' in text and 'Руза въезд 16' in text and 'Руза балкон 83' in text, text
+    assert 'Одинцово' not in text and '8597' not in ''.join(text.split()), text
+    area.fill('Место вне списка')
+    area.blur()
+    text = draft()
+    assert 'Место вне списка' in text and 'Руза' not in text and 'Одинцово' not in text, text
+    assert '66 480 ₽' in text and pair.is_checked()
+    pair.uncheck()
+    area.fill('Одинцово')
+    area.blur()
+    assert 'балкон 83' not in draft()
+    pair.check()
+    assert 'Одинцово балкон 83' in draft()
+    links = q('a[href]').evaluate_all('links=>links.map(link=>link.href)')
+    assert not any(x in unquote(url) for x in ('въезд 16','балкон 83','8597') for url in links)
+    print('Picker, typed town, address-specific lift details and crane-only switch OK')
+
+
 def static():
     soup = BeautifulSoup((ROOT / 'geo/moskovskaya-oblast/index.html').read_text('utf8'), 'html.parser')
     assert len({r[0] for r in ALL}) == 56
@@ -160,6 +230,7 @@ if __name__ == '__main__':
             errors = []
             p.on('pageerror',lambda exc:errors.append(str(exc)))
             test_picker(p)
+            test_change_destination(p)
             assert not errors,errors
             p.close()
         browser.close()

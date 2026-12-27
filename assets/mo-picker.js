@@ -54,9 +54,12 @@
   ]);
   let extras = [];
   let liftTerm = '';
-  function orderSuffix(spec) {
+  const rates = [...root.querySelectorAll('[data-mo-days]')].map(a => ({
+    a, path: a.getAttribute('href').split('#')[0], label: a.textContent
+  }));
+  function orderSuffix(spec, term = liftTerm) {
     const params = choice ? 'place=' + encodeURIComponent(choice) : '';
-    const query = [params, liftTerm, ...extras, spec && 'spec=' + spec].filter(Boolean).join('&');
+    const query = [params, term, ...extras, spec && 'spec=' + spec].filter(Boolean).join('&');
     return query ? '#order?' + query : '';
   }
   const liftLabel = byId('mo-height');
@@ -80,6 +83,15 @@
     for (const [link, path] of links) {
       link.href = path + suffix;
       link.closest('tr').classList.toggle('is-selected', link === active?.[0]);
+    }
+    for (const {a, path, label} of rates) {
+      const days = a.dataset.moDays;
+      a.href = path + orderSuffix(null, 'shifts=' + days);
+      const amount = extras.length ? 'Уточнить' : label;
+      if (amount !== a.textContent) a.textContent = amount;
+      const city = choice ? choice + ', ' : '';
+      const term = days === '1' ? '1 смена' : '2 смены';
+      a.setAttribute('aria-label', city + 'автовышка ' + a.dataset.moSize + ' м, ' + term + ', ' + amount);
     }
   }
   function linkedClass() {
@@ -225,6 +237,36 @@
     }
     trigger.hidden = false;
     trigger.addEventListener('click', () => open());
+    // Только явный выбор одного крана снимает вышку. В пределах одного объекта
+    // к совместной заявке можно вернуться, сохранив её график и параметры.
+    crane.addEventListener('click', event => {
+      if (!enable.checked || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      enable.checked = false;
+      fire(enable, 'change');
+      fire(enable, 'input');
+    });
+    const liftFields = [byId('mo-when'), byId('mo-access')];
+    const townDrafts = new Map();
+    let confirmedArea = area.value.trim();
+    function onTown() {
+      const next = area.value.trim();
+      if (next === confirmedArea) return;
+      if (confirmedArea) {
+        townDrafts.set(confirmedArea, liftFields.map(field => field.value));
+        const draft = townDrafts.get(next);
+        liftFields.forEach((field, i) => { field.value = draft ? draft[i] : ''; });
+      } else if (townDrafts.has(next) && !liftFields.some(field => field.value)) {
+        liftFields.forEach((field, i) => { field.value = townDrafts.get(next)[i]; });
+      }
+      confirmedArea = next;
+      update();
+    }
+    area.addEventListener('change', onTown);
+    // Ссылки с готовым местом подачи вызывают input без снятия фокуса с поля.
+    area.addEventListener('input', () => {
+      if (document.activeElement !== area) onTown();
+    });
+    form.addEventListener('reset', () => townDrafts.clear());
     for (const link of document.querySelectorAll('[data-mo-plan]')) {
       link.parentElement.hidden = false;
       link.addEventListener('click', () => open(link.dataset.moPlan));
@@ -246,6 +288,8 @@
     byId('autocrane-estimate').addEventListener('input', sync);
     byId('kk-request').addEventListener('click', sync);
     form.addEventListener('submit', event => {
+      // При Enter поле ещё в фокусе. Сначала синхронизируем адрес и стоимость подачи.
+      if (area.value.trim() !== confirmedArea) fire(area, 'change');
       if (!enable.checked) return;
       sync();
       if (!days.validity.valid || !period.validity.valid) {
