@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-27T20:06:40Z</updated>
+  <updated>2026-12-27T20:20:49Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -11,25 +11,25 @@
   <entry>
     <id>https://kran365.ru/</id>
     <title>Аренда кранов и спецтехники в Москве и области | КРАН365</title>
-    <updated>2026-12-27T19:50:34Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана с оператором в Москве и области | КРАН365</title>
-    <updated>2026-12-27T20:06:40Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/moskva/</id>
     <title>Автокраны и автовышки в Москве — аренда по районам | КРАН365</title>
-    <updated>2026-12-27T17:54:40Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskva/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/moskovskaya-oblast/</id>
     <title>Аренда автокрана и автовышки в Московской области | КРАН365</title>
-    <updated>2026-12-27T20:06:40Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -113,7 +113,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/galichanin/</id>
     <title>Аренда автокрана «Галичанин» в Москве — модели | КРАН365</title>
-    <updated>2026-12-27T19:37:31Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/galichanin/" type="text/html" />
   </entry>
   <entry>
@@ -203,7 +203,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/sany/</id>
     <title>Аренда автокрана SANY в Москве — модели | КРАН365</title>
-    <updated>2026-12-27T19:37:31Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/sany/" type="text/html" />
   </entry>
   <entry>
@@ -311,7 +311,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/liebherr/</id>
     <title>Аренда автокрана Liebherr в Москве — цены на 1 и 2 смены | КРАН365</title>
-    <updated>2026-12-27T16:14:30Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/liebherr/" type="text/html" />
   </entry>
   <entry>
@@ -365,7 +365,7 @@
   <entry>
     <id>https://kran365.ru/geo/odincovo/</id>
     <title>Аренда автокрана и автовышки в Одинцово | КРАН365</title>
-    <updated>2026-12-27T19:24:27Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/odincovo/" type="text/html" />
   </entry>
   <entry>
@@ -389,13 +389,13 @@
   <entry>
     <id>https://kran365.ru/geo/krasnogorsk/</id>
     <title>Аренда автокрана и автовышки в Красногорске | КРАН365</title>
-    <updated>2026-12-27T18:28:42Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/krasnogorsk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/himki/</id>
     <title>Аренда автокрана и автовышки в Химках | КРАН365</title>
-    <updated>2026-12-27T17:28:02Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/himki/" type="text/html" />
   </entry>
   <entry>
@@ -461,19 +461,19 @@
   <entry>
     <id>https://kran365.ru/geo/lyubercy/</id>
     <title>Аренда автокрана и автовышки в Люберцах | КРАН365</title>
-    <updated>2026-12-27T19:37:31Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/lyubercy/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/ramenskoe/</id>
     <title>Аренда автокрана и автовышки в Раменском | КРАН365</title>
-    <updated>2026-12-27T17:28:02Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/ramenskoe/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/reutov/</id>
     <title>Аренда автовышки и автокрана в Реутове | КРАН365</title>
-    <updated>2026-12-27T19:37:31Z</updated>
+    <updated>2026-12-27T20:20:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/reutov/" type="text/html" />
   </entry>
   <entry>
