@@ -33,7 +33,9 @@
     updateLinks();
   }
 
-  const district = document.querySelector('a[data-platform-district],a[href^="/geo/moskovskaya-oblast/#mo-"],a[href="/geo/moskovskaya-oblast/#okruga"]');
+  const districts = document.querySelectorAll('a[data-platform-district],a[href^="/geo/moskovskaya-oblast/#mo-"],a[href="/geo/moskovskaya-oblast/#okruga"]');
+  const fixedTerms = Array.from(document.querySelectorAll('.lift-terms a[data-term]'),
+    link => [link,link.pathname,link.dataset.term]);
   const duration = byId('f-platform-duration');
   const validShifts = /^[1-9]\d{0,3}$/;
   const validHours = /^[0-7]$/;
@@ -53,7 +55,12 @@
     const signature = (cls ? cls[1] : '') + ':' + query;
     if (signature === previousQuery) return;
     previousQuery = signature;
-    if (district) {
+    // Срок в ячейке важнее предыдущего выбора в форме. Точный адрес не передаётся.
+    for (const [link, path, term] of fixedTerms) {
+      const placeParam = name ? 'place=' + encodeURIComponent(name) + '&' : '';
+      link.setAttribute('href', path + '#order?' + placeParam + 'shifts=' + term);
+    }
+    for (const district of districts) {
       const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
       district.setAttribute('href', '/geo/moskovskaya-oblast/#' + target + (query ? '?' + query : ''));
     }

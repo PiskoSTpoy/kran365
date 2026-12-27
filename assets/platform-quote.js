@@ -17,6 +17,7 @@
     });
   });
 
+  const compareTime = document.getElementById('f-short-compare');
   const pair = height.querySelector('[data-pair]');
   for (const link of document.querySelectorAll('[data-pair-request],[data-floor-request]')) {
     link.addEventListener('click', () => {
@@ -41,6 +42,14 @@
     const valid = /^[1-9][0-9]{0,3}$/.test(shifts);
     const short = hourly.checked;
     const comparing = pair && pair.selected;
+    if (compareTime) {
+      const available = short && !comparing;
+      document.getElementById('short-compare').hidden = !available;
+      compareTime.disabled = !available;
+      if (!available) compareTime.checked = false;
+      if (available && compareTime.checked) compareTime.dataset.liftDetail = 'Сравнение сроков';
+      else compareTime.removeAttribute('data-lift-detail');
+    }
     count.disabled = short;
     if (duration) {
       document.getElementById('platform-duration').hidden = !short;
@@ -54,7 +63,9 @@
     hourly.removeAttribute('data-lift-detail');
     if (short) {
       hourly.dataset.liftDetail = 'Срок';
-      result.textContent = comparing
+      result.textContent = compareTime?.checked
+        ? 'Запросим два итога с подачей по одному адресу. Для короткого выезда уточним минимальную оплату.'
+        : comparing
         ? 'Уточним минимальную оплату и подачу для каждого варианта на указанные часы.'
         : 'Укажите время начала и окончания. Уточним минимальную оплату и подачу.';
     } else if (shifts && !valid) {
@@ -75,7 +86,7 @@
       }
     }
   }
-  for (const field of [height, count, hourly]) {
+  for (const field of [height, count, hourly, compareTime].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }

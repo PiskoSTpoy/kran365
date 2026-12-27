@@ -26,7 +26,7 @@ PAGES.update({h: f'avtovyshki/{h}-metrov/index.html' for h in RATES})
 
 def stage(dest):
     (dest / 'assets').mkdir()
-    for name in ['app.js', 'style.css', 'pages.css', 'platform-quote.css',
+    for name in ['app.js', 'style.css', 'pages.css', 'platform-quote.css', 'lift-terms.css',
                  'platform-quote.js', 'platform-order.css', 'platform-order.js']:
         shutil.copyfile(ROOT / 'assets' / name, dest / 'assets' / name)
     for height, path in PAGES.items():
@@ -115,7 +115,11 @@ def check_browser(browser, width):
             assert 'Расчёт смен' not in msg
         duration = field('#f-platform-duration')
         assert not duration.is_visible()
+        compare = field('#f-short-compare')
+        assert not compare.is_visible()
         if h is None:
+            field('[data-hour-plan="1 час"]').click()
+            assert short.is_checked() and duration.input_value() == '1 час'
             for n in (2, 3, 4):
                 field(f'[data-hour-plan="{n} часа"]').click()
                 assert short.is_checked() and duration.input_value() == f'{n} часа'
@@ -127,7 +131,17 @@ def check_browser(browser, width):
         hourly = copy()
         assert 'Планируемая работа: 3 часа' in hourly
         assert 'Несколько часов' in hourly and '₽' not in hourly and 'Число смен' not in hourly
+        compare.check()
+        both = copy()
+        assert both.count('Сравнение сроков') == 1 and 'на полную смену' in both
+        assert '₽' not in both and 'Число смен' not in both
+        if h in (45, 50):
+            select.select_option(label='Сравнить 45 и 50 м')
+            assert not compare.is_visible() and 'Сравнение сроков' not in copy()
+            select.select_option(label=f'{h} м')
+            compare.check()
         short.uncheck()
+        assert not compare.is_visible() and 'Сравнение сроков' not in copy()
         assert not duration.is_visible() and 'Планируемая работа' not in copy()
         shifts.fill('1.5')
         assert copy() is None and shifts.get_attribute('aria-invalid') == 'true'
@@ -137,6 +151,30 @@ def check_browser(browser, width):
         select.select_option(label='50 м')
         assert '₽' not in copy()
         assert not errors, errors
+
+    # Явный срок из ценовой таблицы заменяет предыдущий почасовой выбор.
+    page.goto(url(None) + '#order?place=' + quote(town) + '&hours=3')
+    address.fill('Личный адрес 824')
+    field('#f-phone').fill('70000000000')
+    district_links = field('a[href^="/geo/moskovskaya-oblast/#okruga"]')
+    assert district_links.count() >= 2
+    for entry in district_links.all():
+        assert unquote(entry.get_attribute('href')) == f'/geo/moskovskaya-oblast/#okruga?place={town}&hours=3'
+    table = field('.lift-terms')
+    assert table.evaluate('e=>e.getBoundingClientRect().right<=innerWidth+1')
+    assert field('.lift-terms [data-term]').count() == 3 * len(RATES)
+    for h, rate in RATES.items():
+        for n in (1, 2, 3):
+            link = field(f'.lift-terms a[data-term="{n}"][href^="/avtovyshki/{h}-metrov/"]')
+            href = link.get_attribute('href')
+            assert unquote(href) == f'/avtovyshki/{h}-metrov/#order?place={town}&shifts={n}'
+            expected = f'{n*rate:,} ₽'.replace(',', ' ') if rate else 'По запросу'
+            assert ' '.join(link.inner_text().split()) == expected
+    field('.lift-terms a[data-term="3"][href^="/avtovyshki/28-metrov/"]').click()
+    page.wait_for_url('**/avtovyshki/28-metrov/#order?**')
+    assert shifts.input_value() == '3' and place.input_value() == town
+    assert not short.is_checked() and not address.input_value()
+    assert '63 900' in ' '.join(total.inner_text().split())
 
     # Сравнение на одном сроке. Переход на другую высоту меняет ставку,
     # но не должен сбросить число смен, город и режим короткого заказа.

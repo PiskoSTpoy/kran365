@@ -41,6 +41,7 @@ import district_jobs
 import city_lifts
 import platform_order
 import platform_prices
+import lift_terms
 import boom_shift
 import mo_access_examples
 import steel_example
@@ -744,6 +745,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
             doc = platform_prices.offer_option(doc)
         if winter_platform.URL in doc:
             doc = doc.replace("platform-order.js?v=5", "platform-order.js?v=6")
+    if platform:
+        doc = lift_terms.controls(doc, not platform[1])
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
     if rel_path == lighting.FILE:
@@ -5089,16 +5092,11 @@ def build():
                    + related_types(t["slug"]))
             prose = mo_locations.with_link(prose, "автокрана")
         elif t["slug"] == "avtovyshki":
-            faqs = [*faqs, rental_terms.LIFT_DOCS]
+            faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), *faqs, rental_terms.LIFT_DOCS]
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p><a href="/kran365-avtovyshki.csv" download>Скачать прайс на 7 классов автовышек (CSV)</a>. '
                      'В файле указаны ориентиры за смену с оператором и топливом. Для 50 м цена по запросу. '
                      'Подачу и доплаты рассчитываем отдельно. Ставку и наличие подтверждаем на дату работ.</p>%s%s'
-                     '<h2 id="raschet-smen">Сколько стоят две смены автовышки</h2>'
-                     '<p>Без подачи и доплат две смены по одной ставке стоят %s. '
-                     'Если техника уезжает на ночь, уточните цену второго выезда. '
-                     'Для короткой работы укажите часы доступа и запросите минимальную стоимость.</p>'
-                     '<p><a href="#order">Рассчитать свой срок аренды</a></p>'
                      '<h2 id="rabochaya-vysota-i-pol-lyulki">На какой высоте будет пол люльки</h2>'
                      '<p>Для подбора укажите, где должны находиться ноги работника и на какой высоте он будет работать. '
                      'Например, для вывески с точкой крепления на высоте 21 м и для задачи с полом люльки на 21 м '
@@ -5119,17 +5117,12 @@ def build():
                      'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
                      f'{access_compare.prose("lift")}'
                      '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li><a href="/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/">Очистка крыш от снега и наледи силами вашей бригады</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li><a href="/blog/avtovyshka-spil-vysokih-derevev/">Обрезка и спил деревьев</a></li><li>Клининг высотных объектов</li></ul>'
-                     '<h2>Частые вопросы</h2>%s') % (param_table(VYSHKI,"/avtovyshki/",("метров","metrov"), show_hour=False, estimate=True),
-                                                     price_terms(estimate=True),
-                                                     ", ".join(f'{money(pr*2, estimate=True)} для <a href="/avtovyshki/{h}-metrov/">{h} м</a>'
-                                                               for h, pr in VYSHKI if h in (32, 40, 45)), faq_html(faqs))
-            short = platform_prices.short_rental(dict(VYSHKI))
-            short += ('<p>Запросить стоимость выезда на '
-                      + ' · '.join(f'<a href="#order" data-hour-plan="{n} часа">{n} часа</a>' for n in (2, 3, 4))
-                      + '</p>')
+                     '<h2>Частые вопросы</h2>%s') % (lift_terms.grid(dict(VYSHKI)),
+                                                     price_terms(estimate=True), faq_html(faqs))
+            short = platform_prices.short_rental(dict(VYSHKI)) + lift_terms.short()
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
             prose = prose.replace(marker, short + rental_terms.lift_budget(dict(VYSHKI)) + marker)
-            prose = sign_link() + mo_locations.with_link(prose, "вышки")
+            prose = sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки")
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links() + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
@@ -5770,7 +5763,7 @@ def build():
             parts.append(reach_plan_html())
         content = "".join(parts) + BLOG_CROSSLINK.get(s, "")
         # лид уже выведен в шапке страницы — в тексте его не повторяем
-        prose = content
+        prose = content + lift_terms.article(s, dict(AVTOKRAN), dict(VYSHKI))
         extra = BLOG_EXTRA.get(s)
         if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
             prose += platform_prices.guide(dict(VYSHKI)) + sign_link()

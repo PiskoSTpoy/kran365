@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from build_pages import autocrane_price_block, sign_link, VYSHKI, PRICE_UPDATED_HUMAN
 import tree_platform
 import platform_prices
+import lift_terms
 import steel_example
 from build_pages import AVTOKRAN
 from data_blog_base import BLOG_BASE
@@ -545,6 +546,10 @@ def render_content(slug, blocks, article_url):
     if slug == "montazh-metallokonstrukciy-avtokranom":
         example = steel_example.example(dict(AVTOKRAN))
         parts.append(example.replace('href="/', f'href="{SITE}/'))
+    extra = lift_terms.article(slug, dict(AVTOKRAN), dict(VYSHKI))
+    if extra:
+        extra = re.sub(r'<h2 id="[^"]+">', '<h2>', extra)
+        parts.append(extra.replace('href="/', f'href="{SITE}/'))
     return "".join(parts), cover
 
 

@@ -1,0 +1,12 @@
+.prose .lift-terms{table-layout:fixed;width:100%;margin:1rem 0 1.2rem;font-variant-numeric:tabular-nums;border-spacing:0;border-collapse:separate;border:1px solid #cdd7e1;border-radius:14px;overflow:hidden}
+.lift-terms caption{font-size:.92rem;text-align:left;line-height:1.5;color:#465868;padding-bottom:.85rem}
+.prose .lift-terms th,.prose .lift-terms td{padding:0;border:none;font-size:clamp(.88rem,1.4vw,1rem);text-align:center;vertical-align:middle}
+.prose .lift-terms thead th{background:#162636;color:#fff;font-weight:650;padding:.85rem 0}
+.lift-terms thead th:first-child{width:19%}
+.lift-terms tbody tr:nth-child(even){background:#eff4f8}
+.lift-terms tbody tr:hover{background:#fff0df}
+.prose .lift-terms a{color:#983406;display:flex;justify-content:center;align-items:center;min-height:49px;text-decoration:underline;text-underline-offset:3px;line-height:1.25;white-space:normal;text-wrap:balance}
+.prose .lift-terms th a{color:#162637;font-weight:700}
+.prose .lift-terms a:hover,.prose .lift-terms a:focus-visible{background:#ffe0b7;color:#762b04;outline:2px solid #a34610;outline-offset:-3px}
+#raschet-smen,#kran-ili-vyshka{scroll-margin-top:100px}
+@media (max-width:540px){.prose .lift-terms td,.prose .lift-terms th{font-size:clamp(.76rem,3.55vw,.9rem)}.lift-terms thead th:first-child{width:20%}.prose .lift-terms a{min-height:52px;padding:0 1px}}
