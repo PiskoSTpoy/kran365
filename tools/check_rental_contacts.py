@@ -160,7 +160,7 @@ def run(browser, root):
         [111188532, "params", {"Аренда техники": {LIFT: "Предложено ручное копирование"}}]
     ]
     assert not errors, errors
-    print("15 services, contacts, article, price links and manual copy OK")
+    print(len(list((root / 'uslugi').rglob('index.html'))), "service pages, contacts, article, price links and manual copy OK")
     assert len(context.pages) == 1
     context.close()
     print("home OK")

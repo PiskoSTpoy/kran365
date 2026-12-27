@@ -43,6 +43,7 @@ import mo_access_examples
 import steel_example
 import sign_platform
 import lighting
+import winter_platform
 import access_compare
 import fix_geo2026
 import brand_voice
@@ -641,7 +642,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path.startswith("avtovyshki/") or rel_path in (sign_platform.FILE, lighting.FILE):
+    if rel_path.startswith("avtovyshki/") or rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=2"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
@@ -728,13 +729,17 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if guide and guide[1] in BLOG_SITE_ORDERS:
         doc = site_order_fields(doc, *BLOG_SITE_ORDERS[guide[1]][:2])
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
-    if platform or rel_path in (sign_platform.FILE, lighting.FILE):
+    if platform or rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
+        if winter_platform.URL in doc:
+            doc = doc.replace("platform-order.js?v=5", "platform-order.js?v=6")
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
     if rel_path == lighting.FILE:
         doc = lighting.enhance(doc)
-    if rel_path in (sign_platform.FILE, lighting.FILE, "uslugi/podem-na-kryshu/index.html"):
+    if rel_path == winter_platform.FILE:
+        doc = winter_platform.enhance(doc)
+    if rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE, "uslugi/podem-na-kryshu/index.html"):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=2">\n</head>')
@@ -3155,6 +3160,14 @@ def vyshka_prose(h_, pr, faqs):
     out += "<h2>Для каких работ подходит</h2><ul>%s</ul>" % ( "".join("<li>%s</li>" % esc(x) for x in d["works"]))
 
     out += "<h2>Что важно знать</h2><p>%s</p>" % d["note"]
+    winter = {
+        18: "Для доступа к водостоку над входом укажите высоту и выступ козырька.",
+        21: "Для удаления сосулек со стороны двора укажите, где свободен проезд и когда откроют ворота.",
+        28: "Для нескольких домов укажите время въезда к каждому и сравните стоимость одной и двух смен.",
+        32: "Для работы вдоль карниза укажите длину участка и расстояние от стоянки до фасада.",
+    }
+    if h_ in winter:
+        out += f'<p>{winter[h_]} <a href="{winter_platform.URL}" data-winter-link>Заявка на вышку для очистки крыши от снега</a>.</p>'
     if h_ in (18, 40, 45):
         out += (f'<p>Для нескольких опор или фасадов <a href="/uslugi/{lighting.SLUG}/">'
                 'укажите светильники по зонам</a>. Высоту крепления и часы доступа можно задать отдельно для каждой группы.</p>')
@@ -4252,6 +4265,7 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 'нужны ещё ведомость элементов, схема стоянок и график поставок.</p>')
 
     out += mo_city_examples.related_estimate(slug)
+    out += winter_platform.context(slug)
     # Заголовок FAQ оставлен без названия услуги: для «Частые вопросы о …» нужен
     # предложный падеж, а в TASKS хранится только родительный.
     out += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
@@ -5066,7 +5080,7 @@ def build():
                      'поворота влияет на доступную рабочую зону. У <a href="/avtovyshki/50-metrov/">автовышки 50 м</a> '
                      'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
                      f'{access_compare.prose("lift")}'
-                     '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li><a href="/blog/avtovyshka-spil-vysokih-derevev/">Обрезка и спил деревьев</a></li><li>Клининг высотных объектов</li></ul>'
+                     '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li><a href="/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/">Очистка крыш от снега и наледи силами вашей бригады</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li><a href="/blog/avtovyshka-spil-vysokih-derevev/">Обрезка и спил деревьев</a></li><li>Клининг высотных объектов</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (param_table(VYSHKI,"/avtovyshki/",("метров","metrov"), show_hour=False, estimate=True),
                                                      price_terms(estimate=True),
                                                      ", ".join(f'{money(pr*2, estimate=True)} для <a href="/avtovyshki/{h}-metrov/">{h} м</a>'
@@ -5468,6 +5482,7 @@ def build():
     for task, cta, anchor in (
         (sign_platform, "Указать адреса и время", "#sign-rates"),
         (lighting, "Указать зоны и время", "#light-rates"),
+        (winter_platform, "Указать дома и время", "#winter-rates"),
     ):
         crumbs = [home, ("Услуги", "/uslugi/"), (task.H1, f"/uslugi/{task.SLUG}/")]
         faqs = task.faqs(rates)
@@ -5490,6 +5505,8 @@ def build():
               '<td>Автовышка с оператором</td><td><b>По адресу и высоте</b></td></tr>')
     cards += (f'<tr><td><a href="/uslugi/{lighting.SLUG}/">Автовышка для замены светильников</a></td>'
               '<td>С оператором, без электромонтажа</td><td><b>По адресу и высоте</b></td></tr>')
+    cards += (f'<tr><td><a href="{winter_platform.URL}">Автовышка для очистки крыш от снега</a></td>'
+              '<td>С оператором, для вашей бригады</td><td><b>По высоте и графику</b></td></tr>')
     prose = (
         '<p>Заказчику редко нужен «автокран 32 тонны» — ему нужно поставить ангар, поднять оборудование '
         'на крышу или вывезти грунт. КРАН365 подбирает технику, рассчитывает подачу по адресу '
@@ -6399,6 +6416,7 @@ def build():
         urls.append("/uslugi/%s/" % s)
     urls.append(f"/uslugi/{sign_platform.SLUG}/")
     urls.append(f"/uslugi/{lighting.SLUG}/")
+    urls.append(winter_platform.URL)
     urls.append(MO_DELIVERY_PATH)
     for g in GEO:
         urls.append("/geo/%s/" % g[0])

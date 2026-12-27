@@ -6,12 +6,12 @@
 }
 :is(#sign-rates,#light-rates) tbody th a { color:#9d3b04; }
 :is(#sign-rates,#light-rates) td { font-variant-numeric:tabular-nums; }
-:is(#sign-route,#light-zones) {
+:is(#sign-route,#light-zones,#winter-route) {
   border-block:1px solid var(--line);
   padding-block:16px;
   margin-block:16px;
 }
-:is(#sign-route,#light-zones) fieldset {
+:is(#sign-route,#light-zones,#winter-route) fieldset {
   min-width:0;
   margin:0 0 14px;
   padding:12px;
@@ -19,13 +19,13 @@
   border:1px solid var(--line);
   background:var(--paper-2);
 }
-:is(#sign-route,#light-zones) legend { color:var(--ink); font-weight:700; padding-inline:6px; }
-:is(#sign-route,#light-zones) label { font-size:.9rem; font-weight:600; color:var(--ink-2); }
-:is(#sign-route,#light-zones) label + label { margin-top:12px; }
-:is(#sign-route,#light-zones) .input { font-weight:400; min-width:0; text-overflow:ellipsis; }
-:is(#sign-route,#light-zones) select { padding-right:34px; }
-:is(#sign-route,#light-zones) button { color:#903403; min-height:44px; }
-:is(#sign-route,#light-zones) :is(.sign-remove,.light-remove) {
+:is(#sign-route,#light-zones,#winter-route) legend { color:var(--ink); font-weight:700; padding-inline:6px; }
+:is(#sign-route,#light-zones,#winter-route) label { font-size:.9rem; font-weight:600; color:var(--ink-2); }
+:is(#sign-route,#light-zones,#winter-route) label + label { margin-top:12px; }
+:is(#sign-route,#light-zones,#winter-route) .input { font-weight:400; min-width:0; text-overflow:ellipsis; }
+:is(#sign-route,#light-zones,#winter-route) select { padding-right:34px; }
+:is(#sign-route,#light-zones,#winter-route) button { color:#903403; min-height:44px; }
+:is(#sign-route,#light-zones,#winter-route) :is(.sign-remove,.light-remove,.winter-remove) {
   display:block;
   margin-top:8px;
   background:transparent;
@@ -35,5 +35,19 @@
   cursor:pointer;
   font-size:.92rem;
 }
-:is(#sign-status,#light-status):not(:empty) { display:block; margin-top:10px; font-size:.86rem; }
-:is(#sign-route,#light-zones) :focus-visible { outline:2px solid #9d3b04; outline-offset:2px; }
+:is(#sign-status,#light-status,#winter-status):not(:empty) { display:block; margin-top:10px; font-size:.86rem; }
+:is(#sign-route,#light-zones,#winter-route) :focus-visible { outline:2px solid #9d3b04; outline-offset:2px; }
+
+#winter-plan[hidden] {display:none;}
+#winter-plan {margin-top:12px;}
+.prose .winter-prices {width:100%;border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums;}
+.winter-prices th,.winter-prices td {text-align:right;padding:0;border-bottom:1px solid var(--line);}
+.winter-prices thead th {padding:10px 6px;background:var(--paper-2);}
+.winter-prices th:first-child {text-align:left;}
+.prose .winter-prices a {display:block;color:#913707;padding:12px 6px;font-weight:650;text-underline-offset:3px;}
+.prose .winter-prices a:is(:hover,:focus-visible) {color:var(--ink);background:#fff1df;}
+#winter-rates,#neskolko-domov,#karniz {scroll-margin-top:96px;}
+@media(max-width:480px) {
+  .prose .winter-prices {font-size:clamp(.78rem,3.65vw,.96rem);}
+  .prose .winter-prices a,.winter-prices thead th {padding:14px 2px;}
+}

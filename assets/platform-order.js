@@ -11,7 +11,7 @@
   const total = byId('platform-total');
   if (!form || !place || !address || !estimate || !height || !shifts || !hourly || !total) return;
 
-  const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/'];
+  const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"]'))
     .map(a => [a, a.getAttribute('href')])
     .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path));
@@ -59,7 +59,8 @@
     }
     for (const [link, path] of links) {
       // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
-      const params = path.includes('-metrov/') ? query : withClass;
+      const params = path.includes('-metrov/') ? query :
+        withClass || (cls && link.hasAttribute('data-winter-link') ? 'height=' + cls[1] : '');
       const separator = path.includes('#') ? '?' : '#';
       link.setAttribute('href', path + (params ? separator + params : ''));
     }
