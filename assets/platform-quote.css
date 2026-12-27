@@ -16,6 +16,14 @@
 #f-platform-shifts[aria-invalid="true"] { border-color:#ad2525; }
 #f-platform-shifts:focus-visible, .platform-short input:focus-visible { outline:2px solid #9d3b04; outline-offset:2px; }
 #order details { margin-block:14px; }
+.prose .lift-spec { margin-block:1.3rem; padding:1rem; background:#f4f6f9; border-left:4px solid #ed6a16; border-radius:0 12px 12px 0; scroll-margin-top:88px; }
+.prose .lift-spec > h2 { margin-top:0; }
+.prose .lift-spec > :last-child { margin-bottom:0; }
+.prose .lift-spec-links { display:flex; gap:10px; flex-wrap:wrap; }
+#avtovyshka-22-m .lift-spec-links a { display:flex; align-items:center; padding:10px 14px; min-height:44px; color:#fff !important; background:#a43b00; font-weight:650; line-height:1.35; font-size:.96rem; text-decoration:none; border-radius:9px; }
+#avtovyshka-22-m .lift-spec-links a:hover, #avtovyshka-22-m .lift-spec-links a:focus-visible { background:#742b00; }
+#teleskopicheskaya { scroll-margin-top:90px; }
+#platform-check { color:#873603; font-size:.92rem; }
 #order summary { font-weight:650; cursor:pointer; color:var(--ink); }
 #order details .field { margin-top:10px; }
 @media (max-width:380px) {

@@ -117,7 +117,7 @@
     const quoted = selected?.hasAttribute('data-rate') ||
       (selected?.hasAttribute('data-pair') && total.hasAttribute('data-priced-pair'));
     estimate.value = !hourly.checked && shifts.getAttribute('aria-invalid') !== 'true' &&
-      quoted ? total.textContent.trim() : '';
+      quoted && !total.hasAttribute('data-review') ? total.textContent.trim() : '';
   }
 
   place.addEventListener('input', onPlaceChange);

@@ -171,7 +171,8 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <span>Сравнить короткий выезд вышки с полной сменой по этому адресу</span></label>
       <details><summary>Люлька и доступ к фасаду</summary>
       <div class="field"><label for="f-local-height">Высота рабочей точки, м</label>
-      <input class="input ym-disable-keys" id="f-local-height" data-local-detail="Высота рабочей точки (м)" inputmode="decimal" maxlength="16"></div>
+      <input class="input ym-disable-keys" id="f-local-height" aria-describedby="local-lift-check" data-local-detail="Высота рабочей точки (м)" inputmode="decimal" maxlength="16"></div>
+      <p id="local-lift-check" role="status" hidden></p>
       <div class="field"><label for="f-local-distance">От стоянки до фасада, м</label>
       <input class="input ym-disable-keys" id="f-local-distance" data-local-detail="От стоянки до фасада (м)" inputmode="decimal" maxlength="16"></div>
       <div class="field"><label for="f-local-people">Человек в люльке</label>
@@ -255,6 +256,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 </div>
 <script src="/assets/app.js?v=24"></script>
 <script src="/assets/moscow-districts.js?v=1"></script>
-<script src="/assets/local-rental.js?v=5"></script>
+<script src="/assets/local-rental.js?v=6"></script>
 </body>
 </html>

@@ -43,6 +43,7 @@ import district_jobs
 import city_lifts
 import platform_order
 import platform_prices
+import lift_spec
 import lift_terms
 import boom_shift
 import mo_access_examples
@@ -649,7 +650,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
     if rel_path.startswith("avtovyshki/") or rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=2"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=6"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
     if rel_path == "avtokrany/index.html":
         doc = doc.replace('/assets/pages.css"', '/assets/pages.css?v=2"')
@@ -744,8 +745,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
-        if winter_platform.URL in doc:
-            doc = doc.replace("platform-order.js?v=5", "platform-order.js?v=6")
+        doc = lift_spec.fields(doc)
     if platform:
         doc = lift_terms.controls(doc, not platform[1])
     if rel_path == sign_platform.FILE:
@@ -5122,7 +5122,7 @@ def build():
                    + related_types(t["slug"]))
             prose = mo_locations.with_link(prose, "автокрана", moscow=True)
         elif t["slug"] == "avtovyshki":
-            faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), *faqs, rental_terms.LIFT_DOCS]
+            faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), lift_spec.QUESTION, *faqs, rental_terms.LIFT_DOCS]
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p><a href="/kran365-avtovyshki.csv" download>Скачать прайс на 7 классов автовышек (CSV)</a>. '
                      'В файле указаны ориентиры за смену с оператором и топливом. Для 50 м цена по запросу. '
@@ -5151,7 +5151,7 @@ def build():
                                                      price_terms(estimate=True), faq_html(faqs))
             short = platform_prices.short_rental(dict(VYSHKI)) + lift_terms.short()
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
-            prose = prose.replace(marker, short + rental_terms.lift_budget(dict(VYSHKI)) + platform_prices.compare_40_45(dict(VYSHKI)) + marker)
+            prose = prose.replace(marker, lift_spec.catalog() + short + rental_terms.lift_budget(dict(VYSHKI)) + platform_prices.compare_40_45(dict(VYSHKI)) + marker)
             prose = sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки", moscow=True)
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links() + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
@@ -5285,6 +5285,9 @@ def build():
             desc = seo_desc("Аренда %s в Москве и области: %s" % (t["one"], t["meta"]),
                             ("Цена %s/месяц, монтаж и демонтаж отдельно" if _month else "Цена %s/смена, оператор и топливо включены") % money(t["price"]).lower(),
                             "Срок подачи согласуем по адресу и дате")
+        if t["slug"] == "avtovyshki":
+            desc = (f"Аренда автовышки в Москве и области с оператором. Смена 18 м {money(displayed_price)}. "
+                    "Подача отдельно. Подбор телескопической вышки и расчёт 22 м по запросу.")
         if t["slug"] == "traly":
             title = seo_title("Аренда трала в Москве", None, "перевозка кранов и техники")
         elif is_autocrane_hub:
@@ -5309,7 +5312,8 @@ def build():
         trust = TRUST.replace("Оператор входит в стоимость", "Состав работ по смете") if market or t["slug"] == "traly" else TRUST
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=is_autocrane_hub)]
         comparison_link = (
-            ("#arenda-avtokrana-po-gruzopodyomnosti", "Сравнить цены по тоннажу") if is_autocrane_hub else None
+            ("#arenda-avtokrana-po-gruzopodyomnosti", "Сравнить цены по тоннажу") if is_autocrane_hub else
+            ("#avtovyshka-22-m", "Вышка 22 м и тип стрелы") if t["slug"] == "avtovyshki" else None
         )
         page("%s/index.html" % t["slug"], title, desc, crumbs,
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
@@ -5374,7 +5378,7 @@ def build():
         h1 = "Аренда автовышки " + height
         lead = d["intro"][0]
         faqs = platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) if h == 45 else d["faqs"]
-        prose = vyshka_prose(h, pr, faqs)
+        prose = lift_spec.nearby(h) + vyshka_prose(h, pr, faqs)
         prose = mo_locations.with_link(prose, "вышки", h)
         prose = district_jobs.lift_routes(prose, h, dict(AVTOKRAN), dict(VYSHKI))
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")

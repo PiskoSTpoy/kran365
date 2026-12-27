@@ -40,6 +40,48 @@
     });
   }
 
+  const point = document.getElementById('f-platform-height');
+  const floorHeight = document.getElementById('f-platform-floor');
+  const boom = document.getElementById('f-platform-boom');
+  const two = document.getElementById('f-platform-two');
+  const check = document.getElementById('platform-check');
+  const fieldLabel = height.dataset.liftDetail;
+  // Нестандартную запись (например, диапазон) передаём диспетчеру без расчёта.
+  function exceeds(field, limit, floor) {
+    const raw = field?.value.trim();
+    if (!raw || !limit) return false;
+    const number = /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(raw);
+    if (!number) return true;
+    const n = Number(number[1].replace(',', '.'));
+    return !n || (floor ? n >= limit : n > limit);
+  }
+  for (const link of document.querySelectorAll('[data-lift-need]')) {
+    link.addEventListener('click', event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const need = link.dataset.liftNeed;
+      let focus = height;
+      if (need === 'exact') {
+        height.selectedIndex = height.querySelector('[data-spec="exact"]').index;
+      } else if (need === 'point') {
+        height.selectedIndex = 0;
+        point.value = '22';
+        point.closest('details').open = true;
+        focus = point;
+      } else if (need === 'scope') {
+        boom.selectedIndex = 1;
+        focus = boom;
+      } else if (need === 'two') {
+        two.checked = true;
+        focus = two;
+      }
+      focus.dispatchEvent(new Event('change', {bubbles:true}));
+      requestAnimationFrame(() => {
+        focus.focus({preventScroll:true});
+        focus.scrollIntoView({block:'center',behavior:'instant'});
+      });
+    });
+  }
+
   function update() {
     const rate = Number(height.selectedOptions[0]?.dataset.rate);
     const shifts = count.value.trim();
@@ -47,7 +89,26 @@
     const short = hourly.checked;
     const pair = height.selectedOptions[0]?.dataset.pair;
     const comparing = !!pair;
-    const pricedPair = comparing && pair.split('-').every(n => rates.get(n));
+    const option = height.selectedOptions[0];
+    const spec = option?.dataset.spec;
+    const limit = pair ? Math.min(...pair.split('-').map(Number)) :
+      spec === 'exact' ? 22 : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
+    const conflict = exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
+    const review = conflict || spec || boom?.value || two?.checked;
+    const warning = 'Проверьте высоту точки и пола люльки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.';
+    if (check) {
+      check.hidden = !conflict;
+      check.textContent = conflict ? warning : '';
+    }
+    if (two) {
+      if (two.checked) two.dataset.liftDetail = 'Количество машин';
+      else two.removeAttribute('data-lift-detail');
+      document.querySelector('label[for="f-platform-shifts"]').textContent = two.checked
+        ? 'Смен на каждую вышку' : 'Сколько смен нужно';
+    }
+    if (fieldLabel) height.dataset.liftDetail = conflict ? 'Класс на проверку по высоте, нужен подбор' : fieldLabel;
+    result.toggleAttribute('data-review', !!review);
+    const pricedPair = !review && comparing && pair.split('-').every(n => rates.get(n));
     result.toggleAttribute('data-priced-pair', pricedPair && !short && (!shifts || valid));
     if (parking) {
       const available = !short && valid && Number(shifts) >= 2;
@@ -89,7 +150,11 @@
       result.textContent = 'Введите целое число смен от 1 до 9999 или оставьте поле пустым.';
     } else {
       if (valid) count.dataset.liftDetail = 'Число смен';
-      if (comparing) {
+      if (review) {
+        result.textContent = conflict ? warning : two?.checked
+          ? 'Запросим смету на две машины одновременно. Срок укажите для каждой. Цена по запросу.'
+          : 'Комплектацию, наличие и цену уточним по заданию. Ставка из таблицы не применяется.';
+      } else if (comparing) {
         const [a, b] = pair.split('-');
         const amount = n => rub(n * (valid ? Number(shifts) : 1)) + '\u00a0₽';
         const term = valid ? 'Количество смен — ' + shifts : 'За одну смену';
@@ -109,7 +174,7 @@
       }
     }
   }
-  for (const field of [height, count, hourly, compareTime].filter(Boolean)) {
+  for (const field of [height, count, hourly, compareTime, point, floorHeight, boom, two].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }

@@ -52,5 +52,5 @@ def enhance(doc, height, rates):
     replace_once('В ссылках на другие высоты сохраняется только место подачи. Улицу и дом впишите ниже.',
                  'При смене высоты сохраняются срок аренды и населённый пункт из списка. Точный адрес укажите в выбранной карточке.')
     replace_once('</head>', '<link rel="stylesheet" href="/assets/platform-order.css?v=1">\n</head>')
-    replace_once('</body>', '<script src="/assets/platform-order.js?v=5"></script>\n</body>')
+    replace_once('</body>', '<script src="/assets/platform-order.js?v=9"></script>\n</body>')
     return doc

@@ -36,7 +36,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Аренда автовышки 40 метров","provider":{"@id":"https://kran365.ru/#business"},"areaServed":"Москва и Московская область","description":"КРАН365 подбирает автовышки класса 40 м для работ на фасадах, кровлях и промышленных объектах Москвы и Московской области. Для расчёта укажите высоту точки работы, расстояние от возможного места установки машины и нагрузку в люльке. Ориентир за смену для класса 40 м — от 32 800 ₽ без подачи и доплат."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Поднимется ли автовышка на 40 м при вылете 29 м?","acceptedAnswer":{"@type":"Answer","text":"Это отдельные максимумы Horyong SKY400VK-A40V0. Достижимость точки проверяют по высоте, вылету, направлению работы, положению опор и полной нагрузке в люльке по документации выбранной машины."}},{"@type":"Question","name":"Какое место нужно для установки автовышки 40 м?","acceptedAnswer":{"@type":"Answer","text":"Нужны место для машины, выносных опор и свободная зона для движения стрелы. Для Horyong SKY400VK-A40V0 завод указывает ширину выдвижения опор 7,89 м. Приложите схему площадки, чтобы проверить габариты и условия установки."}},{"@type":"Question","name":"Пройдёт ли автовышка 40 м через ворота высотой 3,8 м?","acceptedAnswer":{"@type":"Answer","text":"У Horyong SKY400VK-A40V0 на шасси HD PHAVIS транспортная высота 3,92 м. Она превышает высоту такого проёма на 12 см. Для подбора другого исполнения пришлите размеры самого узкого и самого низкого участка маршрута."}},{"@type":"Question","name":"Как рассчитывается стоимость смены с подачей?","acceptedAnswer":{"@type":"Answer","text":"КРАН365 уточняет модель и длительность смены по конкретной задаче. В стандартной смене учитывают работу оператора и топливо. Подачу и переработку считают отдельно по адресу, дате и объёму работ."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","telephone":"+79055535869","url":"https://kran365.ru/","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","postalCode":"115432","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1","https://2gis.ru/moscow/firm/70000001116721863"],"contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}}}</script>
-<link rel="stylesheet" href="/assets/platform-quote.css?v=1">
+<link rel="stylesheet" href="/assets/platform-quote.css?v=2">
 <link rel="stylesheet" href="/assets/platform-order.css?v=1">
 </head>
 <body>
@@ -98,9 +98,22 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <div class="field">
         <label for="f-platform-class">Класс автовышки</label>
         <select class="input" id="f-platform-class" data-lift-detail="Класс автовышки">
-          <option value="Подобрать по задаче">Нужен подбор</option><option data-rate="19110">18 м</option><option data-rate="19900">21 м</option><option data-rate="21300">28 м</option><option data-rate="23880">32 м</option><option data-rate="32800" selected>40 м</option><option data-rate="37420">45 м</option><option data-rate="">50 м</option>
+          <option value="Подобрать по задаче">Нужен подбор</option>
+          <option data-spec="exact" value="Именно 22 м по ТЗ, ставка по запросу">22 м по ТЗ</option>
+          <option data-spec="min" value="От 22 м по ТЗ, ставка по запросу">От 22 м по ТЗ</option><option data-rate="19110">18 м</option><option data-rate="19900">21 м</option><option data-rate="21300">28 м</option><option data-rate="23880">32 м</option><option data-rate="32800" selected>40 м</option><option data-rate="37420">45 м</option><option data-rate="">50 м</option>
         <option data-pair="40-45" value="Сравнить автовышки 40 и 45 м по одной задаче, если обе подходят. Нужна одна машина. По каждой прошу указать модель, часы работы на объекте, минимальную оплату, подачу, стоимость дополнительного часа и НДС">Сравнить 40 и 45 м</option></select>
       </div>
+      <div class="field">
+        <label for="f-platform-boom">Тип стрелы по заданию</label>
+        <select class="input" id="f-platform-boom" data-lift-detail="Обязательный тип стрелы">
+          <option value="">Без ограничений</option>
+          <option>Телескопическая</option>
+          <option>Коленчатая</option>
+          <option>Комбинированная</option>
+        </select>
+      </div>
+      <label class="platform-short"><input type="checkbox" id="f-platform-two"
+        value="Две вышки одновременно. Срок указан на каждую">Две вышки одновременно</label>
       <div class="field">
         <label for="f-platform-shifts">Сколько смен нужно</label>
         <input class="input ym-disable-keys" id="f-platform-shifts" data-lift-detail="Число смен" inputmode="numeric" placeholder="Например, 2" aria-describedby="platform-total">
@@ -122,7 +135,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
           <option value="Прошу проверить возможность и стоимость стоянки на объекте между сменами">Стоянка на объекте</option>
           <option value="Прошу сравнить ежедневную подачу и стоянку на объекте. Для каждого варианта укажите пробег, часы на месте и итог со всеми выездами и возвратами">Сравнить оба варианта</option>
         </select>
-      </div></div><output id="platform-total" for="f-platform-class f-platform-shifts f-platform-short"></output>
+      </div></div><output id="platform-total" aria-live="polite" for="f-platform-class f-platform-shifts f-platform-short"></output>
       <input class="ym-disable-keys" type="hidden" id="f-platform-estimate" data-lift-detail="Расчёт смен">
     </div>
     <div class="field">
@@ -133,14 +146,14 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <summary>Высота, люлька и подъезд</summary>
       <div class="field">
         <label for="f-platform-height">Высота точки работы, м</label>
-        <input class="input ym-disable-keys" id="f-platform-height" maxlength="60" inputmode="decimal" data-lift-detail="Высота точки работы (м)">
+        <input class="input ym-disable-keys" id="f-platform-height" aria-describedby="platform-check" maxlength="60" inputmode="decimal" data-lift-detail="Высота точки работы (м)">
       </div>
       <div class="field">
         <label for="f-platform-floor">Нужная высота пола люльки, м</label>
-        <input class="input ym-disable-keys" id="f-platform-floor" maxlength="60" inputmode="decimal" data-lift-detail="Высота пола люльки (м)">
+        <input class="input ym-disable-keys" id="f-platform-floor" aria-describedby="platform-check" maxlength="60" inputmode="decimal" data-lift-detail="Высота пола люльки (м)">
       </div>
       <div class="field" style="margin-top:8px">
-        <label for="f-platform-offset">Расстояние от стоянки до точки по горизонтали, м</label>
+        <p id="platform-check" role="status" hidden></p><label for="f-platform-offset">Расстояние от стоянки до точки по горизонтали, м</label>
         <input class="input ym-disable-keys" id="f-platform-offset" maxlength="60" data-lift-detail="Расстояние по горизонтали (м)" inputmode="decimal">
       </div>
       <div class="field" style="margin-top:8px">
@@ -219,7 +232,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/platform-quote.js?v=5"></script>
-<script src="/assets/platform-order.js?v=8"></script>
+<script src="/assets/platform-quote.js?v=6"></script>
+<script src="/assets/platform-order.js?v=9"></script>
 </body>
 </html>

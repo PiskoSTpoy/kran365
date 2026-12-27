@@ -129,7 +129,16 @@
       });
       if (!active) continue;
       // У полноприводной машины нет подтверждённой ставки за смену.
-      const price = key === 'crane' && drive?.value ? 0 : Number(model.selectedOptions[0]?.dataset.price);
+      const raw = key === 'lift' && el('f-local-height')?.value.trim();
+      const metres = raw && /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(raw);
+      const conflict = raw && model.value && (!metres || !Number(metres[1].replace(',', '.')) ||
+        Number(metres[1].replace(',', '.')) > Number(model.value));
+      const note = el('local-lift-check');
+      if (key === 'lift' && note) {
+        note.hidden = !conflict;
+        note.textContent = conflict ? 'Проверьте высоту для выбранной вышки. Нужен подбор по диаграмме.' : '';
+      }
+      const price = conflict || (key === 'crane' && drive?.value) ? 0 : Number(model.selectedOptions[0]?.dataset.price);
       const title = label + (model.value ? ' ' + model.value + ' ' + unit : ', нужен подбор');
       const shifts = Number(count.value);
       if (price && shifts > 0) {
@@ -138,7 +147,7 @@
       } else {
         complete = false;
         const term = shifts > 0 ? 'смен — ' + shifts : count.selectedOptions[0].textContent.toLowerCase();
-        lines.push(title + ', ' + term + '. ' + (count.value === 'short'
+        lines.push(title + (conflict ? ', нужен подбор по высоте' : '') + ', ' + term + '. ' + (count.value === 'short'
           ? 'Уточните минимальную оплату и выезд.' : 'Цена по запросу.'));
       }
     }
@@ -172,7 +181,7 @@
   });
   form.addEventListener('change', update);
   form.addEventListener('input', event => {
-    if (event.target.tagName === 'SELECT') update();
+    if (event.target.tagName === 'SELECT' || event.target.id === 'f-local-height') update();
   });
   form.addEventListener('submit', update, true);
   window.addEventListener('pageshow', update);

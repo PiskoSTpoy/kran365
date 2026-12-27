@@ -271,7 +271,8 @@ def _order_fields(doc, slug, cranes, lifts):
       <span>Сравнить короткий выезд вышки с полной сменой по этому адресу</span></label>
       <details><summary>Люлька и доступ к фасаду</summary>
       <div class="field"><label for="f-local-height">Высота рабочей точки, м</label>
-      <input class="input" id="f-local-height" data-local-detail="Высота рабочей точки (м)" inputmode="decimal" maxlength="16"></div>
+      <input class="input" id="f-local-height" aria-describedby="local-lift-check" data-local-detail="Высота рабочей точки (м)" inputmode="decimal" maxlength="16"></div>
+      <p id="local-lift-check" role="status" hidden></p>
       <div class="field"><label for="f-local-distance">От стоянки до фасада, м</label>
       <input class="input" id="f-local-distance" data-local-detail="От стоянки до фасада (м)" inputmode="decimal" maxlength="16"></div>
       <div class="field"><label for="f-local-people">Человек в люльке</label>
@@ -315,5 +316,5 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    once('</body>', f'<script src="/assets/local-rental.js?v={version}"></script>\n</body>')
+    once('</body>', '<script src="/assets/local-rental.js?v=6"></script>\n</body>')
     return doc

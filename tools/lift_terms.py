@@ -95,9 +95,6 @@ def controls(doc, hub):
           <option value="Прошу сравнить ежедневную подачу и стоянку на объекте. Для каждого варианта укажите пробег, часы на месте и итог со всеми выездами и возвратами">Сравнить оба варианта</option>
         </select>
       </div></div>''' + marker)
-    doc = doc.replace('platform-quote.js?v=2', 'platform-quote.js?v=5')
-    for version in (5, 6):
-        doc = doc.replace(f'platform-order.js?v={version}', 'platform-order.js?v=8')
     if hub:
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/lift-terms.css?v=1">\n</head>')
     return doc
