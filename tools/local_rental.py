@@ -2,9 +2,13 @@
 
 from urllib.parse import quote
 
+from city_lifts import CITIES, intro as city_intro, rub
+
 
 # Грузоподъёмность и число смен крана, высота и число смен вышки в примере.
 PLANS = {
+    "korolev": (25, 1, 28, 1),
+    "shchelkovo": (32, 1, 18, 1),
     "odincovo": (25, 1, 28, 1),
     "lyubercy": (25, 2, 28, 1),
     "reutov": (32, 1, 28, 1),
@@ -14,11 +18,9 @@ PLANS = {
 }
 
 
-def rub(n):
-    return f'{n:,} ₽'.replace(',', ' ')
-
-
 def lead(slug, prep, cranes, lifts):
+    if slug in CITIES:
+        return city_intro(slug, prep, cranes, lifts)
     t, _, h, _ = PLANS[slug]
     topic = {
         "odincovo": "Для установки бытовки и ремонта водостока укажите въезд на участок.",
@@ -36,6 +38,14 @@ def lead(slug, prep, cranes, lifts):
 def question(slug, lifts):
     shift = rub(lifts[28])
     pairs = {
+        "korolev": (
+            "Сколько стоит автовышка 28 м на две смены в Королёве?",
+            f"При ставке от {shift} за смену ориентир за две смены — от {rub(lifts[28] * 2)} без подачи и доплат. "
+            "Сообщите, нужны ли перестановки между подъездами и повторный выезд на второй день."),
+        "shchelkovo": (
+            "Как рассчитать аренду автовышки для замены светильников в Щёлково?",
+            f"Смена автовышки 18 м стоит от {rub(lifts[18])} без подачи. Для подбора укажите высоту светильников, "
+            "доступ к каждой группе опор и нагрузку на люльку. Для короткого выезда запросите минимальную оплату."),
         "odincovo": (
             "Сколько стоит вызвать автовышку на два часа в Одинцово?",
             f"Короткий выезд рассчитываем по адресу и дате. Смена вышки 28 м стоит от {shift} без подачи. "
@@ -139,12 +149,20 @@ def enhance(doc, slug, cranes, lifts):
     marker = '<p><a href="#order">Рассчитать подачу автокрана</a>'
     once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
     marker = '<div class="actions"><a class="btn btn--primary btn--lg" href="#order">'
+    with_rates = 'class="local-rates"' in doc
+    crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>от {rub(cranes[t])}</b></a>'
+    lift_pick = f'<a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span> <b>от {rub(lifts[h])}</b></a>'
+    if with_rates:
+        compare = '<a class="local-compare" href="#ceny-avtovyshek">Все высоты и цены вышек</a>'
+        picks = (compare, lift_pick, crane_pick)
+    else:
+        picks = (crane_pick, lift_pick)
+    choices = "\n      ".join(picks)
     once(marker, f"""<div class="actions local-actions">
     <div class="local-start">
       <strong>Аренда за смену</strong>
-      <a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span><b>от {rub(cranes[t])}</b></a>
-      <a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span><b>от {rub(lifts[h])}</b></a>
-      <a href="#order" data-local-mode="both" data-class="{t},{h}"><span>Обе машины</span><b>от {rub(cranes[t]+lifts[h])}</b></a>
+      {choices}
+      <a href="#order" data-local-mode="both" data-class="{t},{h}"><span>Обе машины</span> <b>от {rub(cranes[t]+lifts[h])}</b></a>
       <small>По одной смене с оператором и топливом. Подача отдельно.</small>
     </div><a class="btn btn--primary btn--lg" href="#order">""")
     start = doc.rindex('<fieldset', 0, doc.index('id="f-lift-mass"'))
@@ -159,7 +177,7 @@ def enhance(doc, slug, cranes, lifts):
         <option value="Остаётся на объекте">Остаётся на объекте</option>
         <option value="Уезжает после смены и возвращается">Повторный выезд</option>
       </select></div></div>"""
-    if slug == 'himki':
+    if slug in {'himki', 'shchelkovo'}:
         # Оставляем подробный расчёт со скачиванием. Классы и смены в заявке общие.
         first = doc.index('<div id="rental-plan"')
         end = doc.index('</div>', doc.index('id="f-lift-window"')) + len('</div>')
@@ -195,7 +213,8 @@ def enhance(doc, slug, cranes, lifts):
     once(marker, controls + '\n    ' + marker)
     once('Техника и задача</label>', 'Что нужно сделать</label>')
     once('placeholder="Например, разгрузить фуру"', 'placeholder="Опишите задачу и условия въезда"')
-    once('</head>', '<link rel="stylesheet" href="/assets/local-rental.css?v=1">\n</head>')
+    version = 2 if with_rates else 1
+    once('</head>', f'<link rel="stylesheet" href="/assets/local-rental.css?v={version}">\n</head>')
     once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    once('</body>', '<script src="/assets/local-rental.js?v=1"></script>\n</body>')
+    once('</body>', f'<script src="/assets/local-rental.js?v={version}"></script>\n</body>')
     return doc

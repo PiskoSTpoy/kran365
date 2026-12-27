@@ -1,7 +1,7 @@
 """Проверка справочника, передачи места, классов, сметы и параметров визита без сети."""
 from pathlib import Path
 import sys
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, parse_qs, urlsplit
 
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
@@ -97,7 +97,7 @@ def static():
         h = BeautifulSoup(f.read_text('utf8'), 'html.parser')
         link = h.select_one('.prose a[href*="#order?place="]')
         if link:
-            city = unquote(urlsplit(link['href']).fragment.split('=')[1])
+            city = parse_qs(urlsplit(link['href']).fragment.partition('?')[2])['place'][0]
             assert city in [r[2] for r in ALL]+['Москва']
             assert (ROOT/urlsplit(link['href']).path[1:]/'index.html').exists()
 

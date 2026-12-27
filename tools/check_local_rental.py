@@ -1,4 +1,4 @@
-"""Проверка копирования смет на шести городских страницах, без сети."""
+"""Проверка копирования смет на городских страницах, без сети."""
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -68,7 +68,7 @@ def check(browser, width):
         assert not copy()
         q('#f-consent').evaluate('e=>e.checked=true')
         msg = copy()
-        for item in (town, 'Улица 235','Во вторник','Автовышка 28 м','21 300 ₽', 'Нагрузка в люльке (кг): 178'):
+        for item in (town, 'Улица 235','Во вторник',f'Автовышка {h} м',local_rental.rub(dict(b.VYSHKI)[h]), 'Нагрузка в люльке (кг): 178'):
             assert item in msg,(slug,item,msg)
         assert 'Автокран' not in msg
         click('[data-local-mode=both]')
@@ -100,7 +100,7 @@ def check(browser, width):
         assert '112 260 ₽' in msg and '5,5' not in msg and 'Утром' not in msg and '178' in msg
         mode.select_option('')
         assert '₽' not in copy()
-        if slug == 'himki':
+        if slug in {'himki', 'shchelkovo'}:
             assert q('#autocrane-estimate').is_visible()
             assert q('#f-rental-plan').count() == 0
             mode.select_option('lift')

@@ -35,3 +35,28 @@
 #local-note {font-size:.86rem;margin:10px 0 16px;}
 #order,#order :is(input,summary,select,button) {scroll-margin-top:96px;}
 @media(max-width:600px){.local-unit{padding:10px;}body:has(#orderForm:focus-within) .fab {display:none;}}
+
+.local-start .local-compare {
+  display:flex;justify-content:space-between;border:0;background:none;color:#ffb479;
+  padding:3px 0;text-decoration:underline;text-underline-offset:4px;min-height:38px;
+}
+.local-start:has(.local-compare) {gap:5px;}
+.local-start:has(.local-compare) strong {margin-bottom:0;}
+.local-start .local-compare:is(:hover,:focus-visible) {color:white;background:none;}
+.prose .local-rates {width:100%;border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums;}
+.local-rates th,.local-rates td {text-align:right;padding:0;border-bottom:1px solid var(--line);}
+.local-rates thead th {padding:10px 6px;background:var(--paper-2);}
+.local-rates th:first-child {text-align:left;}
+.prose .local-rates a {display:block;color:#913707;padding:12px 6px;font-weight:650;text-underline-offset:3px;}
+.prose .local-rates a:is(:hover,:focus-visible) {color:var(--ink);background:#fff1df;}
+#ceny-avtovyshek,#avtovyshka {scroll-margin-top:96px;}
+@media(max-width:480px) {
+  .prose .local-rates {font-size:clamp(.78rem,3.65vw,.96rem);}
+  .prose .local-rates a,.local-rates thead th {padding:14px 2px;}
+}
+
+@media(max-width:939px) {
+  .page-hero .wrap:has(.local-compare) {display:flex;flex-direction:column;align-items:stretch;}
+  .page-hero .wrap:has(.local-compare) .meta-row {order:2;margin-top:12px;}
+  .page-hero .wrap:has(.local-compare) .eyebrow {align-self:flex-start;}
+}

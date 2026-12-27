@@ -35,6 +35,7 @@ import mo_city_examples
 import northeast_rental
 import tree_platform
 import local_rental
+import city_lifts
 import platform_order
 import platform_prices
 import boom_shift
@@ -3488,7 +3489,10 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += local_rental.details(slug)
     out += northeast_rental.render(slug, dict(AVTOKRAN), dict(VYSHKI))
-    out += mo_locations.local(slug, place, prep, dict(VYSHKI))
+    if slug in city_lifts.CITIES:
+        out += city_lifts.section(slug, place, prep, dict(AVTOKRAN), dict(VYSHKI), PRICE_UPDATED_HUMAN)
+    else:
+        out += mo_locations.local(slug, place, prep, dict(VYSHKI))
     if slug == "moskva":
         out += rental_terms.moscow_pair(dict(AVTOKRAN), dict(VYSHKI))
     out += mo_access_examples.site_example(slug)
@@ -5074,6 +5078,7 @@ def build():
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
             prose = prose.replace(marker, short + rental_terms.lift_budget(dict(VYSHKI)) + marker)
             prose = sign_link() + mo_locations.with_link(prose, "вышки")
+            prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links() + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
         elif t["slug"] == "manipulyatory":
@@ -5467,7 +5472,8 @@ def build():
         crumbs = [home, ("Услуги", "/uslugi/"), (task.H1, f"/uslugi/{task.SLUG}/")]
         faqs = task.faqs(rates)
         prose = (mo_locations.with_link(task.prose(rates, PRICE_UPDATED_HUMAN), "вышки")
-                 + mo_city_examples.related_estimate(task.SLUG) + "<h2>Частые вопросы</h2>" + faq_html(faqs))
+                 + city_lifts.service_links(task.SLUG) + mo_city_examples.related_estimate(task.SLUG)
+                 + "<h2>Частые вопросы</h2>" + faq_html(faqs))
         rel = related_param(VYSHKI, "/avtovyshki/", ("метров", "metrov"), -1, "Высота подъёма") + related_geo()
         page(task.FILE, task.TITLE, task.DESC, crumbs,
              hero("Услуги", task.H1, task.LEAD, None, show_hour=False,
@@ -5880,6 +5886,9 @@ def build():
         if slug in local_rental.PLANS:
             title = seo_title(f"Аренда автокрана и автовышки в {prep}")
             h1 = service_name = f"Аренда автокрана и автовышки в {prep}"
+            if slug in {"korolev", "reutov"}:
+                h1 = service_name = f"Аренда автовышки и автокрана в {prep}"
+                title = seo_title(h1)
             hero_lead, desc = local_rental.lead(slug, prep, dict(AVTOKRAN), dict(VYSHKI))
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
         prose = geo_mo_prose(slug, prep, neigh, faqs)

@@ -83,7 +83,12 @@ def run():
                 assert "47760" in "".join(q("#kk-price").inner_text().split())
                 click("#kk-request")
                 text = draft()
-                assert all(x in text for x in (label, "Автокран 25 т", "смен: 2", "возвращается")), text
+                if city == 'shchelkovo':
+                    assert q('#local-crane-shifts').input_value() == "2"
+                    assert "47760" in ''.join(text.split())
+                    assert all(x in text for x in (label, "Автокран 25 т", "× 2", "возвращается")), text
+                else:
+                    assert all(x in text for x in (label, "Автокран 25 т", "смен: 2", "возвращается")), text
                 if city == "balashiha":
                     q("#f-comment").fill("Станок на палете")
                     click("[data-city-offroad]")

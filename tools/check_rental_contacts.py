@@ -10,9 +10,9 @@ import check_catalog_order as catalog
 CRANE = "Автокран"
 LIFT = "Автовышка"
 REGION = "Город или область"
-LOCAL = {"himki", "krasnogorsk", "lyubercy", "odincovo", "ramenskoe", "reutov"}
+LOCAL = {"korolev", "shchelkovo", "himki", "krasnogorsk", "lyubercy", "odincovo", "ramenskoe", "reutov"}
 CALCULATORS = {"balashiha", "moskovskaya-oblast", "mytishchi", "podolsk", "pushkino", "shchelkovo"}
-CITIES = LOCAL | CALCULATORS | {"moskva", "domodedovo", "korolev"}
+CITIES = LOCAL | CALCULATORS | {"moskva", "domodedovo"}
 CONTACTS = {
     "tel:+79055535869": "Нажатие на телефон",
     "https://t.me/usdctrc2o": "Переход в Telegram",
@@ -103,10 +103,17 @@ def run(browser, root):
         verify(page, REGION)
         if city in CALCULATORS:
             machine.select_option("/avtokrany/50-tonn/")
-            verify(page, CRANE)
+            if city in LOCAL:
+                verify(page, REGION)
+                page.locator('#kk-request').evaluate('link=>link.click()')
+                assert mode.input_value() == 'crane'
+                verify(page, CRANE)
+                mode.select_option(index=0)
+            else:
+                verify(page, CRANE)
             machine.select_option("")
             verify(page, REGION)
-        elif city in LOCAL:
+        if city in LOCAL:
             for option, section in (("crane", CRANE), ("lift", LIFT), ("both", "Автокран и автовышка")):
                 mode.select_option(option)
                 verify(page, section)

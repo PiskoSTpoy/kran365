@@ -68,7 +68,7 @@
   });
   form.addEventListener('submit', update, true);
   window.addEventListener('pageshow', update);
-  // В Химках есть отдельный подробный расчёт. Переносим только его поля.
+  // На части страниц есть подробный расчёт крана с печатью сметы.
   const transfer = el('kk-request');
   if (transfer) transfer.addEventListener('click', event => {
     const source = el('kk-type');
@@ -87,6 +87,27 @@
     selectMode(['lift','both'].includes(choice.value) ? 'both' : 'crane');
   });
 
+  // Обычный клик заполняет городскую форму. В новой вкладке открывается карточка с тем же выбором.
+  document.querySelectorAll('[data-local-pick]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const lift = machines[1];
+      event.preventDefault();
+      lift.model.value = link.dataset.localPick;
+      lift.count.value = link.dataset.shifts;
+      selectMode('lift');
+      lift.model.focus({preventScroll: true});
+    });
+  });
+  document.querySelectorAll('[data-order-crane]').forEach(link => {
+    link.addEventListener('click', () => {
+      const match = /^Автокран (\d+) т, смен: (\d+)$/.exec(link.dataset.orderCrane);
+      if (!match) return;
+      machines[0].model.value = match[1];
+      machines[0].count.value = match[2];
+      selectMode('crane');
+    });
+  });
   document.querySelectorAll('[data-local-mode]').forEach(link => {
     link.addEventListener('click', () => {
       const mode = link.dataset.localMode;
