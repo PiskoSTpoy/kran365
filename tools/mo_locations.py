@@ -72,7 +72,24 @@ def klin(cranes, lifts):
 <ul><li><a href="/avtokrany/25-tonn/#rent?place={town}&amp;shifts=1">Автокран 25 т на смену в Клину</a> — от {rub(cranes[25])}.</li>
 <li><a href="/avtovyshki/21-metrov/#order?place={town}&amp;shifts=1">Автовышка 21 м на смену в Клину</a> — от {rub(lifts[21])}.</li></ul>
 <p>Если оба класса подходят, работа двух машин стоит от <strong>{rub(cranes[25]+lifts[21])}</strong> с операторами и топливом. Подачу каждой машины и доплаты считают отдельно. Для монтажа до открытия склада можно <a href="/avtovyshki/#order?place={town}&amp;hours=0">сравнить короткий выезд вышки с полной сменой</a>.</p>
-<p hidden><a href="#order" data-mo-plan="25,1,21,1" data-order-area="Клин">Выбрать обе машины для Клина</a></p>"""
+<h3 id="klin-vorota">Какой въезд указать для обеих машин в Клину</h3>
+<p>В описаниях парков «Клин 1» и <a href="https://klinarenda.ru/industrialnyj-park-klin-2/">«Клин 2»</a> указаны секционные ворота и уравнительные платформы. Сообщите, с какой стороны кран принимает груз и у каких ворот вышке нужен доступ к фасаду. Если рампа выступает к проезду, укажите её глубину. Уточните у склада время въезда для каждой машины.</p>
+<div id="klin-entry" hidden>
+  <div class="klin-grid">
+    <label>Объект в Клину<select id="klin-park" class="input" autocomplete="off">
+      <option value="">Уточню адрес</option><option>Клин 1</option><option>Клин 2</option><option>Другой объект</option>
+    </select></label>
+    <label>Корпус или склад<input class="input" id="klin-building" maxlength="90" placeholder="Номер или название" autocomplete="off"></label>
+    <label>Сторона подъезда<input class="input" id="klin-side" maxlength="100" placeholder="Например, со двора" autocomplete="off"></label>
+    <label>КПП и ворота<input class="input" id="klin-gate" maxlength="120" placeholder="Где встречают технику" autocomplete="off"></label>
+    <label>Рампа у фасада<input class="input" id="klin-ramp" maxlength="90" placeholder="Выступ в метрах или без рампы" autocomplete="off"></label>
+    <label>Когда разрешён въезд<input class="input" id="klin-slot" maxlength="140" placeholder="Даты и часы для каждой машины" autocomplete="off"></label>
+  </div>
+  <p>Поля необязательные. Улицу и дом укажите в заявке. При смене города данные въезда удалятся.</p>
+  <button type="button" class="btn btn--primary" id="klin-add">Добавить въезд к заявке на обе машины</button>
+  <small>Сохраним выбранные классы и сроки. Если техника ещё не выбрана, можно запросить подбор.</small>
+</div>
+<p hidden><a href="#order" data-mo-plan="25,1,21,1" data-order-area="Клин">Выбрать как в примере — 25 т и 21 м по одной смене в Клину</a></p>"""
 
 
 def picker(cranes, lifts, cities):
@@ -240,6 +257,8 @@ def with_link(prose, machine, height=None, *, moscow=False):
     if height == 28 and machine == "вышки":
         text += '<p>Для склада в Обухове <a href="/geo/noginsk/#doki">укажите время доступа к воротам и выберите число смен вышки 28 м</a>.</p>'
     if moscow and machine == "автокрана":
+        text += ('<p>Для работ у складских ворот <a href="/geo/shchelkovo/#okna-u-vezda">'
+                 'сверьте время разгрузки автокраном и замены светильников с вышки в Щёлково</a>.</p>')
         text += '<p>При доставке оборудования по частям <a href="/geo/sergiev-posad/#sekcii">сравните один и два выезда крана в Сергиево-Посадский округ</a>.</p>'
         text += ('<p>Если время приёмки ограничено, <a href="/geo/kotelniki/#dva-krana">сравните переезд одного крана и две машины в Котельниках</a>.</p>')
         text += ('<p>Для контейнера с грузом <a href="/geo/vidnoe/#konteyner-40">сравните смены кранов 40 и 50 т в Видном</a>. '
@@ -251,7 +270,12 @@ def with_link(prose, machine, height=None, *, moscow=False):
                  'посмотрите <a href="/geo/istra/#vodostok-22">как указать высоту 22 м и отступ от фасада в Истре</a>.</p>')
     if height == 18:
         text += ('<p>Если опоры доступны в разные дни, <a href="/geo/shchelkovo/#avtovyshka">'
-                 'сравните одну и две смены вышки 18 м в Щёлково</a>. Уточните стоимость повторной подачи.</p>')
+                 'сравните одну и две смены вышки 18 м в Щёлково</a>. Уточните стоимость повторной подачи.</p>'
+                 '<p>Для замены светильников у общих ворот <a href="/geo/shchelkovo/#okna-u-vezda">'
+                 'проверьте, свободен ли въезд по графику разгрузки</a>.</p>')
+    elif height == 21:
+        text += ('<p>На складе в Клину нужно разгрузить оборудование и установить светильники? '
+                 '<a href="/geo/moskovskaya-oblast/#klin-vorota">Укажите корпус и ворота для крана и вышки</a>.</p>')
     elif height == 28:
         text += ('<p>Для работы у двух подъездов <a href="/geo/korolev/#avtovyshka">сравните графики вышки в Королёве</a>. '
                  'При двух сменах <a href="/geo/korolev/#stoyanka-28">проверьте разницу между стоянкой и повторной подачей</a>. '

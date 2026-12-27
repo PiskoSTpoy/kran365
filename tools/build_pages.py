@@ -817,6 +817,13 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == "geo/korolev/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/korolev-lift.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/korolev-lift.js?v=1"></script>\n</body>')
+    access_widget = {
+        "geo/shchelkovo/index.html": "schelkovo-times",
+        "geo/moskovskaya-oblast/index.html": "klin-order",
+    }.get(rel_path)
+    if access_widget:
+        doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{access_widget}.css?v=1">\n</head>')
+        doc = doc.replace('</body>', f'<script src="/assets/{access_widget}.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     out = os.path.join(ROOT, rel_path)
@@ -2630,6 +2637,12 @@ def tonnage_prose(tn, pr, faqs):
               '<a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">пример для Долгопрудного</a>. '
               'Если после разгрузки понадобится доступ к фасаду, '
               '<a href="/geo/moskovskaya-oblast/#kran-i-avtovyshka-v-klinu">сравните расходы на кран и вышку в Клину</a>.</p>')
+        lift21 = dict(VYSHKI)[21]
+        h += (f'<p>Одна смена автокрана 25 т с крановщиком — от {money(pr, estimate=True)}. '
+              f'Если монтажники работают с вышки 21 м, её смена с оператором обойдётся от {money(lift21, estimate=True)}. '
+              f'Аренда обеих машин на одну смену — <strong>от {money(pr + lift21, estimate=True)}</strong>. '
+              'Подачу каждой машины рассчитаем отдельно. '
+              '<a href="/geo/moskovskaya-oblast/#klin-vorota">Указать корпус и ворота склада в Клину</a>.</p>')
     h += autocrane_shift_calculator(tn)
     if tn == 25:
         h += crane_quote.short_order(money(pr, estimate=True))
