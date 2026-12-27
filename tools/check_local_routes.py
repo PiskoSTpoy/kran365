@@ -9,6 +9,7 @@ from mo_locations import AREAS
 
 
 DESTINATIONS = {
+    'dmitrov': 'Белый Раст', 'kotelniki': 'Котельники',
     'istra': 'Дедовск', 'vidnoe': 'Апаринки',
     'balashiha': 'Балашиха, мкр. Железнодорожный', 'mytishchi': 'Грибки',
     'domodedovo': 'Белые Столбы', 'pushkino': 'Софрино', 'podolsk': 'Климовск',

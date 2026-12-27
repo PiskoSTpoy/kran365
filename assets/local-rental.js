@@ -14,6 +14,10 @@
     model: el('local-' + key + '-class'),
     count: el('local-' + key + '-shifts')
   }));
+  const routeJob = el('route-job');
+  const routeDays = el('route-days');
+  const chassis = key => el('drive-' + key)?.value;
+  const special = key => !!chassis(key) || (key === 'crane' && !!routeJob?.value);
   const money = value => value.toLocaleString('ru-RU') + '\u00a0₽';
 
   const area = el('f-order-area');
@@ -52,7 +56,7 @@
     if (!area || !places) return;
     const town = towns.get(normalize(area.value)) || '';
     const signature = [town, choice.value, drive?.value, overnight.value, area.value.trim() !== '',
-      ...machines.flatMap(m => [m.model.value, m.count.value])].join('|');
+      ...machines.flatMap(m => [m.model.value, m.count.value, special(m.key)])].join('|');
     if (lastState === signature) return;
     lastState = signature;
     const selected = key => choice.value === key || choice.value === 'both';
@@ -64,7 +68,7 @@
       const params = new URLSearchParams();
       if (town) params.set('place', town);
       const m = machines[crane ? 0 : 1];
-      const active = selected(m.key);
+      const active = selected(m.key) && !special(m.key);
       const shifts = sale || (active ? m.count.value : '');
       if (term(shifts)) {
         params.set('shifts', shifts);
@@ -89,7 +93,7 @@
       const crane = key === 'crane';
       const n = model.value;
       const exact = term(count.value) || (!crane && count.value === 'short');
-      card.hidden = !(selected(key) && n && !isPair(n) && !model.selectedOptions[0].hasAttribute('data-inquiry') && exact) || !!(crane && drive?.value);
+      card.hidden = special(key) || !(selected(key) && n && !isPair(n) && !model.selectedOptions[0].hasAttribute('data-inquiry') && exact) || !!(crane && drive?.value);
       if (card.hidden) {
         card.removeAttribute('href');
         continue;
@@ -138,8 +142,8 @@
   const mass = el('f-lift-mass');
   const west = el('west-lift');
   const gross = el('f-gross');
-  const isPair = value => ['pair','heavy','container'].includes(value);
-  const pairClasses = value => value === 'heavy' ? [50,60] : value === 'container' ? [40,50] : [25,32];
+  const isPair = value => ['pair','heavy','container','roof'].includes(value);
+  const pairClasses = value => value === 'heavy' ? [50,60] : value === 'container' ? [40,50] : value === 'roof' ? [32,50] : [25,32];
 
   function needsReview(limit) {
     if (!limit) return false;
@@ -229,6 +233,20 @@
       compareTime.disabled = !available;
       if (!available) compareTime.checked = false;
     }
+    const route = routeJob?.value;
+    if (routeJob) {
+      el('route-other').hidden = !route;
+      el('route-count').hidden = route !== 'two';
+    }
+    for (const {key,model} of machines) {
+      if (!el('drive-' + key)) continue;
+      for (const opt of model.options) {
+        if (!opt.dataset.price) continue;
+        if (!opt.dataset.standard) opt.dataset.standard = opt.textContent;
+        const text = chassis(key) ? opt.dataset.standard.split(' · ')[0] + ' · по запросу' : opt.dataset.standard;
+        if (opt.textContent !== text) opt.textContent = text;
+      }
+    }
     routes();
     if (west && machines[1].model.value) west.value = '';
     const lines = [];
@@ -241,11 +259,31 @@
       group.hidden = !active;
       group.disabled = !active;
       group.querySelectorAll('[data-local-detail]').forEach(field => {
-        if (active) field.dataset.liftDetail = field.dataset.localDetail;
+        if (active && (route || !field.closest('#route-other'))) field.dataset.liftDetail = field.dataset.localDetail;
         else field.removeAttribute('data-lift-detail');
       });
       if (!active) continue;
+      if (key === 'crane' && route) {
+        lines.push(route === 'two'
+          ? 'Два крана одного класса, по одному на каждом адресе. Смен второго крана — ' + routeDays.selectedOptions[0].textContent.toLowerCase() + '.'
+          : 'Один кран на два адреса. Переезд, время в пути и подачу уточнить отдельно.');
+      }
+      if (chassis(key)) {
+        const name = key === 'crane' && pair ? 'Сравнить ' + pairClasses(model.value).join(' и ') + ' т'
+          : label + (model.value ? ' ' + model.value + ' ' + unit : ', нужен подбор');
+        const period = Number(count.value) > 0 ? 'смен — ' + count.value : count.selectedOptions[0].textContent.toLowerCase();
+        lines.push(name + ', ' + period +
+          '. ' + chassis(key) + '. Цена по запросу.');
+        complete = false;
+        continue;
+      }
       if (key === 'crane' && pair) {
+        if (route === 'two') {
+          lines.push('Сравнить ' + pairClasses(model.value).join(' и ') + ' т для двух машин. Смен первой — ' +
+            count.selectedOptions[0].textContent + '. Цена по запросу.');
+          complete = false;
+          continue;
+        }
         lines.push(compareCranes(model, count));
         complete = false;
         continue;
@@ -272,6 +310,16 @@
       if (price && shifts > 0) {
         sum += price * shifts;
         lines.push(title + ' — ' + money(price) + ' × ' + shifts + ' = ' + money(price * shifts));
+        if (key === 'crane' && route === 'two') {
+          const extra = Number(routeDays.value);
+          if (extra > 0) {
+            sum += price * extra;
+            lines.push('Второй кран ' + model.value + ' т — ' + money(price) + ' × ' + extra + ' = ' + money(price * extra));
+          } else {
+            complete = false;
+            lines.push('Второй кран — уточнить график и цену.');
+          }
+        }
       } else {
         complete = false;
         const term = shifts > 0 ? 'смен — ' + shifts : count.selectedOptions[0].textContent.toLowerCase();
@@ -286,8 +334,8 @@
     if (showStay) overnight.dataset.liftDetail = 'Кран между сменами';
     else overnight.removeAttribute('data-lift-detail');
     if (complete && lines.length) lines.push('Без подачи и доплат — от ' + money(sum) + '.');
-    else if (pair && lines.length === 2) lines.push('Вышку учесть отдельно в каждом варианте.');
-    else if (lines.length === 2 && !compareTime?.checked) lines.push('Общая сумма после уточнения обеих ставок.');
+    else if (pair && choice.value === 'both') lines.push('Вышку учесть отдельно в каждом варианте.');
+    else if (choice.value === 'both' && !compareTime?.checked) lines.push('Общая сумма после уточнения обеих ставок.');
     if (trip && !trip.disabled && trip.value && !machines[0].group.hidden) {
       lines.push('Переезд между адресами и соблюдение графика нужно согласовать отдельно.');
     }
@@ -376,6 +424,15 @@
   document.querySelectorAll('[data-local-mode]').forEach(link => {
     link.addEventListener('click', () => {
       const mode = link.dataset.localMode;
+      if (link.dataset.allwheel) el('drive-' + link.dataset.allwheel).selectedIndex = 1;
+      if (link.hasAttribute('data-open-schedule')) {
+        machines[1].count.value = '';
+        machines[1].model.value = '';
+      }
+      if (routeJob && link.dataset.class && mode !== 'lift') {
+        routeJob.value = link.dataset.routeJob || '';
+        if (routeJob.value === 'two') routeDays.value = '1';
+      }
       if (link.hasAttribute('data-folding')) el('f-basket').selectedIndex = 1;
       if (link.dataset.class) {
         if (drive && mode !== 'lift') drive.selectedIndex = 0;
@@ -383,7 +440,7 @@
         for (const machine of machines) {
           if (mode !== 'both' && mode !== machine.key) continue;
           machine.model.value = defaults.shift();
-          machine.count.value = '1';
+          machine.count.value = link.dataset.term || '1';
         }
       }
       selectMode(mode);
@@ -393,6 +450,7 @@
     link.parentElement.hidden = false;
     link.addEventListener('click', () => {
       const plan = link.dataset.localPlan.split(',');
+      if (routeJob) routeJob.value = '';
       if (drive) drive.selectedIndex = 0;
       machines.forEach(({model,count}, i) => {
         model.value = plan[2*i];

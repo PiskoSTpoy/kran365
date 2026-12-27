@@ -1,5 +1,5 @@
 """Стоимости классов и запросы точных индексов на страницах марок."""
-from html import escape
+from html import escape, unescape
 
 import crane_brands
 import crane_comparisons
@@ -20,8 +20,18 @@ def classes(slug, name, data, models):
     return result
 
 
+# Эти исполнения 25 т с приводом 6×6 требуют отдельного подтверждения ставки,
+# как в форме /avtokrany/25-tonn/. Индексы сверены с таблицами марки и класса.
+OFFROAD_25 = frozenset({
+    "SANY STC250T5-4R",
+    "Ивановец КС-45717К-3Р",
+    "КС-55713-5В (Евро-5)", "КС-55713-5В-1 «Графит»", "КС-55713-5В-4 «Графит»",
+    "КС-55713-5К-1", "КС-55713-5К-3",
+})
+
+
 def row(model, tonnes, rate, money):
-    if not rate:
+    if not rate or unescape(model) in OFFROAD_25:
         return (f'<small class="model-rate">Ставка по запросу</small>'
                 f'<span hidden><a class="model-ask" href="#order" data-request-model="{model}" '
                 f'aria-label="Уточнить цену {model}">Запросить цену</a></span>')
@@ -45,8 +55,8 @@ FIELDS = """
         <small id="model-error" role="alert" hidden>Укажите от 1 до 9999 целых смен или оставьте поле пустым.</small>
       </div>
       <div class="model-summary">
-        <output id="model-total" for="f-crane-model model-shifts" aria-live="polite"></output>
-        <small>Оператор и топливо включены. Подача и доплаты отдельно. Ставку модели уточним на дату работ.</small>
+        <output id="model-total" for="f-crane-model model-shifts f-lift-mass" aria-live="polite"></output>
+        <small>Ориентир по классу включает оператора и топливо. Ставку конкретной модели, подачу и доплаты уточним на дату работ.</small>
         <input type="hidden" id="model-result" data-lift-detail="Ориентир без подачи и доплат">
       </div>
       <div class="field" id="model-limit" hidden>
@@ -83,14 +93,18 @@ def enhance(doc, model_classes, rates):
         if options.count(marker) != 1:
             raise ValueError(name)
         extra = ' data-multi' if compare else ''
-        attrs = f' data-tonnes="{tonnes}" data-rate="{rates.get(tonnes) or 0}"{extra}'
+        rate = rates.get(tonnes)
+        if name in OFFROAD_25:
+            rate = None
+            extra += ' data-offroad'
+        attrs = f' data-tonnes="{tonnes}" data-rate="{rate or 0}"{extra}'
         options = options.replace(marker, marker.replace('<option', '<option' + attrs))
     end = doc.index('</div>', stop) + len('</div>')
     doc = doc[:start] + options + doc[stop:end] + FIELDS + doc[end:]
     doc = doc.replace('Две смены, нужна повторная подача', 'Работа с 9 до 17, въезд с 8')
     doc = doc.replace('Часы на объекте, число смен', 'Часы на объекте и время въезда')
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/model-plan.css?v=1">\n</head>')
-    return doc.replace('</body>', '<script src="/assets/model-plan.js?v=1"></script>\n</body>')
+    return doc.replace('</body>', '<script src="/assets/model-plan.js?v=2"></script>\n</body>')
 
 
 def liebherr(rates, money):

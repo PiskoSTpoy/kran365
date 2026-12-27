@@ -7,7 +7,18 @@
   if (!model || !form || !plan) return;
   const shifts = el('model-shifts');
   const rub = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₽';
+  const mass = el('f-lift-mass');
   let previous = model.value;
+
+  function review(opt) {
+    const raw = mass.value.trim();
+    if (!raw || !model.value) return '';
+    const parsed = /^(\d+(?:[.,]\d+)?)\s*(?:т|тонн[ыа]?)?$/i.exec(raw);
+    const tonnes = parsed && Number(parsed[1].replace(',', '.'));
+    if (!tonnes || !Number.isFinite(tonnes)) return 'Уточните массу с оснасткой в тоннах.';
+    if (tonnes > Number(opt.dataset.tonnes)) return 'Масса с оснасткой выше класса крана. Нужен подбор.';
+    return '';
+  }
 
   function update() {
     const opt = model.selectedOptions[0];
@@ -23,15 +34,18 @@
     if (el('model-return').hidden) el('model-repeat').selectedIndex = 0;
     el('model-error').hidden = !error;
     shifts.setAttribute('aria-invalid', String(error));
-    const quote = !error && rate
+    const warning = review(opt);
+    const quote = !error && !warning && rate
       ? 'Класс ' + opt.dataset.tonnes + ' т ' + (valid
         ? '· ' + rub(rate) + ' × ' + value + ' · от\u00a0' + rub(rate * Number(value))
         : '· за смену от ' + rub(rate))
       : '';
-    const text = quote || (error ? 'Проверьте число смен' : model.value
-      ? 'Цена по запросу' : 'Выберите модель или запросите подбор');
+    const inquiry = warning ? warning + ' Цена по запросу.' :
+      opt?.hasAttribute('data-offroad') ? 'Для шасси 6×6 ставка по запросу.' : '';
+    const text = quote || (error ? 'Проверьте число смен' : inquiry ||
+      (model.value ? 'Цена по запросу' : 'Выберите модель или запросите подбор'));
     if (el('model-total').textContent !== text) el('model-total').textContent = text;
-    el('model-result').value = quote;
+    el('model-result').value = quote || inquiry;
     el('model-lines-result').value = el('model-itemize').checked
       ? 'Аренда, подача и возврат, перевозка противовеса при необходимости, часы на объекте, переработка и НДС' : '';
     return !error;

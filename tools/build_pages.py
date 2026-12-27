@@ -1843,6 +1843,10 @@ GEO = [
    "Раменский район — коттеджная застройка и аэродромная зона Жуковского. Часто нужны манипуляторы для септиков и бытовок, автокраны на монтаж каркасов."),
   ("pushkino","Пушкино","Пушкино","Ярославское шоссе, север области","Ивантеевка, Правдинский, Софрино, Красноармейск",
    "Север области — дачные посёлки и небольшие производства. Востребованы вездеходные манипуляторы и краны для участков с грунтовым подъездом."),
+  ("dmitrov", "Дмитрове", "Дмитров", "Дмитровское шоссе", "Яхрома, Икша, Белый Раст, Деденево, Некрасовский",
+   "Работа на частном участке и разгрузка у терминала. Полный привод по запросу."),
+  ("kotelniki", "Котельниках", "Котельники", "Новорязанское шоссе", "Люберцы, Дзержинский, Капотня",
+   "Погрузка и разгрузка на двух объектах, выезды к нескольким фасадам."),
   ("vidnoe", "Видном", "Видное", "Каширское шоссе, М-4 и ЮЛА", "Апаринки, Дрожжино, Молоково, Горки Ленинские, Домодедово",
    "Разгрузка контейнеров, монтаж панелей и работа с раскладной люлькой."),
   ("istra", "Истре", "Истра", "Новорижское и Волоколамское шоссе", "Дедовск, Снегири, Павловская Слобода, Аносино, Глебовский, Бужарово, Красногорск",
@@ -2010,8 +2014,8 @@ def related_tonnages(active):
     return '<div class="related"><h3>Другие грузоподъёмности</h3><div class="related-grid">%s</div></div>' % links
 
 def related_geo(active_slug=None):
-    # Для Истры и Видного используем тематические ссылки из каталогов, области и соседних городов.
-    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and g[0] not in {"istra", "vidnoe"}]
+    # Для новых городов используем тематические ссылки из каталогов, области и соседних городов.
+    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki"}]
     if active_slug is None:
         cities.insert(1, ("moskovskaya-oblast", "Московская область"))
     links = "".join(f'<a href="/geo/{slug}/">{esc(name)}</a>' for slug, name in cities)
@@ -3366,7 +3370,7 @@ def zemlya_prose(group, slug, name, price, table):
 
 
 LOCAL_AUTOCRANE_PAGES = {
-    "istra", "vidnoe",
+    "istra", "vidnoe", "dmitrov", "kotelniki",
     "odincovo", "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
     "mytishchi", "himki", "balashiha", "krasnogorsk", "domodedovo",
 }
@@ -3407,9 +3411,9 @@ def mo_delivery_prose():
     ], ["Объект", "Что указать диспетчеру"])
     directions = [
         ("Запад", ("odincovo", "krasnogorsk", "istra")),
-        ("Север и северо-восток", ("dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "shchelkovo")),
+        ("Север и северо-восток", ("dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "shchelkovo")),
         ("Восток", ("balashiha", "reutov")),
-        ("Юго-восток", ("lyubercy", "ramenskoe")),
+        ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe")),
         ("Юг", ("vidnoe", "podolsk", "domodedovo")),
     ]
     city_names = {slug: name for slug, _, name, *_ in GEO}
@@ -5138,7 +5142,7 @@ def build():
                    + related_types(t["slug"]))
             prose = mo_locations.with_link(prose, "автокрана", moscow=True)
         elif t["slug"] == "avtovyshki":
-            faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), lift_spec.QUESTION, *faqs, rental_terms.LIFT_DOCS]
+            faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), lift_spec.QUESTION, lift_spec.QUESTION_30, *faqs, rental_terms.LIFT_DOCS]
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
                      '<p><a href="/kran365-avtovyshki.csv" download>Скачать прайс на 7 классов автовышек (CSV)</a>. '
                      'В файле указаны ориентиры за смену с оператором и топливом. Для 50 м цена по запросу. '
@@ -5303,7 +5307,7 @@ def build():
                             "Срок подачи согласуем по адресу и дате")
         if t["slug"] == "avtovyshki":
             desc = (f"Аренда автовышки в Москве и области с оператором. Смена 18 м {money(displayed_price)}. "
-                    "Подача отдельно. Подбор телескопической вышки и расчёт 22 м по запросу.")
+                    "Подача отдельно. Телескопическая вышка, 22 и 30 м по запросу.")
         if t["slug"] == "traly":
             title = seo_title("Аренда трала в Москве", None, "перевозка кранов и техники")
         elif is_autocrane_hub:
@@ -5329,7 +5333,7 @@ def build():
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=is_autocrane_hub)]
         comparison_link = (
             ("#arenda-avtokrana-po-gruzopodyomnosti", "Сравнить цены по тоннажу") if is_autocrane_hub else
-            ("#avtovyshka-22-m", "Вышка 22 м и тип стрелы") if t["slug"] == "avtovyshki" else None
+            ("#avtovyshka-22-m", "Вышки 22 и 30 м, тип стрелы") if t["slug"] == "avtovyshki" else None
         )
         page("%s/index.html" % t["slug"], title, desc, crumbs,
              hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
@@ -6025,7 +6029,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe"}) + TRUST, ld)
+                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 import check_catalog_order as cat
+from model_plan import OFFROAD_25
 
 
 def verify(root, page):
@@ -25,6 +26,7 @@ def verify(root, page):
     assert len(classes) >= 71
     seen = set()
     comparisons = set()
+    offroad = set()
     q = page.locator
 
     def draft():
@@ -60,7 +62,11 @@ def verify(root, page):
             else:
                 assert classes[prefix + name] == tonnes, (path, name, tonnes)
                 seen.add(prefix + name)
-            assert rates.get(tonnes, 0) == rate, (name, tonnes, rate)
+            if name in OFFROAD_25:
+                assert tonnes == '25' and rate == 0, (name, tonnes, rate)
+                offroad.add(name)
+            else:
+                assert rates.get(tonnes, 0) == rate, (name, tonnes, rate)
             values[name] = rate
         q('#f-phone').fill('70000000000')
         q('#f-order-address').fill('Москва, тестовый въезд')
@@ -82,18 +88,56 @@ def verify(root, page):
             msg = draft()
             assert name in msg and 'Москва, тестовый въезд' in msg and 'НДС' in msg, name
             assert f'Число смен: {n}' in msg
+            if name in OFFROAD_25:
+                assert not count and '6×6' in msg and '₽' not in label, (name, msg)
             if values[name]:
                 assert 'от ' + amount(values[name] * n) in msg, (name, msg)
             else:
                 assert '₽' not in msg and 'по запросу' in q('#model-total').inner_text()
                 counts[1] += 1
         assert requested == set(values), path
+        # Проверяем отдельно каждый индекс, в том числе сравнения без обычной ссылки в таблице.
+        invalid = page.evaluate('''() => {
+            const model = document.getElementById('f-crane-model');
+            const mass = document.getElementById('f-lift-mass');
+            const total = document.getElementById('model-total');
+            const quote = document.getElementById('model-result');
+            const failures = [];
+            for (const opt of model.querySelectorAll('option[data-rate]')) {
+                model.value = opt.value;
+                model.dispatchEvent(new Event('change', {bubbles:true}));
+                for (const [raw, conflict] of [[Number(opt.dataset.tonnes) + 0.1, true],
+                        ['уточню', true], ['1,2 т', false], ['', false]]) {
+                    mass.value = raw;
+                    mass.dispatchEvent(new Event('input', {bubbles:true}));
+                    const price = !conflict && Number(opt.dataset.rate) > 0;
+                    if (total.textContent.includes('₽') !== price || quote.value.includes('₽') !== price ||
+                            (conflict && !quote.value.includes('по запросу'))) failures.push([opt.value, raw]);
+                }
+            }
+            return failures;
+        }''')
+        assert not invalid, invalid[:4]
+        name, limit, rate, _ = next(row for row in options if row[2] and not row[3])
+        q('#f-crane-model').select_option(value=name)
+        q('#model-shifts').fill('2')
+        mass = q('#f-lift-mass')
+        assert amount(rate * 2) in draft()
+        for raw in ('0', '-1', '1e2', '8–10 т', '1200 кг', limit + ',01'):
+            mass.fill(raw)
+            assert not q('#order-copy-text').input_value()
+            msg = draft()
+            assert '₽' not in msg and 'по запросу' in msg and name in msg and raw in msg, (path, msg)
+        for raw in (limit + ' т', '1,25 тонны', ''):
+            mass.fill(raw)
+            assert amount(rate * 2) in draft(), (name, raw)
         for width in (320, 390, 700, 950, 1150, 1280):
             page.set_viewport_size({'width': width, 'height': 880})
             issues = page.evaluate("""()=>[document.documentElement,...document.querySelectorAll(
                 '.model-cost, .model-cost a, .model-list, .model-list td, #model-plan'
             )].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>[e.className,e.clientWidth,e.scrollWidth])""")
             assert not issues, (path, width, issues[:3])
+    assert offroad == OFFROAD_25 and len(offroad) == 7, offroad
     assert seen == set(classes) and comparisons == {('liebherr','100'), ('liebherr','150'), ('grove','100')}
     page.goto(cat.HOST + '/avtokrany/marki/liebherr/')
     q('#f-phone').fill('70000000000')

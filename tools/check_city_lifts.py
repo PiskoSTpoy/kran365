@@ -9,6 +9,7 @@ import check_catalog_order as cat
 
 
 CITIES = {
+    "dmitrov": "Дмитров", "kotelniki": "Котельники",
     "istra": "Истра", "vidnoe": "Видное",
     "balashiha": "Балашиха", "mytishchi": "Мытищи", "podolsk": "Подольск",
     "domodedovo": "Домодедово", "pushkino": "Пушкино",

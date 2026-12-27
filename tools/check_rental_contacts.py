@@ -10,7 +10,7 @@ import check_catalog_order as catalog
 CRANE = "Автокран"
 LIFT = "Автовышка"
 REGION = "Город или область"
-LOCAL = {"vidnoe", "istra", "balashiha", "mytishchi", "pushkino", "domodedovo", "podolsk", "korolev", "shchelkovo", "himki", "krasnogorsk", "lyubercy", "odincovo", "ramenskoe", "reutov"}
+LOCAL = {"dmitrov", "kotelniki", "vidnoe", "istra", "balashiha", "mytishchi", "pushkino", "domodedovo", "podolsk", "korolev", "shchelkovo", "himki", "krasnogorsk", "lyubercy", "odincovo", "ramenskoe", "reutov"}
 CALCULATORS = {"himki", "balashiha", "moskovskaya-oblast", "mytishchi", "podolsk", "pushkino", "shchelkovo"}
 CITIES = LOCAL | CALCULATORS | {"moskva", "domodedovo"}
 CONTACTS = {

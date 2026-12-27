@@ -13,6 +13,8 @@ from city_lifts import CITIES, intro as city_intro, rub
 # Грузоподъёмность и число смен крана, высота и число смен вышки в примере.
 PLANS = {
     **district_jobs.PLANS,
+    "dmitrov": (32, 1, 28, 1),
+    "kotelniki": (25, 1, 28, 1),
     "vidnoe": (25, 1, 45, 1),
     "istra": (25, 1, 28, 1),
     "korolev": (25, 1, 28, 1),
@@ -34,6 +36,8 @@ ALTERNATIVES = {
     'korolev': (25, 1, 28, 2, 'Если у второго корпуса монтаж продолжится на следующий день'),
     'lyubercy': (25, 1, 28, 1, 'Если склад примет обе поставки за одну смену крана'),
     'odincovo': (25, 1, 21, 2, 'Если для водостока подходит вышка 21 м и к двум стенам подъезжают в разные дни'),
+    'dmitrov': (32, 1, 28, 2, 'Если для второго ската нужна ещё одна смена вышки'),
+    'kotelniki': (25, 1, 28, 2, 'Если монтаж у второго входа пройдёт завтра'),
     'vidnoe': (25, 1, 45, 2, 'Если на второй день нужна только вышка'),
     'istra': (25, 1, 28, 2, 'Если к дальним воротам вышка подъедет в другой день'),
     'krasnogorsk': (32, 1, 28, 2, 'Если во втором дворе вышка работает ещё одну смену'),
@@ -62,6 +66,8 @@ def lead(slug, prep, cranes, lifts):
     t, _, h, _ = PLANS[slug]
     topic = {
         **district_jobs.LEADS,
+        "dmitrov": "Для грунтового подъезда запросите полный привод отдельно для крана или вышки.",
+        "kotelniki": "Сравните один кран с переездом и два по адресам. Для вышки задайте график.",
         "vidnoe": "Для контейнера сравните 40 и 50 т. Вышку 26 м с раскладной люлькой подберём по запросу.",
         "istra": "В Дедовске сравните краны 25 и 32 т. Для фасада выберите вышку или запросите подбор.",
         "odincovo": "Для установки бытовки и ремонта водостока укажите въезд на участок.",
@@ -81,6 +87,14 @@ def question(slug, lifts):
         return district_jobs.question(slug, lifts)
     shift = rub(lifts[28])
     pairs = {
+        "dmitrov": (
+            "Как узнать цену автовышки-вездехода в Дмитровском округе?",
+            "Выберите полный привод в разделе автовышки. Укажите высоту, нагрузку, график и покрытие последнего участка дороги. "
+            "Для вездехода КРАН365 подтверждает цену и наличие отдельно от ставок обычных машин."),
+        "kotelniki": (
+            "Как заказать вышку в Котельниках, если даты выездов меняются?",
+            "Выберите «Уточнить по графику» и перечислите адреса, число точек и часы доступа. КРАН365 уточнит минимальную оплату "
+            "за выезд и условия для нескольких адресов в течение дня."),
         "vidnoe": (
             "Какая цена у автовышки 26 м с раскладной люлькой в Видном?",
             "Цена по запросу. Для проверки укажите ширину люльки в рабочем положении, нагрузку, высоту и расстояние до фасада. "
@@ -244,6 +258,15 @@ def _header(doc, town, t, h, cranes, lifts):
     </div><a class="btn btn--primary btn--lg" href="#order">"""
 
 
+def _chassis(key, title):
+    return f"""<div class="field"><label for="drive-{key}">{title}, условия подъезда</label>
+      <select class="input" id="drive-{key}" data-local-detail="{title}, шасси">
+        <option value="">Обычный подъезд</option><option value="Нужен полный привод">Полный привод</option>
+        <option value="Нужна проверка проезда">Проверить проезд</option>
+      </select>
+      <small>Полный привод и сложный проезд рассчитываем отдельно.</small></div>"""
+
+
 def _order_fields(doc, slug, cranes, lifts):
     def once(before, after):
         nonlocal doc
@@ -282,7 +305,7 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    if slug in ("vidnoe", "odincovo"):
+    if slug in ("vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov"):
         crane_params = crane_params.replace("Рабочий вылет", "Вылет при установке")
         crane_params += west_rental.ORIGIN
     if slug == "odincovo":
@@ -311,6 +334,32 @@ def _order_fields(doc, slug, cranes, lifts):
         <option value="">Помогите выбрать</option><option value="crane">Автокран</option>
         <option value="lift">Автовышка</option><option value="both">Автокран и автовышка</option>
       </select></div>"""
+    if slug == "reutov":
+        crane_details = """<div class="field"><label for="roof-edge">От края крыши до центра блока, м</label>
+          <input class="input" inputmode="decimal" id="roof-edge" data-local-detail="Отступ блока от края кровли (м)" maxlength="20">
+          <small>Вылет от оси крана укажите в параметрах подъёма.</small></div>""" + crane_details
+    if slug == "dmitrov":
+        crane_details = _chassis('crane', 'Кран') + crane_details
+        lift_details = _chassis('lift', 'Вышка') + lift_details
+    if slug == "kotelniki":
+        crane_details = """<div class="field"><label for="route-job">Где нужен кран</label>
+          <select class="input" id="route-job">
+            <option value="">Одна площадка</option><option value="move">Один с переездом</option>
+            <option value="two">Два крана</option>
+          </select></div>
+          <div id="route-other" hidden>
+            <div class="field"><label for="route-address">Другой адрес и часы работ</label>
+            <input class="input" id="route-address" data-local-detail="Другой адрес и время" maxlength="220"></div>
+            <div class="field"><label for="route-data">Второй объект, груз и вылет</label>
+            <input class="input" id="route-data" data-local-detail="Другой объект, условия" maxlength="220"></div>
+            <div class="field" id="route-count"><label for="route-days">Смен второго крана того же класса</label>
+            <select class="input" id="route-days">""" + ''.join(f'<option>{i}</option>' for i in range(1, 61)) + """
+              <option value="">Уточнить</option></select></div>
+            <small>Для разных классов запросите отдельную смету на второй адрес.</small>
+          </div>""" + crane_details
+        lift_details = """<div class="field"><label for="lift-stops">Адреса, точки и часы доступа</label>
+          <textarea id="lift-stops" class="input" rows="2" maxlength="420" data-local-detail="Точки работы вышки"></textarea>
+        </div>""" + lift_details
     if slug == "vidnoe":
         crane_details = """<div class="field">
           <label for="f-container">Тип контейнера</label>
@@ -354,6 +403,9 @@ def _order_fields(doc, slug, cranes, lifts):
     if slug == 'odincovo':
         pair = '<option value="pair">Сравнить 25 и 32 т</option>'
         controls = controls.replace(pair, pair + '<option value="heavy">Сравнить 50 и 60 т</option>')
+    if slug == 'reutov':
+        pair = '<option value="pair">Сравнить 25 и 32 т</option>'
+        controls = controls.replace(pair, pair + '<option value="roof">Сравнить 32 и 50 т</option>')
     if slug == 'vidnoe':
         pair = '<option value="pair">Сравнить 25 и 32 т</option>'
         controls = controls.replace(pair, pair + '<option value="container">Сравнить 40 и 50 т</option>')
@@ -370,6 +422,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    script = 9 if slug == "vidnoe" else 8
+    script = 10 if slug in ("dmitrov", "kotelniki", "reutov") else 9 if slug == "vidnoe" else 8
     once('</body>', f'<script src="/assets/local-rental.js?v={script}"></script>\n</body>')
     return doc

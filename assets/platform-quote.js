@@ -55,16 +55,23 @@
     const n = Number(number[1].replace(',', '.'));
     return !n || (floor ? n >= limit : n > limit);
   }
+  let presetPoint = false;
+  point?.addEventListener('input', () => { presetPoint = false; });
   for (const link of document.querySelectorAll('[data-lift-need]')) {
     link.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      const need = link.dataset.liftNeed;
+      const [need, metres = '22'] = link.dataset.liftNeed.split('-');
       let focus = height;
-      if (need === 'exact') {
-        height.selectedIndex = height.querySelector('[data-spec="exact"]').index;
+      if (need === 'exact' || need === 'min') {
+        const option = Array.from(height.options).find(o => o.dataset.spec === need && (o.dataset.metres || '22') === metres);
+        if (!option) return;
+        height.selectedIndex = option.index;
+        if (presetPoint) point.value = '';
+        presetPoint = false;
       } else if (need === 'point') {
         height.selectedIndex = 0;
-        point.value = '22';
+        point.value = metres;
+        presetPoint = true;
         point.closest('details').open = true;
         focus = point;
       } else if (need === 'scope') {
@@ -92,7 +99,7 @@
     const option = height.selectedOptions[0];
     const spec = option?.dataset.spec;
     const limit = pair ? Math.min(...pair.split('-').map(Number)) :
-      spec === 'exact' ? 22 : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
+      spec === 'exact' ? Number(option.dataset.metres || '22') : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
     const conflict = exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
     const review = conflict || spec || boom?.value || two?.checked;
     const warning = 'Проверьте высоту точки и пола люльки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.';

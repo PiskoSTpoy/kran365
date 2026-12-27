@@ -36,7 +36,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Аренда автовышки для очистки крыш от снега в Москве и области","provider":{"@id":"https://kran365.ru/#business"},"areaServed":"Москва и Московская область","description":"КРАН365 подберёт автовышку с оператором для вашей бригады. Можно запросить выезд к одному карнизу или указать несколько домов и часы доступа к каждому."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Можно ли заказать только автовышку для бригады УК?","acceptedAnswer":{"@type":"Answer","text":"Да. КРАН365 рассчитывает аренду с оператором и топливом. Работу вашей бригады по очистке крыши, уборку двора и вывоз снега в ставку машины не включаем."}},{"@type":"Question","name":"Сколько стоит аренда автовышки 21 м на два дня?","acceptedAnswer":{"@type":"Answer","text":"При одной полной смене в день и одинаковой ставке две смены стоят от 39 800 ₽. Уточните время доступа в каждый день. Подачу и повторный выезд КРАН365 считает отдельно."}},{"@type":"Question","name":"Можно ли запросить цену удаления наледи за погонный метр?","acceptedAnswer":{"@type":"Answer","text":"КРАН365 рассчитывает аренду машины. Длину карниза укажите отдельно от высоты. Стоимость работ за метр уточняйте у бригады, которая очищает кровлю."}},{"@type":"Question","name":"Что делать, если нужна автовышка на несколько часов?","acceptedAnswer":{"@type":"Answer","text":"Отметьте короткий выезд, укажите число часов и время доступа во двор. Запросите минимальную оплату с подачей. Дневную ставку на часы не делим."}},{"@type":"Question","name":"Как сравнить выезд к нескольким домам в разных районах?","acceptedAnswer":{"@type":"Answer","text":"Укажите каждый адрес с городом, часы въезда, высоту и отступ от фасада. Для сравнения запросите один маршрут и отдельные выезды. Итог зависит от того, успеет ли машина переехать между домами по графику. Срок подачи на ваш адрес КРАН365 называет при заявке — по телефону или через форму на сайте."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","telephone":"+79055535869","url":"https://kran365.ru/","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","postalCode":"115432","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1","https://2gis.ru/moscow/firm/70000001116721863"],"contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}}}</script>
-<link rel="stylesheet" href="/assets/platform-quote.css?v=2">
+<link rel="stylesheet" href="/assets/platform-quote.css?v=3">
 <link rel="stylesheet" href="/assets/platform-order.css?v=1">
 <link rel="stylesheet" href="/assets/platform-task.css?v=2">
 </head>
@@ -114,8 +114,10 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <label for="f-platform-class">Класс автовышки</label>
         <select class="input" id="f-platform-class" data-lift-detail="Класс автовышки">
           <option value="Подобрать по задаче">Нужен подбор</option>
-          <option data-spec="exact" value="Именно 22 м по ТЗ, ставка по запросу">22 м по ТЗ</option>
-          <option data-spec="min" value="От 22 м по ТЗ, ставка по запросу">От 22 м по ТЗ</option><option data-rate="19110">18 м</option><option data-rate="19900">21 м</option><option data-rate="21300">28 м</option><option data-rate="23880">32 м</option><option data-rate="32800">40 м</option><option data-rate="37420">45 м</option><option data-rate="">50 м</option>
+          <option data-spec="exact" data-metres="22" value="Именно 22 м по ТЗ, ставка по запросу">22 м по ТЗ</option>
+          <option data-spec="min" data-metres="22" value="От 22 м по ТЗ, ставка по запросу">От 22 м по ТЗ</option>
+          <option data-spec="exact" data-metres="30" value="Именно 30 м по ТЗ, ставка по запросу">30 м по ТЗ</option>
+          <option data-spec="min" data-metres="30" value="От 30 м по ТЗ, ставка по запросу">От 30 м по ТЗ</option><option data-rate="19110">18 м</option><option data-rate="19900">21 м</option><option data-rate="21300">28 м</option><option data-rate="23880">32 м</option><option data-rate="32800">40 м</option><option data-rate="37420">45 м</option><option data-rate="">50 м</option>
         </select>
       </div>
       <div class="field">
@@ -270,7 +272,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/platform-quote.js?v=6"></script>
+<script src="/assets/platform-quote.js?v=7"></script>
 <script src="/assets/platform-order.js?v=9"></script>
 <script src="/assets/winter-route.js?v=1"></script>
 </body>
