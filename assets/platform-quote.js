@@ -44,6 +44,10 @@
   const floorHeight = document.getElementById('f-platform-floor');
   const boom = document.getElementById('f-platform-boom');
   const two = document.getElementById('f-platform-two');
+  const compact = document.getElementById('f-platform-compact');
+  const clearance = document.getElementById('platform-clearance');
+  const gate = document.getElementById('f-platform-gate');
+  const pads = document.getElementById('f-platform-pads');
   const check = document.getElementById('platform-check');
   const fieldLabel = height.dataset.liftDetail;
   // Нестандартную запись (например, диапазон) передаём диспетчеру без расчёта.
@@ -71,9 +75,12 @@
       } else if (need === 'point') {
         height.selectedIndex = 0;
         point.value = metres;
-        presetPoint = true;
         point.closest('details').open = true;
         focus = point;
+      } else if (need === 'compact') {
+        compact.checked = true;
+        compact.dispatchEvent(new Event('input', {bubbles:true}));
+        focus = gate;
       } else if (need === 'scope') {
         boom.selectedIndex = 1;
         focus = boom;
@@ -81,6 +88,8 @@
         two.checked = true;
         focus = two;
       }
+      focus.dispatchEvent(new Event('input', {bubbles:true}));
+      if (focus === point) presetPoint = true;
       focus.dispatchEvent(new Event('change', {bubbles:true}));
       requestAnimationFrame(() => {
         focus.focus({preventScroll:true});
@@ -101,7 +110,21 @@
     const limit = pair ? Math.min(...pair.split('-').map(Number)) :
       spec === 'exact' ? Number(option.dataset.metres || '22') : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
     const conflict = exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
-    const review = conflict || spec || boom?.value || two?.checked;
+    const review = conflict || spec || boom?.value || two?.checked || compact?.checked;
+    if (compact) {
+      const show = compact.checked || !!spec;
+      clearance.hidden = !show;
+      gate.disabled = pads.disabled = !show;
+      if (compact.checked) compact.dataset.liftDetail = 'Требование к машине';
+      else compact.removeAttribute('data-lift-detail');
+      if (show) {
+        gate.dataset.liftDetail = 'Проезд (м)';
+        pads.dataset.liftDetail = 'Место под опоры (м)';
+      } else {
+        gate.removeAttribute('data-lift-detail');
+        pads.removeAttribute('data-lift-detail');
+      }
+    }
     const warning = 'Проверьте высоту точки и пола люльки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.';
     if (check) {
       check.hidden = !conflict;
@@ -181,7 +204,7 @@
       }
     }
   }
-  for (const field of [height, count, hourly, compareTime, point, floorHeight, boom, two].filter(Boolean)) {
+  for (const field of [height, count, hourly, compareTime, point, floorHeight, boom, two, compact].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }

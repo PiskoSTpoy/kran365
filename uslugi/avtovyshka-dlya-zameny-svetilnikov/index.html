@@ -38,6 +38,10 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","telephone":"+79055535869","url":"https://kran365.ru/","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","postalCode":"115432","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1","https://2gis.ru/moscow/firm/70000001116721863"],"contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}}}</script>
 <link rel="stylesheet" href="/assets/platform-quote.css?v=3">
 <link rel="stylesheet" href="/assets/platform-order.css?v=1">
+<style media="print">
+body.print-platform > :not(#platform-sheet) { display:none !important }
+#platform-sheet { white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif; color:#111 }
+</style>
 <link rel="stylesheet" href="/assets/platform-task.css?v=1">
 </head>
 <body>
@@ -114,11 +118,17 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <div class="field">
         <label for="f-platform-class">Класс автовышки</label>
         <select class="input" id="f-platform-class" data-lift-detail="Класс автовышки">
-          <option value="Подобрать по задаче">Нужен подбор</option>
+          <option value="Подобрать по задаче">Нужен подбор</option><optgroup label="По заданию, цена по запросу">
+          <option data-spec="exact" data-metres="16" value="Именно 16 м по ТЗ, ставка по запросу">16 м по ТЗ</option>
+          <option data-spec="min" data-metres="16" value="От 16 м по ТЗ, ставка по запросу">От 16 м по ТЗ</option>
           <option data-spec="exact" data-metres="22" value="Именно 22 м по ТЗ, ставка по запросу">22 м по ТЗ</option>
           <option data-spec="min" data-metres="22" value="От 22 м по ТЗ, ставка по запросу">От 22 м по ТЗ</option>
           <option data-spec="exact" data-metres="30" value="Именно 30 м по ТЗ, ставка по запросу">30 м по ТЗ</option>
-          <option data-spec="min" data-metres="30" value="От 30 м по ТЗ, ставка по запросу">От 30 м по ТЗ</option><option data-rate="19110">18 м</option><option data-rate="19900">21 м</option><option data-rate="21300">28 м</option><option data-rate="23880">32 м</option><option data-rate="32800">40 м</option><option data-rate="37420">45 м</option><option data-rate="">50 м</option>
+          <option data-spec="min" data-metres="30" value="От 30 м по ТЗ, ставка по запросу">От 30 м по ТЗ</option>
+          <option data-spec="exact" data-metres="60" value="Именно 60 м по ТЗ, ставка по запросу">60 м по ТЗ</option>
+          <option data-spec="min" data-metres="60" value="От 60 м по ТЗ, ставка по запросу">От 60 м по ТЗ</option>
+          <option data-spec="exact" data-metres="70" value="Именно 70 м по ТЗ, ставка по запросу">70 м по ТЗ</option>
+          <option data-spec="min" data-metres="70" value="От 70 м по ТЗ, ставка по запросу">От 70 м по ТЗ</option></optgroup><option data-rate="19110">18 м</option><option data-rate="19900">21 м</option><option data-rate="21300">28 м</option><option data-rate="23880">32 м</option><option data-rate="32800">40 м</option><option data-rate="37420">45 м</option><option data-rate="">50 м</option>
         </select>
       </div>
       <div class="field">
@@ -129,6 +139,18 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
           <option>Коленчатая</option>
           <option>Комбинированная</option>
         </select>
+      </div>
+      <label class="platform-short"><input type="checkbox" id="f-platform-compact"
+        value="Компактная автовышка, проверить проезд и опоры, цена по запросу">Нужна компактная вышка</label>
+      <div id="platform-clearance" hidden>
+        <div class="field">
+          <label for="f-platform-gate">Ширина и высота проезда, м</label>
+          <input class="input ym-disable-keys" id="f-platform-gate" maxlength="100" placeholder="Арка 2,8 × 3,4 м, затем поворот">
+        </div>
+        <div class="field">
+          <label for="f-platform-pads">Свободное место под опоры, м</label>
+          <input class="input ym-disable-keys" id="f-platform-pads" maxlength="100" placeholder="Размер площадки, препятствия">
+        </div>
       </div>
       <label class="platform-short"><input type="checkbox" id="f-platform-two"
         value="Две вышки одновременно. Срок указан на каждую">Две вышки одновременно</label>
@@ -263,8 +285,8 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/platform-quote.js?v=7"></script>
-<script src="/assets/platform-order.js?v=9"></script>
+<script src="/assets/platform-quote.js?v=8"></script>
+<script src="/assets/platform-order.js?v=10"></script>
 <script src="/assets/light-zones.js?v=1"></script>
 </body>
 </html>

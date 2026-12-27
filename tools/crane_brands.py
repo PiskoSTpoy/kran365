@@ -73,6 +73,22 @@ def secondary_models(slug, name, data, models):
             yield model, tonnes, boom
 
 
+def chassis_by_model(slug, name, data):
+    # Только явно записанная колёсная формула в строке именно этой машины.
+    # Не выводим привод из номера КамАЗа, названия серии или габаритов.
+    result = {}
+    if slug in {"ivanovec", "galichanin", "klincy", "sany"}:
+        for model, row in zip(model_names(slug, name, data), data["lineup"]):
+            match = re.search(r"(?:КАМАЗ-\d+|Урал-\d+|Шасси) \(?([468]×[2468])\b", row[-1], re.I)
+            if match:
+                result[model] = match[1]
+    if slug == "galichanin":
+        # Дополнительные исполнения из таблицы GALICHANIN_25T_GRAFIT на странице 25 т.
+        result["КС-55713-1В-4 «Графит»"] = "6×4"
+        result["КС-55713-5В-4 «Графит»"] = "6×6"
+    return result
+
+
 def directory(brands, data, models):
     names = {slug: name for slug, name, _ in brands}
     if names.keys() != BRANDS.keys():
@@ -82,9 +98,10 @@ def directory(brands, data, models):
         '<section class="brand-index" aria-labelledby="avtokrany-po-markam">',
         '<p>Если в проекте указана модель, сверьте её полный индекс. В карточках марок есть характеристики '
         'и ссылки на заводские документы. Наличие и комплектацию проверяем по адресу и дате.</p>',
-        '<div class="brand-filter" hidden><label for="brand-query">Марка или индекс модели</label>',
-        '<div><input type="search" id="brand-query" autocomplete="off" placeholder="КС-55713">',
+        '<div class="brand-filter" hidden><label for="brand-query">Марка, модель, грузоподъёмность или шасси</label>',
+        '<div><input type="search" id="brand-query" autocomplete="off" placeholder="КС-55713 или 25 т 6×6">',
         '<button type="button">Сбросить</button></div>',
+        '<small>По запросу «вездеход» показаны модели с подтверждённым приводом 6×6 или 8×8.</small>',
         '<span role="status"></span></div><div class="brand-grid">',
     ]
     for slug, (aliases, note) in BRANDS.items():
@@ -92,13 +109,17 @@ def directory(brands, data, models):
         parts.append(f'<div class="brand-tile" data-alias="{aliases}">'
                      f'<a href="/avtokrany/marki/{slug}/"><strong>{name}</strong><span>{note}</span></a>'
                      '<details hidden><summary>Выбрать модель</summary><div>')
-        for index, model in enumerate(model_names(slug, name, data[slug])):
-            label = (name + " " + model) if slug in {"galichanin", "klincy"} else model
-            tonnes = catalog_class(slug, model, index, data[slug])
-            parts.append(f'<a href="#order" data-class="{tonnes}" data-order-crane="{html.escape(label)}">{html.escape(model)}</a>')
-        for model, tonnes, _ in secondary_models(slug, name, data[slug], models):
+        chassis = chassis_by_model(slug, name, data[slug])
+        choices = [(model, catalog_class(slug, model, i, data[slug]))
+                   for i, model in enumerate(model_names(slug, name, data[slug]))]
+        choices.extend((model, tonnes) for model, tonnes, _ in secondary_models(slug, name, data[slug], models))
+        for model, tonnes in choices:
             label = name + " " + model if slug in {"galichanin", "klincy"} else model
-            parts.append(f'<a href="#order" data-class="{tonnes}" data-order-crane="{html.escape(label)}">{html.escape(model)}</a>')
+            drive = chassis.get(model)
+            attr = f' data-chassis="{drive}"' if drive else ''
+            spec = (f' · {tonnes} т' if tonnes else '') + (f' · {drive}' if drive else '')
+            parts.append(f'<a href="#order" data-class="{tonnes}" data-order-crane="{html.escape(label)}"'
+                         f'{attr}>{html.escape(model)}{spec}</a>')
         parts.append('</div></details></div>')
     parts.append('</div><p class="brand-miss" hidden>Попробуйте часть индекса или '
                  '<a href="#order">пришлите обозначение из проекта для подбора</a>.</p></section>')

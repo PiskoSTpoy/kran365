@@ -79,6 +79,10 @@ def check(page, tonnes):
     for output in (read_copy(), print_sheet()):
         assert total not in "".join(output.split()) and model.input_value() in output
     assert "Проверка КПП" in read_copy() and "Разгрузить фуру" in read_copy()
+    if tonnes == 25:
+        # Последняя строка теперь запрашивает вездеход. Обычный тариф к нему не применяется.
+        assert mode.is_hidden() and "6×6" in read_copy() and "₽" not in print_sheet()
+        model.select_option(index=2)
     mode.select_option("km")
     for field, number in (("out", 15), ("back", 5), ("rate", 600), ("trips", 2)):
         q("#kk-" + field).fill(str(number))

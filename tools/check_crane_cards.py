@@ -53,7 +53,7 @@ def run():
             if tn == 32:
                 assert models == {"Галичанин КС-55729-5В", "Клинцы КС-55729-5К-3 NEO"}, path
                 assert "6×6 и 8×8" in comparisons[0]["value"] and "подачей" in comparisons[0]["value"], path
-            options = {x.get("value", x.text) for x in soup.select("#f-crane-model option:not([data-compare])")
+            options = {x.get("value", x.text) for x in soup.select("#f-crane-model option:not([data-compare]):not([data-catalog-only])")
                        if x.get("value", x.text)}
             assert models == options and len(models) == len(pages.TONNAGE[tn]["models"]), path
             assert soup.select_one("#kk-type option")["data-rate"] == str(rates[tn] or ""), path
@@ -71,7 +71,7 @@ def run():
             if tn >= 70:
                 assert {"f-ballast-delivery", "f-unloading"} <= set(ids), path
             if rates[tn]:
-                version = 10
+                version = 11
                 assert soup.select_one(f'script[src="/assets/crane-delivery.js?v={version}"]'), path
             assert ("kk-ballast" in ids) == (tn in (90, 150, 250)), path
             if tn == 90:

@@ -18,7 +18,18 @@ QUESTION_30 = (
 
 
 def catalog():
-    return '''<section class="lift-spec" id="avtovyshka-22-m">
+    return '''<section class="lift-spec" id="avtovyshka-16-m">
+<h2>Аренда автовышки 16 м для узкого двора</h2>
+<p>Для заказа мини-автовышки в Москве или области укажите ширину и высоту ворот в самом узком месте,
+расстояние от ворот до поворота и размеры свободной площадки под опоры. Машина может пройти
+в арку, а места для установки у фасада окажется мало. Если есть фото, приложите его в чате.</p>
+<p>Уточните, нужен ли именно класс 16 м или допустима вышка выше. Если 16 м — высота окна,
+укажите её в поле «Высота точки работы» и добавьте расстояние до стены.
+Возможность подачи и цену проверим по запросу. Ставка для 18 м здесь не применяется.</p>
+<p class="lift-spec-links"><a href="#order" data-lift-need="exact-16">Именно 16 м</a>
+<a href="#order" data-lift-need="min-16">От 16 м</a>
+<a href="#order" data-lift-need="compact">Нужна компактная вышка</a></p></section>
+<section class="lift-spec" id="avtovyshka-22-m">
 <h2>Аренда автовышки 22 м в Москве и области</h2>
 <p>Цена и подача по запросу. Если в задании указан класс 22 м, отметьте это в форме.
 Если на высоте 22 м находится водосток, укажите расстояние до фасада и насколько выступает карниз.
@@ -41,10 +52,33 @@ def catalog():
 и вес людей с инструментом. Рабочую зону проверим по диаграмме конкретной вышки.</p>
 <p class="lift-spec-links"><a href="#order" data-lift-need="exact-30">Именно 30 м</a>
 <a href="#order" data-lift-need="min-30">От 30 м</a>
-<a href="#order" data-lift-need="point-30">Точка работы на 30 м</a></p></section>'''
+<a href="#order" data-lift-need="point-30">Точка работы на 30 м</a></p></section>
+<section class="lift-spec" id="avtovyshka-vyshe-50-m">
+<h2>Можно ли заказать автовышку выше 50 м?</h2>
+<p>Для автовышек 60 и 70 м наличие и стоимость проверяем по запросу. Если в техзадании
+разрешена большая высота, выберите в форме вариант «От 60 м» или «От 70 м».
+Для другой высоты укажите требуемый класс в описании задачи.</p>
+<p>Для работы за парапетом нужны отметка точки работы, высота парапета, отступ от края кровли
+и расстояние от места стоянки до фасада. Укажите вес людей с инструментом и свободное место
+под опоры. Доступ к точке нужно проверить по рабочей диаграмме конкретной модели.</p>
+<p class="lift-spec-links"><a href="#order" data-lift-need="exact-60">Именно 60 м</a>
+<a href="#order" data-lift-need="min-60">От 60 м</a>
+<a href="#order" data-lift-need="exact-70">Именно 70 м</a>
+<a href="#order" data-lift-need="min-70">От 70 м</a></p></section>'''
 
 
 def nearby(h):
+    if h == 18:
+        return ('<p class="lift-spec">Для узкого двора <a href="#order" data-lift-need="compact">'
+                'укажите размеры проезда и места под опоры</a>. Если по заданию нужен '
+                '<a href="/avtovyshki/#avtovyshka-16-m">класс 16 м</a>, '
+                '<a href="#order" data-lift-need="exact-16">запросите отдельную смету</a>.</p>')
+    if h == 50:
+        return ('<p class="lift-spec">Для работы выше 50 м '
+                '<a href="/avtovyshki/#avtovyshka-vyshe-50-m">уточните требования к площадке</a>. '
+                'Проверить наличие по заданию можно для вышки '
+                '<a href="#order" data-lift-need="exact-60">60 м</a> или '
+                '<a href="#order" data-lift-need="exact-70">70 м</a>. Цена по запросу.</p>')
     extra = (
         '<p class="lift-spec">Если в задании указана вышка 30 м, '
         '<a href="#order" data-lift-need="exact-30">запросите класс 30 м</a> или '
@@ -66,11 +100,11 @@ def fields(doc):
     marker = '<option value="Подобрать по задаче">Нужен подбор</option>'
     start = '<label for="f-platform-shifts">'
     assert doc.count(marker) == 1 and doc.count(start) == 1
-    doc = doc.replace(marker, marker + '''
-          <option data-spec="exact" data-metres="22" value="Именно 22 м по ТЗ, ставка по запросу">22 м по ТЗ</option>
-          <option data-spec="min" data-metres="22" value="От 22 м по ТЗ, ставка по запросу">От 22 м по ТЗ</option>
-          <option data-spec="exact" data-metres="30" value="Именно 30 м по ТЗ, ставка по запросу">30 м по ТЗ</option>
-          <option data-spec="min" data-metres="30" value="От 30 м по ТЗ, ставка по запросу">От 30 м по ТЗ</option>''')
+    options = ''.join(f'''
+          <option data-spec="exact" data-metres="{m}" value="Именно {m} м по ТЗ, ставка по запросу">{m} м по ТЗ</option>
+          <option data-spec="min" data-metres="{m}" value="От {m} м по ТЗ, ставка по запросу">От {m} м по ТЗ</option>'''
+                      for m in (16, 22, 30, 60, 70))
+    doc = doc.replace(marker, marker + '<optgroup label="По заданию, цена по запросу">' + options + '</optgroup>')
     doc = doc.replace(start, '''<label for="f-platform-boom">Тип стрелы по заданию</label>
         <select class="input" id="f-platform-boom" data-lift-detail="Обязательный тип стрелы">
           <option value="">Без ограничений</option>
@@ -78,6 +112,18 @@ def fields(doc):
           <option>Коленчатая</option>
           <option>Комбинированная</option>
         </select>
+      </div>
+      <label class="platform-short"><input type="checkbox" id="f-platform-compact"
+        value="Компактная автовышка, проверить проезд и опоры, цена по запросу">Нужна компактная вышка</label>
+      <div id="platform-clearance" hidden>
+        <div class="field">
+          <label for="f-platform-gate">Ширина и высота проезда, м</label>
+          <input class="input" id="f-platform-gate" maxlength="100" placeholder="Арка 2,8 × 3,4 м, затем поворот">
+        </div>
+        <div class="field">
+          <label for="f-platform-pads">Свободное место под опоры, м</label>
+          <input class="input" id="f-platform-pads" maxlength="100" placeholder="Размер площадки, препятствия">
+        </div>
       </div>
       <label class="platform-short"><input type="checkbox" id="f-platform-two"
         value="Две вышки одновременно. Срок указан на каждую">Две вышки одновременно</label>
@@ -88,4 +134,9 @@ def fields(doc):
     doc = doc.replace('id="f-platform-height"', 'id="f-platform-height" aria-describedby="platform-check"')
     doc = doc.replace('<label for="f-platform-offset">', '<p id="platform-check" role="status" hidden></p><label for="f-platform-offset">')
     doc = doc.replace('platform-quote.css?v=1', 'platform-quote.css?v=3')
-    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=7')
+    doc = doc.replace('</head>', '''<style media="print">
+body.print-platform > :not(#platform-sheet) { display:none !important }
+#platform-sheet { white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif; color:#111 }
+</style>
+</head>''')
+    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=8')

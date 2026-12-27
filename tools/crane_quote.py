@@ -24,8 +24,8 @@ def catalog_order(doc):
     # Порядок важен. Сначала калькулятор записывает текущую сумму, затем её читает печатный лист.
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
     doc = doc.replace('<script src="/assets/shift-sheet.js?v=2"></script>',
-                      '<script src="/assets/crane-delivery.js?v=10"></script>\n'
-                      '<script src="/assets/shift-sheet.js?v=4"></script>')
+                      '<script src="/assets/crane-delivery.js?v=11"></script>\n'
+                      '<script src="/assets/shift-sheet.js?v=5"></script>')
     doc = doc.replace('Что нужно и на какой объект</label>', 'Задача и требования к крану</label>')
     doc = doc.replace('Техника или задача, адрес и дата', 'Например, монтаж фермы, нужен гусёк')
     extra = """
@@ -62,6 +62,9 @@ def intro(tonnes, lead, price, phone, display, two_shifts=None):
     terms = (f'<p class="crane-terms"><a href="#podacha-i-smeny">Две смены {two_shifts}</a>. '
              'Крановщик и топливо включены. Подача отдельно. Длительность смены и НДС уточним в смете.</p>'
              if price and two_shifts else "")
+    if tonnes == 25:
+        terms += ('<p class="crane-terms"><a href="#avtokran-vezdehod-25-t-6x6">'
+                  'Вездеход 25 т 6×6</a> — смена и подача по запросу.</p>')
     weight = f"{tonnes} тонны" if tonnes == 32 else f"{tonnes} тонн"
     return f'''<section class="page-hero crane-intro"><div class="wrap">
   <span class="eyebrow">Автокраны · {weight}</span><h1>Аренда автокрана {weight} в Москве</h1>
@@ -134,7 +137,8 @@ def enhance(doc, tn=None):
     doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/crane-class.css?v={version_css}">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
-    version = 10
+    version = 11 if tn else 10
+    sheet = 5 if tn else 4
     if tn in (90, 150, 250):
         # Доставка плит за весь заказ не зависит от числа выездов самого крана.
         marker = '<div role="status" aria-atomic="true">\n    <p id="kk-travel">'
@@ -146,7 +150,7 @@ def enhance(doc, tn=None):
   </div>
   """ + marker)
     doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={version}"></script>\n'
-                      '<script src="/assets/shift-sheet.js?v=4"></script>\n</body>')
+                      f'<script src="/assets/shift-sheet.js?v={sheet}"></script>\n</body>')
     doc = doc.replace('Укажите технику, адрес и дату работ.', 'Укажите адрес и дату работ. Наличие машины подтвердит диспетчер.')
     doc = doc.replace('<div class="field"><label for="f-phone">',
                       '<p class="order-steps">Скопируйте готовую заявку и отправьте её в Telegram. Можно также позвонить.</p>'
@@ -164,7 +168,7 @@ def enhance(doc, tn=None):
         extra += ('<div class="field"><label for="f-drive">Шасси</label>'
                   '<select class="input" id="f-drive" data-lift-detail="Шасси">'
                   '<option value="">Подобрать по объекту</option><option>Вездеход 6×6</option></select></div>'
-                  '<small>С шасси 6×6 можно выбрать Ивановец КС-45717К-3Р. При выборе дорожной модели отметка 6×6 снимается.</small>')
+                  '<small>Для вездехода 6×6 уточним цену смены и подачи отдельно. Если выбрать дорожную модель, отметка 6×6 снимется.</small>')
     else:
         doc = doc.replace('График работы</label>', 'Часы работы на объекте по дням</label>')
         doc = doc.replace('Часы на объекте, число смен', 'Например, 2 дня с 9:00 до 17:00')

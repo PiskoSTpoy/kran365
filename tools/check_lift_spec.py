@@ -16,6 +16,10 @@ def check(browser, width, shots):
     page.route('**/*', cat.offline)
     page.add_init_script("""
         Object.defineProperty(navigator,'clipboard',{value:{writeText:async msg=>window.draft=msg}});
+        window.print = () => {
+            window.printed = document.getElementById('platform-sheet').textContent;
+            window.printClass = document.body.classList.contains('print-platform');
+        };
     """)
     q = page.locator
 
@@ -49,9 +53,28 @@ def check(browser, width, shots):
     for path in lifts + tasks:
         visit(path)
         cls = q('#f-platform-class')
+        compact = q('#f-platform-compact')
+        for metres in (16, 60, 70):
+            for prefix in ('', 'От '):
+                cls.select_option(label=f'{prefix}{metres} м по ТЗ')
+                unpriced(f'{prefix or "Именно "}{metres} м по ТЗ')
+                assert q('#f-platform-gate').is_visible() and q('#f-platform-pads').is_visible()
         cls.select_option(label='21 м')
         q('#f-platform-shifts').fill('2')
         assert '39 800 ₽' in draft(), path
+        compact.check()
+        q('#f-platform-gate').fill('Арка 2,8 на 3,4')
+        q('#f-platform-pads').fill('Площадка 6 на 7')
+        unpriced('Компактная автовышка')
+        msg = draft()
+        assert 'Арка 2,8 на 3,4' in msg and 'Площадка 6 на 7' in msg
+        q('#platform-print').evaluate('e=>e.click()')
+        assert page.evaluate('window.printClass') and page.evaluate('window.printed').replace(chr(160), ' ').endswith(msg)
+        assert not q('#platform-sheet').count()
+        compact.uncheck()
+        assert not q('#platform-print').is_visible() and not q('#f-platform-gate').is_visible()
+        msg = draft()
+        assert '39 800 ₽' in msg and 'Арка 2,8' not in msg and 'Площадка 6' not in msg
         point = q('#f-platform-height')
         point.evaluate("e=>e.closest('details').open=true")
         point.fill('22')
@@ -127,6 +150,28 @@ def check(browser, width, shots):
                 q('[data-lift-need="point"]').click()
                 unpriced('Высота точки работы (м): 22')
                 assert 'Именно 22 м' not in draft()
+    visit('avtovyshki')
+    for metres in (16, 60, 70):
+        for spec, word in [('exact', 'Именно'), ('min', 'От')]:
+            q(f'[data-lift-need="{spec}-{metres}"]').click()
+            unpriced(f'{word} {metres} м по ТЗ')
+    q('[data-lift-need="compact"]').click()
+    assert compact.is_checked()
+    unpriced('Компактная автовышка')
+    visit('avtovyshki/18-metrov')
+    q('[data-lift-need="exact-16"]').click()
+    q('[data-lift-need="compact"]').click()
+    q('#f-platform-gate').fill('Частная арка')
+    q('#f-platform-shifts').fill('2')
+    link = q('a[href^="/avtovyshki/#shifts=2"]').first
+    assert link.get_attribute('href') == '/avtovyshki/#shifts=2&compact=1&spec=exact-16'
+    link.click()
+    page.wait_for_url('**/avtovyshki/#shifts=2**')
+    q('#f-phone').fill('70000000000')
+    q('#f-consent').evaluate('el=>el.checked=true')
+    assert compact.is_checked() and not q('#f-platform-gate').input_value()
+    unpriced('Именно 16 м по ТЗ')
+    assert 'Число смен: 2' in draft()
     cities = sorted(p.parent.name for p in (cat.ROOT/'geo').glob('*/index.html')
                     if 'local-rental.js?' in p.read_text('utf8'))
     assert len(cities) >= 15, cities

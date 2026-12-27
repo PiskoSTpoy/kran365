@@ -335,6 +335,20 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
             if isinstance(model, tuple) else f"<option>{esc(model)}</option>"
             for model in crane_models
         )
+        if crane_class:
+            present = {item.replace("«Галичанин»", "Галичанин") for item in crane_models}
+            for slug, name, _ in MARKI:
+                brand = crane_brands.brand_name(slug, name)
+                data = MARKI_DATA[slug]
+                for i, item in enumerate(crane_brands.model_names(slug, brand, data)):
+                    label = brand + " " + item if slug in {"galichanin", "klincy"} else item
+                    if label not in present and crane_brands.catalog_class(slug, item, i, data) == crane_class:
+                        options += f'<option data-catalog-only>{esc(label)}</option>'
+                        present.add(label)
+            if crane_class == 25:
+                for item in model_plan.OFFROAD_25:
+                    label = next(m for m in present if m.endswith(item))
+                    options = options.replace(f'>{esc(label)}</option>', f' data-chassis="6×6">{esc(label)}</option>')
         if crane_class == 32:
             options += ('<option data-compare value="Сравнить вездеходы 6×6 и 8×8 по стоимости смены с подачей">'
                         'Сравнить 6×6 и 8×8 с подачей</option>')
@@ -661,7 +675,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/shift-sheet.js?v=2"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/brand-index.css?v=1">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=2"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=3"></script>\n</body>')
     if rel_path.startswith("avtokrany/marki/"):
         doc = moscow_quote.add_location_fields(doc, area=False)
         slug = rel_path.split("/")[2]
@@ -1982,9 +1996,22 @@ def autocrane_shift_calculator(fixed=None, *, regional=False):
     actions = crane_quote.delivery_fields() if priced else (
         f'<p><a href="#order" id="kk-request">Перенести в заявку</a>{compare}</p>{note}')
     if fixed is None:
+        if not regional:
+            for requested in (160, 500):
+                for condition in ("ровно", "не менее"):
+                    kind = "min" if condition == "не менее" else "exact"
+                    options.append(f'<option value="/avtokrany/#tz-{requested}-{kind}" data-spec="1" data-rate="">'
+                                   f'Автокран {condition} {requested} т по ТЗ · цена по запросу</option>')
         options.append('<option value="/avtokrany/" data-rate="">Другой класс по запросу</option>')
         actions = ('<p id="kk-model" hidden></p>' +
                    crane_quote.delivery_fields().replace('Перенести в заявку</a>', 'Перенести в заявку</a>' + compare))
+        if not regional:
+            actions += ('<h3 id="klass-po-tz">Можно ли заказать автокран 160 или 500 тонн?</h3>'
+                        '<p>Для этих классов нет открытой ставки. Выберите «ровно», если класс указан в проекте '
+                        'и менять его нельзя, или «не менее», если допускается более крупная машина. '
+                        'Укажите массу груза с оснасткой, вылеты при заборе и установке, высоту и место для опор. '
+                        'Проверим возможность подачи и стоимость перевозки противовесов по адресу. '
+                        'Наличие крана и условия работы нужно подтвердить до заказа.</p>')
     elif not priced:
         actions += '<div><button type="button" id="kk-print" class="btn btn--ghost" hidden>Распечатать расчёт или сохранить в PDF</button></div>'
     return f'''<div class="price-terms" id="autocrane-estimate" hidden>
@@ -2441,6 +2468,10 @@ def offroad_25t_html():
     ], ["Исполнение и шасси", "Транспортная высота", "Масса в минимальной комплектации"])
     return (
         '<h2 id="avtokran-vezdehod-25-t-6x6">Автокран-вездеход 25 т на шасси 6×6</h2>'
+        '<p><strong>Сколько стоит аренда автокрана-вездехода 25 т в Москве и Подмосковье?</strong> '
+        'Для 6×6 ставку и подачу рассчитываем по адресу. Цена обычной смены 25 т не применяется. '
+        'Укажите число выездов и возможность оставить кран на ночь. Например, для двух смен в одном посёлке '
+        'можно запросить две сметы — с одной подачей и стоянкой или с возвращением на базу после каждой смены.</p>'
         '<p>Если объект находится за грунтовым участком, укажите в заявке, что нужен полный привод 6×6. '
         'Проверяем полный индекс модели, шасси и фактические габариты на маршруте. '
         'Для обоих исполнений «Галичанин ГРАФИТ» завод указывает основную стрелу 10–31,2 м, '
@@ -2463,7 +2494,7 @@ def grafit_25t_request_html():
         rows.append((
             f'<a href="{source}">{model}</a><br>{chassis} {drive}',
             height,
-            f'<a href="#order" data-order-crane="{esc(request)}" '
+            f'<a href="#order" data-chassis="{drive}" data-order-crane="{esc(request)}" '
             f'aria-label="Уточнить аренду автокрана {esc(model)} на шасси {esc(chassis)} {drive}">Запросить {drive}</a>',
         ))
     return (
@@ -4995,7 +5026,8 @@ def build():
                      '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> — '
                      '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
                      'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
-                     '<p><a href="#avtokrany-po-markam">Найти модель</a> · '
+                     '<p><a href="#avtokrany-po-markam">Найти модель по шасси</a> · '
+                     '<a href="/geo/moskovskaya-oblast/#okruga">Выбрать город в Подмосковье</a> · '
                      '<a href="#raschyot-odnoy-ili-neskolkih-smen">Рассчитать смены и подачу</a> · '
                      '<a href="#avtokran-na-neskolko-chasov">Заказ на 2–4 часа</a> · '
                      '<a href="#primer-smeny-i-podachi-za-mkad">Пример сметы за МКАД</a> · '
@@ -5172,7 +5204,10 @@ def build():
             short = platform_prices.short_rental(dict(VYSHKI)) + lift_terms.short()
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
             prose = prose.replace(marker, lift_spec.catalog() + short + rental_terms.lift_budget(dict(VYSHKI)) + platform_prices.compare_40_45(dict(VYSHKI)) + marker)
-            prose = sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки", moscow=True)
+            quick_lift = ('<p><a href="/geo/moskovskaya-oblast/#okruga">Выбрать город в Подмосковье</a> · '
+                          '<a href="#avtovyshka-16-m">Компактная вышка 16 м</a> · '
+                          '<a href="#avtovyshka-vyshe-50-m">Высоты 60 и 70 м по запросу</a></p>')
+            prose = quick_lift + sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки", moscow=True)
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links() + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())

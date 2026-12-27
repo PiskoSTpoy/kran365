@@ -37,6 +37,9 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <style>
   .skip-link { position: fixed; top: 12px; left: 12px; z-index: 1000; padding: 10px 14px; background: #fff; color: #111; transform: translateY(calc(-100% - 12px)); }
   .skip-link:focus { transform: none; }
+  @media (max-width: 359px) {
+    #top .hero__price span { font-size: 10px; letter-spacing: .02em; }
+  }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kran365.ru/#website","name":"КРАН365","url":"https://kran365.ru/","inLanguage":"ru","publisher":{"@id":"https://kran365.ru/#business"}},{"@type":"LocalBusiness","@id":"https://kran365.ru/#business","name":"КРАН365","image":"https://kran365.ru/assets/img/crane-100.jpg","url":"https://kran365.ru/","telephone":"+79055535869","priceRange":"₽₽","currenciesAccepted":"RUB","paymentAccepted":"Наличный и безналичный расчёт","address":{"@type":"PostalAddress","addressLocality":"Москва","streetAddress":"проспект Андропова, 10","postalCode":"115432","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":55.694145,"longitude":37.665695},"areaServed":"Москва и Московская область","sameAs":["https://yandex.ru/maps/org/kran365/70687106645/","https://www.google.com/maps/place/KRAN365/data=!4m2!3m1!1s0x0:0x796b4384d598bdd1","https://2gis.ru/moscow/firm/70000001116721863"],"logo":"https://kran365.ru/apple-touch-icon.png","contactPoint":{"@type":"ContactPoint","telephone":"+79055535869","contactType":"customer service","areaServed":"RU","availableLanguage":"Russian","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday","https://schema.org/Saturday","https://schema.org/Sunday"],"opens":"00:00","closes":"23:59"}},"legalName":"Индивидуальный предприниматель Камнев Алексей Дмитриевич","taxID":"500122677555","identifier":{"@type":"PropertyValue","propertyID":"ОГРНИП","value":"326508100525849"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://kran365.ru/"}]}]}</script>
 </head>
@@ -107,16 +110,16 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
   <div class="wrap">
     <span class="eyebrow hero__kicker">Аренда спецтехники · Москва и область</span>
     <h1>Аренда кранов и спецтехники <span class="accent">в Москве и области</span></h1>
-    <p class="hero__sub">КРАН365 сдаёт автокраны с оператором, гусеничные и башенные краны, манипуляторы и автовышки.</p>
-    <p class="hero__sub hero__sub--more">В стоимость смены автокрана входят работа оператора и топливо. Наличие машины и стоимость подачи уточняем по адресу и дате.</p>
+    <p class="hero__sub">КРАН365 сдаёт автокраны и автовышки. Оператор и топливо входят в цену смены.</p>
 
     <!-- Цена на первом экране: те же цифры, что на карточках каталога ниже.
          Без неё человек с телефона узнавал стоимость только на четвёртом экране. -->
     <div class="hero__prices">
       <a class="hero__price" href="/avtokrany/25-tonn/"><span>Автокран 25 т</span><b>23 880 ₽</b><i>ориентир за смену</i></a>
-      <a class="hero__price" href="/ekskavatory/"><span>Экскаватор</span><b>от 19 510 ₽</b><i>/ смена</i></a>
+      <a class="hero__price" href="/avtovyshki/18-metrov/"><span>Автовышка 18 м</span><b>19 110 ₽</b><i>ориентир за смену</i></a>
     </div>
 
+    <p style="margin:8px 0 0;color:#fff"><a href="/geo/moskovskaya-oblast/#okruga" style="text-decoration:underline">Выбрать город в Подмосковье</a></p>
     <p style="margin:10px 0 0;font-size:.91rem;color:#fff"><a href="/uslugi/#ceny-za-smenu" style="text-decoration:underline">Прайс</a> от <time data-price-date datetime="2026-10-26">26 октября 2026</time> · Подача отдельно</p>
     <div class="hero__actions">
       <a class="btn btn--primary btn--lg" href="#order">Заказать технику <span class="arr">→</span></a>
@@ -127,6 +130,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     </div>
 
     <p style="margin:14px 0 0;font-size:1rem;color:#fff"><a href="/blog/avtokran-srochno-segodnya-moskva/" style="text-decoration:underline">Нужен автокран сегодня?</a> Позвоните, чтобы уточнить время подачи.</p>
+    <p class="hero__sub hero__sub--more">Наличие машины и стоимость подачи уточняем по адресу и дате. Также сдаём гусеничные и башенные краны, манипуляторы и другую спецтехнику.</p>
     <div class="hero__facts">
       <div class="hero__fact"><b><i>ЭДО</i></b><span>документы онлайн</span></div>
       <div class="hero__fact"><b>24/7</b><span>приём заявок</span></div>
@@ -245,7 +249,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-lift"/></svg>
         <h3>Автовышки</h3>
         <span class="cat__meta">рабочие высоты 18–50 м в каталоге</span>
-        <span class="cat__price"><b>от 19 110 ₽</b> <span>/ смена</span></span>
+        <span class="cat__price"><b>19 110 ₽</b> <span>ориентир за смену (18 м)</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/ekskavatory/">
@@ -253,7 +257,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-exc"/></svg>
         <h3>Экскаваторы</h3>
         <span class="cat__meta">мини, колёсные, гусеничные, погрузчики</span>
-        <span class="cat__price"><b>от 19 510 ₽</b> <span>/ смена</span></span>
+        <span class="cat__price"><b>19 510 ₽</b> <span>ориентир за смену (мини 1,5–3 т)</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/samosvaly/">
@@ -261,7 +265,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-truck"/></svg>
         <h3>Самосвалы</h3>
         <span class="cat__meta">10 – 20 м³ · вывоз грунта и мусора</span>
-        <span class="cat__price"><b>от 19 900 ₽</b> <span>/ смена</span></span>
+        <span class="cat__price"><b>19 900 ₽</b> <span>ориентир за смену (10–14 м³)</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/traly/">
@@ -269,7 +273,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-tral"/></svg>
         <h3>Тралы и негабарит</h3>
         <span class="cat__meta">ориентир для трала 20 т</span>
-        <span class="cat__price"><b>от 47 770 ₽</b> <span>/ смена</span></span>
+        <span class="cat__price"><b>47 770 ₽</b> <span>ориентир за смену (трал 20 т)</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
     </div>
@@ -346,7 +350,8 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <p><a href="/uslugi/#smeta-na-tehniku" style="text-decoration:underline">Рассчитать аренду нескольких машин вместе</a></p>
         <p><a href="/avtokrany/50-tonn/#podacha-i-smeny">Автокран 50 т — от 51 950 ₽ за смену. Рассчитать подачу отдельно</a></p>
         <p>Автокран 25 т · <a href="/avtokrany/25-tonn/#avtokran-na-2-ili-4-chasa">Сравнить 2 или 4 часа со сменой</a> · <a href="/video/arenda-avtokrana-25-tonn-na-dve-smeny/">Видео о расчёте двух смен</a></p>
-        <p>Выберите технику и число смен. Калькулятор умножит опубликованный ориентир за смену на их количество. Подачу и доплаты рассчитаем по адресу и задаче.</p>
+        <p><a href="/avtovyshki/#raschet-smen" style="text-decoration:underline">Сравнить цены автовышек от 18 до 50 м</a> на одну, две или три смены</p>
+        <p>Выберите грузоподъёмность автокрана или рабочую высоту автовышки и укажите число смен. Подачу и доплаты рассчитаем отдельно по адресу и задаче.</p>
         <div class="calc__grid">
           <label class="calc__field calc__field--wide"><span>Техника</span>
             <select id="kk-type">
@@ -363,7 +368,13 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
               <option data-order-type="Автокран" value="/avtokrany/150-tonn/" data-rate="173360">Автокран 150 т</option>
               <option data-order-type="Автокран" value="/avtokrany/200-tonn/" data-rate="">Автокран 200 т</option>
               <option data-order-type="Автокран" value="/avtokrany/250-tonn/" data-rate="262330">Автокран 250 т</option>
-              <option data-order-type="Автовышка" value="/avtovyshki/" data-rate="19110">Автовышка</option>
+              <option data-order-type="Автовышка" value="/avtovyshki/18-metrov/" data-rate="19110">Автовышка 18 м</option>
+              <option data-order-type="Автовышка" value="/avtovyshki/21-metrov/" data-rate="19900">Автовышка 21 м</option>
+              <option data-order-type="Автовышка" value="/avtovyshki/28-metrov/" data-rate="21300">Автовышка 28 м</option>
+              <option data-order-type="Автовышка" value="/avtovyshki/32-metrov/" data-rate="23880">Автовышка 32 м</option>
+              <option data-order-type="Автовышка" value="/avtovyshki/40-metrov/" data-rate="32800">Автовышка 40 м</option>
+              <option data-order-type="Автовышка" value="/avtovyshki/45-metrov/" data-rate="37420">Автовышка 45 м</option>
+              <option data-order-type="Автовышка" value="/avtovyshki/50-metrov/" data-rate="">Автовышка 50 м</option>
               <option data-order-type="Манипулятор" value="/manipulyatory/3-tonn/" data-rate="20200">Манипулятор 3 т по стреле</option>
               <option data-order-type="Манипулятор" value="/manipulyatory/5-tonn/" data-rate="22190">Манипулятор 5 т по стреле</option>
               <option data-order-type="Манипулятор" value="/manipulyatory/7-tonn/" data-rate="25480">Манипулятор 7 т по стреле</option>
@@ -449,7 +460,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <p>Для <a href="/geo/moskva/" style="text-decoration:underline">подачи автокрана в Москве</a> укажите рабочий въезд и время доступа на объект. Для <a href="/geo/moskovskaya-oblast/" style="text-decoration:underline">выезда в Московскую область</a> уточните населённый пункт и оплату обратного пути. В других регионах проверяем доступность техники у партнёров по адресу и дате.</p>
     </div>
     <h3 class="geo__subhead reveal">Москва и область</h3>
-    <nav class="geo__cols reveal"><a href="/geo/moskva/">Подача крана в Москве</a><a href="/geo/moskovskaya-oblast/">Выезд в Московскую область</a><a href="/geo/odincovo/">Одинцово</a><a href="/geo/himki/">Химки</a><a href="/geo/balashiha/">Балашиха</a><a href="/geo/podolsk/">Подольск</a><a href="/geo/mytishchi/">Мытищи</a><a href="/geo/krasnogorsk/">Красногорск</a><a href="/geo/lyubercy/">Люберцы</a><a href="/geo/domodedovo/">Домодедово</a><a href="/geo/korolev/">Королёв</a><a href="/geo/reutov/">Реутов</a><a href="/geo/shchelkovo/">Щёлково</a><a href="/geo/ramenskoe/">Раменское</a><a href="/geo/pushkino/">Пушкино</a></nav>
+    <nav class="geo__cols reveal"><a href="/geo/moskva/">Подача крана в Москве</a><a href="/geo/moskovskaya-oblast/">Выезд в Московскую область</a><a href="/geo/odincovo/">Одинцово</a><a href="/geo/himki/">Химки</a><a href="/geo/balashiha/">Балашиха</a><a href="/geo/podolsk/">Подольск</a><a href="/geo/mytishchi/">Мытищи</a><a href="/geo/krasnogorsk/">Красногорск</a><a href="/geo/lyubercy/">Люберцы</a><a href="/geo/domodedovo/">Домодедово</a><a href="/geo/korolev/">Королёв</a><a href="/geo/reutov/">Реутов</a><a href="/geo/shchelkovo/">Щёлково</a><a href="/geo/ramenskoe/">Раменское</a><a href="/geo/pushkino/">Пушкино</a><a href="/geo/vidnoe/">Видное</a><a href="/geo/dmitrov/">Дмитров</a><a href="/geo/istra/">Истра</a><a href="/geo/kotelniki/">Котельники</a></nav>
     <h3 class="geo__subhead reveal">По России — через партнёрскую сеть</h3>
     <nav class="geo__cols reveal"><a href="/geo/sankt-peterburg/">Санкт-Петербург</a><a href="/geo/novosibirsk/">Новосибирск</a><a href="/geo/ekaterinburg/">Екатеринбург</a><a href="/geo/kazan/">Казань</a><a href="/geo/nizhniy-novgorod/">Нижний Новгород</a><a href="/geo/chelyabinsk/">Челябинск</a><a href="/geo/samara/">Самара</a><a href="/geo/ufa/">Уфа</a><a href="/geo/rostov-na-donu/">Ростов-на-Дону</a><a href="/geo/krasnodar/">Краснодар</a><a href="/geo/omsk/">Омск</a><a href="/geo/voronezh/">Воронеж</a><a href="/geo/perm/">Пермь</a><a href="/geo/volgograd/">Волгоград</a><a href="/geo/krasnoyarsk/">Красноярск</a><a href="/geo/saratov/">Саратов</a><a href="/geo/tyumen/">Тюмень</a><a href="/geo/izhevsk/">Ижевск</a><a href="/geo/barnaul/">Барнаул</a><a href="/geo/irkutsk/">Иркутск</a><a href="/geo/khabarovsk/">Хабаровск</a><a href="/geo/vladivostok/">Владивосток</a><a href="/geo/yaroslavl/">Ярославль</a><a href="/geo/tolyatti/">Тольятти</a><a href="/geo/tula/">Тула</a><a href="/geo/ryazan/">Рязань</a><a href="/geo/kaliningrad/">Калининград</a><a href="/geo/sochi/">Сочи</a><a href="/geo/stavropol/">Ставрополь</a><a href="/geo/kirov/">Киров</a></nav>
   </div>

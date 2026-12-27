@@ -43,7 +43,7 @@
     }
     const choice = type.selectedOptions[0];
     const count = shifts.valueAsNumber;
-    const priced = Number(choice.dataset.rate) > 0;
+    const priced = !calc.hasAttribute('data-offroad') && Number(choice.dataset.rate) > 0;
     const priceDate = document.querySelector('.price-terms time[datetime]');
     const sheet = create('article', document.body, '');
     sheet.id = 'shift-sheet';
@@ -62,6 +62,7 @@
     row('Число смен', count);
     if (count > 1) row('Между сменами', overnight?.value ? overnight.selectedOptions[0].textContent : 'Согласовать стоянку или повторную подачу');
     if (model?.value && (type.options.length === 1 || model.dataset.catalog === 'listed')) row('Желаемая модель', model.value + ' · уточнить наличие и ставку');
+    if (calc.hasAttribute('data-offroad') && !get('f-drive')?.value) row('Шасси', 'Вездеход 6×6 · ставка по запросу');
     if (get('f-drive')?.value) row('Шасси', get('f-drive').value + ' · уточнить ставку');
     if (priced) {
       row('За смену' + (priceDate ? ' · прайс от ' + priceDate.textContent : ''), 'от ' + Number(choice.dataset.rate).toLocaleString('ru-RU') + ' ₽ с оператором и топливом');
@@ -90,7 +91,7 @@
     create('p', sheet, 'Для подбора приложите схему площадки, массу с оснасткой, высоту и вылеты при заборе и установке груза.');
     const foot = create('footer', sheet, '');
     create('b', foot, '+7 (905) 553-58-69');
-    create('span', foot, 'kran365.ru' + choice.value);
+    create('span', foot, 'kran365.ru' + (choice.dataset.spec ? '/avtokrany/#klass-po-tz' : choice.value));
     document.body.classList.add('printing-shifts');
     window.print();
   }

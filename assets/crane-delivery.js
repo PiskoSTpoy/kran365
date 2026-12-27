@@ -9,11 +9,14 @@
   const catalog = get('catalog-model');
   const multiClass = type.options.length > 1;
   let previousClass = type.value;
-  const priced = () => !!panel && Number(type.selectedOptions[0]?.dataset.rate) > 0;
+  const priced = () => !!panel && !offroad() && Number(type.selectedOptions[0]?.dataset.rate) > 0;
   const shifts = get('kk-shifts');
   const overnight = get('kk-overnight');
   const model = get('f-crane-model');
   const drive = get('f-drive');
+  const fullDrive = () => (catalog ? model.dataset : model?.selectedOptions?.[0]?.dataset)?.chassis === '6×6';
+  const offroad = () => type.value === '/avtokrany/25-tonn/' && (drive?.value || fullDrive());
+  const estimate = get('autocrane-estimate');
   const mode = get('kk-mode');
   const ballast = get('kk-ballast');
   const travel = get('kk-travel');
@@ -135,10 +138,20 @@
   function refresh() {
     const choice = type.selectedOptions[0];
     const ratePerShift = Number(choice?.dataset.rate);
+    const special = !!offroad();
+    const wasSpecial = estimate.hasAttribute('data-offroad');
+    estimate.toggleAttribute('data-offroad', special);
+    if (special) {
+      get('kk-price').textContent = 'По запросу';
+      get('kk-note').textContent = 'Для вездехода 25 т 6×6 уточним ставку и подачу по адресу.';
+    } else if (wasSpecial) {
+      // Обновить только базовую оценку app.js, не запуская повторный пересчёт подачи.
+      type.dispatchEvent(new Event('change'));
+    }
     if (panel) panel.hidden = !priced();
     if (catalog) get('kk-details').href = type.value && type.value !== '/avtokrany/'
-      ? type.value : '#arenda-avtokrana-po-gruzopodyomnosti';
-    if (multiClass && panel && !priced()) {
+      ? (choice.dataset.spec ? '#klass-po-tz' : type.value + '#autocrane-estimate') : '#arenda-avtokrana-po-gruzopodyomnosti';
+    if (panel && !priced()) {
       total.hidden = true;
       total.textContent = '';
       travel.textContent = '';
@@ -153,9 +166,9 @@
     const deliveryQuote = priced() ? quote() : null;
     const warning = checkRequest();
     const blocked = !!warning;
-    review.value = warning;
-    review.hidden = !blocked;
-    review.style.display = blocked ? 'block' : 'none';
+    review.value = warning || (special ? 'Вездеход 25 т 6×6. Ставку за смену и подачу уточнить по адресу.' : '');
+    review.hidden = !review.value;
+    review.style.display = review.value ? 'block' : 'none';
     get('kk-price').parentElement.hidden = blocked;
     get('autocrane-estimate').toggleAttribute('data-review', blocked);
     const problem = warning || (!type.value ? 'Сначала выберите класс автокрана.' :
@@ -222,7 +235,8 @@
     if (ballast) ballast.value = '';
     for (const id of ['kk-flat', 'kk-out', 'kk-back', 'kk-trips', 'kk-rate']) get(id).value = '';
   }
-  function selectModel(label, listed) {
+  function selectModel(label, listed, chassis) {
+    model.dataset.chassis = chassis || '';
     model.value = label;
     model.dataset.catalog = listed && label ? 'listed' : '';
     catalog.hidden = !label;
@@ -241,13 +255,13 @@
       }
       plan.focus();
     });
-    function useModel(tonnage, label, listed) {
+    function useModel(tonnage, label, listed, chassis) {
       const path = '/avtokrany/' + tonnage + '-tonn/';
       const next = Array.from(type.options).some(o => o.value === path) ? path : '/avtokrany/';
       const old = model.value;
-      if (old && old !== label && mode.value) resetRoute();
+      if (((old && old !== label) || chassis === '6×6') && mode.value) resetRoute();
       model.dataset.path = next;
-      selectModel(label, listed);
+      selectModel(label, listed, chassis);
       type.value = next;
       type.dispatchEvent(new Event('change', {bubbles:true}));
     }
@@ -256,7 +270,7 @@
         const text = link.dataset.orderCrane;
         const parts = text.match(/^Автокран (\d+) т(?:, (.+))?$/);
         const tonnes = parts ? parts[1] : link.dataset.class;
-        useModel(tonnes, parts ? parts[2] || '' : text, true);
+        useModel(tonnes, parts ? parts[2] || '' : text, true, link.dataset.chassis);
       });
     });
     document.querySelector('.brand-miss a').addEventListener('click', () => {
@@ -291,7 +305,9 @@
   }, true);
   transfer.addEventListener('click', refresh);
   if (drive) {
-    const compatible = () => model.value === 'Ивановец КС-45717К-3Р';
+    const compatible = fullDrive;
+    drive.addEventListener('input', refresh);
+    drive.addEventListener('change', refresh);
     drive.addEventListener('change', () => {
       if (drive.value && model.value && !compatible()) {
         model.value = '';
@@ -321,7 +337,7 @@
     model.after(resetInfo);
     function syncMachine() {
       const next = model.value || drive?.value || '';
-      if (selected && selected !== next) {
+      if ((selected && selected !== next) || (!selected && offroad() && mode.value)) {
         const hadQuote = !!mode.value;
         resetRoute();
         if (hadQuote) {
@@ -338,6 +354,57 @@
     drive?.addEventListener('change', syncMachine);
     mode.addEventListener('change', () => { if (mode.value) resetInfo.hidden = true; });
     window.addEventListener('pageshow', syncMachine);
+  }
+
+  // При переходе в той же вкладке переносим только выбранную технику, график и числа сметы.
+  // Никаких свободных полей, адресов или контактов. В URL остаётся один якорь.
+  const handoff = 'crane-card-once';
+  const routeFields = ['flat', 'out', 'back', 'rate', 'trips'];
+  if (catalog) {
+    get('kk-details').addEventListener('click', event => {
+      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.button ||
+          !/^\/avtokrany\/\d+-tonn\/$/.test(type.value)) return;
+      const data = {path:type.value, at:Date.now(), shifts:shifts.value, overnight:overnight.value};
+      if (model.dataset.catalog === 'listed') data.model = model.value;
+      if (priced() && mode.value && !quote()?.error) {
+        data.mode = mode.value;
+        for (const key of routeFields) {
+          const value = get('kk-' + key).value.trim();
+          if (/^\d{1,8}(?:[.,]\d{1,2})?$/.test(value)) data[key] = value;
+        }
+      }
+      try { sessionStorage.setItem(handoff, JSON.stringify(data)); } catch {}
+    });
+  } else if (!multiClass && model && location.hash === '#autocrane-estimate') {
+    const restore = () => {
+      let data;
+      try {
+        data = JSON.parse(sessionStorage.getItem(handoff));
+        sessionStorage.removeItem(handoff);
+      } catch { return; }
+      if (!data || data.path !== location.pathname || !(Math.abs(Date.now() - data.at) < 60000)) return;
+      if (data.model) {
+        const norm = s => s.replace(/[«»]/g, '').replace(/\(Евро-5\)/g, 'Евро-5');
+        const grafit = /ГРАФИТ КС‑55713‑([15])В‑4,/.exec(data.model);
+        const target = grafit ? 'Галичанин КС-55713-' + grafit[1] + 'В-4 «Графит»' : data.model;
+        const found = [...model.options].find(o => norm(o.value) === norm(target));
+        if (!found) return;
+        model.value = found.value;
+        model.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      if (/^(?:[1-9]|[1-5]\d|60)$/.test(data.shifts)) {
+        shifts.value = data.shifts;
+        overnight.value = +data.shifts > 1 && ['stay','return'].includes(data.overnight) ? data.overnight : '';
+      }
+      if (priced() && ['flat','km'].includes(data.mode)) {
+        mode.value = data.mode;
+        for (const key of routeFields) {
+          if (/^\d{1,8}(?:[.,]\d{1,2})?$/.test(data[key])) get('kk-' + key).value = data[key];
+        }
+      }
+      changed(shifts);
+    };
+    restore();
   }
 
   window.addEventListener('pageshow', () => {

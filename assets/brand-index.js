@@ -33,21 +33,41 @@
     });
     return {tile, details, rows, aliases};
   });
+  function parseQuery(text) {
+    // Фильтры отделяем от индекса до нормализации. В STC250T5 и КС-55713
+    // числа — часть модели, а не класс грузоподъёмности.
+    let rest = text.toLowerCase().replace(/ё/g, 'е');
+    const drive = rest.match(/(?:^|[\s,])(\d{1,2})\s*[×xх*]\s*(\d{1,2})(?=$|[\s,])/);
+    if (drive) rest = rest.replace(drive[0], ' ');
+    const tonnes = rest.match(/(?:^|[\s,])(\d{1,3})\s*(?:т(?:онн[аы]?)?|t)\.?(?=$|[\s,])/);
+    if (tonnes) rest = rest.replace(tonnes[0], ' ');
+    const offroad = rest.match(/(?:^|[\s,-])(?:вездеход(?:ы|ный|ные)?|полноприводн(?:ый|ые)|полный\s+привод)(?=$|[\s,-])/);
+    if (offroad) rest = rest.replace(offroad[0], ' ');
+    if (drive || tonnes || offroad) {
+      rest = rest.replace(/(?:^|[\s,-])(?:автокран[ы]?|кран[ы]?|(?:на\s+)?шасси)(?=$|[\s,-])/g, ' ');
+    }
+    return {key: fold(rest), chassis: drive && drive[1] + '×' + drive[2],
+      tonnes: tonnes && tonnes[1], offroad: Boolean(offroad)};
+  }
   function update() {
-    const key = fold(input.value);
+    const {key, chassis, tonnes, offroad} = parseQuery(input.value);
+    const active = Boolean(key || chassis || tonnes || offroad);
     let total = 0;
     for (const {tile, details, rows, aliases} of groups) {
       const all = !key || aliases.some(alias => alias.includes(key));
       let count = 0;
       for (const {a, keys} of rows) {
-        a.hidden = !all && !keys.some(k => k.includes(key));
+        a.hidden = (!all && !keys.some(k => k.includes(key))) ||
+          !!(tonnes && a.dataset.class !== tonnes) ||
+          !!(chassis && a.dataset.chassis !== chassis) ||
+          (offroad && !['6×6', '8×8'].includes(a.dataset.chassis));
         if (!a.hidden) count++;
       }
       tile.hidden = count === 0;
-      details.open = Boolean(key && count);
+      details.open = active && count > 0;
       total += count;
     }
-    status.textContent = key ? (total ? 'Выберите модель для заявки. Найдено вариантов — ' + total : 'Совпадений нет.') :
+    status.textContent = active ? (total ? 'Выберите модель для заявки. Найдено вариантов — ' + total : 'Совпадений нет.') :
       'Выберите марку для сравнения или модель для заявки.';
     miss.hidden = total > 0;
   }

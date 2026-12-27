@@ -1,4 +1,4 @@
-// Для сравнения переносим только место из справочника, срок и класс из каталога.
+// Переносим место из справочника, срок и готовые варианты техники. Свободный текст остаётся в форме.
 (() => {
   const byId = id => document.getElementById(id);
   const form = byId('orderForm');
@@ -6,6 +6,7 @@
   const address = byId('f-platform-address');
   const estimate = byId('f-platform-estimate');
   const height = byId('f-platform-class');
+  const compact = byId('f-platform-compact');
   const shifts = byId('f-platform-shifts');
   const hourly = byId('f-platform-short');
   const total = byId('platform-total');
@@ -50,15 +51,19 @@
       if (validHours.test(duration.selectedIndex)) terms.push('hours=' + duration.selectedIndex);
     } else if (validShifts.test(shifts.value.trim())) terms.push('shifts=' + shifts.value.trim());
     const query = terms.join('&');
-    if (cls && query) terms.push('height=' + cls[1]);
+    const selected = height.selectedOptions[0];
+    if (compact?.checked) terms.push('compact=1');
+    const cardQuery = terms.join('&');
+    if (selected?.dataset.spec) terms.push('spec=' + selected.dataset.spec + '-' + selected.dataset.metres);
+    if (cls && cardQuery) terms.push('height=' + cls[1]);
     const withClass = terms.join('&');
-    const signature = (cls ? cls[1] : '') + ':' + query;
+    const signature = (cls ? cls[1] : '') + ':' + withClass;
     if (signature === previousQuery) return;
     previousQuery = signature;
     // Срок в ячейке важнее предыдущего выбора в форме. Точный адрес не передаётся.
     for (const [link, path, term] of fixedTerms) {
       const placeParam = name ? 'place=' + encodeURIComponent(name) + '&' : '';
-      link.setAttribute('href', path + '#order?' + placeParam + 'shifts=' + term);
+      link.setAttribute('href', path + '#order?' + placeParam + 'shifts=' + term + (compact?.checked ? '&compact=1' : ''));
     }
     for (const district of districts) {
       const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
@@ -66,7 +71,7 @@
     }
     for (const [link, path] of links) {
       // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
-      const params = path.includes('-metrov/') ? query :
+      const params = path.includes('-metrov/') ? cardQuery :
         withClass || (cls && link.hasAttribute('data-winter-link') ? 'height=' + cls[1] : '');
       const separator = path.includes('#') ? '?' : '#';
       link.setAttribute('href', path + (params ? separator + params : ''));
@@ -85,7 +90,18 @@
         place.dispatchEvent(new Event('input', {bubbles: true}));
       }
     }
-    if (!classPage && params.has('height')) {
+    if (compact && params.get('compact') === '1') {
+      compact.checked = true;
+      compact.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    if (!classPage && params.has('spec')) {
+      const option = Array.from(height.options).find(o =>
+        o.dataset.spec && o.dataset.spec + '-' + o.dataset.metres === params.get('spec'));
+      if (option) {
+        height.selectedIndex = option.index;
+        height.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+    } else if (!classPage && params.has('height')) {
       const option = Array.from(height.options).find(o =>
         o.hasAttribute('data-rate') && o.value === params.get('height') + ' м');
       if (option) {
@@ -130,6 +146,31 @@
   form.addEventListener('input', updateEstimate);
   form.addEventListener('change', updateEstimate);
   form.addEventListener('submit', updateEstimate, true);
+  // Печатаем тот же проверенный текст, что доступен для ручного копирования.
+  const draft = form.querySelector('[data-copy-draft]');
+  const text = byId('order-copy-text');
+  if (draft && text && typeof window.print === 'function') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn';
+    button.id = 'platform-print';
+    button.textContent = 'Распечатать заявку';
+    draft.append(button);
+    button.addEventListener('click', () => {
+      if (draft.hidden || !text.value || byId('platform-sheet')) return;
+      const sheet = document.createElement('section');
+      sheet.id = 'platform-sheet';
+      sheet.textContent = 'КРАН365 · Заявка на автовышку\n\n' + text.value;
+      document.body.append(sheet);
+      document.body.classList.add('print-platform');
+      try {
+        window.print();
+      } finally {
+        document.body.classList.remove('print-platform');
+        sheet.remove();
+      }
+    });
+  }
   window.addEventListener('hashchange', fromFragment);
   window.addEventListener('pageshow', event => {
     if (!event.persisted) fromFragment();

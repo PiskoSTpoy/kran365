@@ -31,7 +31,7 @@ MONTHS = ["января", "февраля", "марта", "апреля", "ма�
 
 # плашка героя: цена, единица, (необязательно) «≈ M ₽/час»
 BADGE = re.compile(
-    r'<div class="price-badge"><b>(?:от\s+)?([\d   ]+)\s*₽</b><span>([^<]*)</span>'
+    r'<div class="price-badge"><b>(?:от\s+)?([\d   ]+)\s*₽</b>\s*<span>([^<]*)</span>'
     r'(?:\s*<span class="price-hour">≈\s*([\d   ]+)\s*₽/час</span>)?')
 
 
@@ -79,7 +79,7 @@ def main():
         nonlocal seen
         badge = page_badge(m.group(2))
         if badge is None:
-            return m.group(0)
+            raise ValueError("Не удалось сверить цену на первом экране для " + m.group(2))
         seen += 1
         price, unit, _ = badge
         new = m.group(1) + "<b>%s</b><i>%s</i></a>" % (money(price, unit), unit)
@@ -87,8 +87,10 @@ def main():
             changed.append((m.group(2), price))
         return new
 
-    html = re.sub(r'(<a class="hero__price" href="(/[^"]+)"><span>[^<]*</span>)<b>[^<]*</b><i>[^<]*</i></a>',
-                  hero, html)
+    html, checked = re.subn(r'(<a class="hero__price" href="(/[^"]+)"><span>[^<]*</span>)<b>[^<]*</b><i>[^<]*</i></a>',
+                            hero, html)
+    if not checked or checked != html.count('class="hero__price"'):
+        raise ValueError("Не все цены на первом экране удалось сверить")
 
     # В карточках ряда КМУ цена есть только во вступлении. Ищем именно класс стрелы.
     def shift_rate(href):
@@ -110,6 +112,15 @@ def main():
 
     # Проверяем все варианты, в том числе ставки по запросу.
     def calculator(match):
+        # Текст варианта переходит в заявку, а URL определяет цену и ссылку на карточку.
+        lifts = re.findall(r'<option data-order-type="Автовышка" value="([^"]+)" data-rate="[^"]*">([^<]*)</option>',
+                           match.group(0))
+        with io.open(os.path.join(ROOT, "avtovyshki", "index.html"), encoding="utf-8") as source:
+            heights = set(re.findall(r'href="/avtovyshki/(\d+)-metrov/"', source.read()))
+        expected = {(f"/avtovyshki/{h}-metrov/", f"Автовышка {h} м") for h in heights}
+        if not heights or len(lifts) != len(expected) or set(lifts) != expected:
+            raise ValueError("Проверьте высоты и ссылки автовышек в калькуляторе")
+
         def update_rate(option):
             href = option.group(2)
             rate = shift_rate(href)
