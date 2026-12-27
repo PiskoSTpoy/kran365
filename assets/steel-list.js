@@ -106,7 +106,7 @@
   appendRow();
   list.hidden = false;
 
-  // Расчёт хранится в этой вкладке. Поля ведомости и расчёта независимы.
+  // Расчёт хранится в этой вкладке.
   const budget = document.getElementById('steel-controls') || document.getElementById('steel-budget');
   if (!budget) return;
   const stages = Array.from(budget.querySelectorAll('[data-stage]'), stage => ({
@@ -178,6 +178,36 @@
   }
   if (roof) {
     work.replaceChildren(...Array.from(operation.options, o => o.cloneNode(true)));
+    const down = document.getElementById('roof-down');
+    if (down) {
+      // Оставляем данные в форме при смене задачи. В заявку попадают только видимые условия.
+      const groups = [down, ...['f-receive', 'f-install'].map(id => document.getElementById(id).closest('.field'))];
+      const labelsByField = new Map(groups.flatMap(group =>
+        Array.from(group.querySelectorAll('[data-lift-detail]'), field => [field, field.dataset.liftDetail])));
+      function showRoute() {
+        const lower = operation.value === 'Спуск оборудования';
+        const swap = operation.value === 'Замена оборудования';
+        for (const group of groups) {
+          const active = group === down ? lower || swap : !lower;
+          group.hidden = !active;
+          group.style.display = active ? '' : 'none';
+          for (const field of group.querySelectorAll('input')) {
+            if (active) field.dataset.liftDetail = labelsByField.get(field);
+            else delete field.dataset.liftDetail;
+          }
+        }
+      }
+      document.querySelectorAll('[data-roof-task]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          operation.value = link.dataset.roofTask;
+          operation.dispatchEvent(new Event('input', {bubbles:true}));
+        });
+      });
+      for (const event of ['input', 'change']) operation.addEventListener(event, showRoute);
+      window.addEventListener('pageshow', showRoute);
+      showRoute();
+    }
     setTask(operation);
     work.addEventListener('input', () => {
       setTask(work);
@@ -208,6 +238,57 @@
     const priced = name + ' — ' + count + ' × ' + rub(rate) + ' = ' + rub(amount) + location;
     lines.push({draft, priced});
     return amount;
+  }
+
+  // Проверяем только превышение номинала. Меньшая масса не подтверждает работу на вылете.
+  const loadField = document.getElementById('f-lift-mass');
+  function readKg(value) {
+    const match = /^(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,](\d{1,2}))?\s*(?:кг)?$/i.exec(value);
+    return match ? Number(match[1].replace(/\s/g, '') + '.' + (match[2] || '0')) : NaN;
+  }
+  function massWarning(items, together) {
+    const limits = items.map(({crane}) => crane.value ?
+      parseInt(crane.selectedOptions[0].text, 10) * 1000 : 0);
+    const chosen = limits.filter(Boolean);
+    if (!chosen.length) return '';
+    const replacement = mode === 'Замена оборудования' && !together;
+
+    function check(label, weight, stage) {
+      const limit = stage === undefined ? Math.min(...chosen) : limits[stage];
+      if (!limit) return '';
+      if (!weight || !Number.isFinite(weight)) return label + '. Уточните массу в килограммах.';
+      if (weight <= limit) return '';
+      if (stage === undefined && (replacement || weight <= Math.max(...chosen))) {
+        return label + '. Уточните, к какому этапу относится груз, и проверьте класс крана.';
+      }
+      return label + '. Масса больше номинала выбранного крана. Нужен подбор по заявке.';
+    }
+
+    const single = loadField.value.trim();
+    const issue = single && check('Груз с оснасткой', readKg(single));
+    if (issue) return issue;
+    const massIndex = labels.indexOf('Масса одного места, кг');
+    const gearIndex = labels.indexOf('Масса оснастки, кг');
+    for (const row of rows.children) {
+      const fields = row.querySelectorAll('input');
+      const cargo = fields[massIndex].value.trim();
+      const gear = fields[gearIndex].value.trim();
+      if (!cargo && !gear) continue;
+      // Для замены в ведомости предложены две точные подписи. Текст других строк не угадываем.
+      const name = fields[0].value.trim().toLowerCase().replace(/ё/g, 'е');
+      let stage;
+      if (replacement && name === 'спуск старого') stage = 0;
+      if (replacement && name === 'подъем нового') stage = 1;
+      const kilograms = readKg(cargo);
+      const warning = check(row.querySelector('legend').textContent,
+        kilograms ? kilograms + (gear ? readKg(gear) : 0) : NaN, stage);
+      if (warning) return warning;
+    }
+    return '';
+  }
+  if (roof) {
+    loadField.addEventListener('input', calculate);
+    detail.addEventListener('input', calculate);
   }
 
   function calculate() {
@@ -252,6 +333,11 @@
     budget.dataset.rentalMode = hasLift ? (hasCrane ? 'both' : 'lift') : (hasCrane ? 'crane' : '');
     const craneCost = total;
     if (liftFields) total += addLift(lines, warnings);
+    const massIssue = roof && hasCrane && massWarning(items, together);
+    if (massIssue) {
+      warnings.unshift(massIssue);
+      lines.push({draft: massIssue});
+    }
     const ready = total > 0 && !warnings.length;
     const costLabel = hasLift
       ? (hasCrane ? 'Кран и вышка вместе от ' : 'Только вышка от ')

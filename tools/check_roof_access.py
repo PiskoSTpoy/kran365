@@ -44,7 +44,25 @@ def check(browser, width, html):
     assert 'Установка на раму 307' in short and 'Доступ на кровлю:' not in short
     assert '₽' not in short and 'Ведомость подъёмов' not in short
 
-    field('#f-roof-operation').select_option(label='Замена оборудования')
+    operation = field('#f-roof-operation')
+    field('#f-receive').fill('Верхний пост 344')
+    field('#f-install').fill('Рама 803')
+    field('a[data-roof-task="Спуск оборудования"]').click()
+    assert operation.input_value() == 'Спуск оборудования' and field('#roof-work').input_value() == operation.input_value()
+    assert field('#roof-down').is_visible() and field('#f-receive').is_hidden() and field('#f-install').is_hidden()
+    route = {'f-down-from': 'Ось 741', 'f-down-to': 'Кузов 842', 'f-down-ready': 'Бригада 943', 'f-down-extra': 'Такелаж 444'}
+    for key, text in route.items():
+        field('#' + key).fill(text)
+    down = copy()
+    assert all(down.count(t)==1 for t in route.values()) and 'Верхний пост 344' not in down and 'Рама 803' not in down
+    field('#roof-work').select_option(label='Подъём оборудования')
+    assert field('#roof-down').is_hidden() and not field('#order-copy-text').input_value()
+    up = copy()
+    assert 'Верхний пост 344' in up and 'Рама 803' in up and all(t not in up for t in route.values())
+    field('a[data-roof-task="Замена оборудования"]').click()
+    swap = copy()
+    assert all(swap.count(t)==1 for t in (*route.values(), 'Верхний пост 344', 'Рама 803'))
+    assert 'Замена оборудования' in swap and field('#roof-down').is_visible()
     field('#orderForm details:has(#f-roof-access) summary').click()
     values = {
         'f-order-area': 'Люберцы',
@@ -132,7 +150,7 @@ def check(browser, width, html):
     urls = [unquote(url) for url in field('a[href]').evaluate_all('links=>links.map(a=>a.href)')]
     urls += [url for _, url in requests] + [unquote(page.url)]
     assert all(method == 'GET' for method, _ in requests)
-    assert not any(value in url for value in (*values.values(), 'Установка 779', 'Блок 332', 'Фасад 549') for url in urls)
+    assert not any(value in url for value in (*values.values(), *route.values(), 'Рама 803', 'Установка 779', 'Блок 332', 'Фасад 549') for url in urls)
     assert not errors, errors
     page.close()
     print(width, 'OK')

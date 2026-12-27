@@ -9,7 +9,7 @@ import district_sites
 import crane_clock
 import moscow_districts
 from district_lifts import move_location
-from city_lifts import CITIES, intro as city_intro, rub
+from city_lifts import CITIES, LIGHTING_FIELDS, intro as city_intro, rub
 
 
 # Грузоподъёмность и число смен крана, высота и число смен вышки в примере.
@@ -356,7 +356,7 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         crane_params += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    if slug == 'balashiha':
+    if slug in ('balashiha', 'pushkino'):
         field = doc.index('id="f-drive"')
         start = doc.rindex('<div class="field"', 0, field)
         end = doc.index('</div>', field) + len('</div>')
@@ -444,6 +444,8 @@ def _order_fields(doc, slug, cranes, lifts):
             crane_details = fields + crane_details
         else:
             lift_details = fields + lift_details
+    if slug == "shchelkovo":
+        lift_details = LIGHTING_FIELDS + lift_details
     if slug == "zhukovskiy":
         crane_details = """<div class="field"><label for="zh-dock">Док и основная стоянка крана</label>
           <input class="input" id="zh-dock" data-local-detail="Док и основная стоянка" maxlength="120" placeholder="Ворота № 3, слева от фуры">
@@ -547,9 +549,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    script = 14 if slug in crane_clock.NOTES else 13
-    if slug in {"chekhov", "elektrostal", "istra", "kotelniki", "noginsk", "serpuhov", "stupino",
-                "volokolamsk", "krasnogorsk", "ramenskoe", "lyubercy", "pushkino", "shchelkovo", "balashiha"}:
-        script = 15
+    script = 16
     once('</body>', f'<script src="/assets/local-rental.js?v={script}"></script>\n</body>')
     return doc

@@ -31,11 +31,9 @@
     detail.dispatchEvent(new Event('input', {bubbles:true}));
   }
   function update() {
-    const value = height.value.trim();
-    const match = /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(value);
-    const metres = match && Number(match[1].replace(',', '.'));
-    if (value && !(metres > 0 && metres <= 21)) {
-      display('Проверьте высоту точки и подберите одну вышку по рабочей диаграмме. Сравнение 21 и 28 м отложено до уточнения высоты.');
+    const warning = panel.dataset.warning;
+    if (warning) {
+      display(warning + ' Сравнение 21 и 28 м отложено до уточнения параметров.');
       return;
     }
     const days = Number(shifts.value);

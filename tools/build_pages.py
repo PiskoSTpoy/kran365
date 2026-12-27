@@ -829,13 +829,15 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     }.get(rel_path)
     if access_widget:
         doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{access_widget}.css?v=1">\n</head>')
-        doc = doc.replace('</body>', f'<script src="/assets/{access_widget}.js?v=1"></script>\n</body>')
+        widget_version = 2 if access_widget == "reutov-compare" else 1
+        doc = doc.replace('</body>', f'<script src="/assets/{access_widget}.js?v={widget_version}"></script>\n</body>')
     if rel_path == "geo/chekhov/index.html":
         doc = doc.replace('</body>', '<script src="/assets/chekhov.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html"):
-        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', '/assets/steel-list.js?v=6', doc)
+        version = 7 if rel_path == roof_access.FILE else 6
+        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', f'/assets/steel-list.js?v={version}', doc)
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)

@@ -80,6 +80,25 @@ def _parking(rate):
 </div></section>'''
 
 
+LIGHTING_FIELDS = """<div class="field">
+  <label for="sh-poles">Сколько опор</label>
+  <input class="input" id="sh-poles" inputmode="numeric" maxlength="6" data-local-detail="Опор освещения">
+</div>
+<div class="field">
+  <label for="sh-lamps">Сколько светильников нужно заменить</label>
+  <input class="input" id="sh-lamps" inputmode="numeric" maxlength="6" data-local-detail="Светильников к замене">
+  <small>Например, на четырёх опорах по два светильника. Если меняете все, укажите 4 опоры и 8 светильников.</small>
+</div>
+<div class="field">
+  <label for="sh-team">Кто меняет светильники</label>
+  <select class="input" id="sh-team" data-local-detail="Замена светильников">
+    <option value="">Уточнить позже</option>
+    <option>Свои электрики</option>
+    <option>Нужно уточнить возможность и цену работ электриков отдельно</option>
+  </select>
+</div>"""
+
+
 def _access_windows():
     return '''<section id="okna-u-vezda">
 <h3>Когда подавать кран и автовышку к одним воротам в Щёлково</h3>
@@ -163,6 +182,9 @@ def section(slug, city, prep, cranes, lifts, price_date):
             f'<p>Если бригада успевает обслужить обе группы за одну смену на вышке 18 м, ориентир от {rub(lifts[18])}. '
             f'Если склад освобождает проезд только на следующий день, две смены стоят от {rub(lifts[18] * 2)} '
             'без подачи. Уточните, потребуется ли повторный выезд.</p>'
+            '<p>В аренду входят вышка, оператор и топливо. Работа электриков, светильники и расходные материалы '
+            'в ставку не входят. На одной опоре бывает несколько светильников. '
+            '<a href="#order" data-local-mode="lift" data-class="18">Указать число опор и светильников для вышки 18 м</a>.</p>'
         )
         after = (
             '<h3>Светильники над зоной разгрузки</h3>'

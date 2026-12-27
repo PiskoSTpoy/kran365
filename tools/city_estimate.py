@@ -35,7 +35,7 @@ def add_controls(doc, slug, prep, rate, *, keep_lead=False):
     field = (f'\n    <div class="field" style="margin-top:12px"><label for="f-lift-window">{escape(label)}</label>'
              f'<input class="input" id="f-lift-window" type="text" maxlength="140" placeholder="{escape(example)}" '
              f'data-lift-detail="{escape(label)}"></div>')
-    if slug == "balashiha":
+    if slug in ("balashiha", "pushkino"):
         field += """
     <div class="field" style="margin-top:12px" hidden>
       <label for="f-drive">Шасси для автокрана 25 т</label>
@@ -63,6 +63,13 @@ def cost_example(slug, rates):
                 f"Разница с классом 25 т за одну смену — {rub(rates[32] - rates[25])} до подачи. "
                 "Если подходят обе машины, сравните полную смету до одного и того же КПП. "
                 "Уточните, пройдёт ли выбранная модель в рабочие ворота и где она сможет развернуться.</p>")
+    if slug == "pushkino":
+        return ('<h3>Автокран 25 т с полным приводом для установки бытовки в Пушкино</h3>'
+                '<p>Если до участка в Мамонтовке последние 200 м идут по грунту, опишите покрытие и ширину поворота '
+                'у ворот. Отдельно отметьте, где остановится машина с бытовкой и где можно поставить кран. '
+                'Для шасси 6×6 наличие, ставку и подачу уточним по адресу. '
+                f'Ориентир от {rub(rates[25])} за обычную смену 25 т к этому выезду не применяется.</p>'
+                '<p><a href="#order" data-local-offroad>Запросить в Пушкино автокран 25 т на шасси 6×6</a></p>')
     if slug == "balashiha":
         return ("<p>Для выезда в Дятловку на полноприводном шасси запросите отдельную ставку. "
                 "Калькулятор показывает ориентир по классу 25 т. В заявке укажите, нужна ли машина 6×6, "

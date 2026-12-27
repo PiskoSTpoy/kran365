@@ -65,16 +65,42 @@
       /^\/uslugi\/avtovyshka-[a-z-]+\/(?:#order\?place=.*)?$/.test(a.getAttribute('href'))))
     .map(a => ({a, path:a.pathname, crane:a.pathname.startsWith('/avtokrany/'),
       order:a.hash.startsWith('#order?'), sale:a.dataset.shifts || ''}));
-  function heightConflict(limit) {
-    const raw = el('f-local-height')?.value.trim();
+  const liftHeight = el('f-local-height');
+  const distance = el('f-local-distance');
+  const load = el('f-local-load');
+  function exceeds(field, limit) {
+    const raw = field?.value.trim();
     if (!raw || !limit) return false;
     const metres = /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(raw);
     const value = metres && Number(metres[1].replace(',', '.'));
     return !value || value > limit;
   }
+  // Сверяем с примерами в platform-quote.js. Это не подтверждение рабочей зоны.
+  const examples = {
+    21: ['Multitel MX 210', 9.8, 200],
+    28: ['PALFINGER P 280 CK', 18.8, 300],
+    32: ['Multitel MJ 320', 24.7, 280]
+  };
+  function liftReview(size) {
+    if (exceeds(liftHeight, size)) {
+      return {reason:'по высоте', warning:'Проверьте высоту для выбранной вышки. Нужен подбор по диаграмме.'};
+    }
+    if (!examples[size]) return null;
+    const [name, reach, capacity] = examples[size];
+    const raw = load?.value.trim();
+    const weight = raw && /^(\d+(?:[.,]\d+)?)\s*(?:кг)?$/i.exec(raw);
+    const kg = weight ? Number(weight[1].replace(',', '.')) : 0;
+    if (raw && !kg) {
+      return {reason:'по нагрузке', warning:'Уточните общий вес людей и инструмента в килограммах.'};
+    }
+    const far = exceeds(distance, size === 32 && kg === 280 ? 23 : reach);
+    if (!far && kg <= capacity) return null;
+    const reason = far && kg > capacity ? 'по вылету и нагрузке' : far ? 'по вылету' : 'по нагрузке';
+    return {reason, warning:'Нужен подбор ' + reason + '. Сверим отступ и вес с рабочей диаграммой. Пример для проверки — ' + name + '.'};
+  }
   function blockedRoute(machine) {
     const limit = Number(machine.model.value);
-    return special(machine.key) || (machine.key === 'lift' ? heightConflict(limit) : needsReview(limit));
+    return special(machine.key) || (machine.key === 'lift' ? !!liftReview(limit) : needsReview(limit));
   }
   let lastState;
   function routes() {
@@ -96,7 +122,9 @@
       if (town) params.set('place', town);
       const m = machines[crane ? 0 : 1];
       const active = selected(m.key) && !blockedRoute(m);
-      const shifts = sale || (active ? m.count.value : '');
+      // В услуге можно оставить срок и запросить подбор без неподходящего класса.
+      const service = path.startsWith('/uslugi/avtovyshka-') && selected(m.key) && !special(m.key);
+      const shifts = sale || (active || service ? m.count.value : '');
       if (term(shifts)) {
         params.set('shifts', shifts);
         if (crane && +shifts > 1 && overnight.selectedIndex > 0)
@@ -300,6 +328,7 @@
     if (docks && job.selectedIndex === 2 && dockDays.value === '1') job.selectedIndex = 0;
     if (drive) {
       drive.parentElement.hidden = machines[0].model.value !== '25';
+      drive.parentElement.style.display = drive.parentElement.hidden ? 'none' : '';
       if (drive.parentElement.hidden) drive.value = '';
       const nextLabel = drive.value ? '25 т · по запросу' : label25;
       if (standard25.textContent !== nextLabel) standard25.textContent = nextLabel;
@@ -324,6 +353,12 @@
         if (opt.textContent !== text) opt.textContent = text;
       }
     }
+    const comparison = el('rt-choice');
+    if (comparison) {
+      // При сравнении 21 и 28 м класс в основной заявке не выбран.
+      const review = liftReview(21) || liftReview(28);
+      comparison.dataset.warning = review ? review.warning : '';
+    }
     routes();
     if (west && machines[1].model.value) west.value = '';
     const lines = [];
@@ -344,6 +379,12 @@
         lines.push(route === 'two'
           ? 'Два крана одного класса, по одному на каждом адресе. Смен второго крана — ' + routeDays.selectedOptions[0].textContent.toLowerCase() + '.'
           : 'Один кран на два адреса. Переезд, время в пути и подачу уточнить отдельно.');
+      }
+      const conflict = key === 'lift' && liftReview(Number(model.value));
+      const note = el('local-lift-check');
+      if (key === 'lift' && note) {
+        note.hidden = !conflict;
+        note.textContent = conflict ? conflict.warning : '';
       }
       if (chassis(key)) {
         const name = key === 'crane' && pair ? 'Сравнить ' + pairClasses(model.value).join(' и ') + ' т'
@@ -372,12 +413,6 @@
         complete = false;
         continue;
       }
-      const conflict = key === 'lift' && heightConflict(Number(model.value));
-      const note = el('local-lift-check');
-      if (key === 'lift' && note) {
-        note.hidden = !conflict;
-        note.textContent = conflict ? 'Проверьте высоту для выбранной вышки. Нужен подбор по диаграмме.' : '';
-      }
       const price = conflict || (key === 'crane' && drive?.value) ? 0 : Number(model.selectedOptions[0]?.dataset.price);
       const title = label + (model.value ? ' ' + model.value + ' ' + unit : ', нужен подбор');
       const shifts = Number(count.value);
@@ -397,7 +432,7 @@
       } else {
         complete = false;
         const term = shifts > 0 ? 'смен — ' + shifts : count.selectedOptions[0].textContent.toLowerCase();
-        lines.push(title + (conflict ? ', нужен подбор по высоте' : '') + ', ' + term + '. ' + (count.value === 'short'
+        lines.push(title + (conflict ? ', нужен подбор ' + conflict.reason : '') + ', ' + term + '. ' + (count.value === 'short'
           ? 'Уточните минимальную оплату и выезд.' : 'Цена по запросу.'));
       }
     }
@@ -455,7 +490,7 @@
   });
   form.addEventListener('change', update);
   form.addEventListener('input', event => {
-    if (clock?.contains(event.target) || event.target.tagName === 'SELECT' || event.target.id === 'f-local-height' || event.target === mass || event.target === gross) update();
+    if (clock?.contains(event.target) || event.target.tagName === 'SELECT' || [liftHeight, distance, load].includes(event.target) || event.target === mass || event.target === gross) update();
   });
   form.addEventListener('submit', update, true);
   window.addEventListener('pageshow', update);
