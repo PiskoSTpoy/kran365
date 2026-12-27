@@ -1,6 +1,7 @@
 """Конкретные задачи двух типов техники в одном городе. Примеры не означают участие в проектах."""
 
 from urllib.parse import quote
+import city_crane_pair
 
 import district_jobs
 import moscow_districts
@@ -164,6 +165,8 @@ def _machine(key, label, rates, unit, extra):
         f'<option value="{n}" data-price="{rate or ""}">{n} {unit} · '
         f'{"от " + rub(rate) if rate else "по запросу"}</option>'
         for n, rate in rates.items())
+    if key == 'crane':
+        classes += '<option value="pair">Сравнить 25 и 32 т</option>'
     shifts = ''.join(f'<option>{i}</option>' for i in range(1, 61))
     short = '<option value="short">Несколько часов</option>' if key == 'lift' else ''
     return f"""<fieldset class="local-unit" id="local-{key}" hidden>
@@ -198,6 +201,9 @@ def enhance(doc, slug, cranes, lifts, town):
         once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts))
     else:
         once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', moscow_districts.header(cranes, lifts))
+    if slug in ('balashiha', 'podolsk'):
+        once('<strong>Аренда за смену</strong>', '<strong>Аренда за смену</strong>'
+             '<div class="local-quick"><a href="#kran-25-32">Сравнить 25 и 32 т</a></div>')
     doc = _order_fields(doc, slug, cranes, lifts)
     if slug == 'istra':
         once('</body>', '<script src="/assets/istra.js?v=1"></script>\n</body>')
@@ -265,7 +271,7 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    crane_details = overnight + f'<details><summary>Параметры груза и подъёма</summary>{crane_params}</details>'
+    crane_details = overnight + city_crane_pair.extra(slug) + f'<details><summary>Параметры груза и подъёма</summary>{crane_params}</details>'
     lift_details = """<label class="local-time-compare" hidden>
       <input type="checkbox" id="local-time-compare" disabled>
       <span>Сравнить короткий выезд вышки с полной сменой по этому адресу</span></label>
@@ -316,5 +322,5 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    once('</body>', '<script src="/assets/local-rental.js?v=6"></script>\n</body>')
+    once('</body>', '<script src="/assets/local-rental.js?v=7"></script>\n</body>')
     return doc

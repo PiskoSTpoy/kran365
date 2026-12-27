@@ -19,11 +19,11 @@ def route_fields(doc):
     if doc.count('id="f-order-area"') != 1:
         raise ValueError("Проверьте поле города подачи")
     doc = doc.replace('id="f-order-area"', 'id="f-order-area" list="mo-route-towns"')
-    tip = ('<small>Между карточкой крана и расчётом по области переносятся населённый пункт из списка, '
-           'смены и стоянка между ними. Адрес и сумму за подачу укажите на странице заказа.</small>')
+    tip = ('<small>При смене карточки крана сохраняются населённый пункт из списка, '
+           'смены и стоянка между ними. Адрес, параметры груза и подачу укажите в выбранной карточке.</small>')
     start = doc.index('>', doc.index('id="f-order-area"')) + 1
     doc = doc[:start] + f'<datalist id="mo-route-towns">{options}</datalist>' + tip + doc[start:]
-    return doc.replace('</body>', '<script src="/assets/mo-crane-route.js?v=1"></script>\n</body>')
+    return doc.replace('</body>', '<script src="/assets/mo-crane-route.js?v=2"></script>\n</body>')
 
 
 def lift_prices(lifts):
@@ -254,4 +254,8 @@ def crane_route(prose, tonnes):
     link = (f'<p><a href="/geo/moskovskaya-oblast/#mo-{tonnes}t">Выбрать округ для подачи автокрана {tonnes} т</a>. '
             f'{CRANE_TASKS[tonnes]} Стоимость выезда уточняем по адресу объекта.</p>')
     marker = '<h2>Частые вопросы</h2>'
+    if tonnes in (25, 32):
+        link += ('<p>Сравнить 25 и 32 т для одной задачи можно в заявке '
+                 '<a href="/geo/balashiha/#kran-25-32">на разгрузку плит в Балашихе</a> или '
+                 '<a href="/geo/podolsk/#kran-25-32">на работу по двум адресам в Подольске</a>.</p>')
     return prose.replace(marker, link + marker, 1) if marker in prose else prose + link

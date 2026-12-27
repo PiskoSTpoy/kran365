@@ -15,6 +15,10 @@
   const cardLink = get('kk-details');
   const back = document.querySelector('a[href^="/geo/moskovskaya-oblast/#mo-"]');
   const path = back?.getAttribute('href');
+  // Сравнивать тоннаж можно без повторного ввода графика. Оставляем ссылки с собственными якорями.
+  const siblings = picker ? [] : Array.from(document.querySelectorAll('a[href^="/avtokrany/"]'))
+    .map(a => [a, a.getAttribute('href')])
+    .filter(([a, href]) => !a.id && /^\/avtokrany\/\d+-tonn\/$/.test(href));
   const validShifts = value => /^(?:[1-9]|[1-5]\d|60)$/.test(value);
   function update() {
     const params = new URLSearchParams();
@@ -25,6 +29,10 @@
       if (+shifts.value > 1 && night.value) params.set('night', night.value);
     }
     const suffix = params.size ? '?' + params : '';
+    const carry = place || (params.has('shifts') && +shifts.value > 1);
+    for (const [link, href] of siblings) {
+      link.setAttribute('href', href + (carry ? '#rent' + suffix : ''));
+    }
     if (picker && cardLink && type.value) {
       cardLink.setAttribute('href', type.value + (suffix ? '#rent' + suffix : ''));
     } else if (!picker && back) {

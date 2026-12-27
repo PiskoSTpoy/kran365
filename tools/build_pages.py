@@ -35,6 +35,7 @@ import order_privacy
 import roof_access
 import rental_terms
 import mo_city_examples
+import city_crane_pair
 import northeast_rental
 import tree_platform
 import local_rental
@@ -3559,6 +3560,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     place = next(g[2] for g in GEO if g[0] == slug)
     if slug == "moskva":
         out += moscow_districts.picker() + moscow_districts.examples()
+    out += city_crane_pair.city(slug, dict(AVTOKRAN))
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += local_rental.details(slug)
     out += northeast_rental.render(slug, dict(AVTOKRAN), dict(VYSHKI))
@@ -5976,6 +5978,13 @@ def build():
                 title = seo_title(h1)
             hero_lead, desc = local_rental.lead(slug, prep, dict(AVTOKRAN), dict(VYSHKI))
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
+        if slug in ("balashiha", "podolsk"):
+            faqs = [city_crane_pair.faq(slug, dict(AVTOKRAN)), *faqs]
+            example = ("Для разгрузки плит укажите КПП и оснастку." if slug == "balashiha" else
+                       "Для двух площадок укажите оба адреса и время переезда.")
+            hero_lead = "Сравните автокраны 25 и 32 т или подберите вышку. " + example
+            desc = (f"Аренда автокрана в {prep} с оператором. 25 т {money(dict(AVTOKRAN)[25])}, "
+                    f"32 т {money(dict(AVTOKRAN)[32])} за смену. Подача отдельно. " + example)
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>, Лобня')

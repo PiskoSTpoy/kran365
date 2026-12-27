@@ -57,7 +57,7 @@
     lastState = signature;
     const selected = key => choice.value === key || choice.value === 'both';
     const term = v => /^(?:[1-9]|[1-5]\d|60)$/.test(v);
-    const addressHint = town ? 'В карточку перейдёт место подачи из списка. Улицу и дом укажите при заказе.' :
+    const addressHint = town ? 'В карточку перейдут место из списка и срок. Адрес и параметры груза останутся здесь.' :
       'Место вне списка останется только в этой заявке. Укажите его заново при переходе в карточку.';
     el('local-transfer').textContent = area.value.trim() ? addressHint : '';
     function target(path, crane, order, sale) {
@@ -89,7 +89,7 @@
       const crane = key === 'crane';
       const n = model.value;
       const exact = term(count.value) || (!crane && count.value === 'short');
-      card.hidden = !(selected(key) && n && exact) || !!(crane && drive?.value);
+      card.hidden = !(selected(key) && n && n !== 'pair' && exact) || !!(crane && drive?.value);
       if (card.hidden) {
         card.removeAttribute('href');
         continue;
@@ -100,6 +100,50 @@
     }
   }
   area?.addEventListener('input', routes);
+
+  const calcLink = el('kk-details');
+  const calc = el('autocrane-estimate');
+  function calcRoute() {
+    const selected = el('kk-type')?.value;
+    if (!calcLink || !/^\/avtokrany\/\d+-tonn\/$/.test(selected)) return;
+    const params = new URLSearchParams();
+    const place = towns.get(normalize(area.value));
+    if (place) params.set('place', place);
+    const days = el('kk-shifts').value;
+    if (/^(?:[1-9]|[1-5]\d|60)$/.test(days)) {
+      params.set('shifts', days);
+      const night = el('kk-overnight')?.value;
+      if (+days > 1 && ['stay','return'].includes(night)) params.set('night', night);
+    }
+    calcLink.href = selected + (params.size ? '#rent?' + params : '');
+  }
+  for (const source of [area, calc].filter(Boolean)) {
+    source.addEventListener('input', calcRoute);
+    source.addEventListener('change', calcRoute);
+  }
+  window.addEventListener('pageshow', calcRoute);
+  calcRoute();
+  const trip = el('local-trip');
+  function tripFields() {
+    if (!trip) return;
+    const active = !!trip.value && !machines[0].group.hidden;
+    el('local-second').hidden = !active;
+    for (const field of el('local-second').querySelectorAll('[data-trip]')) {
+      field.disabled = !active;
+      if (active) field.dataset.liftDetail = field.dataset.trip;
+      else field.removeAttribute('data-lift-detail');
+    }
+  }
+
+  function compareCranes(model, count) {
+    const rate = tonnes => Number(model.querySelector('option[value="' + tonnes + '"]').dataset.price);
+    const days = Number(count.value);
+    const heading = 'Нужен один кран. Сравнить 25 и 32 т';
+    if (!(days > 0)) return heading + ', срок — ' + count.selectedOptions[0].textContent.toLowerCase() + '. Две сметы по запросу.';
+    return heading + ', смен — ' + days + '.\n25 т — от ' + money(days * rate(25)) +
+      '.\n32 т — от ' + money(days * rate(32)) + '.\nРазница без подачи и доплат — ' +
+      money(days * (rate(32) - rate(25))) + '.';
+  }
 
   function update() {
     if (drive) {
@@ -118,6 +162,7 @@
     const lines = [];
     let sum = 0;
     let complete = true;
+    const pair = choice.value !== 'lift' && choice.value !== '' && machines[0].model.value === 'pair';
     for (const machine of machines) {
       const {key, label, group, model, count, unit} = machine;
       const active = choice.value === 'both' || choice.value === key;
@@ -128,6 +173,11 @@
         else field.removeAttribute('data-lift-detail');
       });
       if (!active) continue;
+      if (key === 'crane' && pair) {
+        lines.push(compareCranes(model, count));
+        complete = false;
+        continue;
+      }
       // У полноприводной машины нет подтверждённой ставки за смену.
       const raw = key === 'lift' && el('f-local-height')?.value.trim();
       const metres = raw && /^(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(raw);
@@ -151,13 +201,18 @@
           ? 'Уточните минимальную оплату и выезд.' : 'Цена по запросу.'));
       }
     }
+    tripFields();
     const showStay = !machines[0].group.hidden &&
       (Number(machines[0].count.value) > 1 || machines[0].count.value === 'long');
     overnight.closest('[data-local-stay]').hidden = !showStay;
     if (showStay) overnight.dataset.liftDetail = 'Кран между сменами';
     else overnight.removeAttribute('data-lift-detail');
     if (complete && lines.length) lines.push('Без подачи и доплат — от ' + money(sum) + '.');
+    else if (pair && lines.length === 2) lines.push('Вышку учесть отдельно в каждом варианте.');
     else if (lines.length === 2 && !compareTime?.checked) lines.push('Общая сумма после уточнения обеих ставок.');
+    if (trip && !trip.disabled && trip.value && !machines[0].group.hidden) {
+      lines.push('Переезд между адресами и соблюдение графика нужно согласовать отдельно.');
+    }
     if (compareTime?.checked) {
       if (choice.value === 'both') lines.push('В обоих вариантах оставьте график автокрана без изменений.');
       lines.push('Прошу два отдельных расчёта для одной вышки по одному адресу — на указанные часы и на полную смену. В каждом укажите минимальную оплату, подачу, время на объекте и итог с доплатами.');
@@ -185,6 +240,20 @@
   });
   form.addEventListener('submit', update, true);
   window.addEventListener('pageshow', update);
+  for (const link of document.querySelectorAll('[data-city-pair],[data-second-job]')) {
+    link.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const second = link.hasAttribute('data-second-job');
+      if (second) trip.selectedIndex = 1;
+      else machines[0].model.value = 'pair';
+      selectMode(['both','lift'].includes(choice.value) ? 'both' : 'crane');
+      requestAnimationFrame(() => {
+        const focus = second ? el('trip-address') : machines[0].model;
+        focus.focus({preventScroll:true});
+        focus.scrollIntoView({block:'center',behavior:'instant'});
+      });
+    });
+  }
   // На части страниц есть подробный расчёт крана с печатью сметы.
   const transfer = el('kk-request');
   if (transfer) transfer.addEventListener('click', event => {
