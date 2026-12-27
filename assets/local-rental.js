@@ -71,7 +71,7 @@
         if (crane && +shifts > 1 && overnight.selectedIndex > 0)
           params.set('night', overnight.selectedIndex === 1 ? 'stay' : 'return');
       } else if (!crane && shifts === 'short') params.set('hours', '0');
-      if (!crane && active && m.model.value && !path.includes('-metrov/') && (!sale || sale === 'short'))
+      if (!crane && active && m.model.value && !m.model.selectedOptions[0].hasAttribute('data-inquiry') && !path.includes('-metrov/') && (!sale || sale === 'short'))
         params.set('height', m.model.value);
       if (!params.size) return path;
       return path + (crane ? '#rent?' : order ? '#order?' : '#') + params.toString();
@@ -89,7 +89,7 @@
       const crane = key === 'crane';
       const n = model.value;
       const exact = term(count.value) || (!crane && count.value === 'short');
-      card.hidden = !(selected(key) && n && !isPair(n) && exact) || !!(crane && drive?.value);
+      card.hidden = !(selected(key) && n && !isPair(n) && !model.selectedOptions[0].hasAttribute('data-inquiry') && exact) || !!(crane && drive?.value);
       if (card.hidden) {
         card.removeAttribute('href');
         continue;
@@ -137,15 +137,21 @@
 
   const mass = el('f-lift-mass');
   const west = el('west-lift');
-  const isPair = value => value === 'pair' || value === 'heavy';
-  const pairClasses = value => value === 'heavy' ? [50,60] : [25,32];
+  const gross = el('f-gross');
+  const isPair = value => ['pair','heavy','container'].includes(value);
+  const pairClasses = value => value === 'heavy' ? [50,60] : value === 'container' ? [40,50] : [25,32];
 
   function needsReview(limit) {
-    const raw = mass?.value.trim();
-    if (!limit || !raw) return false;
-    const tonnes = /^(\d+(?:[.,]\d+)?)\s*(?:т|тонн[ыа]?)?$/i.exec(raw);
-    const value = tonnes && Number(tonnes[1].replace(',', '.'));
-    return !value || value > limit;
+    if (!limit) return false;
+    const read = field => {
+      const raw = field?.value.trim();
+      if (!raw) return null;
+      const m = /^(\d+(?:[.,]\d+)?)\s*(?:т|тонн[ыа]?)?$/i.exec(raw);
+      return m ? Number(m[1].replace(',', '.')) : NaN;
+    };
+    const rigged = read(mass), grossTonnes = read(gross);
+    return [rigged,grossTonnes].some(n => n !== null && (!n || n > limit)) ||
+      (grossTonnes !== null && rigged !== null && grossTonnes > rigged);
   }
 
   if (calc && mass) {
@@ -308,7 +314,7 @@
   });
   form.addEventListener('change', update);
   form.addEventListener('input', event => {
-    if (event.target.tagName === 'SELECT' || event.target.id === 'f-local-height' || event.target === mass) update();
+    if (event.target.tagName === 'SELECT' || event.target.id === 'f-local-height' || event.target === mass || event.target === gross) update();
   });
   form.addEventListener('submit', update, true);
   window.addEventListener('pageshow', update);
@@ -370,6 +376,7 @@
   document.querySelectorAll('[data-local-mode]').forEach(link => {
     link.addEventListener('click', () => {
       const mode = link.dataset.localMode;
+      if (link.hasAttribute('data-folding')) el('f-basket').selectedIndex = 1;
       if (link.dataset.class) {
         if (drive && mode !== 'lift') drive.selectedIndex = 0;
         const defaults = link.dataset.class.split(',');

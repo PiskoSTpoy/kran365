@@ -44,7 +44,8 @@ def run(browser, width, shots):
 
     cities = sorted(p.parent.name for p in (cat.ROOT/'geo').glob('*/index.html')
                     if 'local-rental.js?' in p.read_text('utf8'))
-    assert len(cities)==15, cities
+    from check_city_lifts import CITIES
+    assert cities == sorted([*CITIES, 'moskva']), cities
     calc = 0
     for slug in cities:
         page.goto(cat.HOST+'/geo/'+slug+'/')
