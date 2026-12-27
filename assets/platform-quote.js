@@ -45,6 +45,9 @@
   const boom = document.getElementById('f-platform-boom');
   const two = document.getElementById('f-platform-two');
   const compact = document.getElementById('f-platform-compact');
+  const access = document.getElementById('f-platform-terrain');
+  const soil = document.getElementById('f-platform-soil');
+  const offset = document.getElementById('f-platform-road-distance');
   const clearance = document.getElementById('platform-clearance');
   const gate = document.getElementById('f-platform-gate');
   const pads = document.getElementById('f-platform-pads');
@@ -77,6 +80,10 @@
         point.value = metres;
         point.closest('details').open = true;
         focus = point;
+      } else if (need === 'offroad' || need === 'access') {
+        access.selectedIndex = need === 'offroad' ? 1 : 2;
+        access.dispatchEvent(new Event('input', {bubbles:true}));
+        focus = soil;
       } else if (need === 'compact') {
         compact.checked = true;
         compact.dispatchEvent(new Event('input', {bubbles:true}));
@@ -110,9 +117,18 @@
     const limit = pair ? Math.min(...pair.split('-').map(Number)) :
       spec === 'exact' ? Number(option.dataset.metres || '22') : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
     const conflict = exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
-    const review = conflict || spec || boom?.value || two?.checked || compact?.checked;
+    const review = conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
+    if (access) {
+      const needed = !!access.value;
+      document.getElementById('platform-approach').hidden = !needed;
+      soil.disabled = offset.disabled = !needed;
+      for (const [field, title] of [[access,'Подъезд'], [soil,'Последний участок пути'], [offset,'От твёрдого покрытия до точки по горизонтали (м)']]) {
+        if (needed) field.dataset.liftDetail = title;
+        else field.removeAttribute('data-lift-detail');
+      }
+    }
     if (compact) {
-      const show = compact.checked || !!spec;
+      const show = compact.checked || !!spec || !!access?.value;
       clearance.hidden = !show;
       gate.disabled = pads.disabled = !show;
       if (compact.checked) compact.dataset.liftDetail = 'Требование к машине';
@@ -204,7 +220,7 @@
       }
     }
   }
-  for (const field of [height, count, hourly, compareTime, point, floorHeight, boom, two, compact].filter(Boolean)) {
+  for (const field of [height, count, hourly, compareTime, point, floorHeight, boom, two, compact, access].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }

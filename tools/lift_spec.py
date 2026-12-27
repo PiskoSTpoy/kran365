@@ -115,6 +115,24 @@ def fields(doc):
       </div>
       <label class="platform-short"><input type="checkbox" id="f-platform-compact"
         value="Компактная автовышка, проверить проезд и опоры, цена по запросу">Нужна компактная вышка</label>
+      <div class="field">
+        <label for="f-platform-terrain">Условия подъезда</label>
+        <select class="input" id="f-platform-terrain">
+          <option value="">Без особых требований</option>
+          <option value="Нужна автовышка-вездеход, наличие и цена по запросу">Нужна автовышка-вездеход</option>
+          <option value="Сравнить две сметы с подачей — работа с твёрдого покрытия или заезд автовышки-вездехода, цена по запросу">Сравнить работу с проезда и заезд вездехода</option>
+        </select>
+      </div>
+      <div id="platform-approach" hidden>
+        <div class="field">
+          <label for="f-platform-soil">Как проехать к месту работы</label>
+          <input class="input" id="f-platform-soil" maxlength="180" placeholder="Например, 80 м по грунту, въезд по пропуску">
+        </div>
+        <div class="field">
+          <label for="f-platform-road-distance">От края твёрдого покрытия до точки работы по горизонтали, м</label>
+          <input class="input" id="f-platform-road-distance" maxlength="60" placeholder="Например, 5 м до светильника">
+        </div>
+      </div>
       <div id="platform-clearance" hidden>
         <div class="field">
           <label for="f-platform-gate">Ширина и высота проезда, м</label>
@@ -139,4 +157,4 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
 #platform-sheet { white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif; color:#111 }
 </style>
 </head>''')
-    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=8')
+    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=9')

@@ -127,6 +127,24 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
       </div>
       <label class="platform-short"><input type="checkbox" id="f-platform-compact"
         value="Компактная автовышка, проверить проезд и опоры, цена по запросу">Нужна компактная вышка</label>
+      <div class="field">
+        <label for="f-platform-terrain">Условия подъезда</label>
+        <select class="input" id="f-platform-terrain">
+          <option value="">Без особых требований</option>
+          <option value="Нужна автовышка-вездеход, наличие и цена по запросу">Нужна автовышка-вездеход</option>
+          <option value="Сравнить две сметы с подачей — работа с твёрдого покрытия или заезд автовышки-вездехода, цена по запросу">Сравнить работу с проезда и заезд вездехода</option>
+        </select>
+      </div>
+      <div id="platform-approach" hidden>
+        <div class="field">
+          <label for="f-platform-soil">Как проехать к месту работы</label>
+          <input class="input ym-disable-keys" id="f-platform-soil" maxlength="180" placeholder="Например, 80 м по грунту, въезд по пропуску">
+        </div>
+        <div class="field">
+          <label for="f-platform-road-distance">От края твёрдого покрытия до точки работы по горизонтали, м</label>
+          <input class="input ym-disable-keys" id="f-platform-road-distance" maxlength="60" placeholder="Например, 5 м до светильника">
+        </div>
+      </div>
       <div id="platform-clearance" hidden>
         <div class="field">
           <label for="f-platform-gate">Ширина и высота проезда, м</label>
@@ -257,7 +275,7 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/platform-quote.js?v=8"></script>
-<script src="/assets/platform-order.js?v=10"></script>
+<script src="/assets/platform-quote.js?v=9"></script>
+<script src="/assets/platform-order.js?v=11"></script>
 </body>
 </html>

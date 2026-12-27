@@ -7,6 +7,7 @@
   const estimate = byId('f-platform-estimate');
   const height = byId('f-platform-class');
   const compact = byId('f-platform-compact');
+  const access = byId('f-platform-terrain');
   const shifts = byId('f-platform-shifts');
   const hourly = byId('f-platform-short');
   const total = byId('platform-total');
@@ -52,7 +53,10 @@
     } else if (validShifts.test(shifts.value.trim())) terms.push('shifts=' + shifts.value.trim());
     const query = terms.join('&');
     const selected = height.selectedOptions[0];
-    if (compact?.checked) terms.push('compact=1');
+    const options = [];
+    if (compact?.checked) options.push('compact=1');
+    if (access?.value) options.push('access=' + (access.selectedIndex === 1 ? 'offroad' : 'compare'));
+    terms.push(...options);
     const cardQuery = terms.join('&');
     if (selected?.dataset.spec) terms.push('spec=' + selected.dataset.spec + '-' + selected.dataset.metres);
     if (cls && cardQuery) terms.push('height=' + cls[1]);
@@ -63,7 +67,7 @@
     // Срок в ячейке важнее предыдущего выбора в форме. Точный адрес не передаётся.
     for (const [link, path, term] of fixedTerms) {
       const placeParam = name ? 'place=' + encodeURIComponent(name) + '&' : '';
-      link.setAttribute('href', path + '#order?' + placeParam + 'shifts=' + term + (compact?.checked ? '&compact=1' : ''));
+      link.setAttribute('href', path + '#order?' + placeParam + 'shifts=' + term + (options.length ? '&' + options.join('&') : ''));
     }
     for (const district of districts) {
       const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
@@ -89,6 +93,10 @@
         onPlaceChange();
         place.dispatchEvent(new Event('input', {bubbles: true}));
       }
+    }
+    if (access && ['offroad', 'compare'].includes(params.get('access'))) {
+      access.selectedIndex = params.get('access') === 'offroad' ? 1 : 2;
+      access.dispatchEvent(new Event('input', {bubbles:true}));
     }
     if (compact && params.get('compact') === '1') {
       compact.checked = true;
