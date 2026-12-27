@@ -1857,6 +1857,10 @@ GEO = [
    "Раменский район — коттеджная застройка и аэродромная зона Жуковского. Часто нужны манипуляторы для септиков и бытовок, автокраны на монтаж каркасов."),
   ("pushkino","Пушкино","Пушкино","Ярославское шоссе, север области","Ивантеевка, Правдинский, Софрино, Красноармейск",
    "Север области — дачные посёлки и небольшие производства. Востребованы вездеходные манипуляторы и краны для участков с грунтовым подъездом."),
+  ("sergiev-posad", "Сергиевом Посаде", "Сергиев Посад", "Ярославское шоссе", "Хотьково, Пересвет, Краснозаводск, Скоропусковский",
+   "Выезд для приёмки модулей и работы на высоте в отдельную дату."),
+  ("noginsk", "Ногинске", "Ногинск", "М-7, восток области", "Обухово, Электроугли, Старая Купавна, Большое Буньково",
+   "Подача к складским докам и производственным корпусам."),
   ("dmitrov", "Дмитрове", "Дмитров", "Дмитровское шоссе", "Яхрома, Икша, Белый Раст, Деденево, Некрасовский",
    "Работа на частном участке и разгрузка у терминала. Полный привод по запросу."),
   ("kotelniki", "Котельниках", "Котельники", "Новорязанское шоссе", "Люберцы, Дзержинский, Капотня",
@@ -2042,7 +2046,7 @@ def related_tonnages(active):
 
 def related_geo(active_slug=None):
     # Для новых городов используем тематические ссылки из каталогов, области и соседних городов.
-    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki"}]
+    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk"}]
     if active_slug is None:
         cities.insert(1, ("moskovskaya-oblast", "Московская область"))
     links = "".join(f'<a href="/geo/{slug}/">{esc(name)}</a>' for slug, name in cities)
@@ -3401,6 +3405,7 @@ def zemlya_prose(group, slug, name, price, table):
 
 
 LOCAL_AUTOCRANE_PAGES = {
+    "sergiev-posad", "noginsk",
     "istra", "vidnoe", "dmitrov", "kotelniki",
     "odincovo", "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
     "mytishchi", "himki", "balashiha", "krasnogorsk", "domodedovo",
@@ -3442,8 +3447,8 @@ def mo_delivery_prose():
     ], ["Объект", "Что указать диспетчеру"])
     directions = [
         ("Запад", ("odincovo", "krasnogorsk", "istra")),
-        ("Север и северо-восток", ("dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "shchelkovo")),
-        ("Восток", ("balashiha", "reutov")),
+        ("Север и северо-восток", ("dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
+        ("Восток", ("balashiha", "reutov", "noginsk")),
         ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe")),
         ("Юг", ("vidnoe", "podolsk", "domodedovo")),
     ]
@@ -5433,7 +5438,7 @@ def build():
         h1 = "Аренда автовышки " + height
         lead = d["intro"][0]
         faqs = platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) if h == 45 else d["faqs"]
-        prose = lift_spec.nearby(h) + vyshka_prose(h, pr, faqs)
+        prose = lift_spec.nearby(h, dict(VYSHKI)) + vyshka_prose(h, pr, faqs)
         prose = mo_locations.with_link(prose, "вышки", h)
         prose = district_jobs.lift_routes(prose, h, dict(AVTOKRAN), dict(VYSHKI))
         rel = related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),h,"Другие высоты") + related_geo() + related_types("avtovyshki")
@@ -6064,7 +6069,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov"}) + TRUST, ld)
+                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

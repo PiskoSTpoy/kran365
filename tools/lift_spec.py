@@ -67,7 +67,31 @@ def catalog():
 <a href="#order" data-lift-need="min-70">От 70 м</a></p></section>'''
 
 
-def nearby(h):
+def compare_28(rates):
+    def rub(n):
+        return f"{n:,} ₽".replace(",", " ")
+
+    return f'''<section class="lift-spec" id="vysota-28-ili-32">
+<h2>Автовышка 28 или 32 метра для работы у фасада?</h2>
+<p>Если вывеска находится на высоте 28 м, отметьте высоту точки работы.
+Если по проекту на этой отметке должен быть пол люльки, приведённый ниже пример вышки 28 м
+не подходит. Для подбора укажите ещё расстояние до фасада и массу людей с инструментом.</p>
+<p class="lift-spec-links"><a href="#order" data-lift-need="point-28">Точка работы на 28 м</a>
+<a href="#order" data-lift-need="floor-28">Пол люльки на 28 м</a></p>
+<p>У <a href="https://www.palfinger.com/content/dam/palfinger/data/importdata/product-data/access-platforms/brochures/p-280-ck/KP-P280CKM1%2BEN_Ansicht.pdf#page=3" target="_blank" rel="noopener">PALFINGER P 280 CK</a>
+пол люльки поднимается до 26 м. На заводской диаграмме рабочие зоны для 100 и 300 кг различаются.
+Максимальный вылет 18,8 м нельзя считать доступным на любой высоте и при любой нагрузке.</p>
+<p>Для сравнения, у <a href="https://multitelgroup.com/en/Piattaforme/mj-320/" target="_blank" rel="noopener">Multitel Pagliero MJ 320</a>
+высота платформы до 30,2 м. Завод указывает максимальный вылет 23 м при 280 кг и 24,7 м при 120 кг.
+Это примеры двух моделей. Доступ к точке проверяем по диаграмме конкретной машины с учётом шасси и препятствий.</p>
+<p>Ориентир за смену класса 28 м — от {rub(rates[28])}, для <a href="/avtovyshki/32-metrov/">32 м</a> — от {rub(rates[32])}.
+Разница за смену составляет {rub(abs(rates[32] - rates[28]))} без подачи и доплат.
+Наличие и стоимость согласуем на дату работ.</p>
+<p class="lift-spec-links"><a href="#order" data-pair-request="28-32">Сравнить 28 и 32 м на свой срок</a></p>
+</section><!-- section-toc -->'''
+
+
+def nearby(h, rates):
     if h == 18:
         return ('<p class="lift-spec">Для узкого двора <a href="#order" data-lift-need="compact">'
                 'укажите размеры проезда и места под опоры</a>. Если по заданию нужен '
@@ -87,12 +111,17 @@ def nearby(h):
         '<a href="#order" data-lift-need="point-30">укажите отметку 30 м</a>. '
         f'Стоимость уточним отдельно от ставки {h} м.</p>'
     ) if h in (28, 32) else ''
+    if h == 32:
+        return ('<p class="lift-spec">Если для фасада рассматриваете два класса, '
+                '<a href="#order" data-pair-request="28-32">сравните стоимость вышек 28 и 32 м</a> '
+                'или <a href="/avtovyshki/28-metrov/#vysota-28-ili-32">сверьте высоту пола люльки</a>.</p>' + extra)
     if h not in (21, 28):
         return extra
     reason = ('Для работы на отметке 22 м укажите фактическую высоту. Тариф 21 м в эту заявку не войдёт.'
               if h == 21 else 'Если по техзаданию нужна вышка 22 м, запросите отдельный расчёт без ставки 28 м.')
     action, label = (('point', 'Указать точку на 22 м') if h == 21 else ('exact', 'Запросить класс 22 м'))
-    return (f'<p class="lift-spec">{reason} <a href="#order" data-lift-need="{action}">{label}</a> '
+    lead = compare_28(rates) if h == 28 else ''
+    return lead + (f'<p class="lift-spec">{reason} <a href="#order" data-lift-need="{action}">{label}</a> '
             'или <a href="/avtovyshki/#teleskopicheskaya">уточнить требования к телескопической стреле</a>.</p>' + extra)
 
 
@@ -104,6 +133,10 @@ def fields(doc):
           <option data-spec="exact" data-metres="{m}" value="Именно {m} м по ТЗ, ставка по запросу">{m} м по ТЗ</option>
           <option data-spec="min" data-metres="{m}" value="От {m} м по ТЗ, ставка по запросу">От {m} м по ТЗ</option>'''
                       for m in (16, 22, 30, 60, 70))
+    if 'data-pair-request="28-32"' in doc:
+        end = doc.index('</select>', doc.index('id="f-platform-class"'))
+        doc = (doc[:end] + '<option data-pair="28-32" value="Сравнить 28 и 32 м, нужна одна вышка на выбор">'
+               'Сравнить 28 и 32 м</option>' + doc[end:])
     doc = doc.replace(marker, marker + '<optgroup label="По заданию, цена по запросу">' + options + '</optgroup>')
     doc = doc.replace(start, '''<label for="f-platform-boom">Тип стрелы по заданию</label>
         <select class="input" id="f-platform-boom" data-lift-detail="Обязательный тип стрелы">
@@ -149,8 +182,9 @@ def fields(doc):
       <div class="field">
         ''' + start)
     doc = doc.replace('<output id="platform-total"', '<output id="platform-total" aria-live="polite"')
-    doc = doc.replace('id="f-platform-floor"', 'id="f-platform-floor" aria-describedby="platform-check"')
-    doc = doc.replace('id="f-platform-height"', 'id="f-platform-height" aria-describedby="platform-check"')
+    for field in ('floor', 'height', 'load', 'offset'):
+        key = f'id="f-platform-{field}"'
+        doc = doc.replace(key, key + ' aria-describedby="platform-check"')
     doc = doc.replace('<label for="f-platform-offset">', '<p id="platform-check" role="status" hidden></p><label for="f-platform-offset">')
     doc = doc.replace('platform-quote.css?v=1', 'platform-quote.css?v=3')
     doc = doc.replace('</head>', '''<style media="print">
@@ -158,4 +192,4 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
 #platform-sheet { white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif; color:#111 }
 </style>
 </head>''')
-    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=9')
+    return doc.replace('platform-quote.js?v=6', 'platform-quote.js?v=10')

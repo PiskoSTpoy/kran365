@@ -42,6 +42,8 @@
 
   const point = document.getElementById('f-platform-height');
   const floorHeight = document.getElementById('f-platform-floor');
+  const reach = document.getElementById('f-platform-offset');
+  const load = document.getElementById('f-platform-load');
   const boom = document.getElementById('f-platform-boom');
   const two = document.getElementById('f-platform-two');
   const compact = document.getElementById('f-platform-compact');
@@ -62,8 +64,34 @@
     const n = Number(number[1].replace(',', '.'));
     return !n || (floor ? n >= limit : n > limit);
   }
-  let presetPoint = false;
-  point?.addEventListener('input', () => { presetPoint = false; });
+  // Сверка только с примерами из каталогов заводов. Разрешение на работу она не даёт.
+  function modelWarning(classes) {
+    if (!classes.includes(28) && !classes.includes(32)) return '';
+    const raw = load?.value.trim();
+    const weight = raw ? /^(\d+(?:[.,]\d+)?)\s*(?:кг)?$/i.exec(raw) : null;
+    const kg = weight ? Number(weight[1].replace(',', '.')) : 0;
+    if (raw && !kg) return 'Уточните общий вес людей и снаряжения в килограммах. Цена по запросу.';
+    for (const [size, name, floor, distance, capacity] of [
+      [28, 'PALFINGER P 280 CK', 26, 18.8, 300],
+      [32, 'Multitel MJ 320', 30.2, 24.7, 280]
+    ]) {
+      if (!classes.includes(size)) continue;
+      if (exceeds(floorHeight, floor, false) || exceeds(reach, distance, false) || kg > capacity ||
+          (size === 32 && kg === 280 && exceeds(reach, 23, false))) {
+        return 'Нужна проверка по диаграмме. Сверьте высоту пола, вылет и нагрузку с примером ' + name +
+          '. Для вашей задачи подберём машину отдельно, цена по запросу.';
+      }
+    }
+    return '';
+  }
+  let preset = null;
+  for (const field of [point, floorHeight].filter(Boolean)) {
+    field.addEventListener('input', () => { if (preset === field) preset = null; });
+  }
+  function clearPreset() {
+    if (preset) preset.value = '';
+    preset = null;
+  }
   for (const link of document.querySelectorAll('[data-lift-need]')) {
     link.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -73,13 +101,14 @@
         const option = Array.from(height.options).find(o => o.dataset.spec === need && (o.dataset.metres || '22') === metres);
         if (!option) return;
         height.selectedIndex = option.index;
-        if (presetPoint) point.value = '';
-        presetPoint = false;
-      } else if (need === 'point') {
-        height.selectedIndex = 0;
-        point.value = metres;
-        point.closest('details').open = true;
-        focus = point;
+        clearPreset();
+      } else if (need === 'point' || need === 'floor') {
+        clearPreset();
+        if (metres === '28') height.value = '28 м';
+        else height.selectedIndex = 0;
+        focus = need === 'floor' ? floorHeight : point;
+        focus.value = metres;
+        focus.closest('details').open = true;
       } else if (need === 'offroad' || need === 'access') {
         access.selectedIndex = need === 'offroad' ? 1 : 2;
         access.dispatchEvent(new Event('input', {bubbles:true}));
@@ -96,7 +125,7 @@
         focus = two;
       }
       focus.dispatchEvent(new Event('input', {bubbles:true}));
-      if (focus === point) presetPoint = true;
+      if (focus === point || focus === floorHeight) preset = focus;
       focus.dispatchEvent(new Event('change', {bubbles:true}));
       requestAnimationFrame(() => {
         focus.focus({preventScroll:true});
@@ -116,7 +145,8 @@
     const spec = option?.dataset.spec;
     const limit = pair ? Math.min(...pair.split('-').map(Number)) :
       spec === 'exact' ? Number(option.dataset.metres || '22') : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
-    const conflict = exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
+    const model = modelWarning(pair ? pair.split('-').map(Number) : [limit]);
+    const conflict = !!model || exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
     const review = conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
     if (access) {
       const needed = !!access.value;
@@ -141,7 +171,7 @@
         pads.removeAttribute('data-lift-detail');
       }
     }
-    const warning = 'Проверьте высоту точки и пола люльки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.';
+    const warning = model || 'Проверьте высоту точки и пола люльки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.';
     if (check) {
       check.hidden = !conflict;
       check.textContent = conflict ? warning : '';
@@ -152,7 +182,8 @@
       document.querySelector('label[for="f-platform-shifts"]').textContent = two.checked
         ? 'Смен на каждую вышку' : 'Сколько смен нужно';
     }
-    if (fieldLabel) height.dataset.liftDetail = conflict ? 'Класс на проверку по высоте, нужен подбор' : fieldLabel;
+    if (fieldLabel) height.dataset.liftDetail = model ? 'Класс на проверку по диаграмме, цена по запросу' :
+      conflict ? 'Класс на проверку по высоте, нужен подбор' : fieldLabel;
     result.toggleAttribute('data-review', !!review);
     const pricedPair = !review && comparing && pair.split('-').every(n => rates.get(n));
     result.toggleAttribute('data-priced-pair', pricedPair && !short && (!shifts || valid));
@@ -220,7 +251,7 @@
       }
     }
   }
-  for (const field of [height, count, hourly, compareTime, point, floorHeight, boom, two, compact, access].filter(Boolean)) {
+  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, two, compact, access].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }

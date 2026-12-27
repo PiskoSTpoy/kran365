@@ -220,7 +220,19 @@
       money(days * (rate(b) - rate(a))) + '.';
   }
 
+  const job = el('site-job');
+  const docks = el('dock-first');
+  const dockDays = machines[1].count;
+  if (docks) {
+    const setDays = () => {
+      if (job.selectedIndex === 2 && dockDays.value === '1') dockDays.value = '2';
+    };
+    job.addEventListener('input', setDays);
+    job.addEventListener('change', setDays);
+  }
+
   function update() {
+    if (docks && job.selectedIndex === 2 && dockDays.value === '1') job.selectedIndex = 0;
     if (drive) {
       drive.parentElement.hidden = machines[0].model.value !== '25';
       if (drive.parentElement.hidden) drive.value = '';
@@ -424,6 +436,7 @@
   document.querySelectorAll('[data-local-mode]').forEach(link => {
     link.addEventListener('click', () => {
       const mode = link.dataset.localMode;
+      if (job && link.dataset.siteJob) job.selectedIndex = Number(link.dataset.siteJob);
       if (link.dataset.allwheel) el('drive-' + link.dataset.allwheel).selectedIndex = 1;
       if (link.hasAttribute('data-open-schedule')) {
         machines[1].count.value = '';
@@ -450,6 +463,7 @@
     link.parentElement.hidden = false;
     link.addEventListener('click', () => {
       const plan = link.dataset.localPlan.split(',');
+      if (job) job.selectedIndex = plan[docks ? 3 : 1] === '2' ? 2 : 1;
       if (routeJob) routeJob.value = '';
       if (drive) drive.selectedIndex = 0;
       machines.forEach(({model,count}, i) => {
