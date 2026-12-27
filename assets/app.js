@@ -7,7 +7,7 @@
     if (typeof window.ym !== 'function') return;
     var path = location.pathname;
     var section = path.startsWith('/avtovyshki/') || document.getElementById('f-platform-class') ? 'Автовышка' :
-      path.startsWith('/avtokrany/') ? 'Автокран' :
+      path.startsWith('/avtokrany/') || path === '/uslugi/podem-na-kryshu/' ? 'Автокран' :
       path.startsWith('/geo/') && document.getElementById('f-order-area') ? 'Город или область' : '';
     if (!section) return;
     if (section === 'Город или область' && action === 'Заявка скопирована') {
