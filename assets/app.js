@@ -2,35 +2,59 @@
 (function () {
   'use strict';
 
-  // Параметры визита содержат только фиксированные категории. Текста полей в них нет.
-  function rentalAction(action) {
-    if (typeof window.ym !== 'function') return;
+  // Для визита записываем только фиксированные категории. Тексты формы, URL и номер не передаём.
+  var craneChosen = false;
+  document.addEventListener('change', function (event) {
+    if (event.target.id === 'kk-type' || event.target.id === 'kk-shifts') craneChosen = true;
+  });
+
+  function rentalSection() {
     var path = location.pathname;
-    var section = path.startsWith('/avtovyshki/') || document.getElementById('f-platform-class') ? 'Автовышка' :
-      path.startsWith('/avtokrany/') || path === '/uslugi/podem-na-kryshu/' ||
-      path === '/uslugi/montazh-metallokonstrukciy/' || path === '/blog/montazh-metallokonstrukciy-avtokranom/' ? 'Автокран' :
-      path.startsWith('/geo/') && document.getElementById('f-order-area') ? 'Город или область' : '';
-    if (!section) return;
+    if (path === '/' || path === '/index.html') {
+      var machine = document.getElementById('f-type');
+      if (!machine || !machine.value) return 'Главная';
+      return ['Автокран', 'Автовышка'].includes(machine.value) ? machine.value : '';
+    }
+    if (path === '/kontakty/') return 'Контакты';
+    if (path.startsWith('/avtovyshki/') || document.getElementById('f-platform-class')) return 'Автовышка';
+    if (path.startsWith('/avtokrany/') || [
+      '/uslugi/podem-na-kryshu/', '/uslugi/montazh-angara/',
+      '/uslugi/montazh-metallokonstrukciy/', '/blog/montazh-metallokonstrukciy-avtokranom/'
+    ].includes(path)) return 'Автокран';
+    // Для разгрузки фур и других задач заказчик может выбрать несколько видов техники.
+    if (path.startsWith('/uslugi/')) return 'Услуги';
+    if (!path.startsWith('/geo/') || !document.getElementById('f-order-area')) return '';
     var local = document.getElementById('local-mode');
-    if (local && section === 'Город или область') {
-      if (local.value === 'crane') section = 'Автокран';
-      if (local.value === 'lift') section = 'Автовышка';
-      if (local.value === 'both') section = 'Автокран и автовышка';
+    if (local) {
+      if (local.value === 'crane') return 'Автокран';
+      if (local.value === 'lift') return 'Автовышка';
+      if (local.value === 'both') return 'Автокран и автовышка';
     }
-    if (section === 'Город или область' && action === 'Заявка скопирована') {
-      var model = document.getElementById('kk-type');
-      if (model && /^\/avtokrany\/\d+-tonn\/$/.test(model.value)) section = 'Автокран';
-    }
+    var model = document.getElementById('kk-type');
+    // Предзаполненный пример расчёта ещё не означает выбор автокрана.
+    if (!local && craneChosen && model && /^\/avtokrany\/\d+-tonn\/$/.test(model.value)) return 'Автокран';
+    return 'Город или область';
+  }
+
+  function rentalAction(action, category) {
+    if (typeof window.ym !== 'function') return;
+    var section = category || rentalSection();
+    if (!section) return;
     var params = {};
     params[section] = action;
     try { window.ym(111188532, 'params', {'Аренда техники': params}); } catch (_) {}
   }
 
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a');
+    if (!e.target.closest) return;
+    if (e.target.closest('#kk-request, #mo-crane')) craneChosen = true;
+    var a = e.target.closest('a');
     if (!a) return;
-    if (a.protocol === 'tel:') rentalAction('Нажатие на телефон');
-    if (a.hostname === 't.me' && a.pathname === '/usdctrc2o') rentalAction('Переход в Telegram');
+    if (a.href === 'tel:+79055535869') rentalAction('Нажатие на телефон');
+    if (a.origin === 'https://t.me' && a.pathname === '/usdctrc2o') rentalAction('Переход в Telegram');
+    if (a.origin === 'https://wa.me' && a.pathname === '/79055535869') rentalAction('Переход в WhatsApp');
+    if (a.origin === location.origin && a.pathname === '/kran365-avtovyshki.csv') rentalAction('Нажатие на прайс', 'Автовышка');
+    if (a.origin === location.origin && a.pathname === '/kran365-avtokrany.csv') rentalAction('Нажатие на прайс', 'Автокран');
   });
 
   /* ---------- Навбар: класс scrolled ---------- */
@@ -353,6 +377,7 @@
         }
       } catch {
         if (revision !== copyRevision) return;
+        rentalAction('Предложено ручное копирование');
         copyStatus.textContent = 'Скопируйте текст вручную.';
         if (nextStep) {
           if (orderFallback) orderFallback.hidden = true;

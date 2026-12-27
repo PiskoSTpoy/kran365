@@ -737,7 +737,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=2">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=2"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=3"></script>\n</body>')
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -758,7 +758,14 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == roof_access.FILE:
         doc = roof_access.enhance(doc)
     if crane or rel_path == "geo/moskovskaya-oblast/index.html":
+        if not crane:
+            doc = doc.replace('/assets/crane-delivery.js?v=8', '/assets/crane-delivery.js?v=9')
         doc = mo_locations.route_fields(doc).replace('/assets/app.js?v=18', '/assets/app.js?v=22')
+    if (rel_path.startswith(("avtokrany/", "avtovyshki/", "uslugi/")) or
+            rel_path in ("kontakty/index.html", "blog/montazh-metallokonstrukciy-avtokranom/index.html",
+                         "geo/moskovskaya-oblast/index.html") or
+            (rel_path.startswith("geo/") and rel_path.split("/")[1] in {r[0] for r in GEO})):
+        doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=23', doc)
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -820,7 +827,8 @@ def pricing_md():
         "Суммы помогают оценить бюджет. Ставку на дату заказа, длительность смены, подачу и доплаты "
         "подтверждаем в смете по адресу и задаче.\n"
     )
-    lines.append("[Прайс для Excel по основным группам техники](/kran365-prices.csv) и [отдельно по автокранам](/kran365-avtokrany.csv). "
+    lines.append("Прайсы для Excel — [все группы техники](/kran365-prices.csv), "
+                 "[автокраны](/kran365-avtokrany.csv) и [автовышки](/kran365-avtovyshki.csv). "
                  "В CSV пустое поле ставки означает расчёт по запросу.\n")
     lines.append("## Автокраны\n")
     lines.append(
@@ -843,9 +851,23 @@ def pricing_md():
     lines.append("- [Выбор автокрана по длине стрелы](/avtokrany/#arenda-avtokrana-po-dline-strely).\n")
 
     lines.append("## Автовышки\n")
-    lines.append("- Высота подъёма 18–50 м — от %s/смена" % rub(VYSHKI[0][1]))
-    lines.append("- По высоте: " + ", ".join("%d м — %s" % (h, rub(p)) for h, p in VYSHKI))
-    lines.append("- Подробнее: %s/avtovyshki/\n" % SITE)
+    lines.append(
+        "В [каталоге автовышек](/avtovyshki/) можно подобрать высоту и запросить подачу по адресу. "
+        "В ориентир за смену входят работа оператора и топливо. Подачу и доплаты считаем отдельно. "
+        "Суммы за две смены приведены для случая, когда ставка не меняется.\n"
+    )
+    lines.append("| Класс автовышки | 1 смена | 2 смены |")
+    lines.append("| --- | --- | --- |")
+    for height, rate in VYSHKI:
+        one = f"от {rub(rate)}" if rate else "По запросу"
+        two = f"от {rub(2 * rate)}" if rate else "По запросу"
+        lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
+    lines.append(
+        "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
+        "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
+        "До заказа согласуйте длительность смены, переработку и [условия по НДС и документам]"
+        "(/avtovyshki/#avtovyshka-dlya-organizacii).\n"
+    )
 
     lines.append("## Манипуляторы (кран-борт)\n")
     lines.append("- Классы 3–15 т относятся к номиналу стрелы. Борт, платформу и допустимую нагрузку на вылете уточняют по конкретной машине.")
@@ -5005,8 +5027,9 @@ def build():
         elif t["slug"] == "avtovyshki":
             faqs = [*faqs, rental_terms.LIFT_DOCS]
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
-                     '<p>В каталоге классы 18, 21, 28, 32, 40, 45 и 50 м. Опубликованные ориентиры относятся к смене. '
-                     'Подачу, условия работы и наличие машины подтверждаем по заявке.</p>%s%s'
+                     '<p><a href="/kran365-avtovyshki.csv" download>Скачать прайс на 7 классов автовышек (CSV)</a>. '
+                     'В файле указаны ориентиры за смену с оператором и топливом. Для 50 м цена по запросу. '
+                     'Подачу и доплаты рассчитываем отдельно. Ставку и наличие подтверждаем на дату работ.</p>%s%s'
                      '<h2 id="raschet-smen">Сколько стоят две смены автовышки</h2>'
                      '<p>Без подачи и доплат две смены по одной ставке стоят %s. '
                      'Если техника уезжает на ночь, уточните цену второго выезда. '
@@ -6390,7 +6413,10 @@ def build():
     with open(os.path.join(ROOT,"pricing.md"),"w",encoding="utf-8") as f:
         f.write(pricing_md())
     groups = fleet_estimate.price_groups(AVTOKRAN, VYSHKI, MANIP, EKSK, SAMOSVAL, TASKS, TYPE_BY_SLUG["traly"]["price"])
-    for name, rows in (("kran365-prices.csv", groups), ("kran365-avtokrany.csv", groups[:1])):
+    by_name = dict(groups)
+    for name, rows in (("kran365-prices.csv", groups),
+                       ("kran365-avtokrany.csv", [("Автокраны", by_name["Автокраны"])]),
+                       ("kran365-avtovyshki.csv", [("Автовышки", by_name["Автовышки"])])):
         with open(os.path.join(ROOT, name), "wb") as csv_file:
             csv_file.write(fleet_estimate.price_csv(rows, PRICE_UPDATED, SITE, PHONE_DISP))
 

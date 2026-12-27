@@ -77,7 +77,7 @@
 
   function refresh() {
     const choice = type.selectedOptions[0];
-    const ratePerShift = Number(choice.dataset.rate);
+    const ratePerShift = Number(choice?.dataset.rate);
     if (panel) panel.hidden = !priced();
     if (catalog) get('kk-details').href = type.value && type.value !== '/avtokrany/'
       ? type.value : '#arenda-avtokrana-po-gruzopodyomnosti';

@@ -20,7 +20,7 @@
   const type = byId('kk-type');
   function showClass() {
     const opt = type.selectedOptions[0];
-    const rate = Number(opt.dataset.rate);
+    const rate = Number(opt?.dataset.rate);
     if (!type.value) {
       byId('mo-class').textContent = defaultClass;
       return;
