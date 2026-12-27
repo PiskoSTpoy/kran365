@@ -1,0 +1,97 @@
+"""Смета на металлоконструкции и ангар. Все обращения перехватываются локально."""
+import argparse
+from pathlib import Path
+from urllib.parse import unquote
+from playwright.sync_api import sync_playwright
+import check_catalog_order as catalog
+
+
+def check(browser, slug, width, screenshot=None):
+    page = browser.new_page(viewport={'width': width, 'height': 830}, service_workers='block')
+    page.set_default_timeout(5000)
+    errors, requests = [], []
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    page.on('request', lambda req: requests.append((req.method, unquote(req.url))))
+    page.route('**/*', catalog.offline)
+    page.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.draft=s}})")
+    page.goto(catalog.HOST + '/uslugi/' + slug + '/')
+    q = page.locator
+
+    def draft():
+        page.evaluate('window.draft=null')
+        q('#orderForm button[type=submit]').evaluate('el=>el.click()')
+        value = page.evaluate('window.draft')
+        assert value and value == q('#order-copy-text').input_value()
+        return value.replace('\xa0', ' ')
+
+    assert q('h1').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    if screenshot:
+        page.screenshot(path=str(screenshot / f'{slug}-start-{width}.png'))
+    q('a[href="#steel-budget"]').first.click()
+    assert q('#steel-budget').is_visible()
+    q('#f-phone').fill('70000000000')
+    q('#f-comment').fill('Каркас 397')
+    q('#f-consent').evaluate('el=>el.checked=true')
+    q('#steel-list [data-rows] input').first.fill('Элемент 847')
+    assert 'Элемент 847' in draft() and '₽' not in draft()
+    stages = q('[data-stage]')
+    stage = stages.last
+    stage.locator('select').select_option(label='32 т')
+    stage.locator('input').fill('2')
+    weight = q('#steel-batch')
+    weight.fill('20')
+    assert '55 740 ₽' in draft() and '2 787 ₽/т' in draft()
+    lift = q('#roof-lift')
+    shifts = q('#roof-lift-shifts')
+    lift.select_option('28')
+    assert '₽' not in draft()
+    shifts.select_option('2')
+    q('#roof-lift-point').fill('Секция 527')
+    stage.locator('input').fill('1')
+    weight.fill('10,0')
+    text = draft()
+    assert '70 470 ₽' in text and '2 787 ₽/т' in text and 'Секция 527' in text, text
+    assert 'Элемент 847' in text and 'кровл' not in text.lower()
+    if screenshot:
+        page.evaluate("document.documentElement.style.scrollBehavior='auto'")
+        q('#roof-lift').evaluate("el=>el.closest('fieldset').scrollIntoView({block:'start',behavior:'instant'})")
+        page.evaluate('window.scrollBy({top:-76,behavior:"instant"})')
+        page.screenshot(path=str(screenshot / f'{slug}-budget-{width}.png'))
+    shifts.select_option('3')
+    assert '91 770 ₽' in draft()
+    q('[data-joint-shift]').check()
+    assert 'Общая смена' in draft() and '91 770 ₽' in draft()
+    shifts.select_option('hours')
+    assert '₽' not in draft() and 'несколько часов' in draft()
+    lift.select_option('match')
+    shifts.select_option('2')
+    assert '₽' not in draft() and 'нужен подбор' in draft()
+    lift.select_option('')
+    assert 'Секция 527' not in draft() and '27 870 ₽' in draft()
+    for bad in ('0', '-1', '2e1', '2.4.5'):
+        weight.fill(bad)
+        assert '₽/т' not in draft() and weight.get_attribute('aria-invalid') == 'true'
+    q('[data-reset-budget]').click()
+    assert '₽' not in draft() and 'Элемент 847' in draft() and not weight.input_value()
+    assert not q('#roof-lift-point').input_value()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not errors, errors
+    urls = [unquote(url) for url in q('a[href]').evaluate_all('links=>links.map(a=>a.href)')]
+    assert all(m == 'GET' for m, _ in requests)
+    assert not any(v in u for u in urls + [url for _, url in requests] for v in ('Каркас 397','Элемент 847','Секция 527'))
+    page.close()
+    print(slug, width, 'OK')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=catalog.ROOT)
+    parser.add_argument('--screenshots', type=Path)
+    args = parser.parse_args()
+    catalog.ROOT = args.root.resolve()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for slug in ('montazh-metallokonstrukciy','montazh-angara'):
+            for width in (320, 390, 1280):
+                check(browser, slug, width, args.screenshots)
+        browser.close()

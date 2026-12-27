@@ -39,13 +39,24 @@ def questions(cranes, lifts):
     ]
 
 
-def budget(lifts):
+def budget(lifts, metal=False):
+    legend = "Автовышка для монтажников" if metal else "Автовышка для бригады на фасаде"
+    hint = ("Укажите нужную высоту, расстояние до места крепления, нагрузку в люльке и часы доступа."
+            if metal else "Укажите высоту, отступ от фасада, нагрузку в люльке и часы доступа.")
+    batch = """
+    <div class="field ym-hide-content" style="margin:14px 0">
+      <label for="steel-batch">Масса всей партии металлоконструкций, т</label>
+      <input id="steel-batch" class="input" inputmode="decimal" autocomplete="off" maxlength="12"
+             placeholder="Необязательно, например 20" aria-describedby="steel-batch-hint">
+      <small id="steel-batch-hint">Для расчёта доли аренды крана на тонну. Укажите суммарную массу деталей без оснастки. Для подбора крана заполните ведомость по отдельным подъёмам.</small>
+      <p data-batch-result role="status" hidden></p>
+    </div>""" if metal else ""
     options = ''.join(f'<option value="{h}" data-rate="{rate or ""}">{h} м</option>'
                       for h, rate in lifts.items())
     shifts = ''.join(f'<option value="{n}">{n}</option>' for n in range(1, 11))
     return f"""
     <fieldset style="padding:0;border:0;min-width:0;margin:14px 0">
-      <legend style="font-weight:700">Автовышка для бригады на фасаде</legend>
+      <legend style="font-weight:700">{legend}</legend>
       <div class="price-terms__cols">
         <label class="field">Класс вышки<select id="roof-lift" class="input">
           <option value="">Не нужна</option><option value="match">Подобрать</option>{options}
@@ -61,9 +72,9 @@ def budget(lifts):
           <input class="input" id="roof-lift-point" autocomplete="off" maxlength="180"
                  placeholder="Дата и место работы">
         </label>
-        <small>Укажите высоту, отступ от фасада, нагрузку в люльке и часы доступа. Подачу каждой машины согласуем отдельно.</small>
+        <small>{hint} Подачу каждой машины согласуем отдельно.</small>
       </div>
-    </fieldset>"""
+    </fieldset>{batch}"""
 
 
 def enhance(doc, lifts):

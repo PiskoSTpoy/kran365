@@ -805,6 +805,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = boom_shift.extend_order(doc, models, BOOM_MODEL_CLASSES[metres], dict(AVTOKRAN), metres)
     if rel_path == roof_access.FILE:
         doc = roof_access.enhance(doc, dict(VYSHKI))
+    if rel_path in ("uslugi/montazh-metallokonstrukciy/index.html", "uslugi/montazh-angara/index.html"):
+        doc = doc.replace('/assets/steel-list.js?v=3', '/assets/steel-list.js?v=5')
     if crane or rel_path == "geo/moskovskaya-oblast/index.html":
         if not crane:
             doc = mo_locations.pair_form(doc, dict(VYSHKI))
@@ -819,6 +821,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/korolev-lift.js?v=1"></script>\n</body>')
     access_widget = {
         "geo/shchelkovo/index.html": "schelkovo-times",
+        "geo/reutov/index.html": "reutov-compare",
         "geo/moskovskaya-oblast/index.html": "klin-order",
     }.get(rel_path)
     if access_widget:
@@ -3637,13 +3640,17 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         out += moscow_districts.picker() + brand_routes.menu() + moscow_districts.examples()
     if slug == 'odincovo':
         out += west_rental.region(dict(AVTOKRAN))
+    lift_section = city_lifts.section(slug, place, prep, dict(AVTOKRAN), dict(VYSHKI), PRICE_UPDATED_HUMAN)
+    if slug == "reutov":
+        out += lift_section
     out += city_crane_pair.city(slug, dict(AVTOKRAN))
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += brand_routes.project(slug)
     out += local_rental.details(slug)
     out += northeast_rental.render(slug, dict(AVTOKRAN), dict(VYSHKI))
-    if slug in city_lifts.CITIES:
-        out += city_lifts.section(slug, place, prep, dict(AVTOKRAN), dict(VYSHKI), PRICE_UPDATED_HUMAN)
+    if lift_section:
+        if slug != "reutov":
+            out += lift_section
     elif slug in local_rental.PLANS:
         out += district_lifts.section(slug, place, prep, dict(VYSHKI), PRICE_UPDATED_HUMAN)
     else:
@@ -4153,10 +4160,14 @@ def steel_budget_html(slug, terms):
             f'<p><small>Ориентиры КРАН365 от {PRICE_UPDATED_HUMAN} года. Карточки классов открываются в новой вкладке. '
             'Продолжительность смены, наличие техники и итоговую сумму уточняйте на дату заказа.</small></p>'
             f'<p>{terms}</p><p>{example}</p>'
-            + stage_calculator(classes, stages))
+            + f'<div id="steel-budget" style="scroll-margin-top:100px"><h3>Кран и вышка на разные сроки</h3>'
+            f'<p>Например, на одну смену крана 32 т и две смены вышки 28 м заложите '
+            f'<strong>{money(rates[32] + 2 * dict(VYSHKI)[28])}</strong> без подачи и доплат. '
+            'Если нужен другой график, укажите сроки обеих машин в <a href="#order">заявке</a>.</p>'
+            + stage_calculator(classes, stages, metal=True) + '</div>')
 
 
-def stage_calculator(classes, stages):
+def stage_calculator(classes, stages, metal=False):
     rates = dict(AVTOKRAN)
     options = ''.join(f'<option value="{rates[t]}">{t} т</option>' for t in classes if rates.get(t))
     controls = ''.join(f"""<fieldset data-stage style="border:0;padding:0;margin:16px 0;min-width:0">
@@ -4165,7 +4176,8 @@ def stage_calculator(classes, stages):
         <label class="field">Класс автокрана<select class="input"><option value="">Не выбран</option>{options}</select></label>
         <label class="field">Полных смен<input class="input" inputmode="numeric" maxlength="3" placeholder="От 1 до 999"></label>
       </div></fieldset>""" for stage in stages)
-    return ('<div id="steel-budget" class="price-terms" style="scroll-margin-top:100px" hidden><h3>Расчёт смен по этапам</h3>'
+    panel_id = "steel-controls" if metal else "steel-budget"
+    return (f'<div id="{panel_id}" class="price-terms" style="scroll-margin-top:100px" hidden><h3>Расчёт смен по этапам</h3>'
             '<p>Выберите согласованный класс крана. Если смены разные, заполните этапы по отдельности. '
             'Расчёт не проверяет грузоподъёмность.</p>'
             '<label style="display:flex;align-items:baseline;gap:10px;font-weight:600;cursor:pointer">'
@@ -4174,7 +4186,7 @@ def stage_calculator(classes, stages):
             '<div data-joint-panel hidden style="margin-top:14px">'
             f'<label class="field">Класс крана на общую смену<select class="input"><option value="">Не выбран</option>{options}</select></label>'
             '<p>Учитываем одну смену. Снимите отметку, чтобы вернуться к отдельным этапам.</p></div>'
-            + controls +
+            + controls + (roof_access.budget(dict(VYSHKI), metal=True) if metal else "") +
             '<p role="status" data-budget-result></p>'
             '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">'
             '<a class="btn btn--primary" style="color:var(--ink);text-decoration:none" href="#order">К заявке</a>'
@@ -4330,7 +4342,8 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
     if slug in {"montazh-angara", "montazh-metallokonstrukciy"}:
         suffix = "angara" if slug == "montazh-angara" else "metallokonstruktsiy"
         out += (f'<p><a href="#ot-chego-zavisit-stoimost-montazha-{suffix}">Сравнить стоимость смен для кранов 25, 32 и 50 т</a>. '
-                'Заполненная ведомость останется на странице.</p>')
+                'Укажите срок вышки отдельно, если после отъезда крана бригада продолжит монтаж. '
+                '<a href="#vedomost">Заполнить ведомость подъёмов</a>.</p>')
     if slug in TASK_TOP_BLOCK:
         out += TASK_TOP_BLOCK[slug]()
 
@@ -5570,6 +5583,19 @@ def build():
         # кроме случая с доверенной ссылкой в первом абзаце (hero экранирует). Тогда — angle.
         if slug == "podem-na-kryshu":
             faqs = [*roof_access.questions(dict(AVTOKRAN), dict(VYSHKI)), *faqs]
+        if slug == "montazh-metallokonstrukciy":
+            crane32 = dict(AVTOKRAN)[32]
+            lift28 = dict(VYSHKI)[28]
+            faqs = [
+                ("Сколько стоят кран на одну смену и вышка на две при монтаже металлоконструкций?",
+                 f"Если по схеме работ согласованы кран 32 т и автовышка 28 м, аренда обойдётся {money(crane32 + 2*lift28)}. "
+                 f"Смена крана стоит {money(crane32)}, две смены вышки — {money(2*lift28)}. "
+                 "Включены операторы и топливо. Подачу каждой машины, оснастку и работу монтажников считают отдельно."),
+                ("Как посчитать долю аренды автокрана на тонну металлоконструкций?",
+                 f"Разделите стоимость смен автокрана на массу всей партии. Например, две смены крана 32 т стоят {money(2*crane32)}. "
+                 f"Для партии 20 т на каждую тонну приходится {money(round(2*crane32/20))} аренды крана без подачи. "
+                 "Работа монтажников и вышки сюда не входит. Для подбора крана нужны масса каждого элемента с оснасткой, высота и вылет."),
+                *faqs]
         _t_intro = TASKS_DATA[slug]["intro"]
         _t_promote = bool(_t_intro) and "<a " not in _t_intro[0]
         _hero_lead = _t_intro[0] if _t_promote else TASKS_DATA[slug]["angle"]
@@ -5598,6 +5624,14 @@ def build():
         steel = slug in {"montazh-metallokonstrukciy", "montazh-angara"}
         if steel:
             description = seo_desc(project_title + " в Москве и области", "Сравните цены для 25, 32 и 50 т, рассчитайте аренду по этапам и скачайте ведомость подъёмов")
+        if slug == "montazh-metallokonstrukciy":
+            crane25 = dict(AVTOKRAN)[25]
+            price25 = money(crane25).replace(" ", "\u00a0")
+            price32 = money(crane32).replace(" ", "\u00a0")
+            _hero_lead = (f"В КРАН365 смена автокрана 25 т для подъёма колонн, балок и ферм стоит {price25}, "
+                          f"32 т — {price32}. Крановщик и топливо включены. Подачу, сборку и крепление считают отдельно.")
+            description = (f"Автокран 25 т для монтажа металлоконструкций в Москве и области — {money(crane25)} за смену без подачи. "
+                           "Рассчитайте кран и вышку на разные сроки.")
         if haulage:
             description = lead
         if slug == "demontazh-zdaniy":
@@ -5616,19 +5650,20 @@ def build():
             "vyvoz-grunta": "Рассчитать вывоз грунта",
             "vyvoz-snega": "Рассчитать вывоз снега",
             "montazh-angara": "Рассчитать кран для ангара",
-            "montazh-metallokonstrukciy": "Рассчитать кран для монтажа",
+            "montazh-metallokonstrukciy": "Запросить смету",
             "takelazhnye-raboty": "Рассчитать такелаж",
             "ustanovka-septika": "Рассчитать перевозку и подачу",
         }.get(slug, "Заказать")
         lift_details = cabin or roof_lift or project_title is not None or slug == "razgruzka-fur"
         page("uslugi/%s/index.html" % slug,
+             f"Автокран для монтажа металлоконструкций в Москве — 25 т {money(crane25)}" if slug == "montazh-metallokonstrukciy" else
              "Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365" if roof_lift else
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", ["ставка за смену"] if single_machine else title_price(pr)),
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
                           price_unit=("ориентир за смену · " + tech) if single_machine else "/ смена",
                           cta_label=cta_label, comparison_link=("#raschet-smen-na-obekte", "Рассчитать смены") if roof_lift else
-                          ("#vedomost", "Заполнить ведомость") if steel else None),
+                          ("#steel-budget", "Смены крана и вышки") if steel else None),
              body(prose, rel, lift_details=lift_details, access_details=steel or roof_lift, loading=haulage,
                   equipment_route=roof_lift, roof_order=roof_lift, two_points=steel or roof_lift, steel_schedule=steel) + trust, ld)
         pages += 1

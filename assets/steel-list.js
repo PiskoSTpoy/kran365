@@ -106,7 +106,7 @@
   list.hidden = false;
 
   // Расчёт хранится в этой вкладке. Поля ведомости и расчёта независимы.
-  const budget = document.getElementById('steel-budget');
+  const budget = document.getElementById('steel-controls') || document.getElementById('steel-budget');
   if (!budget) return;
   const stages = Array.from(budget.querySelectorAll('[data-stage]'), stage => ({
     get label() { return stage.querySelector('legend').textContent; },
@@ -139,7 +139,10 @@
   const lift = document.getElementById('roof-lift');
   const term = document.getElementById('roof-lift-shifts');
   const point = document.getElementById('roof-lift-point');
-  const roof = !!(operation && work && lift && term && point);
+  const liftFields = !!(lift && term && point);
+  const roof = !!(operation && work && liftFields);
+  const batch = budget.querySelector('#steel-batch');
+  const share = budget.querySelector('[data-batch-result]');
   const saved = new Map();
   let mode;
 
@@ -243,15 +246,33 @@
       });
     });
     const hasCrane = lines.length > 0;
-    const hasLift = roof && !!lift.value;
-    if (roof) total += addLift(lines, warnings);
+    const hasLift = liftFields && !!lift.value;
+    const craneCost = total;
+    if (liftFields) total += addLift(lines, warnings);
     const ready = total > 0 && !warnings.length;
     const costLabel = hasLift
       ? (hasCrane ? 'Кран и вышка вместе от ' : 'Только вышка от ')
       : (together ? 'За общую смену от ' : 'За смены от ');
     const result = costLabel + rub(total) + ' без подачи и дополнительных работ.';
-    const message = ready ? lines.map(x => x.priced).concat(result).join('\n') :
+    let message = ready ? lines.map(x => x.priced).concat(result).join('\n') :
       lines.map(x => x.draft).join('\n');
+    if (batch && share) {
+      const raw = batch.value.trim();
+      const tonnes = Number(raw.replace(',', '.'));
+      const valid = /^\d{1,8}([,.]\d{1,3})?$/.test(raw) && tonnes > 0;
+      batch.setAttribute('aria-invalid', String(!!raw && !valid));
+      let note = '';
+      if (raw && !valid) note = 'Введите массу в тоннах больше нуля, до трёх знаков после запятой.';
+      else if (raw && (!ready || !hasCrane)) note = 'Для расчёта на тонну заполните смены крана и проверьте выбранные сроки.';
+      else if (raw) {
+        const perTonne = (craneCost / tonnes).toLocaleString('ru-RU', {maximumFractionDigits: 2});
+        note = 'На партию ' + tonnes.toLocaleString('ru-RU') + ' т аренда крана от ' +
+          rub(craneCost) + ', примерно ' + perTonne + ' ₽/т без вышки, подачи и монтажных работ.';
+        message += '\n' + note;
+      }
+      share.hidden = !note;
+      share.textContent = note;
+    }
     sheet.hidden = !message;
     quote.setAttribute('data-lift-detail', ready ? 'Ориентир по сменам без подачи' : 'Этапы для уточнения');
     if (quote.value !== message) {
@@ -270,7 +291,8 @@
     calculate();
   });
   budget.querySelector('[data-reset-budget]').addEventListener('click', () => {
-    if (roof) {
+    if (batch) batch.value = '';
+    if (liftFields) {
       saved.clear();
       lift.value = term.value = point.value = '';
     }
@@ -280,9 +302,9 @@
     calculate();
     stages[0].crane.focus();
   });
-  if (roof) {
+  if (liftFields) {
     form.addEventListener('submit', calculate, true);
-    window.addEventListener('pageshow', () => { setTask(operation); calculate(); });
+    window.addEventListener('pageshow', () => { if (roof) setTask(operation); calculate(); });
   }
   calculate();
   budget.hidden = false;
