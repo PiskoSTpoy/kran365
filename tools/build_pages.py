@@ -1837,6 +1837,8 @@ GEO = [
    "Раменский район — коттеджная застройка и аэродромная зона Жуковского. Часто нужны манипуляторы для септиков и бытовок, автокраны на монтаж каркасов."),
   ("pushkino","Пушкино","Пушкино","Ярославское шоссе, север области","Ивантеевка, Правдинский, Софрино, Красноармейск",
    "Север области — дачные посёлки и небольшие производства. Востребованы вездеходные манипуляторы и краны для участков с грунтовым подъездом."),
+  ("istra", "Истре", "Истра", "Новорижское и Волоколамское шоссе", "Дедовск, Снегири, Павловская Слобода, Аносино, Глебовский, Бужарово, Красногорск",
+   "Разгрузка оборудования у пандуса, работа с люльки над пристройкой и освещение складских ворот."),
 ]
 
 # nom (именительный) -> slug, для перелинковки соседних гео-страниц друг с другом
@@ -2000,7 +2002,8 @@ def related_tonnages(active):
     return '<div class="related"><h3>Другие грузоподъёмности</h3><div class="related-grid">%s</div></div>' % links
 
 def related_geo(active_slug=None):
-    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug]
+    # В Истру ведут тематические ссылки из каталогов, области и соседнего города.
+    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and g[0] != "istra"]
     if active_slug is None:
         cities.insert(1, ("moskovskaya-oblast", "Московская область"))
     links = "".join(f'<a href="/geo/{slug}/">{esc(name)}</a>' for slug, name in cities)
@@ -3353,6 +3356,7 @@ def zemlya_prose(group, slug, name, price, table):
 
 
 LOCAL_AUTOCRANE_PAGES = {
+    "istra",
     "odincovo", "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
     "mytishchi", "himki", "balashiha", "krasnogorsk", "domodedovo",
 }
@@ -3392,7 +3396,7 @@ def mo_delivery_prose():
          "Подтвердите, остаётся ли кран на площадке между сменами и где заканчивается маршрут."),
     ], ["Объект", "Что указать диспетчеру"])
     directions = [
-        ("Запад", ("odincovo", "krasnogorsk")),
+        ("Запад", ("odincovo", "krasnogorsk", "istra")),
         ("Север и северо-восток", ("dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "shchelkovo")),
         ("Восток", ("balashiha", "reutov")),
         ("Юго-восток", ("lyubercy", "ramenskoe")),
@@ -5980,7 +5984,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva"}) + TRUST, ld)
+                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

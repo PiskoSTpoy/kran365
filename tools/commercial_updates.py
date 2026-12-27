@@ -82,6 +82,7 @@ COMMERCIAL_PATHS = (
     "/geo/himki/",
     "/geo/mytishchi/",
     "/geo/pushkino/",
+    "/geo/istra/",
     "/geo/shchelkovo/",
     "/geo/korolev/",
     "/geo/lyubercy/",

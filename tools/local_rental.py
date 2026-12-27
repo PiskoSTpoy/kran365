@@ -11,6 +11,7 @@ from city_lifts import CITIES, intro as city_intro, rub
 # Грузоподъёмность и число смен крана, высота и число смен вышки в примере.
 PLANS = {
     **district_jobs.PLANS,
+    "istra": (25, 1, 28, 1),
     "korolev": (25, 1, 28, 1),
     "shchelkovo": (32, 1, 18, 1),
     "odincovo": (25, 1, 28, 1),
@@ -30,6 +31,7 @@ ALTERNATIVES = {
     'korolev': (25, 1, 28, 2, 'Если у второго корпуса монтаж продолжится на следующий день'),
     'lyubercy': (25, 1, 28, 1, 'Если склад примет обе поставки за одну смену крана'),
     'odincovo': (25, 1, 21, 2, 'Если для водостока подходит вышка 21 м и к двум стенам подъезжают в разные дни'),
+    'istra': (25, 1, 28, 2, 'Если к дальним воротам вышка подъедет в другой день'),
     'krasnogorsk': (32, 1, 28, 2, 'Если во втором дворе вышка работает ещё одну смену'),
     'ramenskoe': (32, 1, 28, 3, 'Если вышка нужна и при приёмке ферм, и в два дня монтажа обшивки'),
     'shchelkovo': (32, 2, 18, 1, 'Если вторая фура придёт на следующий день и кран нужен ещё на смену'),
@@ -56,6 +58,7 @@ def lead(slug, prep, cranes, lifts):
     t, _, h, _ = PLANS[slug]
     topic = {
         **district_jobs.LEADS,
+        "istra": "В Дедовске сравните краны 25 и 32 т. Для фасада выберите вышку или запросите подбор.",
         "odincovo": "Для установки бытовки и ремонта водостока укажите въезд на участок.",
         "lyubercy": "Для склада укажите ворота разгрузки и часы доступа к рампе.",
         "reutov": "Для подъёма на крышу укажите массу блока, для работ с фасада — высоту креплений.",
@@ -73,6 +76,11 @@ def question(slug, lifts):
         return district_jobs.question(slug, lifts)
     shift = rub(lifts[28])
     pairs = {
+        "istra": (
+            "Как заказать автовышку в Истре, если в заявке указано 22 м?",
+            "Уточните, нужны ли 22 м до места работ или до пола люльки. Если нужен именно класс 22 м, "
+            "запросите наличие и ставку отдельно. Для подбора по высоте нужны расстояние до фасада, выступ препятствия "
+            "и нагрузка в люльке. Тарифы для 21 и 28 м не определяют цену 22 м."),
         "korolev": (
             "Сколько стоит автовышка 28 м на две смены в Королёве?",
             f"При ставке от {shift} за смену ориентир за две смены — от {rub(lifts[28] * 2)} без подачи и доплат. "
@@ -190,7 +198,10 @@ def enhance(doc, slug, cranes, lifts, town):
         once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts))
     else:
         once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', moscow_districts.header(cranes, lifts))
-    return _order_fields(doc, slug, cranes, lifts)
+    doc = _order_fields(doc, slug, cranes, lifts)
+    if slug == 'istra':
+        once('</body>', '<script src="/assets/istra.js?v=1"></script>\n</body>')
+    return doc
 
 
 def _header(doc, town, t, h, cranes, lifts):
@@ -277,6 +288,16 @@ def _order_fields(doc, slug, cranes, lifts):
         <option value="">Помогите выбрать</option><option value="crane">Автокран</option>
         <option value="lift">Автовышка</option><option value="both">Автокран и автовышка</option>
       </select></div>"""
+    if slug == "istra":
+        crane_details = '''<div class="field">
+          <label for="istra-crane">Какие сметы сравнить</label>
+          <select class="input" id="istra-crane" data-local-detail="Варианты крана">
+            <option value="">По параметрам груза</option>
+            <option value="Один кран. Сравнить 25 и 32 т с основной стрелой от 31 м, если подходят обе модели. Указать длину стрелы, подачу и цену с НДС или без НДС.">25 и 32 т, стрела от 31 м</option>
+            <option value="Сравнить короткий выезд и смену. Указать минимальную оплату, часы на месте, ожидание и подачу.">Короткий выезд и смена</option>
+          </select>
+          <small>Для сравнения укажите график, массу с оснасткой и вылет. Итоги по вариантам подтвердим отдельно.</small>
+        </div>''' + crane_details
     controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details)
                 + _machine('lift', 'Автовышка', lifts, 'м', lift_details) + """
     <output id="local-total" aria-live="polite"></output>
