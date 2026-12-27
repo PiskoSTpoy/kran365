@@ -11,6 +11,12 @@
       path === '/uslugi/montazh-metallokonstrukciy/' || path === '/blog/montazh-metallokonstrukciy-avtokranom/' ? 'Автокран' :
       path.startsWith('/geo/') && document.getElementById('f-order-area') ? 'Город или область' : '';
     if (!section) return;
+    var local = document.getElementById('local-mode');
+    if (local && section === 'Город или область') {
+      if (local.value === 'crane') section = 'Автокран';
+      if (local.value === 'lift') section = 'Автовышка';
+      if (local.value === 'both') section = 'Автокран и автовышка';
+    }
     if (section === 'Город или область' && action === 'Заявка скопирована') {
       var model = document.getElementById('kk-type');
       if (model && /^\/avtokrany\/\d+-tonn\/$/.test(model.value)) section = 'Автокран';
@@ -133,7 +139,7 @@
     }
 
     var area = document.getElementById('f-order-area');
-    if (area && document.querySelector('[data-order-area]')) {
+    if (area && (document.getElementById('local-mode') || document.querySelector('[data-order-area]'))) {
       var address = document.getElementById('f-order-address');
       var destination = area.value.trim();
       var savedAddresses = new Map();

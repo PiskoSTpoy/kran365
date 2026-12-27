@@ -1,0 +1,201 @@
+"""Конкретные задачи двух типов техники в одном городе. Примеры не означают участие в проектах."""
+
+from urllib.parse import quote
+
+
+# Грузоподъёмность и число смен крана, высота и число смен вышки в примере.
+PLANS = {
+    "odincovo": (25, 1, 28, 1),
+    "lyubercy": (25, 2, 28, 1),
+    "reutov": (32, 1, 28, 1),
+    "ramenskoe": (32, 1, 28, 2),
+    "krasnogorsk": (32, 1, 28, 1),
+    "himki": (25, 1, 28, 1),
+}
+
+
+def rub(n):
+    return f'{n:,} ₽'.replace(',', ' ')
+
+
+def lead(slug, prep, cranes, lifts):
+    t, _, h, _ = PLANS[slug]
+    topic = {
+        "odincovo": "Для установки бытовки и ремонта водостока укажите въезд на участок.",
+        "lyubercy": "Для склада укажите ворота разгрузки и часы доступа к рампе.",
+        "reutov": "Для подъёма на крышу укажите массу блока, для работ с фасада — высоту креплений.",
+        "ramenskoe": "Для монтажа ангара задайте разное число смен крана и вышки.",
+        "krasnogorsk": "Для работ во дворе укажите точку разгрузки и сторону фасада.",
+        "himki": "Для разгрузки станка и замены вывесок укажите корпус и КПП.",
+    }[slug]
+    desc = (f"В {prep} смена автокрана {t} т — от {rub(cranes[t])}, автовышки {h} м — от {rub(lifts[h])} "
+            f"без подачи. {topic}")
+    return f"{topic} КРАН365 уточнит стоимость выезда по адресу и дате.", desc
+
+
+def question(slug, lifts):
+    shift = rub(lifts[28])
+    pairs = {
+        "odincovo": (
+            "Сколько стоит вызвать автовышку на два часа в Одинцово?",
+            f"Короткий выезд рассчитываем по адресу и дате. Смена вышки 28 м стоит от {shift} без подачи. "
+            "Делить эту сумму на часы нельзя. Укажите, сколько займёт работа и на какое время можно занять проезд. "
+            "Запросите минимальную оплату с выездом до участка."),
+        "lyubercy": (
+            "Можно ли вызвать автовышку к рампе в Люберцах между двумя фурами?",
+            "Укажите, когда первая машина освободит док и к какому времени прибудет следующая. "
+            "Нужно учесть время на въезд, установку и выезд вышки. По фото и размерам навеса проверим, "
+            "можно ли подойти к светильникам со свободной стороны рампы."),
+        "reutov": (
+            "Как заказать автовышку в Реутове для работы над входом в магазин?",
+            "Покажите на фото высоту креплений, глубину козырька и доступную стоянку. "
+            "Укажите число монтажников, суммарную массу людей и инструмента и согласованные часы работы у входа. "
+            "Если входов два, отметьте каждый, чтобы оценить необходимость перестановки."),
+        "ramenskoe": (
+            "Можно ли заказать кран на день, а автовышку на два дня в Раменском?",
+            f"Да, укажите отдельные сроки. Две смены автовышки 28 м по одной ставке — от {rub(lifts[28]*2)} "
+            "без подачи. Смену крана считаем отдельно. Уточните, разрешена ли ночная стоянка вышки "
+            "на объекте или на второй день нужен новый выезд."),
+        "krasnogorsk": (
+            "Как указать место работы автовышки во дворе в Красногорске?",
+            "Назовите корпус и подъезд, покажите на фото нужный участок фасада и возможное место стоянки. "
+            "Сообщите высоту рабочей точки и расстояние до неё по горизонтали. "
+            "Если кран займёт тот же проезд, укажите время, когда он его освободит."),
+        "himki": (
+            "Как посчитать выезд автовышки на две стороны склада в Химках?",
+            "Укажите высоту креплений и время доступа к каждому фасаду, а также маршрут между ними. "
+            "Если для переезда нужен повторный пропуск, сообщите время оформления. "
+            "От этого зависит, можно ли выполнить обе работы за одну смену."),
+    }
+    return pairs[slug]
+
+
+def details(slug):
+    if slug == 'odincovo':
+        return (
+            '<h3>Вывеска на закруглённом фасаде в Одинцово</h3>'
+            '<p>Например, <a href="https://minzhil.mosreg.ru/sobytiya/novosti-ministerstva/v-torgovom-centre-odinburg-zaversheny-monolitnye-raboty">ТЦ «Одинбург»</a> '
+            'спроектирован в форме сектора кольца с паркингом под зданием. На таком фасаде расстояние '
+            'от одной стоянки вышки до левого и правого края вывески может различаться. '
+            'Отметьте на плане оба края и высоту креплений. У ответственного за объект уточните '
+            'границы подземной части и условия размещения машины. Это поможет оценить число перестановок.</p>'
+            f'<p><a href="/uslugi/avtovyshka-dlya-montazha-vyvesok/#order?place={quote("Одинцово")}">Добавить несколько точек монтажа</a></p>')
+    if slug == 'lyubercy':
+        return (
+            '<h3>Разгрузка у дока или ворот в Токареве</h3>'
+            '<p>В <a href="https://parametr.space/news/poluceno-razresenie-na-stroitel-stvo-pervoj-oceredi-promparka-tokarevo">промпарке «Токарево» в округе Люберцы</a> '
+            'у каждого блока своя <a href="https://parametr.space/news/v-pervoj-oceredi-promparka-tokarevo-prodano-70-plosadej">зона погрузки с доком или воротами</a>. '
+            'Для расчёта подачи укажите корпус, блок и номер дока. Согласуйте, куда автокран должен поставить груз '
+            'и кто переместит его дальше внутрь здания. Если нужна вышка, приложите фото навеса '
+            'и укажите, на сколько он выступает над рампой.</p>')
+    if slug == 'reutov':
+        return (
+            '<h3>Как учесть въезд в паркинг при монтаже вывески</h3>'
+            '<p>В проекте <a href="https://minzhil.mosreg.ru/sobytiya/novosti-ministerstva/parking-na-450-mashino-mest-stroyat-v-zhk-evo">паркинга ЖК «ЭВО» в Реутове</a> '
+            'на первом этаже предусмотрены коммерческие помещения и автомойка. Для работы вышки на подобном объекте '
+            'укажите, к какому помещению относится вывеска. Покажите на схеме полосу въезда и расстояние '
+            'от согласованной стоянки до креплений. Если доступ возможен только до открытия, сообщите время освобождения проезда.</p>'
+            f'<p><a href="/uslugi/avtovyshka-dlya-montazha-vyvesok/#order?place={quote("Реутов")}">Указать время для каждого фасада</a></p>')
+    if slug == 'ramenskoe':
+        return (
+            '<h3>Подача на территорию промпарка в Игумнове</h3>'
+            '<p><a href="https://realitek.ru/projects/ramenskiy/">Промышленно-логистический парк «Раменский»</a> '
+            'находится в селе Игумново рядом со станцией Донино. В адресе укажите село, номер корпуса, '
+            'грузовые ворота и контакт на КПП. Для автокрана, вышки и машины с фермами уточните, '
+            'когда подать сведения для пропуска. Круглосуточная охрана не означает, что груз примут ночью.</p>'
+            '<p><a href="#order" data-order-area="Игумново">Указать Игумново в заявке</a></p>')
+    return ""
+
+def _machine(key, label, rates, unit, extra):
+    classes = ''.join(
+        f'<option value="{n}" data-price="{rate or ""}">{n} {unit} · '
+        f'{"от " + rub(rate) if rate else "по запросу"}</option>'
+        for n, rate in rates.items())
+    shifts = ''.join(f'<option>{i}</option>' for i in range(1, 61))
+    short = '<option value="short">Несколько часов</option>' if key == 'lift' else ''
+    return f"""<fieldset class="local-unit" id="local-{key}" hidden>
+      <legend>{label}</legend>
+      <div class="field"><label for="local-{key}-class">Класс и цена за смену</label>
+      <select class="input" id="local-{key}-class"><option value="">Нужен подбор</option>{classes}</select></div>
+      <div class="field"><label for="local-{key}-shifts">Сколько смен нужно</label>
+      <select class="input" id="local-{key}-shifts">{shifts}{short}<option value="long">Больше 60</option><option value="">Уточнить по графику</option></select></div>
+      {extra}
+      <div class="field"><label for="local-{key}-when">График этой машины</label>
+      <input class="input" id="local-{key}-when" maxlength="100" placeholder="Дни и часы на объекте" data-local-detail="{label}, график"></div>
+    </fieldset>"""
+
+
+def enhance(doc, slug, cranes, lifts):
+    def once(before, after):
+        nonlocal doc
+        if doc.count(before) != 1:
+            raise ValueError(f"Проверьте шаблон города {slug}: {before[:65]}")
+        doc = doc.replace(before, after)
+
+    t, c, h, v = PLANS[slug]
+    example = (
+        f'<p class="local-preset" hidden><a href="#order" data-local-plan="{t},{c},{h},{v}">'
+        f'Рассчитать пример для крана {t} т и вышки {h} м</a></p>')
+    marker = '<p><a href="#order">Рассчитать подачу автокрана</a>'
+    once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
+    marker = '<div class="actions"><a class="btn btn--primary btn--lg" href="#order">'
+    once(marker, f"""<div class="actions local-actions">
+    <div class="local-start">
+      <strong>Аренда за смену</strong>
+      <a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span><b>от {rub(cranes[t])}</b></a>
+      <a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span><b>от {rub(lifts[h])}</b></a>
+      <a href="#order" data-local-mode="both" data-class="{t},{h}"><span>Обе машины</span><b>от {rub(cranes[t]+lifts[h])}</b></a>
+      <small>По одной смене с оператором и топливом. Подача отдельно.</small>
+    </div><a class="btn btn--primary btn--lg" href="#order">""")
+    start = doc.rindex('<fieldset', 0, doc.index('id="f-lift-mass"'))
+    end = doc.index('</fieldset>', start) + len('</fieldset>')
+    old = doc[start:end]
+    crane_params = old[old.index('</legend>') + len('</legend>'):-len('</fieldset>')].strip()
+    crane_params = crane_params.replace('data-lift-detail=', 'data-local-detail=')
+    overnight = """<div data-local-stay hidden><div class="field">
+      <label for="local-overnight">Кран между сменами</label>
+      <select class="input" id="local-overnight">
+        <option value="">Уточнить по адресу</option>
+        <option value="Остаётся на объекте">Остаётся на объекте</option>
+        <option value="Уезжает после смены и возвращается">Повторный выезд</option>
+      </select></div></div>"""
+    if slug == 'himki':
+        # Оставляем подробный расчёт со скачиванием. Классы и смены в заявке общие.
+        first = doc.index('<div id="rental-plan"')
+        end = doc.index('</div>', doc.index('id="f-lift-window"')) + len('</div>')
+        extra = doc[doc.rindex('<div class="field"', first, end):end]
+        crane_params += extra.replace('data-lift-detail=', 'data-local-detail=')
+        doc = doc[:first].rstrip() + doc[end:]
+    crane_details = overnight + f'<details><summary>Параметры груза и подъёма</summary>{crane_params}</details>'
+    lift_details = """<details><summary>Люлька и доступ к фасаду</summary>
+      <div class="field"><label for="f-local-height">Высота рабочей точки, м</label>
+      <input class="input" id="f-local-height" data-local-detail="Высота рабочей точки (м)" inputmode="decimal" maxlength="16"></div>
+      <div class="field"><label for="f-local-distance">От стоянки до фасада, м</label>
+      <input class="input" id="f-local-distance" data-local-detail="От стоянки до фасада (м)" inputmode="decimal" maxlength="16"></div>
+      <div class="field"><label for="f-local-people">Человек в люльке</label>
+      <input class="input" id="f-local-people" data-local-detail="Человек в люльке" inputmode="numeric" maxlength="12"></div>
+      <div class="field"><label for="f-local-load">Люди и инструмент вместе, кг</label>
+      <input class="input" id="f-local-load" data-local-detail="Нагрузка в люльке (кг)" inputmode="decimal" maxlength="16"></div>
+      <div class="field"><label for="f-local-obstacle">Что мешает подъезду</label>
+      <input class="input" id="f-local-obstacle" data-local-detail="Помехи у фасада" placeholder="Козырёк, ограда, деревья" maxlength="140"></div>
+    </details>"""
+    once('    ' + old + '\n', '')
+    mode = """<div class="field local-mode">
+      <label for="local-mode">Какая техника нужна</label>
+      <select class="input" id="local-mode">
+        <option value="">Помогите выбрать</option><option value="crane">Автокран</option>
+        <option value="lift">Автовышка</option><option value="both">Автокран и автовышка</option>
+      </select></div>"""
+    controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details)
+                + _machine('lift', 'Автовышка', lifts, 'м', lift_details) + """
+    <output id="local-total" aria-live="polite"></output>
+    <input id="local-quote" type="hidden" data-lift-detail="Запрос по технике">
+    <p id="local-note">Подачу по адресу и условия смены уточним отдельно. Выбор класса не подтверждает, что машина подходит для работы.</p>""")
+    marker = '<div class="field"><label for="f-phone">'
+    once(marker, controls + '\n    ' + marker)
+    once('Техника и задача</label>', 'Что нужно сделать</label>')
+    once('placeholder="Например, разгрузить фуру"', 'placeholder="Опишите задачу и условия въезда"')
+    once('</head>', '<link rel="stylesheet" href="/assets/local-rental.css?v=1">\n</head>')
+    once('/assets/app.js?v=18', '/assets/app.js?v=21')
+    once('</body>', '<script src="/assets/local-rental.js?v=1"></script>\n</body>')
+    return doc

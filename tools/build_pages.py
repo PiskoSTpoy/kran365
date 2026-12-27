@@ -30,6 +30,7 @@ import moscow_quote
 import city_estimate
 import mo_locations
 import mo_city_examples
+import local_rental
 import platform_order
 import platform_prices
 import boom_shift
@@ -687,7 +688,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = moscow_quote.add_location_fields(doc, city_name)
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=15', doc)
         if city_slug in city_estimate.ENTRIES:
-            doc = city_estimate.add_controls(doc, city_slug, city_prep, money(dict(AVTOKRAN)[25]))
+            doc = city_estimate.add_controls(doc, city_slug, city_prep, money(dict(AVTOKRAN)[25]),
+                                             keep_lead=city_slug in local_rental.PLANS)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = moscow_quote.add_location_fields(doc)
         doc = crane_quote.enhance(doc)
@@ -731,6 +733,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
+    if rel_path.startswith("geo/") and rel_path.split("/")[1] in local_rental.PLANS:
+        doc = local_rental.enhance(doc, rel_path.split("/")[1], dict(AVTOKRAN), dict(VYSHKI))
     long_boom = re.fullmatch(r"avtokrany/strela-(60|70)-metrov/index.html", rel_path)
     if long_boom or rel_path in ("blog/montazh-metallokonstrukciy-avtokranom/index.html",
                                 "uslugi/montazh-metallokonstrukciy/index.html"):
@@ -3436,6 +3440,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
 
     place = next(g[2] for g in GEO if g[0] == slug)
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
+    out += local_rental.details(slug)
     out += mo_locations.local(slug, place, prep, dict(VYSHKI))
     out += mo_access_examples.site_example(slug)
     out += "<h2>Подача техники в %s</h2>" % esc(prep)
@@ -5787,12 +5792,11 @@ def build():
             hero_lead = desc = city_estimate.lead(slug, prep, money(dict(AVTOKRAN)[25]))
             faqs = [(question, answer.format(rate_25=money(dict(AVTOKRAN)[25]), price_date=PRICE_UPDATED_HUMAN))
                     for question, answer in faqs]
-        if slug in {"krasnogorsk", "odincovo", "lyubercy", "ramenskoe", "reutov", "himki"}:
+        if slug in local_rental.PLANS:
             title = seo_title(f"Аренда автокрана и автовышки в {prep}")
             h1 = service_name = f"Аренда автокрана и автовышки в {prep}"
-            desc = (f"Автокран 25 т {money(dict(AVTOKRAN)[25])}, автовышка 28 м {money(dict(VYSHKI)[28])} "
-                    f"за смену в {prep}. Расчёт по адресу объекта. Подачу каждой машины считаем отдельно.")
-            hero_lead = desc
+            hero_lead, desc = local_rental.lead(slug, prep, dict(AVTOKRAN), dict(VYSHKI))
+            faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>, Лобня')

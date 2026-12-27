@@ -17,10 +17,11 @@ def lead(slug, prep, rate):
             f"Подачу до {ENTRIES[slug][0]} рассчитываем отдельно.")
 
 
-def add_controls(doc, slug, prep, rate):
+def add_controls(doc, slug, prep, rate, *, keep_lead=False):
     intro = escape(lead(slug, prep, rate)).replace(escape(rate), f"<strong>{escape(rate)}</strong>", 1)
     jump = '<p class="small"><a href="#tehnika-i-tseny" data-shift-link>Стоимость смены и подача</a></p>'
-    doc, count = re.subn(r'<p class="lead">.*?</p>', f'<p class="lead">{intro}</p>' + jump, doc)
+    lead_html = r'\g<0>' if keep_lead else f'<p class="lead">{intro}</p>'
+    doc, count = re.subn(r'<p class="lead">.*?</p>', lead_html + jump, doc)
     if count != 1:
         raise ValueError(f"Проверьте заголовок для {slug}")
     label, example = ENTRIES[slug][1:]
