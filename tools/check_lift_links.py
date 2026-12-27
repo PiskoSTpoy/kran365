@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 import check_catalog_order as catalog
 
 
-CITIES = ('chekhov', 'elektrostal', 'istra', 'kotelniki', 'noginsk', 'serpuhov',
+CITIES = ('balashiha', 'pushkino', 'chekhov', 'elektrostal', 'istra', 'kotelniki', 'noginsk', 'serpuhov',
           'stupino', 'volokolamsk', 'domodedovo', 'korolev', 'lyubercy', 'mytishchi',
           'odincovo', 'reutov', 'shchelkovo')
 SERVICES = {'/uslugi/avtovyshka-dlya-' + task + '/' for task in
