@@ -2,6 +2,7 @@
 
 from urllib.parse import quote
 
+from district_lifts import move_location
 from city_lifts import CITIES, intro as city_intro, rub
 
 
@@ -132,6 +133,7 @@ def _machine(key, label, rates, unit, extra):
       {extra}
       <div class="field"><label for="local-{key}-when">График этой машины</label>
       <input class="input" id="local-{key}-when" maxlength="100" placeholder="Дни и часы на объекте" data-local-detail="{label}, график"></div>
+      <a class="local-card" id="local-{key}-card" data-local-card hidden></a>
     </fieldset>"""
 
 
@@ -213,7 +215,8 @@ def enhance(doc, slug, cranes, lifts):
     once(marker, controls + '\n    ' + marker)
     once('Техника и задача</label>', 'Что нужно сделать</label>')
     once('placeholder="Например, разгрузить фуру"', 'placeholder="Опишите задачу и условия въезда"')
-    version = 2 if with_rates else 1
+    doc = move_location(doc)
+    version = 3
     once('</head>', f'<link rel="stylesheet" href="/assets/local-rental.css?v={version}">\n</head>')
     once('/assets/app.js?v=18', '/assets/app.js?v=21')
     once('</body>', f'<script src="/assets/local-rental.js?v={version}"></script>\n</body>')

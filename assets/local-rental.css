@@ -60,3 +60,15 @@
   .page-hero .wrap:has(.local-compare) .meta-row {order:2;margin-top:12px;}
   .page-hero .wrap:has(.local-compare) .eyebrow {align-self:flex-start;}
 }
+#local-transfer:not(:empty) {display:block;line-height:1.4;margin-top:6px;color:#526173;}
+.local-near {margin-top:7px;}
+.local-near summary,.local-card {color:#8e3606;cursor:pointer;font-weight:650;font-size:.93rem;}
+.local-near summary {padding:10px 0;}
+.local-near div {display:flex;flex-wrap:wrap;gap:6px;}
+.local-near button {
+  color:var(--ink);border:1px solid var(--line);background:var(--paper-2);
+  min-height:42px;cursor:pointer;padding:6px 10px;font-size:.9rem;border-radius:10px;
+}
+.local-near button:is(:focus-visible,:hover) {background:#ffeadb;color:#7a2e02;}
+#order .local-card:not([hidden]) {display:flex;align-items:center;min-height:44px;margin-top:8px;text-decoration:underline;text-underline-offset:4px;}
+.local-card[hidden],.local-near[hidden] {display:none;}

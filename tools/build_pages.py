@@ -36,6 +36,7 @@ import mo_city_examples
 import northeast_rental
 import tree_platform
 import local_rental
+import district_lifts
 import city_lifts
 import platform_order
 import platform_prices
@@ -3514,6 +3515,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     out += northeast_rental.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     if slug in city_lifts.CITIES:
         out += city_lifts.section(slug, place, prep, dict(AVTOKRAN), dict(VYSHKI), PRICE_UPDATED_HUMAN)
+    elif slug in local_rental.PLANS:
+        out += district_lifts.section(slug, place, prep, dict(VYSHKI), PRICE_UPDATED_HUMAN)
     else:
         out += mo_locations.local(slug, place, prep, dict(VYSHKI))
     if slug == "moskva":

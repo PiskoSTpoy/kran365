@@ -8,7 +8,10 @@ from playwright.sync_api import sync_playwright
 import check_catalog_order as cat
 
 
-CITIES = {"korolev": "Королёв", "reutov": "Реутов", "shchelkovo": "Щёлково"}
+CITIES = {
+    "korolev": "Королёв", "reutov": "Реутов", "shchelkovo": "Щёлково", "himki": "Химки",
+    "lyubercy": "Люберцы", "odincovo": "Одинцово", "krasnogorsk": "Красногорск", "ramenskoe": "Раменское",
+}
 
 
 def compact(text):
@@ -85,7 +88,7 @@ def run(browser, width, rates):
                 else:
                     assert "₽" not in value
         assert not errors, errors
-    print(width, count, "price selections and 3 short orders OK")
+    print(width, count, "price selections and", len(CITIES), "short orders OK")
     page.close()
 
 

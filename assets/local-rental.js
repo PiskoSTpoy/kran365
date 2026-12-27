@@ -16,7 +16,89 @@
   }));
   const money = value => value.toLocaleString('ru-RU') + '\u00a0₽';
 
+  const area = el('f-order-area');
+  const places = el('local-towns');
+  const normalize = t => t.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
+  const towns = new Map([...(places?.options || [])].map(o => [normalize(o.value), o.value]));
+  const overnight = el('local-overnight');
+  const near = form.querySelector('.local-near');
+  if (near) {
+    near.hidden = false;
+    near.querySelectorAll('[data-local-town]').forEach(button => {
+      button.addEventListener('click', () => {
+        area.value = button.dataset.localTown;
+        area.dispatchEvent(new Event('input', {bubbles:true}));
+        area.dispatchEvent(new Event('change', {bubbles:true}));
+        near.open = false;
+        near.querySelector('summary').focus({preventScroll:true});
+      });
+    });
+  }
+
+  // Переносим только публичные названия. Адрес, телефон и суммы за подачу остаются в форме.
+  const links = [...document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/avtokrany/"],a[href^="/uslugi/avtovyshka-"]')]
+    .filter(a => !a.hasAttribute('data-local-card') && !a.id && (
+      /^\/avtokrany\/\d+-tonn\/$/.test(a.getAttribute('href')) ||
+      /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:order\?)?place=.*)?$/.test(a.getAttribute('href')) ||
+      /^\/uslugi\/avtovyshka-.*\/#order\?place=/.test(a.getAttribute('href'))))
+    .map(a => ({a, path:a.pathname, crane:a.pathname.startsWith('/avtokrany/'),
+      order:a.hash.startsWith('#order?'), sale:a.dataset.shifts || ''}));
+  let lastState;
+  function routes() {
+    if (!area || !places) return;
+    const town = towns.get(normalize(area.value)) || '';
+    const signature = [town, choice.value, overnight.value, area.value.trim() !== '',
+      ...machines.flatMap(m => [m.model.value, m.count.value])].join('|');
+    if (lastState === signature) return;
+    lastState = signature;
+    const selected = key => choice.value === key || choice.value === 'both';
+    const term = v => /^(?:[1-9]|[1-5]\d|60)$/.test(v);
+    const addressHint = town ? 'В карточку перейдёт место подачи из списка. Улицу и дом укажите при заказе.' :
+      'Место вне списка останется только в этой заявке. Укажите его заново при переходе в карточку.';
+    el('local-transfer').textContent = area.value.trim() ? addressHint : '';
+    function target(path, crane, order, sale) {
+      const params = new URLSearchParams();
+      if (town) params.set('place', town);
+      const m = machines[crane ? 0 : 1];
+      const active = selected(m.key);
+      const shifts = sale || (active ? m.count.value : '');
+      if (term(shifts)) {
+        params.set('shifts', shifts);
+        if (crane && +shifts > 1 && overnight.selectedIndex > 0)
+          params.set('night', overnight.selectedIndex === 1 ? 'stay' : 'return');
+      } else if (!crane && shifts === 'short') params.set('hours', '0');
+      if (!crane && active && m.model.value && !path.includes('-metrov/') && !sale)
+        params.set('height', m.model.value);
+      if (!params.size) return path;
+      return path + (crane ? '#rent?' : order ? '#order?' : '#') + params.toString();
+    }
+    for (const {a,path,crane,order,sale} of links) {
+      a.setAttribute('href', target(path,crane,order,sale));
+      if (sale && a.dataset.localPick) {
+        const length = sale === '1' ? 'одна смена' : 'две смены';
+        a.setAttribute('aria-label', (town ? town + ', ' : '') + 'автовышка ' +
+          a.dataset.localPick + ' м, ' + length + ', ' + a.textContent);
+      }
+    }
+    for (const {key,model,count,label,unit} of machines) {
+      const card = el('local-' + key + '-card');
+      const crane = key === 'crane';
+      const n = model.value;
+      const exact = term(count.value) || (!crane && count.value === 'short');
+      card.hidden = !(selected(key) && n && exact);
+      if (card.hidden) {
+        card.removeAttribute('href');
+        continue;
+      }
+      const path = crane ? '/avtokrany/' + n + '-tonn/' : '/avtovyshki/' + n + '-metrov/';
+      card.href = target(path, crane, true, '');
+      card.textContent = label + ' ' + n + ' ' + unit + ' · характеристики и расчёт';
+    }
+  }
+  area?.addEventListener('input', routes);
+
   function update() {
+    routes();
     const lines = [];
     let sum = 0;
     let complete = true;
@@ -95,7 +177,7 @@
       event.preventDefault();
       lift.model.value = link.dataset.localPick;
       lift.count.value = link.dataset.shifts;
-      selectMode('lift');
+      selectMode(choice.value === 'both' ? 'both' : 'lift');
       lift.model.focus({preventScroll: true});
     });
   });
@@ -105,7 +187,7 @@
       if (!match) return;
       machines[0].model.value = match[1];
       machines[0].count.value = match[2];
-      selectMode('crane');
+      selectMode(choice.value === 'both' ? 'both' : 'crane');
     });
   });
   document.querySelectorAll('[data-local-mode]').forEach(link => {
