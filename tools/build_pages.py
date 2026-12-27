@@ -1887,6 +1887,18 @@ GEO = [
    "Север области — дачные посёлки и небольшие производства. Востребованы вездеходные манипуляторы и краны для участков с грунтовым подъездом."),
   ("sergiev-posad", "Сергиевом Посаде", "Сергиев Посад", "Ярославское шоссе", "Хотьково, Пересвет, Краснозаводск, Скоропусковский",
    "Выезд для приёмки модулей и работы на высоте в отдельную дату."),
+  ("volokolamsk", "Волоколамске", "Волоколамск", "Новорижское шоссе", "Чисмена, Ярополец, Осташево",
+   "Отметьте стоянки для вышки у вывески или вдоль линии освещения."),
+  ("mozhaysk", "Можайске", "Можайск", "Минское шоссе", "Уваровка, Ямская",
+   "Укажите порядок разгрузки модулей и день выхода монтажников на фасад."),
+  ("serpuhov", "Серпухове", "Серпухов", "Симферопольское шоссе", "Пущино, Протвино, Оболенск",
+   "Уточните доступ к первой и последней опоре для расчёта работы автовышки."),
+  ("kashira", "Кашире", "Кашира", "Каширское шоссе", "Ожерелье, Зендиково, Большое Руново",
+   "Для поставки плит укажите очередность рейсов и место складирования."),
+  ("elektrostal", "Электростали", "Электросталь", "Горьковское шоссе", "Фрязево, Всеволодово, Есино",
+   "Передайте размеры и время доступа для каждой стороны корпуса."),
+  ("pavlovskiy-posad", "Павловском Посаде", "Павловский Посад", "Горьковское шоссе", "Электрогорск, Большие Дворы",
+   "Перед разгрузкой станка отметьте на схеме место передачи принимающей бригаде."),
   ("kolomna", "Коломне", "Коломна", "Новорязанское шоссе", "Озёры, Колычёво, Биорки",
    "Выберите место разгрузки автокраном или соберите адреса для выезда автовышки по дворам."),
   ("zhukovskiy", "Жуковском", "Жуковский", "Новорязанское шоссе", "Быково, Раменское",
@@ -2084,7 +2096,7 @@ def related_tonnages(active):
 
 def related_geo(active_slug=None, *, all_cities=False):
     # Для новых городов используем тематические ссылки из каталогов, области и соседних городов.
-    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and (all_cities or g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"})]
+    cities = [(g[0], g[2]) for g in GEO if g[0] != active_slug and (all_cities or g[0] not in {"istra", "vidnoe", "dmitrov", "kotelniki", "sergiev-posad", "noginsk", "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"})]
     if active_slug is None:
         cities.insert(1, ("moskovskaya-oblast", "Московская область"))
     links = "".join(f'<a href="/geo/{slug}/">{esc(name)}</a>' for slug, name in cities)
@@ -2668,6 +2680,9 @@ def tonnage_prose(tn, pr, faqs):
     h += autocrane_shift_calculator(tn)
     if tn == 25:
         h += crane_quote.short_order(money(pr, estimate=True))
+        h += ('<p>Для короткой разгрузки у дока <a href="/geo/zhukovskiy/#korotkaya-podacha">укажите время доступа в Жуковском</a>. '
+              'При приёмке станка <a href="/geo/pavlovskiy-posad/#peredacha-stanka">уточните место передачи у цеха в Павловском Посаде</a>. '
+              'Если поставку делят на рейсы, <a href="/geo/kashira/#dve-partii">сравните один и два дня аренды в Кашире</a>.</p>')
     if tn == 50:
         h += crane_quote.comparison(dict(AVTOKRAN), PRICE_UPDATED_HUMAN)
     if tn in {25, 32, 50, 100}:
@@ -3450,7 +3465,7 @@ def zemlya_prose(group, slug, name, price, table):
 
 
 LOCAL_AUTOCRANE_PAGES = {
-    "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino",
+    "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino",
     "sergiev-posad", "noginsk",
     "istra", "vidnoe", "dmitrov", "kotelniki",
     "odincovo", "lyubercy", "reutov", "shchelkovo", "pushkino", "korolev", "ramenskoe", "podolsk",
@@ -3492,11 +3507,11 @@ def mo_delivery_prose():
          "Подтвердите, остаётся ли кран на площадке между сменами и где заканчивается маршрут."),
     ], ["Объект", "Что указать диспетчеру"])
     directions = [
-        ("Запад", ("odincovo", "krasnogorsk", "istra")),
+        ("Запад", ("odincovo", "krasnogorsk", "istra", "volokolamsk", "mozhaysk")),
         ("Север и северо-восток", ("solnechnogorsk", "dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
-        ("Восток", ("balashiha", "reutov", "noginsk")),
+        ("Восток", ("balashiha", "reutov", "noginsk", "elektrostal", "pavlovskiy-posad")),
         ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe", "zhukovskiy", "kolomna")),
-        ("Юг", ("vidnoe", "podolsk", "domodedovo", "chekhov", "stupino")),
+        ("Юг", ("vidnoe", "podolsk", "domodedovo", "chekhov", "stupino", "serpuhov", "kashira")),
     ]
     city_names = {slug: name for slug, _, name, *_ in GEO}
     city_rows = ''.join(
@@ -6125,12 +6140,12 @@ def build():
         if slug in local_rental.PLANS:
             title = seo_title(f"Аренда автокрана и автовышки в {prep}")
             h1 = service_name = f"Аренда автокрана и автовышки в {prep}"
-            if slug in city_lifts.CITIES:
+            if slug in city_lifts.CITIES or slug in {"volokolamsk", "serpuhov", "elektrostal"}:
                 h1 = service_name = f"Аренда автовышки и автокрана в {prep}"
                 title = seo_title(h1)
             hero_lead, desc = local_rental.lead(slug, prep, dict(AVTOKRAN), dict(VYSHKI))
-            if slug == "zhukovskiy":
-                title = seo_title("Аренда автокрана 25 т и автовышки в Жуковском")
+            if slug in {"zhukovskiy", "pavlovskiy-posad", "kashira", "mozhaysk"}:
+                title = seo_title(f"Аренда автокрана 25 т и автовышки в {prep}")
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
         if slug in ("balashiha", "podolsk"):
             faqs = [city_crane_pair.faq(slug, dict(AVTOKRAN)), *faqs]
@@ -6158,7 +6173,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
+                  access_details=slug in {"odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

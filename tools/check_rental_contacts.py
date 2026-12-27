@@ -11,7 +11,8 @@ CRANE = "Автокран"
 LIFT = "Автовышка"
 REGION = "Город или область"
 LOCAL = {"sergiev-posad", "noginsk", "dmitrov", "kotelniki", "vidnoe", "istra", "balashiha", "mytishchi", "pushkino", "domodedovo", "podolsk", "korolev", "shchelkovo", "himki", "krasnogorsk", "lyubercy", "odincovo", "ramenskoe", "reutov",
-         "chekhov", "stupino", "solnechnogorsk", "kolomna", "zhukovskiy"}
+         "chekhov", "stupino", "solnechnogorsk", "kolomna", "zhukovskiy",
+         "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad"}
 CALCULATORS = {"himki", "balashiha", "moskovskaya-oblast", "mytishchi", "podolsk", "pushkino", "shchelkovo"}
 CITIES = LOCAL | CALCULATORS | {"moskva", "domodedovo"}
 CONTACTS = {

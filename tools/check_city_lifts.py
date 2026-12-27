@@ -9,6 +9,12 @@ import check_catalog_order as cat
 
 
 CITIES = {
+    "volokolamsk": "Волоколамск",
+    "mozhaysk": "Можайск",
+    "serpuhov": "Серпухов",
+    "kashira": "Кашира",
+    "elektrostal": "Электросталь",
+    "pavlovskiy-posad": "Павловский Посад",
     "kolomna": "Коломна", "zhukovskiy": "Жуковский",
     "stupino": "Ступино", "chekhov": "Чехов", "solnechnogorsk": "Солнечногорск",
     "sergiev-posad": "Сергиев Посад", "noginsk": "Ногинск",

@@ -5,6 +5,8 @@ import city_crane_pair
 import west_rental
 
 import district_jobs
+import district_sites
+import crane_clock
 import moscow_districts
 from district_lifts import move_location
 from city_lifts import CITIES, intro as city_intro, rub
@@ -13,6 +15,7 @@ from city_lifts import CITIES, intro as city_intro, rub
 # Грузоподъёмность и число смен крана, высота и число смен вышки в примере.
 PLANS = {
     **district_jobs.PLANS,
+    **district_sites.PLANS,
     "kolomna": (25, 1, 18, 1),
     "zhukovskiy": (25, 1, 21, 1),
     "solnechnogorsk": (32, 1, 28, 1),
@@ -38,6 +41,7 @@ PLANS = {
 # Другая организация работ или другой класс техники. Это взаимоисключающие сметы.
 ALTERNATIVES = {
     **district_jobs.ALTERNATIVES,
+    **district_sites.ALTERNATIVES,
     "kolomna": (25, 1, 18, 2, "Если второй двор доступен только на следующий день и нужна ещё одна смена вышки"),
     "zhukovskiy": (32, 1, 21, 1, "Если после проверки вылетов вместо 25 т согласован автокран 32 т"),
     "solnechnogorsk": (32, 1, 28, 2, "Если для освещения второго блока вышке нужна ещё одна смена"),
@@ -62,6 +66,8 @@ ALTERNATIVES = {
 
 def scenarios(slug, cranes, lifts):
     base = district_jobs.JOBS[slug][2] if slug in district_jobs.JOBS else 'По графику из примера'
+    if slug in district_sites.PLANS:
+        base = "Если дополнительно нужен кран на одну смену" if district_sites.FIELDS[slug][0] == "lift" else "Если дополнительно нужна вышка на одну смену"
     def row(t, c, h, v, reason):
         total = rub(cranes[t] * c + lifts[h] * v)
         return (f'<p>{reason} — <a href="/avtokrany/{t}-tonn/" data-shifts="{c}">кран {t} т</a> × {c} и '
@@ -80,6 +86,7 @@ def lead(slug, prep, cranes, lifts):
     t, _, h, _ = PLANS[slug]
     topic = {
         **district_jobs.LEADS,
+        **district_sites.LEADS,
         "kolomna": "Добавьте до трёх дворов с графиком для автовышки.",
         "zhukovskiy": "Для разгрузки у дока можно сравнить две стоянки крана.",
         "solnechnogorsk": "Укажите въезды в Есипово. Вышка-вездеход по запросу.",
@@ -104,6 +111,8 @@ def lead(slug, prep, cranes, lifts):
 
 
 def question(slug, lifts):
+    if slug in district_sites.PLANS:
+        return district_sites.question(slug, lifts)
     if slug in district_jobs.PLANS:
         return district_jobs.question(slug, lifts)
     shift = rub(lifts[28])
@@ -222,7 +231,7 @@ def details(slug):
             '<p><a href="#order" data-order-area="Игумново">Указать Игумново в заявке</a></p>')
     return ""
 
-def _machine(key, label, rates, unit, extra):
+def _machine(key, label, rates, unit, extra, timed=False):
     classes = ''.join(
         f'<option value="{n}" data-price="{rate or ""}">{n} {unit} · '
         f'{"от " + rub(rate) if rate else "по запросу"}</option>'
@@ -230,12 +239,14 @@ def _machine(key, label, rates, unit, extra):
     if key == 'crane':
         classes += '<option value="pair">Сравнить 25 и 32 т</option>'
     shifts = ''.join(f'<option>{i}</option>' for i in range(1, 61))
-    short = '<option value="short">Несколько часов</option>' if key == 'lift' else ''
+    short = '<option value="short">Несколько часов</option>' if key == 'lift' or timed else ''
+    if timed:
+        extra = crane_clock.CONTROLS + extra
     return f"""<fieldset class="local-unit" id="local-{key}" hidden>
       <legend>{label}</legend>
       <div class="field"><label for="local-{key}-class">Класс и цена за смену</label>
       <select class="input" id="local-{key}-class"><option value="">Нужен подбор</option>{classes}</select></div>
-      <div class="field"><label for="local-{key}-shifts">Сколько смен нужно</label>
+      <div class="field"><label for="local-{key}-shifts">{"Срок аренды крана" if timed else "Сколько смен нужно"}</label>
       <select class="input" id="local-{key}-shifts">{shifts}{short}<option value="long">Больше 60</option><option value="">Уточнить по графику</option></select></div>
       {extra}
       <div class="field"><label for="local-{key}-when">График этой машины</label>
@@ -269,6 +280,12 @@ def enhance(doc, slug, cranes, lifts, town):
     if slug == 'odincovo':
         once('<strong>Аренда за смену</strong>', '<strong>Аренда за смену</strong>'
              '<div class="local-quick"><a href="#odincovo-50-60">Сравнить 50 и 60 т</a></div>')
+    if slug in crane_clock.NOTES:
+        point = '<h2 id="rayony-moskvy">' if slug == "moskva" else '<h2 id="avtovyshka">'
+        once(point, crane_clock.section(slug) + point)
+        more = '</div><a class="btn btn--primary btn--lg" href="#order">'
+        once(more, '<a href="#korotkaya-podacha">Автокран на несколько часов</a>' + more)
+        doc = doc.replace('data-shifts="short">На несколько часов', 'data-shifts="short">Вышка на часы')
     doc = _order_fields(doc, slug, cranes, lifts)
     if slug == 'istra':
         once('</body>', '<script src="/assets/istra.js?v=1"></script>\n</body>')
@@ -345,7 +362,7 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    if slug in ("vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy"):
+    if slug in ("vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy") or slug in district_sites.PLANS:
         crane_params = crane_params.replace("Рабочий вылет", "Вылет при установке")
         crane_params += west_rental.ORIGIN
     if slug == "odincovo":
@@ -407,6 +424,12 @@ def _order_fields(doc, slug, cranes, lifts):
           <input class="input" id="dock-first" data-local-detail="Первый док" maxlength="120" placeholder="Ворота 4, до 11 утра"></div>
           <div class="field"><label for="dock-next">Второй док и часы доступа</label>
           <input class="input" id="dock-next" data-local-detail="Второй док" maxlength="120" placeholder="Ворота 9, завтра с 10"></div>""" + lift_details
+    if slug in district_sites.FIELDS:
+        machine, fields = district_sites.fields(slug)
+        if machine == "crane":
+            crane_details = fields + crane_details
+        else:
+            lift_details = fields + lift_details
     if slug == "zhukovskiy":
         crane_details = """<div class="field"><label for="zh-dock">Док и основная стоянка крана</label>
           <input class="input" id="zh-dock" data-local-detail="Док и основная стоянка" maxlength="120" placeholder="Ворота № 3, слева от фуры">
@@ -477,7 +500,7 @@ def _order_fields(doc, slug, cranes, lifts):
         </div>''' + crane_details
     if slug == 'odincovo':
         lift_details = west_rental.LIFT + lift_details
-    controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details)
+    controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details, slug in crane_clock.NOTES)
                 + _machine('lift', 'Автовышка', lifts, 'м', lift_details) + """
     <output id="local-total" aria-live="polite"></output>
     <input id="local-quote" type="hidden" data-lift-detail="Запрос по технике">
@@ -507,6 +530,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    script = 13
+    script = 14 if slug in crane_clock.NOTES else 13
     once('</body>', f'<script src="/assets/local-rental.js?v={script}"></script>\n</body>')
     return doc

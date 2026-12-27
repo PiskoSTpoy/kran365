@@ -4,6 +4,7 @@ from urllib.parse import quote
 
 import esipovo
 import kolomna_yards
+import district_sites
 import stupino_park
 
 
@@ -18,7 +19,7 @@ def render(slug, cranes, lifts):
 
     city, title, example = _EXAMPLES[slug]
     content = example(cranes, lifts)
-    height = {"vidnoe": 45, "stupino": 21, "chekhov": 18, "kolomna": 18, "zhukovskiy": 21}.get(slug, 28)
+    height = {**{k: v[2] for k, v in district_sites.PLANS.items()}, "vidnoe": 45, "stupino": 21, "chekhov": 18, "kolomna": 18, "zhukovskiy": 21}.get(slug, 28)
     return (
         f'<h2 id="primer-smety-kran-i-vyshka">{title}</h2>'
         f'{content}'
@@ -276,6 +277,7 @@ def _zhukovskiy(cranes, lifts):
 
 
 _EXAMPLES = {
+    **district_sites.EXAMPLES,
     "kolomna": ("Коломна", "Сколько стоит автокран для разгрузки плит в Коломне", _kolomna),
     "zhukovskiy": ("Жуковский", "Сколько стоит аренда автокрана 25 т в Жуковском", _zhukovskiy),
     "solnechnogorsk": ("Солнечногорск", "Смена автокрана и автовышки в Солнечногорском округе", _solnechnogorsk),

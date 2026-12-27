@@ -12,7 +12,10 @@
 разница между Реутовом и Раменским для подачи техники — полтора часа.
 """
 
+import district_sites
+
 GEO_MO_DATA = {
+    **district_sites.DATA,
 "sergiev-posad": dict(
   angle="Разгрузка модулей и монтаж оборудования в Сергиевом Посаде и Пересвете.",
   intro=[

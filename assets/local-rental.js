@@ -86,7 +86,9 @@
     lastState = signature;
     const selected = key => choice.value === key || choice.value === 'both';
     const term = v => /^(?:[1-9]|[1-5]\d|60)$/.test(v);
-    const addressHint = town ? 'В карточку перейдут место из списка и срок. Адрес и параметры груза останутся здесь.' :
+    const shortCrane = clock && selected('crane') && machines[0].count.value === 'short';
+    const addressHint = shortCrane ? 'Часы для крана останутся в этой заявке. В карточке ставка указана за смену.' :
+      town ? 'В карточку перейдут место из списка и срок. Адрес и параметры груза останутся здесь.' :
       'Место вне списка останется только в этой заявке. Укажите его заново при переходе в карточку.';
     el('local-transfer').textContent = area.value.trim() ? addressHint : '';
     function target(path, crane, order, sale) {
@@ -238,7 +240,7 @@
     const days = Number(count.value);
     const [a,b] = pairClasses(model.value);
     const heading = 'Нужен один кран. Сравнить ' + a + ' и ' + b + ' т';
-    if (needsReview(a)) return heading + ', смен — ' + count.selectedOptions[0].textContent +
+    if (needsReview(a)) return heading + ', срок — ' + count.selectedOptions[0].textContent +
       '. Сверьте массу с оснасткой и класс крана. Нужен подбор, цена по запросу.';
     if (!(days > 0)) return heading + ', срок — ' + count.selectedOptions[0].textContent.toLowerCase() + '. Две сметы по запросу.';
     return heading + ', смен — ' + days + '.\n' + a + ' т — от ' + money(days * rate(a)) +
@@ -264,6 +266,33 @@
     const label = n % 100 >= 11 && n % 100 <= 14 ? 'смен'
       : last === 1 ? 'смена' : last >= 2 && last <= 4 ? 'смены' : 'смен';
     return n + ' ' + label;
+  }
+
+  // Длительность доступа нужна диспетчеру. По ней нельзя вычислять оплату из сменной ставки.
+  const clock = el('crane-clock');
+  function craneWindow() {
+    if (!clock) return '';
+    const active = ['crane','both'].includes(choice.value) && machines[0].count.value === 'short';
+    clock.hidden = !active;
+    const start = el('clock-from'), stop = el('clock-until');
+    start.disabled = stop.disabled = !active;
+    const duration = el('clock-duration');
+    duration.textContent = '';
+    if (!active) return '';
+    const a = start.value, b = stop.value;
+    let info = '';
+    if (a && b && a !== b) {
+      const minutes = (1440 + (stop.valueAsNumber - start.valueAsNumber) / 60000) % 1440;
+      info = 'Доступ с ' + a + ' до ' + b + (b < a ? ' следующего дня' : '') + ' МСК. На площадке ' +
+        Math.floor(minutes / 60) + ' ч ' + minutes % 60 + ' мин.';
+    } else if (a && b) {
+      info = 'Время въезда и выезда совпадает. Уточнить длительность доступа.';
+    } else if (a || b) {
+      info = (a ? 'Въезд с ' + a : 'Освободить площадку к ' + b) + ' МСК.';
+    }
+    duration.textContent = info || 'Время можно уточнить позднее.';
+    return (info ? info + ' ' : '') +
+      'Для автокрана прошу сравнить короткий выезд и смену по одному адресу. Укажите минимум, подачу, ожидание и итог каждого варианта.';
   }
 
   function update() {
@@ -337,7 +366,7 @@
       }
       // У полноприводной машины нет подтверждённой ставки за смену.
       if (key === 'crane' && needsReview(Number(model.value))) {
-        lines.push('Автокран ' + model.value + ' т, смен — ' + count.selectedOptions[0].textContent +
+        lines.push('Автокран ' + model.value + ' т, срок — ' + count.selectedOptions[0].textContent +
           '. Сверьте массу с оснасткой и класс крана. Нужен подбор, цена по запросу.');
         complete = false;
         continue;
@@ -371,6 +400,8 @@
           ? 'Уточните минимальную оплату и выезд.' : 'Цена по запросу.'));
       }
     }
+    const interval = craneWindow();
+    if (interval) lines.push(interval);
     tripFields();
     const showStay = !machines[0].group.hidden &&
       (Number(machines[0].count.value) > 1 || machines[0].count.value === 'long');
@@ -406,7 +437,7 @@
     }
     result.textContent = lines.join('\n');
     quote.value = result.textContent;
-    if (lines.length && !compareTime?.checked) quote.value += '\nПрошу указать стоимость подачи, часы в смене и итог с доплатами.';
+    if (lines.length && !interval && !compareTime?.checked) quote.value += '\nПрошу указать стоимость подачи, часы в смене и итог с доплатами.';
   }
 
   function selectMode(value) {
@@ -423,7 +454,7 @@
   });
   form.addEventListener('change', update);
   form.addEventListener('input', event => {
-    if (event.target.tagName === 'SELECT' || event.target.id === 'f-local-height' || event.target === mass || event.target === gross) update();
+    if (clock?.contains(event.target) || event.target.tagName === 'SELECT' || event.target.id === 'f-local-height' || event.target === mass || event.target === gross) update();
   });
   form.addEventListener('submit', update, true);
   window.addEventListener('pageshow', update);

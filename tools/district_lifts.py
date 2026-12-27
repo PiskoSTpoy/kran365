@@ -5,6 +5,7 @@ import re
 from city_lifts import _table, rub
 from mo_locations import AREAS
 import district_jobs
+import district_sites
 
 
 def section(slug, city, prep, lifts, date):
@@ -12,6 +13,8 @@ def section(slug, city, prep, lifts, date):
     if slug in district_jobs.PLANS:
         heading = ''
         example = district_jobs.section(slug, city, prep, lifts)
+    elif slug in district_sites.LIFT_EXAMPLES:
+        example = district_sites.LIFT_EXAMPLES[slug]
     elif slug == 'kolomna':
         example = (
             '<h3>Один подъезд или несколько дворов</h3>'
