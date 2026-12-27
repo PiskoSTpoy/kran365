@@ -1,0 +1,29 @@
+.msk-picker {padding:18px;border:1px solid #d5dce2;border-radius:16px;background:#f6f8fa;color:#172735;}
+.msk-picker [hidden] {display:none!important;}
+.msk-picker label {font-size:.94rem;font-weight:700;}
+.msk-search {display:flex;gap:8px;align-items:stretch;margin-top:6px;}
+.msk-search input {min-width:0;flex:1;background:white;color:#172735;font-size:1rem;}
+.msk-search button {cursor:pointer;border:1px solid #bdc7d1;border-radius:12px;background:white;color:#253949;padding:8px 13px;font-weight:650;}
+.prose .msk-count {margin:6px 0 13px;color:#526173;font-size:.87rem;}
+.prose .msk-list details {background:white;padding:0;margin:6px 0;border:1px solid #d5dce2;border-radius:10px;}
+.prose .msk-list summary {padding:11px 14px;font-size:.96rem;line-height:1.45;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:550;list-style:none;}
+.msk-list summary::-webkit-details-marker {display:none;}
+.prose .msk-list summary b {min-width:60px;font-weight:750;color:#8a3405;}
+.prose .msk-list summary small {color:#556878;font-size:.9rem;margin-left:auto;}
+.prose .msk-list summary::after {content:'+';color:#8a3405;font-size:1.1rem;position:static;transform:none;}
+.prose .msk-list details[open] summary::after {content:'−';}
+.prose .msk-list ul {padding:4px 10px 10px;margin:0;display:flex;flex-wrap:wrap;gap:5px;}
+.prose .msk-list li {list-style:none;padding:0;margin:0;}
+.prose .msk-list li::before {display:none;}
+.prose .msk-list a,.msk-back {font-weight:600;font-size:.91rem;color:#903800;padding:9px 11px;display:inline-flex;align-items:center;min-height:43px;}
+.prose .msk-list a {background:#fff3e8;border-radius:8px;text-decoration:none;}
+.prose .msk-list a:is([aria-current],:hover,:focus-visible),.msk-search button:hover {background:#202f3f;color:white;}
+.msk-back {text-decoration:underline;text-underline-offset:3px;padding-left:0;}
+#rayony-moskvy,#montazh-na-krovle-v-moskve {scroll-margin-top:90px;}
+@media(max-width:520px) {
+ .msk-picker {padding:10px;}
+ .msk-search button {font-size:.8rem;padding:6px 8px;}
+ .prose .msk-list summary {font-size:.86rem;gap:5px;padding:12px 8px;overflow-wrap:anywhere;}
+ .prose .msk-list summary b {min-width:47px;}
+ .prose .msk-list a {font-size:.86rem;padding:8px;}
+}

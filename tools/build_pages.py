@@ -28,6 +28,7 @@ import crane_quote
 import crane_ballast
 import manipulator_order
 import moscow_quote
+import moscow_districts
 import city_estimate
 import mo_locations
 import order_privacy
@@ -761,6 +762,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
+    if rel_path == "geo/moskva/index.html":
+        doc = local_rental.enhance(doc, "moskva", dict(AVTOKRAN), dict(VYSHKI), "Москва")
     if rel_path.startswith("geo/") and rel_path.split("/")[1] in local_rental.PLANS:
         doc = local_rental.enhance(doc, rel_path.split("/")[1], dict(AVTOKRAN), dict(VYSHKI),
                                   next(g[2] for g in GEO if g[0] == rel_path.split("/")[1]))
@@ -3548,6 +3551,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         out += "<p>%s</p>" % esc(p)
 
     place = next(g[2] for g in GEO if g[0] == slug)
+    if slug == "moskva":
+        out += moscow_districts.picker() + moscow_districts.examples()
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += local_rental.details(slug)
     out += northeast_rental.render(slug, dict(AVTOKRAN), dict(VYSHKI))
@@ -3558,6 +3563,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     else:
         out += mo_locations.local(slug, place, prep, dict(VYSHKI))
     if slug == "moskva":
+        out += moscow_districts.prices(dict(VYSHKI), PRICE_UPDATED_HUMAN)
         out += rental_terms.moscow_pair(dict(AVTOKRAN), dict(VYSHKI))
     out += mo_access_examples.site_example(slug)
     out += lighting.local_link(slug, place)
@@ -5108,7 +5114,7 @@ def build():
             rel = (related_tonnages(-1) + related_param(STRELA,"/avtokrany/strela-",("метров","metrov"),-1,"Длина стрелы")
                    + related_blog(*BLOG_FOR_TYPE["avtokrany"]) + related_tasks()
                    + related_types(t["slug"]))
-            prose = mo_locations.with_link(prose, "автокрана")
+            prose = mo_locations.with_link(prose, "автокрана", moscow=True)
         elif t["slug"] == "avtovyshki":
             faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), *faqs, rental_terms.LIFT_DOCS]
             prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
@@ -5140,7 +5146,7 @@ def build():
             short = platform_prices.short_rental(dict(VYSHKI)) + lift_terms.short()
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
             prose = prose.replace(marker, short + rental_terms.lift_budget(dict(VYSHKI)) + marker)
-            prose = sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки")
+            prose = sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки", moscow=True)
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links() + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
@@ -5919,15 +5925,11 @@ def build():
         )
         service_name = "Аренда спецтехники в %s" % prep
         if slug == "moskva":
-            h1 = "Подача крана на объект в Москве"
-            title = seo_title("Аренда крана в Москве", None, "подача по адресу")
-            desc = seo_desc("Подача автокрана в Москве по адресу объекта: проезд, место под опоры и окно работ.",
-                            "Подбор машины с оператором, условия въезда и расчёт сметы.")
-            hero_lead = (
-                "КРАН365 организует подачу автокрана с оператором в Москве. Для расчёта нужны адрес и дата, масса груза, "
-                "высота и рабочий вылет. Стоимость и время подачи подтверждаем по маршруту, доступной машине и условиям въезда."
-            )
-            service_name = "Аренда крана с подачей на объект в Москве"
+            h1 = service_name = "Аренда автокрана и автовышки по районам Москвы"
+            title = seo_title("Автокраны и автовышки в Москве", None, "аренда по районам")
+            desc = seo_desc(f"Автокран 50 т {money(dict(AVTOKRAN)[50])}, автовышка 32 м {money(dict(VYSHKI)[32])} за смену.",
+                            "Выберите район Москвы и сроки для каждой машины. Подача по адресу отдельно.")
+            hero_lead = "КРАН365 рассчитает аренду автокрана или автовышки по району Москвы. Для одной площадки можно запросить обе машины на разные дни."
         elif slug in LOCAL_AUTOCRANE_PAGES:
             h1 = "Аренда автокрана в %s" % prep
             title = seo_title(h1, None, "подача по адресу")
@@ -5939,6 +5941,8 @@ def build():
             )
             service_name = h1
         faqs = d["faqs"]
+        if slug == "moskva":
+            faqs = moscow_districts.questions(dict(AVTOKRAN), dict(VYSHKI)) + faqs
         if slug in LOCAL_CRANE_PRICE_PAGES:
             rate_25 = money(dict(AVTOKRAN)[25], estimate=True)
             desc = seo_desc(f"Автокран 25 т с оператором и топливом в {prep}. Ориентир {rate_25} за смену.",

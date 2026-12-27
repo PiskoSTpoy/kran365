@@ -66,11 +66,8 @@ def enhance(doc, rate, date, rate50):
     if lead is None:
         raise ValueError("Москва: не найден вводный абзац")
     replace_once(lead[0], (
-        '<p class="lead">В Москве смена автокрана 25 т с крановщиком и топливом — '
-        f'<strong>от {price}</strong>, <a href="/avtokrany/50-tonn/#podacha-i-smeny">автокрана 50 т</a> — '
-        f'<strong>от {price50}</strong> по <a href="/pricing.md">прайсу КРАН365 '
-        f'от {date} года</a>. Подачу рассчитываем отдельно по адресу и времени въезда. '
-        '<a href="/avtokrany/#autocrane-estimate">Рассчитать несколько смен</a>.</p>'
+        '<p class="lead">Выберите район и график. Кран и вышку можно заказать на разные дни по одному адресу. '
+        '<a href="#ceny-avtovyshek">Цены на 7 высот</a>.</p>'
     ))
     marker = '<li><a href="/korotkobaznye-gorodskie-krany/">'
     replace_once(marker, '<li><a href="/avtokrany/50-tonn/#pasportnye-harakteristiki-modeley">'
@@ -101,6 +98,11 @@ def enhance(doc, rate, date, rate50):
             updated = re.sub(r'<b>от [\d\s]+ ₽</b>', f'<b>от {price}</b>', updated)
         replace_once(row, updated)
 
+    marker = '<h2 id="mestnaya-osobennost">'
+    replace_once(marker, (
+        f'<p>По <a href="/pricing.md">прайсу КРАН365 от {date} года</a> смена с машинистом и топливом для автокрана 25 т стоит от {price}, '
+        f'для <a href="/avtokrany/50-tonn/#podacha-i-smeny">автокрана 50 т</a> — от {price50}. Подача отдельно. '
+        '<a href="/avtokrany/#autocrane-estimate">Рассчитать несколько смен</a>.</p>' + marker))
     return add_location_fields(doc)
 
 

@@ -213,9 +213,13 @@ def delivery_link(machine):
             'Для разгрузки укажите КПП и время приёмки, для частного дома — въезд на участок и место стоянки машины.</p>')
 
 
-def with_link(prose, machine, height=None):
+def with_link(prose, machine, height=None, *, moscow=False):
     marker = '<h2>Частые вопросы</h2>'
     text = delivery_link(machine)
+    if moscow:
+        text = ('<p>Для объекта в городе <a href="/geo/moskva/#rayony-moskvy">'
+                'выберите район Москвы и график крана или вышки</a>. '
+                'Если техника нужна в разные дни, сроки можно указать отдельно.</p>' + text)
     if height == 18:
         text += ('<p>Если опоры доступны в разные дни, <a href="/geo/shchelkovo/#avtovyshka">'
                  'сравните одну и две смены вышки 18 м в Щёлково</a>. Уточните стоимость повторной подачи.</p>')

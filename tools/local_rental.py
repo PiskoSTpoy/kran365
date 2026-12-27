@@ -3,6 +3,7 @@
 from urllib.parse import quote
 
 import district_jobs
+import moscow_districts
 from district_lifts import move_location
 from city_lifts import CITIES, intro as city_intro, rub
 
@@ -177,15 +178,22 @@ def enhance(doc, slug, cranes, lifts, town):
             raise ValueError(f"Проверьте шаблон города {slug}: {before[:65]}")
         doc = doc.replace(before, after)
 
-    t, c, h, v = PLANS[slug]
-    example = scenarios(slug, cranes, lifts)
-    marker = '<p><a href="#order">Рассчитать подачу автокрана</a>'
-    if slug in district_jobs.PLANS:
-        marker = '<h3 id="ceny-avtovyshek">'
-        once(marker, example + marker)
+    if slug != "moskva":
+        t, _, h, _ = PLANS[slug]
+        example = scenarios(slug, cranes, lifts)
+        marker = '<p><a href="#order">Рассчитать подачу автокрана</a>'
+        if slug in district_jobs.PLANS:
+            marker = '<h3 id="ceny-avtovyshek">'
+            once(marker, example + marker)
+        else:
+            once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
+        once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts))
     else:
-        once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
-    marker = '<div class="actions"><a class="btn btn--primary btn--lg" href="#order">'
+        once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', moscow_districts.header(cranes, lifts))
+    return _order_fields(doc, slug, cranes, lifts)
+
+
+def _header(doc, town, t, h, cranes, lifts):
     with_rates = 'class="local-rates"' in doc
     crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>от {rub(cranes[t])}</b></a>'
     lift_pick = f'<a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span> <b>от {rub(lifts[h])}</b></a>'
@@ -199,13 +207,22 @@ def enhance(doc, slug, cranes, lifts, town):
     else:
         picks = (crane_pick, lift_pick)
     choices = "\n      ".join(picks)
-    once(marker, f"""<div class="actions local-actions">
+    return f"""<div class="actions local-actions">
     <div class="local-start">
       <strong>Аренда за смену</strong>
       {choices}
       <a href="#order" data-local-mode="both" data-class="{t},{h}"><span>Обе машины</span> <b>от {rub(cranes[t]+lifts[h])}</b></a>
       <small>По одной смене с оператором и топливом. Подача отдельно.</small>
-    </div><a class="btn btn--primary btn--lg" href="#order">""")
+    </div><a class="btn btn--primary btn--lg" href="#order">"""
+
+
+def _order_fields(doc, slug, cranes, lifts):
+    def once(before, after):
+        nonlocal doc
+        if doc.count(before) != 1:
+            raise ValueError(f"Проверьте форму города {slug}: {before[:65]}")
+        doc = doc.replace(before, after)
+
     start = doc.rindex('<fieldset', 0, doc.index('id="f-lift-mass"'))
     end = doc.index('</fieldset>', start) + len('</fieldset>')
     old = doc[start:end]
@@ -269,9 +286,13 @@ def enhance(doc, slug, cranes, lifts, town):
     once(marker, controls + '\n    ' + marker)
     once('Техника и задача</label>', 'Что нужно сделать</label>')
     once('placeholder="Например, разгрузить фуру"', 'placeholder="Опишите задачу и условия въезда"')
-    doc = move_location(doc)
+    doc = moscow_districts.move_area(doc) if slug == "moskva" else move_location(doc)
     version = 5
     once('</head>', f'<link rel="stylesheet" href="/assets/local-rental.css?v={version}">\n</head>')
-    once('/assets/app.js?v=18', '/assets/app.js?v=21')
+    if slug == "moskva":
+        once('</head>', '<link rel="stylesheet" href="/assets/moscow-districts.css?v=1">\n</head>')
+        once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
+    else:
+        once('/assets/app.js?v=18', '/assets/app.js?v=21')
     once('</body>', f'<script src="/assets/local-rental.js?v={version}"></script>\n</body>')
     return doc
