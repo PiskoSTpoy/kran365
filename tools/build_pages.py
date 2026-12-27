@@ -22,6 +22,7 @@ import fix_schema
 import fix_sitemap_lastmod
 import video_sitemap
 import crane_brands
+import model_plan
 import crane_comparisons
 import crane_quote
 import crane_ballast
@@ -655,19 +656,20 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=2"></script>\n</body>')
     if rel_path.startswith("avtokrany/marki/"):
         doc = moscow_quote.add_location_fields(doc, area=False)
-    if rel_path.startswith("avtokrany/marki/") and rel_path.split("/")[2] not in {"galichanin", "klincy"}:
         slug = rel_path.split("/")[2]
-        brand_anchor = "ivanovets" if slug == "ivanovec" else slug
+        brand_anchor = {"ivanovec": "ivanovets", "klincy": "klintsy"}.get(slug, slug)
         price_anchor = {"kato": "orientir-za-smenu-avtokrana-25-t",
                         "terex": "orientiry-po-gruzopodyomnosti"}.get(slug, "orientiry-po-sopostavimym-klassam")
         doc = doc.replace('<table class="ptable">', '<table class="ptable" style="min-width:0">')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n</head>')
         doc = doc.replace('<div class="actions">', '<nav class="crane-links" aria-label="Быстрые переходы">'
-                          f'<a href="#primery-modeley-{brand_anchor}">Выбрать модель</a>'
+                          f'<a href="#primery-modeley-{brand_anchor}">Модели и цены</a>'
                           f'<a href="#{price_anchor}">Условия смены</a></nav>'
                           '<div class="actions">', 1)
         doc = doc.replace('Рассчитать аренду и подачу <span', 'Запросить смету <span', 1)
-        doc = doc.replace('Часы на объекте, число смен', 'Две смены, нужна повторная подача')
+        name = next(n for s, n, _ in MARKI if s == slug)
+        model_classes = model_plan.classes(slug, name, MARKI_DATA[slug], class_models())
+        doc = model_plan.enhance(doc, model_classes, dict(AVTOKRAN))
     if (re.fullmatch(r'avtokrany/strela-\d+-metrov/index.html', rel_path)
             or (rel_path.startswith("blog/") and ('id="reach-plan"' in doc or 'id="f-crane-model"' in doc))):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
@@ -2475,11 +2477,14 @@ def tonnage_model_name(cell):
     return html.unescape(re.sub(r"<[^>]+>", "", cell.split("</a>", 1)[0])).strip()
 
 
-def tonnage_model_rows(rows):
+def tonnage_model_rows(rows, brand_classes=None):
     for cell, *spec in rows:
         model = esc(tonnage_model_name(cell))
         link = (f'<span hidden><br><a href="#order" style="display:inline-block;padding:6px 0" data-request-model="{model}" '
                 f'aria-label="Указать в заявке {model}">Указать в заявке</a></span>')
+        if brand_classes is not None:
+            tonnes = brand_classes[html.unescape(model)]
+            link = model_plan.row(model, tonnes, dict(AVTOKRAN).get(tonnes), money)
         yield ((cell if cell.startswith("<") else f"<span>{esc(cell)}</span>") + link, *spec)
 
 
@@ -3022,6 +3027,8 @@ IVANOVEC_LINKS = {
 
 
 LIEBHERR_LINKS = {
+    60: '<p>Если в проекте указан именно Liebherr, <a href="/avtokrany/marki/liebherr/#ltm-1060-3-1">запросите LTM 1060-3.1 на две смены</a>. Уточните, можно ли оставить машину на площадке до утра.</p>',
+    150: '<p>Для проекта со стрелой 66 м <a href="/avtokrany/marki/liebherr/#liebherr-150-tonn">сравните LTM 1150-5.3 и LTM 1150-6.1 в одной заявке</a>. У них разное число осей.</p>',
     90: '<p>Если сравниваете LTM 1090-4.2 с LTM 1100, проверьте <a href="/avtokrany/marki/liebherr/#orientiry-po-sopostavimym-klassam">разницу ставок за одну и две смены</a> и стоимость доставки балласта.</p>',
     250: '<p>Если в задании указано «Liebherr со стрелой 70 м», уточните индекс. У LTM 1250-5.1 основная стрела до 60 м, а у <a href="/avtokrany/marki/liebherr/#ltm-1350-i-mk-80">LTM 1350-6.1 — до 70 м</a>.</p>',
     "boom70": '<p>У Liebherr длина стрелы 70 м встречается и в другом классе. Посмотрите, <a href="/avtokrany/marki/liebherr/#ltm-1350-i-mk-80">что указать в заявке по LTM 1350-6.1</a>, если эта модель предусмотрена проектом.</p>',
@@ -3033,20 +3040,26 @@ def class_models():
             for tn, card in TONNAGE.items() for row in card["models"]]
 
 
-def brand_model_table(data, name, slug):
-    anchor = "ivanovets" if slug == "ivanovec" else slug
+def brand_model_table(data, name, slug, model_classes):
+    anchor = {"ivanovec": "ivanovets", "klincy": "klintsy"}.get(slug, slug)
     headers = ["Модель и источник", "Макс. груз", "Основная стрела",
                "Шасси" if slug == "liebherr" else "Шасси и размеры"]
+    domestic = slug in {"galichanin", "klincy"}
+    if domestic:
+        headers = ["Модель", "Макс. груз", "Основная стрела", "Особенности"]
     parts = [f'<div class="ptable-wrap"><table class="ptable model-list" role="table" aria-labelledby="primery-modeley-{anchor}">',
              '<thead role="rowgroup"><tr role="row">']
     parts.extend(f'<th role="columnheader" scope="col">{label}</th>' for label in headers)
     parts.append('</tr></thead><tbody role="rowgroup">')
     rows = []
     for model, *spec in data["lineup"]:
+        if domestic:
+            rows.append((model, *spec))
+            continue
         source = crane_brands.source_url(slug, model, data)
         label = model if slug == "terex" else f"{crane_brands.brand_name(slug, name)} {model}"
         rows.append((f'<a href="{esc(source)}">{esc(label)}</a>', *spec))
-    for model, *spec in tonnage_model_rows(rows):
+    for model, *spec in tonnage_model_rows(rows, model_classes):
         parts.append(f'<tr role="row"><td role="cell">{model}</td>')
         for label, value in zip(headers[1:], spec):
             parts.append(f'<td role="cell"><span aria-hidden="true" class="mobile-label">{label}</span>{esc(value)}</td>')
@@ -3068,18 +3081,15 @@ def marka_prose(slug, name):
         h += "<p>%s</p>" % d["linked_intro"]
 
     h += "<h2>Примеры моделей %s</h2>" % esc(name)
-    h += "<p>Характеристики помогают сравнить модели. Доступность и комплектацию проверяем на дату заказа.</p>"
-    rows = [tuple(m[:4]) for m in d["lineup"]]
-    if slug in {"galichanin", "klincy"}:
-        rows = tonnage_model_rows(rows)
-    if slug not in {"galichanin", "klincy"}:
-        h += brand_model_table(d, name, slug)
-        if slug == "liebherr":
-            h += crane_comparisons.liebherr(dict(AVTOKRAN), money)
-    else:
-        h += spec_table(rows,
-                        (["Модель", "Паспортный максимум", "Основная стрела", "Особенности"]
-                         if classes else ["Модель", "Грузоподъёмность", "Стрела", "Где применяется"]))
+    model_classes = model_plan.classes(slug, name, d, class_models())
+    h += ('<p>Выберите одну или две смены, чтобы перенести модель и срок в заявку. '
+          'Цены указаны для класса грузоподъёмности с оператором и топливом, без подачи и доплат. '
+          'Наличие и ставку конкретной машины проверим на дату работ.</p>')
+    h += brand_model_table(d, name, slug, model_classes)
+    if slug == "liebherr":
+        h += model_plan.liebherr(dict(AVTOKRAN), money)
+        h += crane_comparisons.liebherr(dict(AVTOKRAN), money)
+        h += model_plan.pair(dict(AVTOKRAN), money)
     additional = list(crane_brands.secondary_models(slug, name, d, class_models()))
     if additional:
         h += "<h3>Другие модели в каталоге по грузоподъёмности</h3><ul>"
@@ -5365,7 +5375,7 @@ def build():
         crane_models = crane_brands.model_names(slug, name, d)
         crane_models += tuple(model for model, _, _ in crane_brands.secondary_models(slug, name, d, class_models()))
         if slug == "liebherr":
-            crane_models += ((crane_comparisons.LTM_REQUEST, "Сравнить три LTM 1100"),)
+            crane_models += tuple((key, label) for key, label, _ in model_plan.COMPARE)
         crumbs = [home, ("Автокраны","/avtokrany/"), (name, "/avtokrany/marki/%s/" % slug)]
         h1 = MARKA_H1_OVERRIDE.get(slug, "Аренда автокрана %s" % name)
         lead = d["intro"][0]
@@ -5392,9 +5402,9 @@ def build():
         title = (seo_title("Аренда автокранов KATO (Като)", "в Москве") if slug == "kato" else
                  seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"))
         if slug == "liebherr":
-            title = "Аренда автокрана Liebherr LTM в Москве — цены за смену | КРАН365"
+            title = "Аренда автокрана Liebherr в Москве — цены на 1 и 2 смены | КРАН365"
             description = ("Аренда автокрана Либхер в Москве и области с оператором. Сравните 12 моделей LTM от 50 до 250 т. "
-                           f"Смена 50 т {money(dict(AVTOKRAN)[50])}, 100 т {money(dict(AVTOKRAN)[100])}. Подача отдельно.")
+                           f"Класс 60 т {money(dict(AVTOKRAN)[60])} за смену. Подача отдельно.")
         if slug == "ivanovec":
             title = "Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365"
             description = ("Автокраны «Ивановец» с оператором в Москве и области. Для класса 25 т смена от 23 880 ₽. "

@@ -1,0 +1,30 @@
+.prose .model-list td .model-rate {display:block;font-size:.84rem;font-weight:500;color:#526173;margin:6px 0 3px;}
+.model-cost {display:grid;gap:3px;font-variant-numeric:tabular-nums;}
+.prose .model-cost a {
+  display:flex;gap:6px;align-items:center;justify-content:space-between;
+  font-size:.86rem;min-height:40px;padding:5px 8px;color:#853000;
+  background:#fff2e4;border-radius:8px;text-decoration:none;flex-wrap:wrap;
+}
+.prose .model-list td .model-cost a b {color:inherit;}
+.model-cost a span,.model-cost a b {white-space:nowrap;}
+.prose .model-cost a:is(:hover,:focus-visible) {background:#ffdebc;color:#5e260a;}
+.prose .model-ask {display:inline-flex;align-items:center;min-height:40px;}
+#model-plan [hidden],#model-plan[hidden] {display:none;}
+#model-plan .field {margin-top:12px;}
+.model-summary {
+  background:var(--paper-2);border-radius:12px;border:1px solid var(--line);
+  padding:12px 14px;margin-top:12px;line-height:1.45;
+}
+#model-total {display:block;font-variant-numeric:tabular-nums;font-weight:750;color:var(--ink);}
+.model-summary small {display:block;margin-top:6px;color:var(--ink-2);font-size:.87rem;}
+#model-error {color:#a32b1f;}
+#model-plan .model-lines {display:flex;align-items:flex-start;gap:9px;font-size:.93rem;margin-top:14px;cursor:pointer;}
+.model-lines input {margin-top:3px;flex-shrink:0;width:18px;height:18px;accent-color:#a43d00;}
+@media(min-width:681px) and (max-width:900px),(min-width:1131px) {
+  .model-list td:first-child:has(.model-cost) {min-width:13.4rem;}
+}
+@media(max-width:680px),(min-width:901px) and (max-width:1130px) {
+  .model-cost {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  .model-cost a {flex-direction:column;}
+  .prose .model-cost a {gap:1px;padding:8px 3px;}
+}
