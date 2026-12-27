@@ -33,7 +33,7 @@ def route_fields(doc):
            'смены и стоянка между ними. Адрес, параметры груза и подачу укажите в выбранной карточке.</small>')
     start = doc.index('>', doc.index('id="f-order-area"')) + 1
     doc = doc[:start] + f'<datalist id="mo-route-towns">{options}</datalist>' + tip + doc[start:]
-    return doc.replace('</body>', '<script src="/assets/mo-crane-route.js?v=2"></script>\n</body>')
+    return doc.replace('</body>', '<script src="/assets/mo-crane-route.js?v=3"></script>\n</body>')
 
 
 def lift_prices(lifts):
@@ -144,6 +144,7 @@ def picker(cranes, lifts, cities):
     </div>
     <a id="mo-both" href="#order" hidden>Рассчитать кран и вышку на один объект ↓</a>
 {lift_prices(lifts)}
+    <p id="vyezd-22"><strong>Сколько стоит автовышка 22 м с подачей за МКАД?</strong> Ставку и выезд рассчитываем по запросу. Если водосток находится на высоте 22 м, укажите отступ от фасада до стоянки. Для двора с аркой измерьте высоту и ширину проезда. <a id="mo-gate" href="/avtovyshki/22-metra/#proezd-22">Проверить въезд автовышки 22 м</a>.</p>
     <small>Цены за работу без выезда и возврата. Наличие и ставку согласуем на дату заказа. Если вашего посёлка нет в списке, укажите его в заявке.</small>
   </div>
 </div>

@@ -149,7 +149,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <div class="field" style="margin-top:12px">
       <label for="f-crane-model">Модель крана (необязательно)</label>
       <select class="input" id="f-crane-model" name="crane-model" data-lift-detail="Модель крана">
-        <option value="">Нужен подбор</option><option data-tonnes="100" data-shift="133360">Grove GMK4100L-2</option><option data-tonnes="100" data-shift="133360">Liebherr LTM 1100-4.2</option><option data-tonnes="90" data-shift="108280">Liebherr LTM 1090-4.2</option><option data-tonnes="80" data-shift="">Grove GMK4080L</option><option data-tonnes="150" data-shift="173360">Grove GMK5150L</option><option data-tonnes="250" data-shift="262330">Liebherr LTM 1250-5.1</option><option data-compare="108280,133360" value="Сравнить подходящие варианты 90 и 100 т по одной схеме. Указать оплачиваемые часы, подачу, возврат, доставку противовеса и итог с указанием НДС.">Сравнить 90 и 100 т с подачей</option>
+        <option value="">Нужен подбор</option><option data-tonnes="100" data-shift="133360">Grove GMK4100L-2</option><option data-tonnes="100" data-shift="133360">Liebherr LTM 1100-4.2</option><option data-tonnes="90" data-shift="108280">Liebherr LTM 1090-4.2</option><option data-tonnes="80" data-shift="">Grove GMK4080L</option><option data-tonnes="150" data-shift="173360">Grove GMK5150L</option><option data-tonnes="250" data-shift="262330">Liebherr LTM 1250-5.1</option><option data-classes="90,100" data-compare="108280,133360" value="Сравнить подходящие варианты 90 и 100 т по одной схеме. Указать оплачиваемые часы, подачу, возврат, доставку противовеса и итог с указанием НДС.">Сравнить 90 и 100 т с подачей</option>
       </select>
     </div>
     <div class="field" style="margin-top:12px">
@@ -158,8 +158,9 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <option value="">Уточнить по графику</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
         <option value="Больше 10, уточнить по графику">Более 10</option>
       </select>
-      <output id="boom-shift-price" for="f-crane-model f-boom-days f-boom-dimension" aria-live="polite"></output>
+      <output id="boom-shift-price" for="f-crane-model f-boom-days f-boom-dimension f-lift-mass" aria-live="polite"></output>
       <input class="ym-disable-keys" type="hidden" id="f-boom-price" data-lift-detail="Ориентир по классу">
+      <input class="ym-disable-keys" type="hidden" id="f-boom-mass-warning" data-lift-detail="Проверка массы">
     </div>
     <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
       <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">Параметры подъёма, если известны</legend>
@@ -252,6 +253,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.72-.4 1.1-.28 1.14.38 2.35.58 3.6.58.6 0 1.05.45 1.05 1.05V20c0 .6-.45 1.05-1.05 1.05A17.2 17.2 0 0 1 2.95 4c0-.6.45-1.05 1.05-1.05H7.5c.6 0 1.05.45 1.05 1.05 0 1.25.2 2.46.58 3.6.12.38.02.8-.28 1.1z"/></svg></a>
 </div>
 <script src="/assets/app.js?v=24"></script>
-<script src="/assets/boom-shift.js?v=2"></script>
+<script src="/assets/boom-shift.js?v=3"></script>
 </body>
 </html>

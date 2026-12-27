@@ -785,7 +785,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=7"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=8"></script>\n</body>')
     if (platform or crane or rel_path in ("avtokrany/index.html", lift_22.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)

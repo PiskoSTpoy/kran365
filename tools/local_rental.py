@@ -549,6 +549,5 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    script = 17 if slug == "istra" else 16
-    once('</body>', f'<script src="/assets/local-rental.js?v={script}"></script>\n</body>')
+    once('</body>', '<script src="/assets/local-rental.js?v=18"></script>\n</body>')
     return doc

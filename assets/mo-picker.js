@@ -15,6 +15,12 @@
   const defaults = [status, selected, instructions].map(el => el.textContent);
   const links = [...root.querySelectorAll('[data-mo-height]')].map(el => [el, el.getAttribute('href')]);
   const norm = value => value.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim();
+  // Поиск допускает части слов. В ссылки включаем только однозначное название из списка.
+  // Как и в mo-crane-route.js, отличаем Жилино-1 от адреса «Жилино, 1».
+  function townKey(text) {
+    const name = text.trim().toLowerCase().replace(/ё/g, 'е').replace(/[‐‑–—]/g, '-');
+    return /\d/.test(name) ? name : name.replace(/[.,\s-]+/g, ' ').trim();
+  }
   let choice = '';
   const towns = new Map();
   function applyPlace(town) {
@@ -24,7 +30,7 @@
     area.dispatchEvent(new Event('input', {bubbles:true}));
   }
   function fromForm() {
-    const item = towns.get(norm(area.value));
+    const item = towns.get(townKey(area.value));
     selectPlace(item?.row, item?.name);
   }
   const type = byId('kk-type');
@@ -57,18 +63,18 @@
   const rates = [...root.querySelectorAll('[data-mo-days]')].map(a => ({
     a, path: a.getAttribute('href').split('#')[0], label: a.textContent
   }));
-  function orderSuffix(spec, term = liftTerm) {
+  function orderSuffix(spec, term = liftTerm, need = '') {
     const params = choice ? 'place=' + encodeURIComponent(choice) : '';
-    const query = [params, term, ...extras, spec && 'spec=' + spec].filter(Boolean).join('&');
+    const query = [params, term, ...extras, spec && 'spec=' + spec, need && 'need=' + need].filter(Boolean).join('&');
     return query ? '#order?' + query : '';
   }
   const liftLabel = byId('mo-height');
   const defaultHeight = liftLabel.textContent;
   function showLift() {
     const active = links.find(([a]) => a.dataset.moHeight === metres.value);
-    const spec = metres.selectedOptions[0]?.dataset.spec;
+    const {spec, need} = metres.selectedOptions[0]?.dataset || {};
     const label = metres.value ? metres.selectedOptions[0].textContent : 'Подобрать высоту';
-    if (extras.length || spec || liftTerm.startsWith('hours=')) {
+    if (extras.length || spec || need || liftTerm.startsWith('hours=')) {
       liftLabel.textContent = [label, ...extras.map(key => requirements.get(key)), 'цена по запросу'].join(', ');
     } else if (active) {
       const price = active[0].dataset.price;
@@ -77,7 +83,14 @@
       liftLabel.textContent = defaultHeight;
     }
     byId('mo-lift-action').textContent = metres.value ? 'Указать адрес и дату →' : 'Выбрать высоту →';
-    lift.href = (active ? active[1] : '/avtovyshki/') + orderSuffix(spec);
+    lift.href = (active ? active[1] : '/avtovyshki/') + orderSuffix(spec, liftTerm, need);
+    // Для проверки ворот сохраняем город и срок. Класс из соседней строки прайса сюда не переносим.
+    const gate = byId('mo-gate');
+    if (gate) {
+      const gateQuery = orderSuffix(spec?.endsWith('-22') ? spec : '', liftTerm,
+        need?.endsWith('-22') ? need : '').replace(/^#order/, '');
+      gate.href = '/avtovyshki/22-metra/#proezd-22' + gateQuery;
+    }
     // У ссылки в таблице собственная фиксированная высота.
     const suffix = orderSuffix();
     for (const [link, path] of links) {
@@ -112,15 +125,22 @@
         const [field, value] = key.split('=');
         return params.get(field) === value;
       });
-      metres.querySelector('option[data-spec]')?.remove();
+      metres.querySelector('option[data-spec],option[data-need]')?.remove();
       metres.value = active ? match[1] : '';
       const spec = /^(exact|min)-(15|16|20|22|30|60|70)$/.exec(params.get('spec'));
+      const need = /^(point|floor)-(20|22|28|30)$/.exec(params.get('need'));
       if (!active && spec) {
         const label = (spec[1] === 'exact' ? 'Именно ' : 'От ') + spec[2] + ' м по ТЗ';
         const option = new Option(label, spec[0]);
         option.dataset.spec = spec[0];
         metres.add(option);
         metres.value = spec[0];
+      } else if (!active && need && !params.has('spec') && !params.has('height')) {
+        const label = (need[1] === 'point' ? 'Точка работы на ' : 'Пол люльки на ') + need[2] + ' м';
+        const option = new Option(label, need[0]);
+        option.dataset.need = need[0];
+        metres.add(option);
+        metres.value = need[0];
       }
       hourly.checked = /^[0-7]$/.test(params.get('hours'));
       hours.value = hourly.checked ? params.get('hours') : '0';
@@ -153,9 +173,10 @@
     clear.type = 'button';
     clear.className = 'btn';
     clear.textContent = 'Снять особые требования к вышке';
+    const hasPreset = () => metres.selectedOptions[0]?.matches('[data-spec],[data-need]');
     clear.addEventListener('click', () => {
       extras = [];
-      if (metres.selectedOptions[0]?.dataset.spec) metres.value = '';
+      if (hasPreset()) metres.value = '';
       fire(metres, 'change');
     });
     total.after(clear);
@@ -172,7 +193,7 @@
     };
     function update() {
       const on = enable.checked;
-      clear.hidden = !extras.length && !metres.selectedOptions[0]?.dataset.spec;
+      clear.hidden = !extras.length && !hasPreset();
       panel.querySelector('legend').textContent = extras.includes('two=1')
         ? 'Кран и две вышки на один адрес' : 'Две машины на один адрес';
       panel.hidden = panel.disabled = !on;
@@ -190,7 +211,7 @@
         const manual = !byId('plan-sync').hidden && !!plan.value.trim();
         const valid = days.validity.valid && period.validity.valid;
         const craneAmount = Number(c.dataset.rate) * days.valueAsNumber;
-        const liftAmount = hourly.checked || extras.length || h.dataset.spec ? 0 : Number(h.dataset.rate) * period.valueAsNumber;
+        const liftAmount = hourly.checked || extras.length || h.dataset.spec || h.dataset.need ? 0 : Number(h.dataset.rate) * period.valueAsNumber;
         if (!valid) lines.push('Укажите целое число смен. Для крана от 1 до 60, для вышки от 1 до 9999.');
         else {
           if (manual) lines.push('Автокран по отдельным условиям. Проверьте текст заявки ниже.');
@@ -339,7 +360,8 @@
       }
     }
     for (const name of [row.dataset.town, ...Array.from(row.querySelectorAll('button'), b => b.textContent)]) {
-      towns.set(norm(name), {row, name});
+      const key = townKey(name);
+      towns.set(key, towns.has(key) ? null : {row, name});
     }
     row.dataset.search = norm([row.dataset.town, row.dataset.district, ...row.querySelectorAll('button')].map(x => x.textContent || x).join(' '));
   });

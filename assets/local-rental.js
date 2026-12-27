@@ -60,11 +60,11 @@
   // Переносим только публичные названия. Адрес, телефон и суммы за подачу остаются в форме.
   const links = [...document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/avtokrany/"],a[href^="/uslugi/avtovyshka-"]')]
     .filter(a => !a.hasAttribute('data-local-card') && !a.id && (
-      /^\/avtokrany\/\d+-tonn\/$/.test(a.getAttribute('href')) ||
+      /^\/avtokrany\/\d+-tonn\/(?:#[a-z][a-z0-9-]*)?$/.test(a.getAttribute('href')) ||
       a.pathname === '/avtovyshki/22-metra/' && a.hash.startsWith('#proezd-22') ||
       /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:order\?)?place=.*)?$/.test(a.getAttribute('href')) ||
       /^\/uslugi\/avtovyshka-[a-z-]+\/(?:#order\?place=.*)?$/.test(a.getAttribute('href'))))
-    .map(a => ({a, path:a.pathname, crane:a.pathname.startsWith('/avtokrany/'),
+    .map(a => ({a, path:a.pathname, crane:a.pathname.startsWith('/avtokrany/'), anchor:a.hash,
       order:a.hash.startsWith('#order?'), sale:a.dataset.shifts || ''}));
   const liftHeight = el('f-local-height');
   const distance = el('f-local-distance');
@@ -118,7 +118,7 @@
       town ? 'В карточку перейдут место из списка и срок. Адрес и параметры груза останутся здесь.' :
       'Место вне списка останется только в этой заявке. Укажите его заново при переходе в карточку.';
     el('local-transfer').textContent = area.value.trim() ? addressHint : '';
-    function target(path, crane, order, sale) {
+    function target(path, crane, order, sale, anchor = '') {
       const params = new URLSearchParams();
       if (town) params.set('place', town);
       const m = machines[crane ? 0 : 1];
@@ -133,13 +133,15 @@
           params.set('night', overnight.selectedIndex === 1 ? 'stay' : 'return');
       } else if (!crane && shifts === 'short') params.set('hours', '0');
       if (gate) return path + '#proezd-22' + (params.size ? '?' + params.toString() : '');
-      if (!crane && active && m.model.value && !m.model.selectedOptions[0].hasAttribute('data-inquiry') && !path.includes('-metrov/') && (!sale || sale === 'short'))
+      // Сохраняем исходный раздел карточки даже после смены города или очистки полей.
+      if (crane) return path + (params.size ? (anchor || '#rent') + '?' + params : anchor);
+      if (active && m.model.value && !m.model.selectedOptions[0].hasAttribute('data-inquiry') && !path.includes('-metrov/') && (!sale || sale === 'short'))
         params.set('height', m.model.value);
       if (!params.size) return path;
-      return path + (crane ? '#rent?' : order ? '#order?' : '#') + params.toString();
+      return path + (order ? '#order?' : '#') + params.toString();
     }
-    for (const {a,path,crane,order,sale} of links) {
-      a.setAttribute('href', target(path,crane,order,sale));
+    for (const {a,path,crane,order,sale,anchor} of links) {
+      a.setAttribute('href', target(path,crane,order,sale,anchor));
       if (sale && a.dataset.localPick) {
         const length = sale === '1' ? 'одна смена' : 'две смены';
         a.setAttribute('aria-label', (town ? town + ', ' : '') + 'автовышка ' +

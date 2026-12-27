@@ -17,6 +17,7 @@
   if (!form || !place || !address || !estimate || !height || !shifts || !hourly || !total) return;
 
   const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
+  const acceptsPreset = path => tasks.includes(path) || path.split('#')[0] === '/avtovyshki/';
   const gatePath = '/avtovyshki/22-metra/';
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"]'))
     .map(a => [a, a.getAttribute('href')])
@@ -83,15 +84,16 @@
       const placeParam = name ? 'place=' + encodeURIComponent(name) + '&' : '';
       link.setAttribute('href', path + '#order?' + placeParam + 'shifts=' + term + (options.length ? '&' + options.join('&') : ''));
     }
+    const districtQuery = cls ? query : serviceQuery;
     for (const district of districts) {
       const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
-      district.setAttribute('href', '/geo/moskovskaya-oblast/#' + target + (query ? '?' + query : ''));
+      district.setAttribute('href', '/geo/moskovskaya-oblast/#' + target + (districtQuery ? '?' + districtQuery : ''));
     }
     for (const [link, path] of links) {
       // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
       const params = path.includes('-metrov/') ? cardQuery :
         path === gatePath ? (need?.endsWith('-22') ? serviceQuery : selected?.dataset.metres === '22' ? query : cardQuery) :
-        tasks.includes(path) ? serviceQuery : withClass;
+        acceptsPreset(path) ? serviceQuery : withClass;
       const separator = path.includes('#') ? '?' : '#';
       link.setAttribute('href', path + (params ? separator + params : ''));
     }
@@ -143,7 +145,7 @@
     }
     const preset = presetPattern.exec(params.get('need') || '');
     const gatePreset = location.pathname === gatePath && preset?.[2] === '22';
-    if (preset && (tasks.includes(location.pathname) || gatePreset) && !params.has('spec') && !params.has('height')) {
+    if (preset && (acceptsPreset(location.pathname) || gatePreset) && !params.has('spec') && !params.has('height')) {
       const field = presetFields[preset[1]];
       const initial22 = gatePreset && height.selectedOptions[0]?.defaultSelected;
       if (field && !Object.values(presetFields).some(f => f?.value) && (!height.selectedIndex || initial22)) {

@@ -72,9 +72,32 @@ def run(browser, width):
             assert not address.input_value(), page.url
             check_draft(need)
 
+            # Вернуться по ссылке из услуги, без восстановления браузером прежнего состояния.
+            back = q('a[href^="/avtovyshki/#place="]')
+            assert back.count(), (page.url, 'нет обратной ссылки')
+            address.fill('Точный адрес из услуги 271')
+            for url in back.evaluate_all('links => links.map(a => a.href)'):
+                parts = urlsplit(url)
+                assert not parts.query and parse_qs(parts.fragment) == {
+                    'place': ['Химки'], 'shifts': ['3'], 'need': [need]
+                }, unquote(url)
+            back.first.click()
+            page.wait_for_url(catalog.HOST + '/avtovyshki/#*')
+            assert field.input_value() == '22' and not other.input_value(), page.url
+            assert q('#f-platform-class').input_value() == 'Подобрать по задаче'
+            assert not address.input_value()
+            check_links(need)
+            check_draft(need)
+
+    for extra in ('need=point-21', 'need=floor-23.5', 'need=point-22&height=21',
+                  'need=floor-22&spec=exact-22'):
+        page.goto('about:blank')
+        page.goto(catalog.HOST + '/avtovyshki/#' + extra)
+        assert not point.input_value() and not floor.input_value(), page.url
+
     assert not errors, errors
     page.close()
-    print(width, '2 height presets x 3 services, manual edits, copied drafts and address privacy OK')
+    print(width, '2 height presets x 3 round trips, manual edits, copied drafts and address privacy OK')
 
 
 if __name__ == '__main__':

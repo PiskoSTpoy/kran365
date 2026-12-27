@@ -20,12 +20,14 @@ def extend_order(doc, models, classes, rates, metres):
         '<a href="#order" data-boom-need="Высота крюка">высоту крюка</a> или '
         '<a href="#order" data-boom-need="Горизонтальный рабочий вылет">рабочий вылет</a>. '
         'Если это расстояние до здания, отметьте на плане стоянку крана и обе точки перемещения груза.</p>')
+    choice = '<option value="Сравнить подходящие варианты '
+    if doc.count(choice) != 1:
+        raise ValueError(choice)
+    compare_classes = (90, 100) if metres == 60 else sorted(set(classes))
+    attributes = 'data-classes="' + ','.join(map(str, compare_classes)) + '"'
     if metres == 60:
         lower, upper = rates[90], rates[100]
-        choice = '<option value="Сравнить подходящие варианты 90 и 100 т'
-        if doc.count(choice) != 1:
-            raise ValueError(choice)
-        doc = doc.replace(choice, f'<option data-compare="{lower},{upper}" value="Сравнить подходящие варианты 90 и 100 т')
+        attributes += f' data-compare="{lower},{upper}"'
         delta = f"{abs(upper-lower)*2:,} ₽".replace(',', ' ')
         quick += (
             f'<p>Если нужны именно 60 м основной стрелы и оба класса подходят, за две смены разница '
@@ -33,6 +35,7 @@ def extend_order(doc, models, classes, rates, metres):
             '<a href="#order" data-boom-need="Длина основной стрелы" data-boom-compare>'
             'Сравнить 90 и 100 т на свой срок</a>.</p>')
     doc = doc[:paragraph] + quick + doc[paragraph:]
+    doc = doc.replace(choice, f'<option {attributes} value="Сравнить подходящие варианты ')
     start = doc.index('</select>', doc.index(dimension)) + len('</select>')
     doc = doc[:start] + """
       <p id="boom-warning" role="status" hidden></p>
@@ -45,10 +48,11 @@ def extend_order(doc, models, classes, rates, metres):
         <option value="">Уточнить по графику</option>{selected}
         <option value="Больше 10, уточнить по графику">Более 10</option>
       </select>
-      <output id="boom-shift-price" for="f-crane-model f-boom-days f-boom-dimension" aria-live="polite"></output>
+      <output id="boom-shift-price" for="f-crane-model f-boom-days f-boom-dimension f-lift-mass" aria-live="polite"></output>
       <input type="hidden" id="f-boom-price" data-lift-detail="Ориентир по классу">
+      <input type="hidden" id="f-boom-mass-warning" data-lift-detail="Проверка массы">
     </div>"""
     end = doc.index('</div>', doc.index('id="f-crane-model"')) + len('</div>')
     doc = doc[:end] + block + doc[end:]
     return doc.replace('Часы на объекте, число смен', 'Часы работы, перерывы, выезды').replace(
-        '</body>', '<script src="/assets/boom-shift.js?v=2"></script>\n</body>')
+        '</body>', '<script src="/assets/boom-shift.js?v=3"></script>\n</body>')

@@ -6,8 +6,10 @@
   const dimension = byId('f-boom-dimension');
   const message = byId('boom-shift-price');
   const copy = byId('f-boom-price');
+  const mass = byId('f-lift-mass');
+  const massWarning = byId('f-boom-mass-warning');
   const form = byId('orderForm');
-  if (!model || !shifts || !dimension || !message || !copy || !form) return;
+  if (!model || !shifts || !dimension || !message || !copy || !mass || !massWarning || !form) return;
   const rub = value => value.toLocaleString('ru-RU') + ' ₽';
 
   const warning = byId('boom-warning');
@@ -15,6 +17,30 @@
   const reach = [byId('f-lift-pickup'), byId('f-lift-reach')];
   const height = byId('f-lift-height');
   const length = Number(dimension.dataset.metres);
+  // Поле в тоннах. Явные килограммы сверяем с пределом в кг, сохраняя исходное значение.
+  // Класс позволяет исключить вариант, но не подтверждает работу на заданном вылете.
+  function checkMass(option) {
+    const raw = mass.value.trim();
+    const match = /^(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,](\d+))?\s*(кг|т|тонн[ыа]?)?$/i.exec(raw);
+    const kg = match?.[3]?.toLowerCase() === 'кг';
+    mass.dataset.liftDetail = kg ? 'Масса с оснасткой (кг)' : 'Масса с оснасткой (т)';
+    if (!raw) return '';
+    if (!match || !/[1-9]/.test(raw))
+      return 'Уточните массу с оснасткой в тоннах или укажите число с единицей «кг». Цена по запросу.';
+    const limits = option?.dataset.classes || option?.dataset.tonnes;
+    if (!limits) return '';
+    const whole = Number(match[1].replace(/\s/g, ''));
+    const fraction = /[1-9]/.test(match[2] || '');
+    const exceeded = limits.split(',').filter(tonnes => {
+      const limit = Number(tonnes) * (kg ? 1000 : 1);
+      return whole > limit || (whole === limit && fraction);
+    });
+    if (!exceeded.length) return '';
+    return 'Масса с оснасткой превышает грузоподъёмность ' +
+      (exceeded.length === 1 ? 'класса ' : 'классов ') + exceeded.join(', ') +
+      ' т. Нужен подбор по схеме. Цена по запросу.';
+  }
+
   function checkValues() {
     if (!warning || !note) return;
     const horizontal = dimension.value === 'Горизонтальный рабочий вылет';
@@ -52,7 +78,10 @@
     const count = Number(shifts.value);
     copy.value = '';
     checkValues();
-    if (dimension.value !== 'Уточнить при подборе' && dimension.value !== 'Длина основной стрелы') {
+    massWarning.value = checkMass(option);
+    if (massWarning.value) {
+      message.textContent = massWarning.value;
+    } else if (dimension.value !== 'Уточнить при подборе' && dimension.value !== 'Длина основной стрелы') {
       message.textContent = 'Сначала проверим модель по схеме и требуемой высоте или вылету. Цену уточним по заявке.';
     } else if (option?.dataset.compare && dimension.value === 'Длина основной стрелы' && Number.isInteger(count)) {
       const [a, b] = option.dataset.compare.split(',').map(Number);
@@ -70,14 +99,15 @@
     } else {
       const amount = count ? rub(rate) + ' × ' + count + ' = ' + rub(rate * count) : rub(rate) + ' за смену';
       copy.value = tonnes + ' т, от ' + amount + ' без подачи, возврата и доставки противовеса.';
-      message.textContent = 'Ориентир для класса ' + copy.value + ' Комплектацию и ставку подтвердим отдельно.';
+      message.textContent = 'Ориентир для класса ' + copy.value + ' Модель и ставку проверим по массе, вылетам и схеме подъёма.';
     }
   }
-  for (const field of [model, shifts, dimension, ...reach, height].filter(Boolean)) {
+  for (const field of [model, shifts, dimension, mass, ...reach, height].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }
   form.addEventListener('submit', update, true);
+  form.addEventListener('reset', () => queueMicrotask(update));
   window.addEventListener('pageshow', update);
   update();
 })();
