@@ -86,11 +86,52 @@ def picker(cranes, lifts, cities):
       <a href="#raschet-za-mkad" id="mo-crane"><b>Автокран</b><span id="mo-class">25 т от {rub(cranes[25])} за смену</span><span>Рассчитать с подачей ↓</span></a>
       <a href="/avtovyshki/" id="mo-lift"><b>Автовышка</b><span id="mo-height">18 м от {rub(lifts[18])} за смену</span><span id="mo-lift-action">Выбрать высоту →</span></a>
     </div>
+    <a id="mo-both" href="#order" hidden>Рассчитать кран и вышку на один объект ↓</a>
 {lift_prices(lifts)}
     <small>Цены за работу без выезда и возврата. Наличие и ставку согласуем на дату заказа. Если вашего посёлка нет в списке, укажите его в заявке.</small>
   </div>
 </div>
 """
+
+
+def pair_form(doc, lifts):
+    options = ''.join(f'<option value="{h}" data-rate="{rate or ""}">{h} м</option>'
+                      for h, rate in sorted(lifts.items()))
+    group = f"""
+    <div class="mo-pair" hidden>
+      <label class="mo-check"><input id="mo-pair-on" type="checkbox">Нужны и автокран, и автовышка</label>
+      <input type="hidden" id="mo-mode" value="both">
+      <fieldset id="mo-pair-fields" hidden disabled>
+        <legend>Две машины на один адрес</legend>
+        <div class="mo-line">
+          <div class="field"><label for="mo-tonnes">Автокран</label><select class="input" id="mo-tonnes"></select></div>
+          <div class="field"><label for="mo-days">Смен крана</label><input class="input" id="mo-days" type="number" min="1" max="60" step="1" required value="1"></div>
+        </div>
+        <div class="mo-line">
+          <div class="field"><label for="mo-metres">Автовышка</label><select id="mo-metres" class="input"><option value="">Подобрать</option>{options}</select></div>
+          <div class="field" id="mo-full"><label for="mo-period">Смен вышки</label><input id="mo-period" class="input" type="number" min="1" max="9999" step="1" required value="1"></div>
+          <div class="field" id="mo-short" hidden><label for="mo-hours">Часов</label><select id="mo-hours" class="input">
+            <option value="0">Уточню</option>{''.join(f'<option>{n}</option>' for n in range(1,8))}</select></div>
+        </div>
+        <label class="mo-check"><input type="checkbox" id="mo-hourly">Вышка на несколько часов</label>
+        <div class="field"><label for="mo-when">Когда нужна вышка</label>
+          <input id="mo-when" class="input" maxlength="100" placeholder="Вт, с 9 утра"></div>
+        <div class="field"><label for="mo-access">Высота, вылет и нагрузка в люльке</label>
+          <input id="mo-access" class="input" maxlength="200" placeholder="18 м, отступ 5 м, 180 кг"></div>
+        <output id="mo-sum" aria-live="polite"></output>
+        <small>В <a href="#raschet-za-mkad">калькуляторе подачи</a> и его печатной смете учитывается только кран. Стоимость выезда вышки уточним отдельно.</small>
+      </fieldset>
+      <input id="mo-pair-text" type="hidden" data-lift-detail="Обе машины">
+    </div>"""
+    marker = '<div class="field"><label for="f-phone">'
+    if doc.count(marker) != 1:
+        raise ValueError('Не найдено место для расчёта двух машин')
+    return (doc.replace(marker, group + marker)
+            .replace('data-lift-detail="Расчёт подачи для проверки"', 'data-lift-detail="Расчёт подачи для проверки (автокран)"')
+            .replace('>Подача по вашим данным<', '>Подача автокрана по вашим данным<')
+            .replace('>Техника и число смен<', '>Автокран и число смен<')
+            .replace('>Дата и время подачи<', '>Дата и время подачи крана<')
+            .replace('>Параметры подъёма, если известны<', '>Параметры подъёма краном, если известны<'))
 
 
 def projects(cranes, lifts):
@@ -100,9 +141,11 @@ def projects(cranes, lifts):
 <h3>Истра и Дмитров. Монтаж на частном участке</h3>
 <p>Для разгрузки плит у ворот укажите массу самой тяжёлой плиты, расстояние от стоянки до места укладки и ширину поворота в посёлок. Если после монтажа требуется закрепить водосток с автовышки, сообщите высоту карниза и расстояние от забора до дома.</p>
 <p>Одна смена <a href="/avtokrany/25-tonn/">автокрана 25 т</a> и одна смена <a href="/avtovyshki/18-metrov/">вышки 18 м</a> обойдутся от {rub(cranes[25]+lifts[18])} до подачи. Если доступ к фасаду откроют позже, для второй машины можно указать отдельный день.</p>
+<p hidden><a href="#order" data-mo-plan="25,1,18,1">Выбрать кран 25 т и вышку 18 м на одну смену</a></p>
 <h3>Сергиев Посад и Ногинск. Монтаж оборудования</h3>
 <p>Если кран разгружает модуль котельной, а монтажникам нужен доступ к креплениям с фасада, пришлите чертёж модуля с массой и отметками установки. Для вышки отдельно укажите, насколько выступает навес над дверью.</p>
 <p>При двух сменах <a href="/avtokrany/50-tonn/">крана 50 т</a> и одной смене <a href="/avtovyshki/28-metrov/">вышки 28 м</a> работа стоит от {rub(cranes[50]*2+lifts[28])}. Если между сменами кран уезжает, запросите расчёт двух выездов.</p>
+<p hidden><a href="#order" data-mo-plan="50,2,28,1">Выбрать две смены крана 50 т и одну смену вышки 28 м</a></p>
 <h3>Видное и Котельники. Вывески и фасады</h3>
 <p>Для нескольких вывесок на одном здании отметьте позиции машины со стороны каждого входа. Сравните длительность доступа к фасадам. Одна смена <a href="/avtovyshki/32-metrov/">автовышки 32 м</a> стоит от {rub(lifts[32])}, две в разные дни — от {rub(lifts[32]*2)}. Подачу согласуйте по числу выездов. Если подъём груза краном не нужен, закажите только вышку.</p>
 """

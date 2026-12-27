@@ -35,3 +35,20 @@
 #mo-height{color:inherit}
 #mo-class{color:inherit;margin:0;font-weight:400}
 #okruga{scroll-margin-top:90px}
+#mo-both{display:block;background:#ffcf48;color:#10263d;text-align:center;font-weight:700;text-decoration:none;padding:.9rem;border-radius:10px;margin-top:.7rem}
+#mo-both:hover{background:#ffdd7a;text-decoration:underline}
+.mo-pair{border:1px solid #617387;border-radius:.8rem;margin:0 0 1rem;padding:.9rem}
+.mo-pair [hidden]{display:none!important}
+.mo-check{display:flex;align-items:center;gap:.65rem;cursor:pointer;line-height:1.4;font-weight:600}
+.mo-check input{accent-color:#fd7814;width:20px;height:20px;flex-shrink:0}
+#mo-pair-fields{border:none;min-width:0;padding:0;margin:.9rem 0 0}
+#mo-pair-fields legend{font-weight:700;padding:0}
+#mo-pair-fields .field{margin-top:.8rem;min-width:0}
+.mo-line{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(94px,1fr);gap:.55rem;align-items:end}
+#mo-sum{display:block;white-space:pre-line;font-variant-numeric:tabular-nums;line-height:1.65;margin:1rem 0 .5rem}
+.mo-pair small{line-height:1.5}
+.mo-pair a{color:inherit;text-decoration:underline}
+@media(max-width:510px){.mo-line{grid-template-columns:1fr}}
+#mo-pair-fields .mo-check{margin-top:.8rem;font-size:.88rem}
+#mo-pair-fields .field[hidden]{display:none!important}
+.mo-pair small{display:block}

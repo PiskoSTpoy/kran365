@@ -19,6 +19,32 @@ PLANS = {
 }
 
 
+# Другая организация работ или другой класс техники. Это взаимоисключающие сметы.
+ALTERNATIVES = {
+    'reutov': (50, 1, 28, 1, 'Если для подъёма блока на крышу по грузовой таблице нужен кран 50 т'),
+    'himki': (25, 1, 28, 2, 'Если доступ ко второму фасаду откроют на следующий день'),
+    'korolev': (25, 1, 28, 2, 'Если у второго корпуса монтаж продолжится на следующий день'),
+    'lyubercy': (25, 1, 28, 1, 'Если склад примет обе поставки за одну смену крана'),
+    'odincovo': (25, 1, 21, 2, 'Если для водостока подходит вышка 21 м и к двум стенам подъезжают в разные дни'),
+    'krasnogorsk': (32, 1, 28, 2, 'Если во втором дворе вышка работает ещё одну смену'),
+    'ramenskoe': (32, 1, 28, 3, 'Если вышка нужна и при приёмке ферм, и в два дня монтажа обшивки'),
+    'shchelkovo': (32, 2, 18, 1, 'Если вторая фура придёт на следующий день и кран нужен ещё на смену'),
+}
+
+
+def scenarios(slug, cranes, lifts):
+    def row(t, c, h, v, reason):
+        total = rub(cranes[t] * c + lifts[h] * v)
+        return (f'<p>{reason} — <a href="/avtokrany/{t}-tonn/">кран {t} т</a> × {c} и '
+                f'<a href="/avtovyshki/{h}-metrov/">вышка {h} м</a> × {v}. '
+                f'<b>От {total}</b> без подачи.</p>'
+                f'<p class="local-preset" hidden><a href="#order" data-local-plan="{t},{c},{h},{v}">'
+                f'Выбрать вариант от {total}</a></p>')
+    return ('<h3>Что изменится в смете</h3><p>Множитель показывает число полных смен каждой машины. '
+            'Для заявки выберите один вариант. Подходящий класс проверим по условиям работ.</p>'
+            + row(*PLANS[slug], 'По графику из примера') + row(*ALTERNATIVES[slug]))
+
+
 def lead(slug, prep, cranes, lifts):
     if slug in CITIES:
         return city_intro(slug, prep, cranes, lifts)
@@ -145,9 +171,7 @@ def enhance(doc, slug, cranes, lifts):
         doc = doc.replace(before, after)
 
     t, c, h, v = PLANS[slug]
-    example = (
-        f'<p class="local-preset" hidden><a href="#order" data-local-plan="{t},{c},{h},{v}">'
-        f'Рассчитать пример для крана {t} т и вышки {h} м</a></p>')
+    example = scenarios(slug, cranes, lifts)
     marker = '<p><a href="#order">Рассчитать подачу автокрана</a>'
     once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
     marker = '<div class="actions"><a class="btn btn--primary btn--lg" href="#order">'

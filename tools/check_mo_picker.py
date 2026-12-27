@@ -29,7 +29,7 @@ def test_picker(p):
         query.dispatchEvent(new Event('input', {bubbles: true}));
         if (!node.getClientRects().length) throw new Error(query.value);
         node.click();
-        document.querySelector('#mo-crane').click();
+        // Название должно передаваться и без повторного клика по автокрану.
         const name = document.querySelector('#f-order-area').value;
         const lift = document.querySelector('#mo-lift');
         if (name !== node.textContent || decodeURIComponent(lift.hash) !== '#order?place=' + name)
@@ -51,7 +51,7 @@ def test_picker(p):
     q('#f-order-address').fill('Тестовый въезд')
     q('#mo-query').fill('Барвиха')
     p.get_by_role('button',name='Барвиха',exact=True).click()
-    q('#mo-crane').click()
+    assert 'Барвиха' in unquote(q('#kk-details').get_attribute('href'))
     assert not q('#kk-mode').input_value() and not q('#f-order-address').input_value()
     assert q('#kk-type').input_value() == '/avtokrany/50-tonn/'
     q('#kk-request').evaluate('e=>e.click()')
@@ -75,6 +75,52 @@ def test_picker(p):
     q('#f-order-address').fill('Старый адрес')
     q('#mo-reset').click()
     assert not any(q(k).input_value() for k in ('#kk-mode','#kk-flat','#f-order-address','#f-order-area'))
+    q('#f-order-area').fill('Подольск')
+    assert 'Подольск' in unquote(q('#mo-lift').get_attribute('href'))
+    q('#f-order-area').fill('Дачная 717')
+    assert all('place=' not in q(a).get_attribute('href') for a in ['#mo-lift','#kk-details'])
+    q('#mo-crane').click()
+    assert q('#f-order-area').input_value() == 'Дачная 717'
+    q('#mo-query').fill('Верея')
+    assert q('.mo-towns li:visible').count() == 3
+    q('#mo-46568000 button').filter(has_text="д. Верея").click()
+    q('#mo-both').click()
+    assert q('#mo-pair-fields').is_visible()
+    q('#mo-tonnes').select_option('/avtokrany/25-tonn/')
+    q('#mo-metres').select_option('28')
+    q('#mo-period').fill('2')
+    q('#mo-when').fill('Завтра')
+    q('#mo-access').fill('Два человека')
+    q('#f-phone').fill('70000000000')
+    q('#f-consent').evaluate('e=>e.checked=true')
+    def draft():
+        p.evaluate('window.draft=null')
+        q('#orderForm button[type=submit]').evaluate('e=>e.click()')
+        return (p.evaluate('window.draft') or '').replace(chr(160),' ')
+    msg = draft()
+    assert all(v in msg for v in ['д. Верея, Раменский округ','66 480 ₽','Завтра','Два человека','Автокран 25 т','Автовышка 28 м, смен: 2']),msg
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    q('#mo-period').fill('0')
+    assert not draft()
+    q('#mo-period').fill('3')
+    q('#mo-days').fill('2')
+    assert '111 660 ₽' in draft() and q('#kk-shifts').input_value() == '2'
+    q('#mo-metres').select_option('50')
+    assert 'Общая сумма после' in draft() and '111 660' not in draft()
+    q('#mo-hourly').check()
+    q('#mo-hours').select_option('3')
+    q('#mo-metres').select_option('28')
+    assert 'часов: 3' in draft() and '111 660' not in draft()
+    q('#mo-pair-on').uncheck()
+    msg = draft()
+    assert 'Автовышка' not in msg and 'Завтра' not in msg and 'Два человека' not in msg
+    q('[data-mo-plan="50,2,28,1"]').click()
+    assert '125 200 ₽' in draft()
+    q('[data-mo-plan="25,1,18,1"]').click()
+    assert '42 990 ₽' in draft() and '125 200' not in draft()
+    q('#f-rental-plan').fill('Автокран по индивидуальной смете')
+    assert '42 990' not in draft()
+    print('Mixed order OK')
     for n in CRANE_TASKS:
         p.goto(cat.HOST + ROUTE + '#mo-' + str(n) + 't')
         p.wait_for_function("n=>document.querySelector('#kk-type').value === '/avtokrany/'+n+'-tonn/'",arg=n)

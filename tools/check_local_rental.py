@@ -76,10 +76,15 @@ def check(browser, width):
         q('#f-lift-mass').fill('5,5')
         q('#local-crane-when').fill('Утром')
         fit()
-        click('[data-local-plan]')
+        assert q('[data-local-plan]').count() == 2
+        a, x, b_height, y, _ = local_rental.ALTERNATIVES[slug]
+        alt = dict(b.AVTOKRAN)[a]*x+dict(b.VYSHKI)[b_height]*y
+        click(f'[data-local-plan="{a},{x},{b_height},{y}"]')
+        assert local_rental.rub(alt) in copy()
+        click(f'[data-local-plan="{t},{c},{h},{v}"]')
         total = dict(b.AVTOKRAN)[t]*c+dict(b.VYSHKI)[h]*v
         msg = copy()
-        assert mode.input_value() == 'both' and local_rental.rub(total) in msg,(slug,msg)
+        assert mode.input_value() == 'both' and local_rental.rub(total) in msg and local_rental.rub(alt) not in msg,(slug,msg)
         assert all(s in msg for s in ('5,5','178','Утром','Во вторник','Улица 235'))
         assert q('[data-order-next] a[href^="https://t.me/"]').is_visible()
         mode.select_option('crane')

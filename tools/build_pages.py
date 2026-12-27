@@ -752,8 +752,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE, "uslugi/podem-na-kryshu/index.html"):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
-        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=2">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=4"></script>\n</body>')
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=5"></script>\n</body>')
     if (platform or crane or rel_path == "avtokrany/index.html" or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -775,6 +775,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = roof_access.enhance(doc)
     if crane or rel_path == "geo/moskovskaya-oblast/index.html":
         if not crane:
+            doc = mo_locations.pair_form(doc, dict(VYSHKI))
             doc = doc.replace('/assets/crane-delivery.js?v=8', '/assets/crane-delivery.js?v=9')
         doc = mo_locations.route_fields(doc).replace('/assets/app.js?v=18', '/assets/app.js?v=22')
     if (rel_path.startswith(("avtokrany/", "avtovyshki/", "uslugi/")) or
@@ -3340,6 +3341,10 @@ LOCAL_AUTOCRANE_PAGES = {
 LOCAL_CRANE_PRICE_PAGES = {"shchelkovo", "pushkino", "domodedovo", "podolsk"}
 MO_DELIVERY_PATH = "/geo/moskovskaya-oblast/"
 MO_DELIVERY_FAQS = [
+    ("Сколько стоят автокран и автовышка на одном объекте в Подмосковье?",
+     f"По ставкам КРАН365 одна смена крана 25 т и две смены вышки 28 м стоят {money(dict(AVTOKRAN)[25]+2*dict(VYSHKI)[28])} без подачи и доплат. "
+     "Если кран разгружает материалы утром, а вышка нужна только со следующего дня, укажите две даты в одной заявке. "
+     "Выезд и возврат считаем отдельно для каждой машины."),
     ("Сколько стоит подача автокрана за МКАД?",
      "КРАН365 рассчитывает стоимость по адресу рабочего въезда, дате, маршруту и комплектации машины. "
      "Смену и подачу указываем отдельно. Если расчёт идёт за километр, применяем ставку к согласованному пробегу. "
@@ -3441,6 +3446,12 @@ def mo_delivery_prose():
         'Для расчёта нужен конкретный въезд в терминал или на стройплощадку. В Верее областной портал сообщил о продлении '
         '<a href="https://mosreg.ru/sobytiya/novosti/myn-obrazovaniya/naro-fominskiy-rayon/ogranichenie-dvizheniya-gruzovikov-po-centru-verei-naro-fominska-prodlili-eshe-na-2-goda">ограничения для грузовых машин свыше 8 т на отдельных центральных улицах</a> '
         'до 1 ноября 2027 года. Для заказа сверяем конкретную улицу и действующие знаки.</p>'
+        '<h3>Какую Верею указать для подачи</h3>'
+        '<p>В справочнике есть три адреса с таким названием. Выберите '
+        '<a href="https://welcome.mosreg.ru/route/putesestvie-po-naro-fominskomu-okrugu-kraevedceskie-muzei-starinnyj-sobor-i-zamok-konusna">город в Наро-Фоминском округе</a>, '
+        '<a href="https://mosreg.ru/download/document/1365888#page=133">деревню в Раменском округе</a> или '
+        '<a href="https://mosreg.ru/download/document/1365888#page=119">посёлок в Орехово-Зуевском округе</a>. '
+        'Округ попадёт в заявку вместе с названием. Для расчёта по километрам приложите точку въезда.</p>'
         + mo_locations.projects(dict(AVTOKRAN), dict(VYSHKI)) +
         '<h2 id="podacha-avtokrana-v-obukhovo">Подача автокрана в Обухово</h2>'
         '<p>С 00:00 <time datetime="2027-01-01">1 января 2027 года</time> до 00:00 '
@@ -5873,7 +5884,7 @@ def build():
     mo_service = service_ld(mo_h1, mo_lead, None, area="Московская область")
     mo_ld = [breadcrumb_ld(mo_crumbs), mo_service, faq_ld(MO_DELIVERY_FAQS), local_business_ld(include_registration=True)]
     page(MO_DELIVERY_PATH.strip('/') + "/index.html",
-         seo_title(mo_h1), seo_desc(f"Автокран 25 т — {money(dict(AVTOKRAN)[25])}, автовышка 18 м — {money(dict(VYSHKI)[18])} за смену без подачи. Сравните цены и выберите место подачи в одном из 56 округов."),
+         seo_title(mo_h1), seo_desc(f"Автокран 25 т — {money(dict(AVTOKRAN)[25])}, автовышка 18 м — {money(dict(VYSHKI)[18])} за смену без подачи. Выберите место в одном из 56 округов и рассчитайте обе машины на разные сроки."),
          mo_crumbs, hero("Московская область", mo_h1, mo_lead, None,
                          cta_label="Выбрать округ и технику", cta_href="#okruga"),
          body(mo_delivery_prose(), "", lift_details=True, two_points=True, access_details=True, accepts_rental_plan=True), mo_ld)
