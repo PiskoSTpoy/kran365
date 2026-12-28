@@ -47,6 +47,7 @@ import city_lifts
 import platform_order
 import platform_prices
 import lift_spec
+import lift_20
 import lift_22
 import lift_terms
 import lift_fast
@@ -765,7 +766,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if guide and guide[1] == slab_order.SLUG:
         doc = slab_order.enhance(moscow_quote.add_location_fields(doc, area=False))
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
-    if platform or rel_path in (lift_22.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if rel_path == lift_20.FILE:
+        platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
+    if platform or rel_path in (lift_20.FILE, lift_22.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -773,6 +776,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if platform:
         doc = lift_terms.controls(doc, not platform[1])
         doc = lift_fast.enhance(doc, int(platform[1]) if platform[1] else None)
+    if rel_path == lift_20.FILE:
+        doc = lift_20.enhance(doc)
     if rel_path == lift_22.FILE:
         doc = lift_22.enhance(doc)
     if rel_path == sign_platform.FILE:
@@ -786,7 +791,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=10"></script>\n</body>')
-    if (platform or crane or rel_path in ("avtokrany/index.html", lift_22.FILE) or
+    if (platform or crane or rel_path in ("avtokrany/index.html", lift_20.FILE, lift_22.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     if rel_path == "geo/moskva/index.html":
@@ -954,7 +959,7 @@ def pricing_md():
         two = f"от {rub(2 * rate)}" if rate else "По запросу"
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
-        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/#avtovyshka-20-m), [22 м](/avtovyshki/22-metra/), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
+        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
         "До заказа согласуйте длительность смены, переработку и [условия по НДС и документам]"
@@ -5580,6 +5585,16 @@ def build():
         pages += 1
 
     # Класс по техзаданию, без ставки в таблице цен.
+    crumbs = [home, ("Автовышки", "/avtovyshki/"), ("20 метров", lift_20.URL)]
+    prose = lift_20.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_20.FAQ)
+    page(lift_20.FILE, lift_20.TITLE, lift_20.DESC, crumbs,
+         hero("Автовышки · 20 м", lift_20.H1, lift_20.LEAD, None, show_hour=False,
+              cta_label="Запросить стоимость", comparison_link=("#sravnenie-20", "Сравнить 20 и 21 м")),
+         body(prose, related_geo(), platform=True),
+         [breadcrumb_ld(crumbs), service_ld(lift_20.H1, lift_20.LEAD, None),
+          faq_ld(lift_20.FAQ), local_business_ld()])
+    pages += 1
+
     crumbs = [home, ("Автовышки", "/avtovyshki/"), ("22 метра", lift_22.URL)]
     prose = lift_22.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_22.FAQ)
     page(lift_22.FILE, lift_22.TITLE, lift_22.DESC, crumbs,
@@ -6719,7 +6734,7 @@ def build():
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:
         urls.append("/avtovyshki/%d-metrov/" % h)
-    urls.append(lift_22.URL)
+    urls.extend((lift_20.URL, lift_22.URL))
     for s,_,_,_ in EKSK:
         urls.append("/ekskavatory/%s/" % s)
     for s,_,_,_ in SAMOSVAL:

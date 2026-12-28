@@ -18,6 +18,7 @@
 
   const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
   const acceptsPreset = path => tasks.includes(path) || path.split('#')[0] === '/avtovyshki/';
+  const twentyPath = '/avtovyshki/20-metrov/';
   const gatePath = '/avtovyshki/22-metra/';
   const highPath = '/avtovyshki/50-metrov/';
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"]'))
@@ -74,7 +75,7 @@
     const cardQuery = terms.join('&');
     // Переносим только отметку, выбранную готовой кнопкой. Ручной ввод
     // заменяем просьбой повторить проверку, без передачи метража или текста.
-    const manual = form.dataset.reviewHeight === '1' ||
+    const manual = (!need && form.dataset.reviewHeight === '1') ||
       Object.values(presetFields).some(field => field?.value.trim() && (!need || field !== presetField));
     const cardHeight = manual ? 'review=height' : need ? 'need=' + need : '';
     const cardParams = (path, values) => {
@@ -103,10 +104,16 @@
       const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
       district.setAttribute('href', '/geo/moskovskaya-oblast/#' + target + (districtQuery ? '?' + districtQuery : ''));
     }
+    // Карточка по ТЗ принимает свой класс или свою отметку точки/пола.
+    function specParams(path, size) {
+      const matching = selected?.dataset.metres === size;
+      const terms = matching ? query : cardQuery;
+      return manual || (!matching && need.endsWith('-' + size)) ? cardParams(path, terms) : terms;
+    }
     for (const [link, path] of links) {
-      // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
-      const params = path.includes('-metrov/') ? cardParams(path, cardQuery) :
-        path === gatePath ? (need?.endsWith('-22') ? serviceQuery : selected?.dataset.metres === '22' ? query : cardQuery) :
+      const params = path === twentyPath ? specParams(path, '20') :
+        path === gatePath ? specParams(path, '22') :
+        path.includes('-metrov/') ? cardParams(path, cardQuery) :
         acceptsPreset(path) && manual ? cardParams(path, serviceQuery) :
         acceptsPreset(path) ? serviceQuery : withClass;
       const separator = path.includes('#') ? '?' : '#';
@@ -172,9 +179,11 @@
       two.dispatchEvent(new Event('input', {bubbles:true}));
     }
     const preset = presetPattern.exec(params.get('need') || '');
-    const cardPreset = (location.pathname === gatePath && preset?.[2] === '22') ||
+    const twenty = location.pathname === twentyPath;
+    const cardPreset = (twenty && preset?.[2] === '20') ||
+      (location.pathname === gatePath && preset?.[2] === '22') ||
       (location.pathname === highPath && preset?.[2] === '50');
-    const keepClass = classPage && location.pathname !== highPath;
+    const keepClass = classPage && !twenty && location.pathname !== highPath;
     if (params.get('review') === 'height' && !Object.values(presetFields).some(f => f?.value)) {
       form.dataset.reviewHeight = '1';
       const details = presetFields.point?.closest('details');
@@ -195,7 +204,9 @@
         updateLinks();
       }
     }
-    if (!classPage && params.has('spec')) {
+    const twentySpec = twenty && params.getAll('spec').length === 1 &&
+      /^(exact|min)-20$/.test(params.get('spec')) && !params.has('need') && !params.has('height');
+    if ((!classPage || twentySpec) && params.has('spec')) {
       const option = Array.from(height.options).find(o =>
         o.dataset.spec && o.dataset.spec + '-' + o.dataset.metres === params.get('spec'));
       if (option) {

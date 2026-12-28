@@ -41,7 +41,7 @@ def catalog():
 <a href="#order" data-lift-need="compact">Нужна компактная вышка</a></p></section>
 <section class="lift-spec" id="avtovyshka-20-m">
 <h2>Аренда автовышки 20 м в Москве и области</h2>
-<p>Смену с оператором и подачу рассчитаем по адресу. Для 20 м цена по запросу.
+<p>Смену с оператором и подачу рассчитаем по адресу. Для 20 м цена по запросу. <a href="/avtovyshki/20-metrov/">Сравните высоту пола и нагрузку для вышек 20 и 21 м</a>.
 Если в проекте указан класс машины, выберите «Именно 20 м» или «От 20 м».</p>
 <p class="lift-spec-links"><a href="#order" data-lift-need="exact-20">Именно 20 м</a>
 <a href="#order" data-lift-need="min-20">От 20 м</a></p>
@@ -165,7 +165,7 @@ def nearby(h, rates):
                 'Если в проекте указан класс автовышки 20 м, цену проверим отдельно.</p>'
                 '<p class="lift-spec-links"><a href="#order" data-lift-need="exact-20">Запросить класс 20 м</a>'
                 '<a href="#order" data-lift-need="floor-20">Пол люльки на 20 м</a>'
-                '<a href="/avtovyshki/#avtovyshka-20-m">Сравнить 20 и 21 м</a></p></section>')
+                '<a href="/avtovyshki/20-metrov/">Сравнить 20 и 21 м</a></p></section>')
     return lead + (f'<p class="lift-spec">{reason} <a href="#order" data-lift-need="{action}">{label}</a> '
             'или <a href="/avtovyshki/#teleskopicheskaya">уточнить требования к телескопической стреле</a>. '
             '<a href="/avtovyshki/22-metra/">Проверить габариты вышки 22 м для проезда во двор</a>.</p>' + extra)

@@ -1,0 +1,9 @@
+.prose .compare-20{border-collapse:collapse;width:100%;table-layout:fixed;line-height:1.4;font-size:clamp(13px,3.4vw,16px);margin:20px 0}
+.prose .compare-20 :is(th,td){padding:12px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #dae0e7}
+.prose .compare-20 thead{background:#1c2733;color:white}
+.prose .compare-20 thead th{color:inherit}
+.prose .compare-20 tbody tr:nth-child(even){background:#f3f6f9}
+.prose .compare-20 th:first-child{width:34%}
+.prose .compare-20 th:nth-child(2){width:38%}
+#orderForm #lift-20-check{border-left:3px solid #f97316;background:#fff5eb;padding:12px;color:#43301d;line-height:1.5;font-size:14px}
+@media(max-width:480px){.prose .compare-20 :is(th,td){padding:10px 5px}}
