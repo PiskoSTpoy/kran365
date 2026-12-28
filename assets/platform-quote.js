@@ -55,6 +55,7 @@
   const pads = document.getElementById('f-platform-pads');
   const check = document.getElementById('platform-check');
   const fieldLabel = height.dataset.liftDetail;
+  const pairRequests = Array.from(height.querySelectorAll('[data-pair]'), option => [option, option.value]);
   const route = form.querySelector('#light-zones, #winter-route');
   // Нестандартную запись (например, диапазон) передаём диспетчеру без расчёта.
   function exceeds(field, limit, floor) {
@@ -151,6 +152,16 @@
     const shifts = count.value.trim();
     const valid = /^[1-9][0-9]{0,3}$/.test(shifts);
     const short = hourly.checked;
+    // Текст копируется из option.value. Выбор двух машин меняет все варианты
+    // сравнения, а при снятии отметки возвращается исходный текст.
+    for (const [option, single] of pairRequests) {
+      const classes = option.dataset.pair.replace('-', ' и ');
+      const request = two?.checked
+        ? 'Сравнить автовышки ' + classes + ' м для одновременной работы двух машин. ' +
+          'Укажите модель, часы работы, подачу, минимальную оплату, стоимость дополнительного часа и НДС для каждого варианта.'
+        : single;
+      if (option.value !== request) option.value = request;
+    }
     const pair = height.selectedOptions[0]?.dataset.pair;
     const comparing = !!pair;
     const option = height.selectedOptions[0];
@@ -159,7 +170,8 @@
       spec === 'exact' ? Number(option.dataset.metres || '22') : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
     const model = modelWarning(pair ? pair.split('-').map(Number) : [limit]);
     const highStop = stopOver('[data-part="height"], [data-part="высота, м"]', limit);
-    const conflict = !!model || !!highStop || exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
+    const repeatHeight = form.dataset.reviewHeight === '1' && !point?.value.trim() && !floorHeight?.value.trim();
+    const conflict = repeatHeight || !!model || !!highStop || exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
     const review = conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
     if (access) {
       const needed = !!access.value;
@@ -184,7 +196,9 @@
         pads.removeAttribute('data-lift-detail');
       }
     }
-    const warning = model || (highStop
+    const warning = repeatHeight
+      ? 'Введённые вручную высоты остались на предыдущей странице. Укажите их снова для проверки. Цена по запросу.'
+      : model || (highStop
       ? highStop + '. Проверьте высоту точки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.'
       : 'Проверьте высоту точки и пола люльки для выбранного класса. Нужен подбор по диаграмме, цена по запросу.');
     if (check) {
@@ -213,7 +227,7 @@
       }
     }
     if (compareTime) {
-      const available = short && !comparing;
+      const available = short && !comparing && !two?.checked;
       document.getElementById('short-compare').hidden = !available;
       compareTime.disabled = !available;
       if (!available) compareTime.checked = false;

@@ -140,21 +140,28 @@
   const area = document.getElementById('f-order-area');
   const towns = new Set(Array.from(area?.list?.options || [], o => o.value));
   const cards = new Map();
-  for (const panel of budget.querySelectorAll('[data-stage], [data-joint-panel]')) {
+  const ktp = labels.includes('Масса одного места, т');
+  for (const panel of ktp ? [] : budget.querySelectorAll('[data-stage], [data-joint-panel]')) {
     const link = document.createElement('a');
-    link.dataset.stageCard = '';
     link.target = '_blank';
     link.rel = 'noopener';
+    const repeat = link.cloneNode(false);
+    repeat.dataset.stageRepeat = '';
+    repeat.textContent = 'Рассчитать с повторным выездом';
+    repeat.style.cssText = 'display:block;margin-top:8px';
+    link.dataset.stageCard = '';
     link.hidden = true;
     panel.append(link);
-    cards.set(panel.querySelector('select'), link);
+    cards.set(panel.querySelector('select'), {link, repeat});
   }
   const cardNote = document.createElement('small');
   cardNote.hidden = true;
   answer.before(cardNote);
 
   function updateCards(items, allowed) {
-    for (const link of cards.values()) {
+    if (!cards.size) return;
+    for (const {link, repeat} of cards.values()) {
+      repeat.removeAttribute('href');
       link.hidden = true;
       link.removeAttribute('href');
       link.removeAttribute('aria-label');
@@ -174,13 +181,22 @@
       if (!/^[1-9]\d?$/.test(count)) continue;
       const params = new URLSearchParams({shifts:count});
       if (towns.has(town)) params.set('place', town);
-      const link = cards.get(crane);
+      const {link, repeat} = cards.get(crane);
       link.href = '/avtokrany/' + tonnes + '-tonn/#stoimost-arendy-za-smenu?' + params;
       link.textContent = 'Рассчитать подачу автокрана ' + tonnes + ' т на ' + count + ' ' +
         ({one:'смену', few:'смены', many:'смен'}[new Intl.PluralRules('ru').select(+count)]);
       link.setAttribute('aria-label', label + '. ' + link.textContent + ' в новой вкладке');
       link.hidden = false;
+      // Отдельный вариант для этого этапа. Число оплачиваемых выездов вводят в карточке.
+      if (+count > 1) {
+        repeat.href = link.href + '&night=return';
+        repeat.setAttribute('aria-label', label + '. ' + repeat.textContent + ' в новой вкладке');
+        if (!repeat.isConnected) link.after(repeat);
+      }
       shown = true;
+    }
+    for (const {repeat} of cards.values()) {
+      if (!repeat.hasAttribute('href')) repeat.remove();
     }
     cardNote.hidden = !shown && !extended;
     cardNote.textContent = (shown ? 'В новой вкладке откроется расчёт только для этого крана' +
@@ -327,8 +343,9 @@
     const single = loadField.value.trim();
     const issue = single && check('Груз с оснасткой', weightKg(single));
     if (issue) return issue;
-    const massIndex = labels.indexOf(roof ? 'Масса одного места, кг' : 'Масса одного элемента, т');
-    const gearIndex = labels.indexOf(roof ? 'Масса оснастки, кг' : 'Масса оснастки, т');
+    const massIndex = labels.indexOf(roof ? 'Масса одного места, кг' : ktp ? 'Масса одного места, т' : 'Масса одного элемента, т');
+    const gearIndex = labels.indexOf(roof ? 'Масса оснастки, кг' : ktp ? 'Оснастка и её масса, т' : 'Масса оснастки, т');
+    if (massIndex < 0 || gearIndex < 0) return 'Проверьте массу груза и оснастки в ведомости.';
     for (const row of rows.children) {
       const fields = row.querySelectorAll('input');
       const cargo = fields[massIndex].value.trim();

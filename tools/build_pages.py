@@ -851,8 +851,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
-    if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html"):
-        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', '/assets/steel-list.js?v=8', doc)
+    if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
+                    "blog/montazh-ktp-kranom/index.html"):
+        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', '/assets/steel-list.js?v=9', doc)
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)

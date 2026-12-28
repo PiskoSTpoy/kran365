@@ -235,5 +235,5 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
 #platform-sheet { white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif; color:#111 }
 </style>
 </head>''')
-    version = 12 if multiple_stops else 11
+    version = 14 if multiple_stops else 13
     return doc.replace('platform-quote.js?v=6', f'platform-quote.js?v={version}')

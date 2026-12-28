@@ -72,19 +72,30 @@
     if (two?.checked) options.push('two=1');
     terms.push(...options);
     const cardQuery = terms.join('&');
+    // Переносим только отметку, выбранную готовой кнопкой. Ручной ввод
+    // заменяем просьбой повторить проверку, без передачи метража или текста.
+    const manual = form.dataset.reviewHeight === '1' ||
+      Object.values(presetFields).some(field => field?.value.trim() && (!need || field !== presetField));
+    const cardHeight = manual ? 'review=height' : need ? 'need=' + need : '';
+    const cardParams = (path, values) => {
+      if (!cardHeight || path === highPath && !manual && !need.endsWith('-50')) return values;
+      return values ? values + '&' + cardHeight : cardHeight;
+    };
     if (selected?.dataset.spec) terms.push('spec=' + selected.dataset.spec + '-' + selected.dataset.metres);
     const query = terms.join('&');
     if (cls) terms.push('height=' + cls[1]);
     const withClass = terms.join('&');
-    const serviceQuery = need && !cls && !selected?.dataset.spec && height.selectedIndex === 0 ?
+    const serviceQuery = need && !manual && !cls && !selected?.dataset.spec &&
+      (!height.selectedIndex || selected?.hasAttribute('data-rate')) ?
       [...terms, 'need=' + need].join('&') : withClass;
-    const signature = (cls ? cls[1] : '') + ':' + withClass + ':' + serviceQuery;
+    const signature = (cls ? cls[1] : '') + ':' + withClass + ':' + serviceQuery + ':' + cardHeight;
     if (signature === previousQuery) return;
     previousQuery = signature;
     // Срок в ячейке важнее предыдущего выбора в форме. Точный адрес не передаётся.
     for (const [link, path, term] of fixedTerms) {
       const placeParam = name ? 'place=' + encodeURIComponent(name) + '&' : '';
-      link.setAttribute('href', path + '#order?' + placeParam + 'shifts=' + term + (options.length ? '&' + options.join('&') : ''));
+      const values = placeParam + 'shifts=' + term + (options.length ? '&' + options.join('&') : '');
+      link.setAttribute('href', path + '#order?' + cardParams(path, values));
     }
     const districtQuery = cls ? query : serviceQuery;
     for (const district of districts) {
@@ -93,9 +104,9 @@
     }
     for (const [link, path] of links) {
       // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
-      const params = path === highPath && need?.endsWith('-50') ? serviceQuery :
-        path.includes('-metrov/') ? cardQuery :
+      const params = path.includes('-metrov/') ? cardParams(path, cardQuery) :
         path === gatePath ? (need?.endsWith('-22') ? serviceQuery : selected?.dataset.metres === '22' ? query : cardQuery) :
+        acceptsPreset(path) && form.dataset.reviewHeight === '1' ? cardParams(path, serviceQuery) :
         acceptsPreset(path) ? serviceQuery : withClass;
       const separator = path.includes('#') ? '?' : '#';
       link.setAttribute('href', path + (params ? separator + params : ''));
@@ -108,8 +119,6 @@
       need = '';
     });
   }
-  height.addEventListener('input', () => { need = ''; });
-  height.addEventListener('change', () => { need = ''; });
   // До обработчика platform-quote.js снимаем прежнюю готовую отметку, в том числе
   // полученную при возврате из услуги. Ручные данные остаются в заявке.
   for (const link of document.querySelectorAll('[data-lift-need],[data-floor-request]')) {
@@ -164,12 +173,18 @@
     const preset = presetPattern.exec(params.get('need') || '');
     const cardPreset = (location.pathname === gatePath && preset?.[2] === '22') ||
       (location.pathname === highPath && preset?.[2] === '50');
-    if (preset && params.getAll('need').length === 1 && (acceptsPreset(location.pathname) || cardPreset) &&
+    const keepClass = classPage && location.pathname !== highPath;
+    if (params.get('review') === 'height' && !Object.values(presetFields).some(f => f?.value)) {
+      form.dataset.reviewHeight = '1';
+      const details = presetFields.point?.closest('details');
+      if (details) details.open = true;
+      height.dispatchEvent(new Event('change', {bubbles:true}));
+    } else if (preset && params.getAll('need').length === 1 && (acceptsPreset(location.pathname) || cardPreset || keepClass) &&
         !params.has('spec') && !params.has('height')) {
       const field = presetFields[preset[1]];
-      const initialCard = cardPreset && height.selectedOptions[0]?.defaultSelected;
+      const initialCard = (cardPreset || keepClass) && height.selectedOptions[0]?.defaultSelected;
       if (field && !Object.values(presetFields).some(f => f?.value) && (!height.selectedIndex || initialCard)) {
-        if (initialCard) height.selectedIndex = 0;
+        if (initialCard && !keepClass) height.selectedIndex = 0;
         field.value = preset[2];
         const details = field.closest('details');
         if (details) details.open = true;
