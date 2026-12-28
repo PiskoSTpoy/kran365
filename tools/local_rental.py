@@ -362,7 +362,7 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    if slug in ("pushkino", "shchelkovo", "vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy", "krasnogorsk", "lyubercy", "ramenskoe") or slug in district_sites.PLANS:
+    if slug in ("domodedovo", "pushkino", "shchelkovo", "vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy", "krasnogorsk", "lyubercy", "ramenskoe") or slug in district_sites.PLANS:
         crane_params = crane_params.replace("Рабочий вылет", "Вылет при установке")
         crane_params += west_rental.ORIGIN
     if slug == "odincovo":
@@ -446,6 +446,35 @@ def _order_fields(doc, slug, cranes, lifts):
             lift_details = fields + lift_details
     if slug == "shchelkovo":
         lift_details = LIGHTING_FIELDS + lift_details
+    if slug == "domodedovo":
+        crane_details = """<details class="ym-hide-content"><summary>Разгрузка у цеха и такелаж</summary>
+          <div class="field"><label for="dmd-drop">Куда кран ставит груз</label>
+            <input class="input" id="dmd-drop" data-local-detail="Место разгрузки краном" maxlength="150"
+              placeholder="Например, перед воротами № 2"></div>
+          <div class="field"><label for="dmd-entry">Въезд автокрана в цех</label>
+            <select class="input" id="dmd-entry" data-local-detail="Въезд автокрана в цех">
+              <option value="">Не указано</option>
+              <option>Запрещён</option>
+              <option>Разрешён</option>
+              <option>Нужно согласовать</option>
+              <option>Не требуется</option>
+            </select></div>
+          <div class="field"><label for="dmd-truck">Положение фуры и габариты груза</label>
+            <input class="input" id="dmd-truck" data-local-detail="Положение фуры и габариты груза" maxlength="160"
+              placeholder="Вдоль стены, ящик 3 × 1,5 × 2 м"></div>
+          <div class="field"><label for="dmd-rigging">Кто переместит груз после разгрузки</label>
+            <select class="input" id="dmd-rigging" data-local-detail="Такелаж после разгрузки">
+              <option value="">Не указано</option>
+              <option value="Нужна отдельная смета на работу такелажников">Запросить смету на такелаж</option>
+              <option>Принимает бригада заказчика</option>
+              <option>Перемещение не требуется</option>
+            </select>
+            <small>Такелаж в ставку автокрана не входит.</small></div>
+          <div class="field"><label for="dmd-route">Конечная точка внутри цеха и размеры проёма</label>
+            <input class="input" id="dmd-route" data-local-detail="Путь внутри цеха" maxlength="200"
+              placeholder="До линии сборки 18 м, проём 3 × 3 м"></div>
+          <small>Массу с оснасткой и вылеты укажите в параметрах груза и подъёма.</small>
+        </details>""" + crane_details
     if slug == "zhukovskiy":
         crane_details = """<div class="field"><label for="zh-dock">Док и основная стоянка крана</label>
           <input class="input" id="zh-dock" data-local-detail="Док и основная стоянка" maxlength="120" placeholder="Ворота № 3, слева от фуры">

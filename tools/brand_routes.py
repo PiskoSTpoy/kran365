@@ -80,4 +80,4 @@ def enhance(doc, path):
         doc = doc.replace('Город, улица, дом, КПП', 'Улица, дом, корпус, КПП')
     elif 'data-brand-route=' not in doc:
         return doc
-    return doc.replace('</body>', '<script src="/assets/brand-route.js?v=1"></script>\n</body>')
+    return doc.replace('</body>', '<script src="/assets/brand-route.js?v=2"></script>\n</body>')

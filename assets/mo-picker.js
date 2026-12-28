@@ -83,7 +83,8 @@
       liftLabel.textContent = defaultHeight;
     }
     byId('mo-lift-action').textContent = metres.value ? 'Указать адрес и дату →' : 'Выбрать высоту →';
-    lift.href = (active ? active[1] : '/avtovyshki/') + orderSuffix(spec, liftTerm, need);
+    const selection = need?.endsWith('-50') ? '/avtovyshki/50-metrov/' : '/avtovyshki/';
+    lift.href = (active ? active[1] : selection) + orderSuffix(spec, liftTerm, need);
     // Для проверки ворот сохраняем город и срок. Класс из соседней строки прайса сюда не переносим.
     const gate = byId('mo-gate');
     if (gate) {
@@ -128,14 +129,14 @@
       metres.querySelector('option[data-spec],option[data-need]')?.remove();
       metres.value = active ? match[1] : '';
       const spec = /^(exact|min)-(15|16|20|22|30|60|70)$/.exec(params.get('spec'));
-      const need = /^(point|floor)-(20|22|28|30)$/.exec(params.get('need'));
+      const need = /^(point|floor)-(20|22|28|30|50)$/.exec(params.get('need'));
       if (!active && spec) {
         const label = (spec[1] === 'exact' ? 'Именно ' : 'От ') + spec[2] + ' м по ТЗ';
         const option = new Option(label, spec[0]);
         option.dataset.spec = spec[0];
         metres.add(option);
         metres.value = spec[0];
-      } else if (!active && need && !params.has('spec') && !params.has('height')) {
+      } else if (!active && need && params.getAll('need').length === 1 && !params.has('spec') && !params.has('height')) {
         const label = (need[1] === 'point' ? 'Точка работы на ' : 'Пол люльки на ') + need[2] + ' м';
         const option = new Option(label, need[0]);
         option.dataset.need = need[0];

@@ -122,6 +122,32 @@ def section(slug, city, prep, lifts):
         mode = 'both' if slug == 'mytishchi' else 'lift'
         extra = (f'<p><a href="#order" data-order-area="{place}" data-local-mode="{mode}">'
                  f'{label}</a></p>')
+    if slug == 'domodedovo':
+        extra += (
+            '<h3 id="peredacha-u-ceha">Как разгрузить оборудование, если крану нельзя въезжать в цех</h3>'
+            '<p>В <a href="https://mii.mosreg.ru/sobytiya/novosti-ministerstva/proizvodstvo-alyuminievykh-katerov-postroyat-v-domodedove">'
+            'проекте производства катеров в Домодедове</a> предусмотрены сварочный и покрасочный цеха. '
+            'Если на вашем объекте кран может работать только снаружи, отметьте на схеме, '
+            'где встанет фура и куда кран поставит груз у ворот.</p>'
+            '<p>От ворот до места установки станок может переместить ваша бригада. '
+            'Если нужны такелажники, укажите длину пути и размеры проёма и запросите '
+            '<a href="/uslugi/takelazhnye-raboty/#gde-zakanchivaetsya-rabota-krana">отдельный расчёт такелажа</a>. '
+            'В ставку автокрана эта работа не входит.</p>'
+            '<p><a href="#order" data-local-mode="crane">Указать место разгрузки и условия въезда в цех</a></p>'
+        )
+    if slug == 'balashiha':
+        extra += (
+            '<h3 id="pavlino-krovlya">Подача материалов на крышу и осмотр карниза в Павлине</h3>'
+            '<p>18 декабря 2026 года <a href="https://msk.mosreg.ru/sobytiya/novosti-ministerstva/stroiteli-napolovinu-zavershili-kapremont-doshkolnogo-otdeleniya-shkoly-12-v-balashikhe">'
+            'Минстрой Подмосковья сообщил о ремонте фасада и кровли</a> дошкольного отделения школы № 12 в Павлине.</p>'
+            '<p>Если на вашем объекте материалы принимают утром, а к карнизу можно подъехать только после обеда, '
+            'заполните поле «График этой машины» отдельно для крана и вышки. Для крана укажите массу самого '
+            'тяжёлого пакета с оснасткой и вылет до места приёмки на крыше. Для вышки нужны высота карниза, '
+            'расстояние от стоянки до стены и выступ козырька. Для короткого осмотра выберите «Несколько часов» '
+            'и уточните минимальную оплату выезда вышки.</p>'
+            '<p><a href="#order" data-order-area="Павлино" data-local-mode="both">'
+            'Указать график крана и автовышки в Павлине</a></p>'
+        )
     return local(slug, city, prep, lifts) + f'<h3>{title}</h3><p>{example}</p>' + extra
 
 

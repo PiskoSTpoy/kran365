@@ -67,7 +67,7 @@ def test(browser, width, shots):
     shot('options','#local-lift')
     visit('avtokrany/60-tonn')
     for selector in ('#f-required-boom','#f-move-distance'):
-        q(f'[data-move-link][href="{selector}"]').click()
+        q(f'[data-move-link][href="{selector}"]:not([data-boom-minimum])').click()
         q(selector+':focus').wait_for(state='visible')
         assert 63 < q(selector).bounding_box()['y'] < 790, (selector,q(selector).bounding_box())
     q('#f-move-distance').fill('33')

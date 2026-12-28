@@ -124,6 +124,14 @@
       : 'В таблице нет модели с такой длиной основной стрелы.') + ' Нужен подбор, цена по запросу.';
   }
 
+  // Основные стрелы в брошюрах SANY и каталоге Zoomlion Thailand.
+  // Высоту крюка и удлинители учитывают отдельно.
+  const ranges60 = new Map([
+    ['SANY SAC600T', [10.7, 50]],
+    ['SANY STC600T5', [11.9, 46]],
+    ['Zoomlion ZTC600R532', [11.6, 45]]
+  ]);
+
   // Только противоречия исходным данным. Допуск нагрузки по вылету требует таблицы машины.
   function checkRequest() {
     const card = /^\/avtokrany\/(\d+)-tonn\/$/.exec(type.value);
@@ -154,12 +162,17 @@
     }
     if (card[1] !== '60') return '';
     const galich = name.includes('КС-65721');
-    const maxBoom = galich ? 42 : name.includes('STC600T5') ? 46 : 48;
+    const range = ranges60.get(name);
+    const maxBoom = range?.[1] ?? (galich ? 42 : name ? 48 : 50);
     if (requested) {
-      const length = /^(?:основная\s+)?(?:стрела\s*)?(?:от\s*|не менее\s*)?(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(requested);
-      if (!length || !Number(length[1].replace(',', '.')))
+      const length = /^(?:основная\s+)?(?:стрела\s*)?(?:(от|не менее)\s*)?(\d+(?:[.,]\d+)?)\s*(?:м|метр(?:а|ов)?)?$/i.exec(requested);
+      const metres = length && Number(length[2].replace(',', '.'));
+      if (!metres)
         return 'Требование к стреле нужно уточнить по проекту. Стоимость по запросу.';
-      if (Number(length[1].replace(',', '.')) > maxBoom)
+      if (range && metres < range[0] && !length[1])
+        return 'Уточните длину основной стрелы. Для ' + name + ' в каталоге указано от ' +
+          range[0].toLocaleString('ru-RU') + ' м. Цена по запросу.';
+      if (metres > maxBoom)
         return 'Запрошенная длина больше ' + maxBoom + ' м основной стрелы ' +
           (name ? 'выбранной модели' : 'в приведённых примерах') + '. Нужен подбор, цена по запросу.';
     }
@@ -176,8 +189,8 @@
     if (!focus) continue;
     a.addEventListener('click', event => {
       if (event.button || event.metaKey || event.shiftKey || event.ctrlKey || event.altKey) return;
-      if (focus === boom && a.dataset.boomMinimum === '31') {
-        boom.value = 'основная стрела от 31 м';
+      if (focus === boom && ['31', '50'].includes(a.dataset.boomMinimum)) {
+        boom.value = 'основная стрела от ' + a.dataset.boomMinimum + ' м';
         changed(boom);
         boom.dispatchEvent(new Event('change', {bubbles:true}));
       }
@@ -441,10 +454,13 @@
     const restore = () => {
       let data;
       try {
-        data = JSON.parse(sessionStorage.getItem(handoff));
+        const raw = sessionStorage.getItem(handoff);
         sessionStorage.removeItem(handoff);
+        data = JSON.parse(raw);
       } catch { return; }
-      if (!data || data.path !== location.pathname || !(Math.abs(Date.now() - data.at) < 60000)) return;
+      if (!data || data.path !== location.pathname || !Number.isFinite(data.at) ||
+          data.at > Date.now() || Date.now() - data.at >= 60000 ||
+          (data.model != null && typeof data.model !== 'string')) return;
       if (data.model) {
         const norm = s => s.replace(/[«»]/g, '').replace(/\(Евро-5\)/g, 'Евро-5');
         const grafit = /ГРАФИТ КС‑55713‑([15])В‑4,/.exec(data.model);
@@ -457,6 +473,12 @@
       if (/^(?:[1-9]|[1-5]\d|60)$/.test(data.shifts)) {
         shifts.value = data.shifts;
         overnight.value = +data.shifts > 1 && ['stay','return'].includes(data.overnight) ? data.overnight : '';
+      }
+      const area = get('f-order-area');
+      if (data.place && area?.list && [...area.list.options].some(o => o.value === data.place)) {
+        area.value = data.place;
+        area.dispatchEvent(new Event('change', {bubbles:true}));
+        changed(area);
       }
       if (priced() && ['flat','km'].includes(data.mode)) {
         mode.value = data.mode;

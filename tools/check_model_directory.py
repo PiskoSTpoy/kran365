@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 import check_catalog_order as catalog
+from model_plan import comparisons
 
 
 def check(page):
@@ -56,22 +57,39 @@ def check(page):
                 assert "₽" not in msg and q("#kk-delivery").is_hidden(), model
     assert len(by_brand) == 10 and len(classes) >= 70
     print("Catalog choices:", len(classes))
+    comparison_count = 0
     for url, choices in by_brand.items():
         page.goto(catalog.HOST + url)
         setup()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), url
         selected = set()
+        compared = set()
+        slug = url.strip("/").split("/")[-1]
+        expected = {text: str(tonnes) for text, _, tonnes in comparisons(slug)}
+        opts = q("#f-crane-model [data-multi]").evaluate_all(
+            "items => items.map(o => [o.value, o.dataset.tonnes])")
+        assert len(opts) == len(expected) and dict(opts) == expected, (url, opts)
         for link in q("[data-request-model]").all():
             assert link.is_visible(), url
             model = link.get_attribute("data-request-model")
             link.evaluate("el => el.click()")
             assert q("#f-crane-model").input_value() == model
-            draft(model)
-            if link.get_attribute("data-request-model") in choices:
-                selected.add(model)
-            elif "/klincy/" in url or "/galichanin/" in url:
-                selected.add(("Клинцы " if "/klincy/" in url else "Галичанин ") + model)
+            msg = draft(model)
+            if model in expected:
+                # A comparison represents several catalogue models in one request.
+                assert model not in choices and q("#model-limit").is_hidden(), model
+                members = [name for name in choices if classes[name] == expected[model]
+                           and name.split(" ", 1)[1] in msg]
+                assert len(members) == (3 if "LTM 1100" in model else 2), (model, members)
+                compared.add(model)
+            else:
+                prefix = {"klincy": "Клинцы ", "galichanin": "Галичанин "}.get(slug, "")
+                selected.add(model if model in choices else prefix + model)
         assert selected == choices, (url, selected ^ choices)
+        assert compared == set(expected), (url, compared ^ set(expected))
+        comparison_count += len(compared)
+    assert comparison_count == 4, comparison_count
+    print("Comparison requests:", comparison_count)
     page.goto(catalog.HOST + "/avtokrany/25-tonn/")
     setup()
     model = "Ивановец КС-45717К-3Р"

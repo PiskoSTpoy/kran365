@@ -24,7 +24,7 @@ def catalog_order(doc):
     # Порядок важен. Сначала калькулятор записывает текущую сумму, затем её читает печатный лист.
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
     doc = doc.replace('<script src="/assets/shift-sheet.js?v=2"></script>',
-                      '<script src="/assets/crane-delivery.js?v=12"></script>\n'
+                      '<script src="/assets/crane-delivery.js?v=14"></script>\n'
                       '<script src="/assets/shift-sheet.js?v=5"></script>')
     doc = doc.replace('Что нужно и на какой объект</label>', 'Задача и требования к крану</label>')
     doc = doc.replace('Техника или задача, адрес и дата', 'Например, монтаж фермы, нужен гусёк')
@@ -137,7 +137,6 @@ def enhance(doc, tn=None):
     doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/crane-class.css?v={version_css}">\n'
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
-    version = 13 if tn == 25 else (11 if tn else 10)
     sheet = 5 if tn else 4
     if tn in (90, 150, 250):
         # Доставка плит за весь заказ не зависит от числа выездов самого крана.
@@ -149,7 +148,7 @@ def enhance(doc, tn=None):
     <small id="kk-ballast-note">Введите сумму из сметы, если перевозка оплачивается отдельно. Если она включена или не нужна, укажите 0. Оставьте поле пустым, если стоимость неизвестна.</small>
   </div>
   """ + marker)
-    doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={version}"></script>\n'
+    doc = doc.replace('</body>', '<script src="/assets/crane-delivery.js?v=14"></script>\n'
                       f'<script src="/assets/shift-sheet.js?v={sheet}"></script>\n</body>')
     doc = doc.replace('Укажите технику, адрес и дату работ.', 'Укажите адрес и дату работ. Наличие машины подтвердит диспетчер.')
     doc = doc.replace('<div class="field"><label for="f-phone">',

@@ -72,7 +72,7 @@ def check(browser, width):
             assert item in msg,(slug,item,msg)
         assert 'Автокран' not in msg
         click('.local-start [data-local-mode=both]')
-        click('#local-crane summary')
+        q('#local-crane summary').filter(has_text='Параметры груза').click()
         q('#f-lift-mass').fill('5,5')
         q('#local-crane-when').fill('Утром')
         fit()
@@ -122,12 +122,14 @@ def check(browser, width):
             mode.select_option('lift')
             assert 'Автокран' not in copy()
         if slug in ('balashiha', 'mytishchi', 'podolsk'):
-            pick = q('[data-order-area][data-local-mode]')
-            town = pick.get_attribute('data-order-area')
-            pick.click()
-            assert mode.input_value() == pick.get_attribute('data-local-mode')
-            text = copy()
-            assert town in text and 'Улица 235' not in text and 'Автовышка' in text
+            picks = q('[data-order-area][data-local-mode]').all()
+            assert picks, slug
+            for pick in picks:
+                town = pick.get_attribute('data-order-area')
+                pick.click()
+                assert mode.input_value() == pick.get_attribute('data-local-mode')
+                text = copy()
+                assert town in text and 'Улица 235' not in text and 'Автовышка' in text
         if slug == 'ramenskoe':
             click('[data-order-area="Игумново"]')
             assert 'Игумново' in copy() and 'Улица 235' not in copy()

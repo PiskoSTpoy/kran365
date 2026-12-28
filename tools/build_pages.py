@@ -785,7 +785,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=8"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=9"></script>\n</body>')
     if (platform or crane or rel_path in ("avtokrany/index.html", lift_22.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -2754,6 +2754,16 @@ def tonnage_prose(tn, pr, faqs):
             )
         if tn == 60:
             h += (
+                '<h2 id="strela-50-m">Какой автокран 60 т выбрать для основной стрелы 50 м</h2>'
+                '<p>Если в проекте нужна основная стрела длиной не менее 50 м без гуська, '
+                'из двух моделей SANY по длине подходит SAC600T. У <a href="https://www.palfsany.com/upload/iblock/b88/240115_N_N_N_N_-SAC600T-RUS-N_N_7139490_7161642.pdf#page=19">SAC600T в брошюре V1.0</a> '
+                'диапазон 10,7–50 м. У <a href="https://sanyglobal-img.sany.com.cn/sanyglobal-com-prd/prod/20260128/Sany-brochure-STC600T5-LHD-20260109-EN-CN_225305.pdf#page=10">STC600T5 в каталоге 2026 года</a> '
+                'он составляет 11,9–46 м. До заданного минимума не хватает 4 м.</p>'
+                '<p>Если 50 м — это расстояние от оси вращения крана до места установки груза, '
+                'укажите его как рабочий вылет. Для оценки понадобятся также вылет при заборе груза, '
+                'масса с оснасткой и высота крюка. Допустимую нагрузку проверяют по таблице конкретной машины.</p>'
+                '<p><a href="#f-required-boom" data-move-link data-boom-minimum="50">Указать в заявке основную стрелу от 50 м</a> · '
+                '<a href="/avtokrany/strela-50-metrov/#vylet-50-m">Сравнить длину стрелы и вылет</a></p>'
                 '<h2 id="strela-42-m">Автокран 60 т со стрелой 42 метра</h2>'
                 '<p>У <a href="https://www.gakz.ru/upload/catalog/prospects/ks_65721_gakz.pdf#page=1">Галичанина КС-65721 на Volvo FM 400</a> '
                 'основная стрела выдвигается с 11,7 до 42 м. Максимальная высота крюка на ней составляет 43,1 м, '
@@ -5500,7 +5510,7 @@ def build():
                              "Подачу КРАН365 считает отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
                 faqs = [(question, answer.replace("{shift_rate}", money(pr))) for question, answer in d["faqs"]]
                 if tn == 60:
-                    desc2 = (f"Автокран 60 т с крановщиком и топливом в Москве и области. Стрела 42, 46 или 48 м. "
+                    desc2 = (f"Автокран 60 т с крановщиком и топливом в Москве и области. Стрела 42, 46, 48 или 50 м. "
                              f"Две смены {money(2 * pr)}. Подача и доставка оснастки отдельно.")
                 if tn in (50, 70):
                     desc2 = rental_terms.crane_snippet(tn, pr)

@@ -19,6 +19,7 @@
   const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
   const acceptsPreset = path => tasks.includes(path) || path.split('#')[0] === '/avtovyshki/';
   const gatePath = '/avtovyshki/22-metra/';
+  const highPath = '/avtovyshki/50-metrov/';
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"]'))
     .map(a => [a, a.getAttribute('href')])
     .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path) || path === gatePath);
@@ -49,8 +50,9 @@
   const classPage = /^\/avtovyshki\/\d+-metrov\/$/.test(location.pathname);
   // Только готовая кнопка может добавить высоту в ссылку. Самостоятельный ввод остаётся в заявке.
   const presetFields = {point: byId('f-platform-height'), floor: byId('f-platform-floor')};
-  const presetPattern = /^(point|floor)-(20|22|28|30)$/;
+  const presetPattern = /^(point|floor)-(20|22|28|30|50)$/;
   let need = '';
+  let presetField = null;
   let previousQuery;
   function updateLinks() {
     const name = locality(place.value);
@@ -91,7 +93,8 @@
     }
     for (const [link, path] of links) {
       // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
-      const params = path.includes('-metrov/') ? cardQuery :
+      const params = path === highPath && need?.endsWith('-50') ? serviceQuery :
+        path.includes('-metrov/') ? cardQuery :
         path === gatePath ? (need?.endsWith('-22') ? serviceQuery : selected?.dataset.metres === '22' ? query : cardQuery) :
         acceptsPreset(path) ? serviceQuery : withClass;
       const separator = path.includes('#') ? '?' : '#';
@@ -100,15 +103,30 @@
   }
 
   for (const field of Object.values(presetFields)) {
-    field?.addEventListener('input', () => { need = ''; });
+    field?.addEventListener('input', () => {
+      if (field === presetField) presetField = null;
+      need = '';
+    });
   }
   height.addEventListener('input', () => { need = ''; });
-  for (const link of document.querySelectorAll('[data-lift-need]')) {
+  height.addEventListener('change', () => { need = ''; });
+  // До обработчика platform-quote.js снимаем прежнюю готовую отметку, в том числе
+  // полученную при возврате из услуги. Ручные данные остаются в заявке.
+  for (const link of document.querySelectorAll('[data-lift-need],[data-floor-request]')) {
+    if (!link.hasAttribute('data-floor-request') && !/^(point|floor|exact|min)(-|$)/.test(link.dataset.liftNeed)) continue;
+    link.addEventListener('click', event => {
+      if (!presetField || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      presetField.value = '';
+      presetField = null;
+      need = '';
+    }, true);
+    if (link.hasAttribute('data-floor-request')) continue;
     link.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       const raw = link.dataset.liftNeed;
       const preset = presetPattern.exec(raw === 'point' ? 'point-22' : raw);
       if (preset && presetFields[preset[1]]?.value === preset[2]) {
+        presetField = presetFields[preset[1]];
         need = preset[0];
         updateLinks();
       }
@@ -144,16 +162,19 @@
       two.dispatchEvent(new Event('input', {bubbles:true}));
     }
     const preset = presetPattern.exec(params.get('need') || '');
-    const gatePreset = location.pathname === gatePath && preset?.[2] === '22';
-    if (preset && (acceptsPreset(location.pathname) || gatePreset) && !params.has('spec') && !params.has('height')) {
+    const cardPreset = (location.pathname === gatePath && preset?.[2] === '22') ||
+      (location.pathname === highPath && preset?.[2] === '50');
+    if (preset && params.getAll('need').length === 1 && (acceptsPreset(location.pathname) || cardPreset) &&
+        !params.has('spec') && !params.has('height')) {
       const field = presetFields[preset[1]];
-      const initial22 = gatePreset && height.selectedOptions[0]?.defaultSelected;
-      if (field && !Object.values(presetFields).some(f => f?.value) && (!height.selectedIndex || initial22)) {
-        if (initial22) height.selectedIndex = 0;
+      const initialCard = cardPreset && height.selectedOptions[0]?.defaultSelected;
+      if (field && !Object.values(presetFields).some(f => f?.value) && (!height.selectedIndex || initialCard)) {
+        if (initialCard) height.selectedIndex = 0;
         field.value = preset[2];
         const details = field.closest('details');
         if (details) details.open = true;
         field.dispatchEvent(new Event('input', {bubbles:true}));
+        presetField = field;
         need = preset[0];
         updateLinks();
       }
