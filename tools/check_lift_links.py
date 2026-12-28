@@ -88,9 +88,9 @@ def run(browser, width):
     need_review = links()
     point.fill('12')
     for url in links():
-        check_url(url, place='Химки', shifts=2, height=21)
+        check_url(url, place='Химки', shifts=2, height=21, review='height')
     for url in need_review:
-        check_url(url, place='Химки', shifts=2)
+        check_url(url, place='Химки', shifts=2, review='height')
         follow(url, 'Химки', None, '2')
     for url in no_place:
         check_url(url, height=21)

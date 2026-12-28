@@ -140,7 +140,7 @@ def picker(cranes, lifts, cities):
     <p id="mo-instructions">Для точной сметы укажите населённый пункт, улицу и рабочий въезд. Для закрытой территории уточните порядок допуска машины и экипажа.</p>
     <div class="mo-actions">
       <a href="#raschet-za-mkad" id="mo-crane"><b>Автокран</b><span id="mo-class">25 т от {rub(cranes[25])} за смену</span><span>Рассчитать с подачей ↓</span></a>
-      <a href="/avtovyshki/" id="mo-lift"><b>Автовышка</b><span id="mo-height">18 м от {rub(lifts[18])} за смену</span><span id="mo-lift-action">Выбрать высоту →</span></a>
+      <a href="/avtovyshki/" id="mo-lift"><b>Автовышка</b><span id="mo-height">Пример для 18 м — от {rub(lifts[18])} за смену без подачи и доплат</span><span id="mo-lift-action">Выбрать высоту →</span></a>
     </div>
     <a id="mo-both" href="#order" hidden>Рассчитать кран и вышку на один объект ↓</a>
 {lift_prices(lifts)}

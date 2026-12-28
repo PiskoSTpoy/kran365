@@ -97,7 +97,8 @@
       const values = placeParam + 'shifts=' + term + (options.length ? '&' + options.join('&') : '');
       link.setAttribute('href', path + '#order?' + cardParams(path, values));
     }
-    const districtQuery = cls ? query : serviceQuery;
+    const districtTerms = cls ? query : serviceQuery;
+    const districtQuery = manual ? cardParams('', districtTerms) : districtTerms;
     for (const district of districts) {
       const target = cls ? 'mo-' + cls[1] + 'm' : 'okruga';
       district.setAttribute('href', '/geo/moskovskaya-oblast/#' + target + (districtQuery ? '?' + districtQuery : ''));
@@ -106,7 +107,7 @@
       // Класс на странице конкретной вышки всегда задаёт её собственный адрес.
       const params = path.includes('-metrov/') ? cardParams(path, cardQuery) :
         path === gatePath ? (need?.endsWith('-22') ? serviceQuery : selected?.dataset.metres === '22' ? query : cardQuery) :
-        acceptsPreset(path) && form.dataset.reviewHeight === '1' ? cardParams(path, serviceQuery) :
+        acceptsPreset(path) && manual ? cardParams(path, serviceQuery) :
         acceptsPreset(path) ? serviceQuery : withClass;
       const separator = path.includes('#') ? '?' : '#';
       link.setAttribute('href', path + (params ? separator + params : ''));

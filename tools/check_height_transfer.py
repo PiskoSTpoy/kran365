@@ -37,10 +37,12 @@ def run(browser, width):
         assert 'Число смен: 3' in lines and 'Место подачи: Химки' in lines, text
         assert 'Въезд 717' not in text and 'Адрес и въезд:' not in text and '₽' not in text, text
 
-    def check_links(need=None):
+    def check_links(need=None, manual=False):
         expected = {'place': ['Химки'], 'shifts': ['3']}
         if need:
             expected['need'] = [need]
+        if manual:
+            expected['review'] = ['height']
         urls = q('a[href^="/uslugi/avtovyshka-"]').evaluate_all('links => links.map(a => a.href)')
         assert {urlsplit(url).path for url in urls} == SERVICES, urls
         for url in urls:
@@ -61,7 +63,7 @@ def run(browser, width):
             assert address.input_value() == 'Въезд 717'
             check_links(need)
             field.fill('23.5')
-            check_links()
+            check_links(manual=True)
             preset.click()
             check_links(need)
             q(f'a[href^="{service}"]').first.click()
@@ -89,6 +91,60 @@ def run(browser, width):
             check_links(need)
             check_draft(need)
 
+    # Даже допустимая отметка вводится повторно. Ручное значение не покидает страницу.
+    for field, raw, short, allowed in [(point, '22,31', False, True), (point, '29,77', False, False),
+                                        (floor, '19,35', True, True)]:
+        page.goto('about:blank')
+        page.goto(catalog.HOST + '/avtovyshki/')
+        q('#f-platform-place').fill('Химки')
+        q('#f-platform-class').select_option('28 м')
+        address.fill('Въезд 771')
+        q('#f-phone').fill('70000000000')
+        shifts.fill('2')
+        if short:
+            q('#f-platform-short').check()
+            q('#f-platform-duration').select_option(index=3)
+            q('#f-platform-two').evaluate("e=>e.click()")
+        field.evaluate("e=>e.closest('details').open=true")
+        field.fill(raw)
+        expected = {'place': ['Химки'], 'review': ['height']}
+        expected.update({'hours': ['3'], 'two': ['1']} if short else {'shifts': ['2']})
+        if allowed:
+            expected['height'] = ['28']
+        all_urls = q('a[href]').evaluate_all('links=>links.map(a=>a.href)')
+        assert all(token not in unquote(url).replace('+', ' ') for url in all_urls
+                   for token in (raw, 'Въезд 771', '70000000000'))
+        urls = {urlsplit(url).path: url for url in all_urls if urlsplit(url).path in SERVICES}
+        assert set(urls) == SERVICES
+        for url in urls.values():
+            parts = urlsplit(url)
+            assert not parts.query and parse_qs(parts.fragment, keep_blank_values=True) == expected, url
+            page.goto(url)
+            assert not any(f.input_value() for f in (point, floor, address, q('#f-phone')))
+            assert q('#f-platform-place').input_value() == 'Химки'
+            assert q('#f-platform-class').input_value() == ('28 м' if allowed else 'Подобрать по задаче')
+            assert q('#f-platform-two').is_checked() == q('#f-platform-short').is_checked() == short
+            if short:
+                assert q('#f-platform-duration').evaluate('el=>el.selectedIndex') == 3
+            else:
+                assert shifts.input_value() == '2'
+            assert 'вручную' in q('#platform-check').inner_text()
+            assert not q('#f-platform-estimate').input_value()
+            q('#f-phone').fill('70000000000')
+            q('#f-consent').check()
+            draft = page.evaluate("""() => {
+                window.draft = '';
+                document.getElementById('orderForm').requestSubmit();
+                return window.draft;
+            }""")
+            assert draft and '₽' not in draft and raw not in draft and 'Въезд 771' not in draft, draft
+            q('#f-platform-class').select_option('28 м')
+            assert '₽' not in q('#platform-total').inner_text()
+            field.fill('18')
+            assert ('₽' in q('#platform-total').inner_text()) == (not short)
+            field.fill('')
+            assert '₽' not in q('#platform-total').inner_text()
+
     for extra in ('need=point-21', 'need=floor-23.5', 'need=point-22&height=21',
                   'need=floor-22&spec=exact-22'):
         page.goto('about:blank')
@@ -97,7 +153,7 @@ def run(browser, width):
 
     assert not errors, errors
     page.close()
-    print(width, '2 height presets x 3 round trips, manual edits, copied drafts and address privacy OK')
+    print(width, '2 height presets x 3 round trips, manual edits, 9 manual transfers, copied drafts and address privacy OK')
 
 
 if __name__ == '__main__':

@@ -129,7 +129,7 @@ def check(browser, width):
                 changed = '#f-platform-height' if key == 'point' else '#f-platform-floor'
                 q(changed).fill('23.5')
                 href = q('[data-platform-district]').first.get_attribute('href')
-                assert params(href, REGION, 'okruga') == dict(term, place=[town]), href
+                assert params(href, REGION, 'okruga') == dict(term, place=[town], review=['height']), href
 
     page.goto(catalog.HOST + REGION + '#okruga?need=point-22&shifts=3')
     q('#mo-both').click()

@@ -217,6 +217,7 @@
   }
 
   const mass = el('f-lift-mass');
+  const loads = [...form.querySelectorAll('[data-crane-mass]')];
   const west = el('west-lift');
   const gross = el('f-gross');
   const pairs = {pair:[25,32], heavy:[50,60], container:[40,50], roof:[32,50], courtyard:[25,40]};
@@ -232,7 +233,8 @@
       return m ? Number(m[1].replace(',', '.')) : NaN;
     };
     const rigged = read(mass), grossTonnes = read(gross);
-    return [rigged,grossTonnes].some(n => n !== null && (!n || n > limit)) ||
+    const additional = loads.filter(field => !field.disabled).map(read);
+    return [rigged,grossTonnes,...additional].some(n => n !== null && (!n || n > limit)) ||
       (grossTonnes !== null && rigged !== null && grossTonnes > rigged);
   }
 
@@ -392,7 +394,7 @@
       group.hidden = !active;
       group.disabled = !active;
       group.querySelectorAll('[data-local-detail]').forEach(field => {
-        if (active && (route || !field.closest('#route-other'))) field.dataset.liftDetail = field.dataset.localDetail;
+        if (active && !field.disabled && (route || !field.closest('#route-other'))) field.dataset.liftDetail = field.dataset.localDetail;
         else field.removeAttribute('data-lift-detail');
       });
       if (!active) continue;
@@ -511,7 +513,7 @@
   });
   form.addEventListener('change', update);
   form.addEventListener('input', event => {
-    if (clock?.contains(event.target) || event.target.tagName === 'SELECT' || [liftHeight, distance, load].includes(event.target) || event.target === mass || event.target === gross) update();
+    if (clock?.contains(event.target) || event.target.tagName === 'SELECT' || [liftHeight, distance, load].includes(event.target) || loads.includes(event.target) || event.target === mass || event.target === gross) update();
   });
   form.addEventListener('submit', update, true);
   window.addEventListener('pageshow', update);

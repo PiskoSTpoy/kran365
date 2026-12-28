@@ -324,6 +324,45 @@ def _chassis(key, title):
       <small>Полный привод и сложный проезд рассчитываем отдельно.</small></div>"""
 
 
+def _truss_plan():
+    def trip(key, title, time_id):
+        return f"""<div class="field">
+            <label for="{time_id}">{title} · дата и время прибытия</label>
+            <input class="input" id="{time_id}" data-local-detail="{title}, прибытие" maxlength="100"></div>
+          <div class="field">
+            <label for="truss-{key}-length">Длина фермы, м</label>
+            <input class="input" id="truss-{key}-length" data-local-detail="{title}, длина фермы (м)" inputmode="decimal" maxlength="16"></div>
+          <div class="field">
+            <label for="truss-{key}-mass">Масса самой тяжёлой фермы с оснасткой, т</label>
+            <input class="input" id="truss-{key}-mass" data-local-detail="{title}, масса с оснасткой (т)" data-crane-mass inputmode="decimal" maxlength="16"></div>
+          <div class="field">
+            <label for="truss-{key}-method">Куда подать ферму</label>
+            <select class="input" id="truss-{key}-method" data-local-detail="{title}, приёмка">
+              <option value="">Уточнить</option><option>На складирование</option><option>Сразу на монтаж</option>
+            </select></div>"""
+
+    return f"""<details id="truss-plan" class="ym-hide-content">
+        <summary>График поставки ферм</summary>
+        <div class="field">
+          <label for="truss-trips">Сколько рейсов планируется</label>
+          <select class="input" id="truss-trips" data-local-detail="Поставка ферм">
+            <option value="">Один рейс</option><option>Два или больше</option>
+          </select>
+          <small>За одну смену можно принять несколько рейсов, если позволяет график. Количество смен укажите отдельно.</small>
+        </div>
+        {trip('first', 'Первый рейс', 'arrival-time')}
+        <div id="truss-last" hidden>
+          {trip('last', 'Последний рейс', 'truss-last-time')}
+        </div>
+        <div class="field">
+          <label for="arrival-point">Место складирования и время других рейсов</label>
+          <input class="input" id="arrival-point" data-local-detail="Складирование и другие рейсы" maxlength="180">
+          <small>Для более тяжёлой фермы в промежуточном рейсе укажите массу с оснасткой в разделе «Параметры груза и подъёма». Для подбора проверим вылеты и грузовую характеристику крана.</small>
+        </div>
+        <button type="button" class="btn btn--ghost" id="truss-reset">Очистить график</button>
+      </details>"""
+
+
 def _order_fields(doc, slug, cranes, lifts):
     def once(before, after):
         nonlocal doc
@@ -427,8 +466,18 @@ def _order_fields(doc, slug, cranes, lifts):
     arrivals = {
         "krasnogorsk": ("Отступ блока от края кровли и высота парапета, м", "Когда свободен проезд во двор"),
         "lyubercy": ("Корпус, номер дока и положение фуры", "Расписание фур и свободный интервал у рампы"),
-        "ramenskoe": ("Длина и масса ферм по рейсам, место складирования", "Порядок рейсов и время прибытия"),
     }
+    if slug == "ramenskoe":
+        crane_details = _truss_plan() + crane_details
+        lift_details = """<div class="field ym-hide-content" hidden>
+          <label for="truss-lift-stay">Вышка между сменами</label>
+          <select class="input" id="truss-lift-stay" data-local-detail="Вышка между сменами">
+            <option value="">Уточнить по адресу</option>
+            <option>Остаётся на объекте</option><option>Повторный выезд</option>
+          </select>
+          <small>Ночную стоянку и стоимость повторной подачи согласуем отдельно.</small>
+        </div>""" + lift_details
+        once('</body>', '<script src="/assets/ramenskoe.js?v=1"></script>\n</body>')
     if slug in arrivals:
         place, time = arrivals[slug]
         crane_details = f"""<div class="field"><label for="arrival-point">{place}</label>
@@ -578,5 +627,5 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    once('</body>', '<script src="/assets/local-rental.js?v=19"></script>\n</body>')
+    once('</body>', '<script src="/assets/local-rental.js?v=20"></script>\n</body>')
     return doc

@@ -785,7 +785,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=9"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=10"></script>\n</body>')
     if (platform or crane or rel_path in ("avtokrany/index.html", lift_22.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -6201,6 +6201,18 @@ def build():
             if slug in {"pushkino", "shchelkovo"}:
                 title = seo_title(f"Аренда автокрана и автовышки в {prep} — цены за смену")
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
+            if slug == "ramenskoe":
+                rates = dict(VYSHKI)
+                hero_lead = (f"Автовышка 18 м — от {local_rental.rub(rates[18])} за смену, 28 м — от {local_rental.rub(rates[28])}. "
+                             "Оператор и топливо включены. Подачу рассчитаем до ваших ворот. "
+                             "Для монтажа ангара укажите, когда приедут фермы и сколько дней нужна люлька.")
+                faqs.insert(0, (
+                    "Сколько стоит аренда автовышки в Раменском на несколько часов?",
+                    f"При коротком выезде КРАН365 согласует минимальную оплату по адресу и времени работ. "
+                    f"Для сравнения, полная смена вышки 18 м стоит от {local_rental.rub(rates[18])}, "
+                    f"28 м — от {local_rental.rub(rates[28])} без подачи. Делить эти цены на часы для расчёта короткого выезда нельзя. "
+                    "Если нужно заменить светильники у ворот, укажите, когда проезд свободен и сколько точек нужно обслужить."
+                ))
         if slug in ("balashiha", "podolsk"):
             faqs = [city_crane_pair.faq(slug, dict(AVTOKRAN)), *faqs]
             example = ("Для разгрузки плит укажите КПП и оснастку." if slug == "balashiha" else

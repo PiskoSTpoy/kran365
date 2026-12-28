@@ -50,6 +50,7 @@
   const hourly = byId('mo-hourly');
   const hours = byId('mo-hours');
   const requirements = new Map([
+    ['review=height', 'повторно указать высоту точки или пола люльки'],
     ['compact=1', 'компактная машина'],
     ['access=offroad', 'вездеход'],
     ['access=compare', 'сравнить работу с твёрдого покрытия и заезд вездехода'],
@@ -69,19 +70,30 @@
     return query ? '#order?' + query : '';
   }
   const liftLabel = byId('mo-height');
-  const defaultHeight = liftLabel.textContent;
+  const example = liftLabel.textContent;
+  const money = n => n.toLocaleString('ru-RU') + ' ₽';
+  const fullTerm = () => /^[1-9]\d{0,3}$/.test(period.value);
+  const plurals = new Intl.PluralRules('ru');
+  const shiftNames = {one: 'смена', few: 'смены', many: 'смен'};
+  let liftStarted = false;
+  function liftAmount() {
+    if (hourly.checked || extras.length || !fullTerm()) return 0;
+    return Number(metres.selectedOptions[0]?.dataset.rate || 0) * period.valueAsNumber;
+  }
   function showLift() {
     const active = links.find(([a]) => a.dataset.moHeight === metres.value);
     const {spec, need} = metres.selectedOptions[0]?.dataset || {};
     const label = metres.value ? metres.selectedOptions[0].textContent : 'Подобрать высоту';
-    if (extras.length || spec || need || liftTerm.startsWith('hours=')) {
-      liftLabel.textContent = [label, ...extras.map(key => requirements.get(key)), 'цена по запросу'].join(', ');
-    } else if (active) {
-      const price = active[0].dataset.price;
-      liftLabel.textContent = label + ' ' + price + (price === 'по запросу' ? '' : ' за смену');
-    } else {
-      liftLabel.textContent = defaultHeight;
-    }
+    // Пример виден только до подбора. Сброс высоты не означает выбор 18 м.
+    if (choice || metres.value || liftTerm || extras.length) liftStarted = true;
+    const amount = liftAmount();
+    const n = period.valueAsNumber;
+    const term = hourly.checked ? (hours.value === '0' ? 'неполная смена' : hours.value + ' ч') :
+      fullTerm() ? n + ' ' + shiftNames[plurals.select(n)] : 'уточните число смен';
+    const price = amount ? 'от ' + money(amount) + ' без подачи и доплат' : 'цена по запросу';
+    liftLabel.textContent = liftStarted
+      ? [label, term, ...extras.map(key => requirements.get(key)), price].join(', ')
+      : example;
     byId('mo-lift-action').textContent = metres.value ? 'Указать адрес и дату →' : 'Выбрать высоту →';
     const selection = need?.endsWith('-50') ? '/avtovyshki/50-metrov/' : '/avtovyshki/';
     lift.href = (active ? active[1] : selection) + orderSuffix(spec, liftTerm, need);
@@ -122,6 +134,7 @@
     const params = new URLSearchParams(match[3]);
     const name = params.get('place');
     if (active || !match[2]) {
+      liftStarted = true;
       extras = [...requirements.keys()].filter(key => {
         const [field, value] = key.split('=');
         return params.get(field) === value;
@@ -182,7 +195,6 @@
     });
     total.after(clear);
     const form = byId('orderForm');
-    const money = n => n.toLocaleString('ru-RU') + ' ₽';
     const fire = (node, name) => node.dispatchEvent(new Event(name, {bubbles:true}));
     for (const option of type.options) tonnes.append(option.cloneNode(true));
     for (const opt of tonnes.options) opt.textContent = opt.textContent.replace('Автокран ', '');
@@ -204,15 +216,16 @@
       byId('mo-short').hidden = !hourly.checked;
       const lines = [];
       if (on) {
+        liftStarted = true;
         liftTerm = hourly.checked ? 'hours=' + hours.value :
-          /^[1-9]\d{0,3}$/.test(period.value) ? 'shifts=' + period.value : '';
+          fullTerm() ? 'shifts=' + period.value : '';
         showLift();
         const c = tonnes.selectedOptions[0];
-        const h = metres.selectedOptions[0];
+        const h = metres.selectedOptions[0] || metres.options[0];
         const manual = !byId('plan-sync').hidden && !!plan.value.trim();
-        const valid = days.validity.valid && period.validity.valid;
+        const valid = days.validity.valid && (hourly.checked || fullTerm());
         const craneAmount = Number(c.dataset.rate) * days.valueAsNumber;
-        const liftAmount = hourly.checked || extras.length || h.dataset.spec || h.dataset.need ? 0 : Number(h.dataset.rate) * period.valueAsNumber;
+        const amount = liftAmount();
         if (!valid) lines.push('Укажите целое число смен. Для крана от 1 до 60, для вышки от 1 до 9999.');
         else {
           if (manual) lines.push('Автокран по отдельным условиям. Проверьте текст заявки ниже.');
@@ -220,11 +233,11 @@
             (craneAmount ? ' — от ' + money(craneAmount) : ' — по запросу'));
           const term = hourly.checked ? (hours.value === '0' ? 'неполная смена' : 'часов: ' + hours.value) : 'смен: ' + period.value;
           lines.push('Автовышка ' + (metres.value ? h.textContent : 'по подбору') + ', ' + term +
-            (liftAmount ? ' — от ' + money(liftAmount) : ' — по запросу'));
+            (amount ? ' — от ' + money(amount) : ' — по запросу'));
           if (extras.length) lines.push('Требования к вышке — ' + extras.map(key => requirements.get(key)).join(', ') + '.');
           if (hourly.checked) lines.push('Уточните минимальную оплату вышки.');
-          lines.push(!manual && craneAmount && liftAmount
-            ? 'Без подачи и доплат — от ' + money(craneAmount + liftAmount) + '.'
+          lines.push(!manual && craneAmount && amount
+            ? 'Без подачи и доплат — от ' + money(craneAmount + amount) + '.'
             : 'Общая сумма после уточнения обеих ставок.');
         }
       }
@@ -314,7 +327,7 @@
       if (area.value.trim() !== confirmedArea) fire(area, 'change');
       if (!enable.checked) return;
       sync();
-      if (!days.validity.valid || !period.validity.valid) {
+      if (!days.validity.valid || (!hourly.checked && !fullTerm())) {
         event.preventDefault();
         event.stopImmediatePropagation();
         (!days.validity.valid ? days : period).focus();
