@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-28T08:58:34Z</updated>
+  <updated>2026-12-28T09:09:37Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -149,7 +149,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве и области — цена смены | КРАН365</title>
-    <updated>2026-12-28T08:42:38Z</updated>
+    <updated>2026-12-28T09:09:37Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
@@ -161,13 +161,19 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/21-metrov/</id>
     <title>Аренда автовышки 21 м в Москве — стоимость смены | КРАН365</title>
-    <updated>2026-12-27T22:42:20Z</updated>
+    <updated>2026-12-28T09:09:37Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/21-metrov/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtovyshki/20-metrov/</id>
+    <title>Аренда автовышки 20 метров в Москве и области | КРАН365</title>
+    <updated>2026-12-28T09:09:37Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtovyshki/20-metrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/22-metra/</id>
     <title>Аренда автовышки 22 метра в Москве и области | КРАН365</title>
-    <updated>2026-12-27T22:58:17Z</updated>
+    <updated>2026-12-28T09:09:37Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/22-metra/" type="text/html" />
   </entry>
   <entry>
@@ -335,7 +341,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/avtovyshka-dlya-montazha-vyvesok/</id>
     <title>Автовышка для монтажа вывесок в Москве и МО — аренда | КРАН365</title>
-    <updated>2026-12-27T15:51:24Z</updated>
+    <updated>2026-12-28T09:09:37Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-montazha-vyvesok/" type="text/html" />
   </entry>
   <entry>
