@@ -136,6 +136,60 @@
   const jointPanel = budget.querySelector('[data-joint-panel]');
   const jointCrane = jointPanel && jointPanel.querySelector('select');
 
+  // Для каждого этапа своя карточка. Цена и свободные поля остаются в исходной вкладке.
+  const area = document.getElementById('f-order-area');
+  const towns = new Set(Array.from(area?.list?.options || [], o => o.value));
+  const cards = new Map();
+  for (const panel of budget.querySelectorAll('[data-stage], [data-joint-panel]')) {
+    const link = document.createElement('a');
+    link.dataset.stageCard = '';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.hidden = true;
+    panel.append(link);
+    cards.set(panel.querySelector('select'), link);
+  }
+  const cardNote = document.createElement('small');
+  cardNote.hidden = true;
+  answer.before(cardNote);
+
+  function updateCards(items, allowed) {
+    for (const link of cards.values()) {
+      link.hidden = true;
+      link.removeAttribute('href');
+      link.removeAttribute('aria-label');
+      link.textContent = '';
+    }
+    let shown = false;
+    let extended = false;
+    const town = area?.value.trim();
+    if (allowed) for (const {crane, shifts, label} of items) {
+      const tonnes = crane.selectedOptions[0]?.dataset.tonnes;
+      if (!tonnes) continue;
+      const count = shifts ? shifts.value.trim() : '1';
+      if (+count > 60) {
+        extended = true;
+        continue;
+      }
+      if (!/^[1-9]\d?$/.test(count)) continue;
+      const params = new URLSearchParams({shifts:count});
+      if (towns.has(town)) params.set('place', town);
+      const link = cards.get(crane);
+      link.href = '/avtokrany/' + tonnes + '-tonn/#stoimost-arendy-za-smenu?' + params;
+      link.textContent = 'Рассчитать подачу автокрана ' + tonnes + ' т на ' + count + ' ' +
+        ({one:'смену', few:'смены', many:'смен'}[new Intl.PluralRules('ru').select(+count)]);
+      link.setAttribute('aria-label', label + '. ' + link.textContent + ' в новой вкладке');
+      link.hidden = false;
+      shown = true;
+    }
+    cardNote.hidden = !shown && !extended;
+    cardNote.textContent = (shown ? 'В новой вкладке откроется расчёт только для этого крана' +
+      (towns.has(town) ? ' с выбранным местом подачи' : '') + '. Ведомость и адрес останутся здесь. ' : '') +
+      (extended ? 'Если этап дольше 60 смен, запросите расчёт подачи в заявке на этой странице.' : '');
+  }
+  area?.addEventListener('input', calculate);
+  area?.addEventListener('change', calculate);
+
   const operation = document.getElementById('f-roof-operation');
   const work = document.getElementById('roof-work');
   const lift = document.getElementById('roof-lift');
@@ -256,7 +310,7 @@
     function check(label, weight, stage) {
       const limit = stage === undefined ? Math.min(...chosen) : limits[stage];
       if (!limit) return '';
-      if (!weight || !Number.isFinite(weight)) return label + '. Уточните массу в килограммах.';
+      if (!weight || !Number.isFinite(weight)) return label + (roof ? '. Уточните массу в килограммах.' : '. Уточните массу в тоннах.');
       if (weight <= limit) return '';
       if (stage === undefined && (replacement || weight <= Math.max(...chosen))) {
         return label + '. Уточните, к какому этапу относится груз, и проверьте класс крана.';
@@ -264,11 +318,17 @@
       return label + '. Масса больше номинала выбранного крана. Нужен подбор по заявке.';
     }
 
+    // Ведомость на кровле заполняется в кг, на монтаже — в тоннах.
+    const weightKg = raw => {
+      if (roof) return readKg(raw);
+      const match = /^(\d+)(?:[.,](\d{1,3}))?\s*(?:т|тонн[аы]?)?$/i.exec(raw);
+      return match ? Number(match[1]) * 1000 + Number((match[2] || '').padEnd(3, '0')) : NaN;
+    };
     const single = loadField.value.trim();
-    const issue = single && check('Груз с оснасткой', readKg(single));
+    const issue = single && check('Груз с оснасткой', weightKg(single));
     if (issue) return issue;
-    const massIndex = labels.indexOf('Масса одного места, кг');
-    const gearIndex = labels.indexOf('Масса оснастки, кг');
+    const massIndex = labels.indexOf(roof ? 'Масса одного места, кг' : 'Масса одного элемента, т');
+    const gearIndex = labels.indexOf(roof ? 'Масса оснастки, кг' : 'Масса оснастки, т');
     for (const row of rows.children) {
       const fields = row.querySelectorAll('input');
       const cargo = fields[massIndex].value.trim();
@@ -279,17 +339,15 @@
       let stage;
       if (replacement && name === 'спуск старого') stage = 0;
       if (replacement && name === 'подъем нового') stage = 1;
-      const kilograms = readKg(cargo);
+      const kilograms = weightKg(cargo);
       const warning = check(row.querySelector('legend').textContent,
-        kilograms ? kilograms + (gear ? readKg(gear) : 0) : NaN, stage);
+        kilograms ? kilograms + (gear ? weightKg(gear) : 0) : NaN, stage);
       if (warning) return warning;
     }
     return '';
   }
-  if (roof) {
-    loadField.addEventListener('input', calculate);
-    detail.addEventListener('input', calculate);
-  }
+  loadField.addEventListener('input', calculate);
+  detail.addEventListener('input', calculate);
 
   function calculate() {
     const together = !!(joint && joint.checked);
@@ -328,12 +386,19 @@
         priced: line + ' — ' + count + ' × ' + rub(Number(crane.value)) + ' = ' + rub(amount)
       });
     });
+    // При расчёте по этапам заменяем только срок из города. Ручной график сохраняем.
+    const period = roof && document.getElementById('f-lift-window');
+    if (period && period.dataset.routePeriod) {
+      const explicit = together || stages.some(s => s.shifts.value.trim());
+      period.value = explicit ? '' : period.dataset.routePeriod;
+    }
     const hasCrane = lines.length > 0;
     const hasLift = liftFields && !!lift.value;
     budget.dataset.rentalMode = hasLift ? (hasCrane ? 'both' : 'lift') : (hasCrane ? 'crane' : '');
     const craneCost = total;
+    const massIssue = hasCrane && massWarning(items, together);
+    updateCards(items, hasCrane && !warnings.length && !massIssue);
     if (liftFields) total += addLift(lines, warnings);
-    const massIssue = roof && hasCrane && massWarning(items, together);
     if (massIssue) {
       warnings.unshift(massIssue);
       lines.push({draft: massIssue});
@@ -373,7 +438,7 @@
         'Стоимость смен появится здесь и в заявке.');
   }
   budget.addEventListener('input', event => {
-    if (event.target === joint && joint.checked && !jointCrane.value) {
+    if (event.target === joint && joint.checked) {
       const selected = new Set(stages.map(s => s.crane.value).filter(Boolean));
       jointCrane.value = selected.size === 1 ? [...selected][0] : '';
     }

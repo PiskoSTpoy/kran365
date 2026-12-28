@@ -1,6 +1,6 @@
 """График подачи крана, доставки и доступа на кровлю в одной заявке."""
 from html import escape
-from mo_locations import AREAS
+from mo_locations import route_places
 
 
 FILE = "uslugi/podem-na-kryshu/index.html"
@@ -92,7 +92,7 @@ def enhance(doc, lifts):
             raise ValueError(f"Проверьте шаблон {FILE} — {old}")
         doc = doc.replace(old, new, 1)
 
-    places = {"Москва"} | {t for rows in AREAS.values() for _, _, town, _, names in rows for t in [town, *names]}
+    places = route_places()
     options = "".join(f'<option value="{escape(t)}"></option>' for t in sorted(places))
     comment = '<div class="field" style="margin-top:12px"><label for="f-comment">Что нужно и на какой объект</label>'
     replace("    " + comment, field("f-order-area", "Город или посёлок", "Например, Мытищи", ' list="roof-towns"')

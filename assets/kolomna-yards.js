@@ -12,6 +12,7 @@
 
   const count = id('ky-count');
   const request = id('ky-mode');
+  const preference = id('ky-preference');
   const apply = id('ky-apply');
   const hint = id('ky-hint');
   const yards = [...panel.querySelectorAll('fieldset')];
@@ -34,10 +35,29 @@
   remove.id = 'ky-remove';
   remove.type = 'button';
   remove.textContent = 'Убрать дворы из заявки';
-  selected.append(text,detail,edit,remove);
+  const notice = document.createElement('p');
+  notice.id = 'ky-notice';
+  notice.tabIndex = -1;
+  notice.hidden = true;
+  selected.append(notice,text,detail,edit,remove);
+  document.querySelectorAll('[data-local-pick]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (!detail.value || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const pick = link.dataset.localPick;
+      const rate = pick ? 'Вышка ' + pick + ' м на ' + (link.dataset.shifts === '2' ? 'две смены' : 'одну смену') : 'Короткий выезд';
+      notice.textContent = rate + ' — отдельный расчёт. В заявке остался маршрут по дворам. ' +
+        'Чтобы изменить класс вышки, нажмите «Изменить дворы». Для расчёта по таблице уберите дворы из заявки и снова выберите строку.';
+      notice.hidden = false;
+      notice.focus({preventScroll:true});
+      notice.scrollIntoView({block:'center'});
+    }, true);
+  });
   summary.after(selected);
 
   function attach(message) {
+    notice.hidden = true;
     if (message === detail.value) return;
     text.textContent = detail.value = message;
     selected.hidden = !message;
@@ -74,7 +94,7 @@
   }
   function reset() {
     yards.forEach(clear);
-    count.selectedIndex = request.selectedIndex = 0;
+    count.selectedIndex = request.selectedIndex = preference.selectedIndex = 0;
     refresh();
   }
   function line(yard) {
@@ -114,12 +134,22 @@
   apply.addEventListener('click', () => {
     if (check()) return refresh();
     mode.value = request.value;
-    attach(active().map(line).join('\n') + '\nПрошу уточнить класс вышки, график, число смен и стоимость с учётом подачи и переездов.');
+    const lines = active().map(line);
+    if (preference.value) lines.push('Желаемый класс вышки — ' + preference.value + ' м. Проверьте, подходит ли он для всех дворов.');
+    lines.push('Прошу уточнить класс вышки, график, число смен и стоимость с учётом подачи и переездов.');
+    attach(lines.join('\n'));
     mode.dispatchEvent(new Event('change', {bubbles:true}));
     hint.textContent = 'Дворы добавлены. После правок добавьте их заново.';
     summary.focus({preventScroll:true});
     id('order').scrollIntoView({block:'start'});
   });
+  // Ссылка из каталога задаёт только начальные пожелания. Не читаем адреса,
+  // высоты точек и график из URL и не заменяем введённые данные при возврате.
+  if (location.hash === '#dvory-18' && count.value === '1' && !preference.value &&
+      !Array.from(panel.querySelectorAll('input')).some(field => field.value)) {
+    count.value = '2';
+    preference.value = '18';
+  }
   panel.hidden = false;
   refresh();
 })();

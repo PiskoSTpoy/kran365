@@ -66,6 +66,11 @@
       /^\/uslugi\/avtovyshka-[a-z-]+\/(?:#order\?place=.*)?$/.test(a.getAttribute('href'))))
     .map(a => ({a, path:a.pathname, crane:a.pathname.startsWith('/avtokrany/'), anchor:a.hash,
       order:a.hash.startsWith('#order?'), sale:a.dataset.shifts || ''}));
+  // Ссылки в тексте и FAQ. У сквозного меню остаются исходные адреса.
+  const services = Array.from(document.querySelectorAll(
+    '.prose a[href^="/uslugi/podem-na-kryshu/"], .prose a[href^="/uslugi/razgruzka-fur/"]'))
+    .filter(a => !a.closest('.related, nav') && !a.search && !a.hash.includes('?'))
+    .map(a => ({a, path:a.pathname, anchor:a.hash, roof:a.pathname === '/uslugi/podem-na-kryshu/'}));
   const liftHeight = el('f-local-height');
   const distance = el('f-local-distance');
   const load = el('f-local-load');
@@ -139,6 +144,17 @@
         params.set('height', m.model.value);
       if (!params.size) return path;
       return path + (order ? '#order?' : '#') + params.toString();
+    }
+    for (const {a, path, anchor, roof} of services) {
+      const params = new URLSearchParams();
+      if (town) params.set('place', town);
+      const craneTerm = machines[0].count.value;
+      const liftTerm = machines[1].count.value;
+      // Запрашиваем срок без переноса ставки, модели, адреса и суммы подачи.
+      if (selected('crane') && (term(craneTerm) || craneTerm === 'short')) params.set('shifts', craneTerm);
+      if (roof && selected('lift') && (liftTerm === 'short' || (term(liftTerm) && +liftTerm <= 10)))
+        params.set('liftShifts', liftTerm);
+      a.href = path + anchor + (params.size ? (anchor ? '?' : '#') + params : '');
     }
     for (const {a,path,crane,order,sale,anchor} of links) {
       a.setAttribute('href', target(path,crane,order,sale,anchor));

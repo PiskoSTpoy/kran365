@@ -832,15 +832,27 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     }.get(rel_path)
     if access_widget:
         doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{access_widget}.css?v=1">\n</head>')
-        widget_version = 2 if access_widget == "reutov-compare" else 1
+        widget_version = 2 if access_widget in {"reutov-compare", "kolomna-yards"} else 1
         doc = doc.replace('</body>', f'<script src="/assets/{access_widget}.js?v={widget_version}"></script>\n</body>')
     if rel_path == "geo/chekhov/index.html":
         doc = doc.replace('</body>', '<script src="/assets/chekhov.js?v=1"></script>\n</body>')
+    if rel_path == "uslugi/razgruzka-fur/index.html":
+        marker = '<div class="field" style="margin-top:12px"><label for="f-comment">'
+        if doc.count(marker) != 1:
+            raise ValueError("Проверьте форму разгрузки фур")
+        towns = mo_locations.route_places()
+        options = "".join(f'<option value="{esc(t)}"></option>' for t in sorted(towns))
+        doc = doc.replace(marker, roof_access.field("f-order-area", "Город или посёлок", "Например, Видное",
+                                                   ' list="unloading-towns"').lstrip()
+                          + f'<datalist id="unloading-towns">{options}</datalist>'
+                          + roof_access.field("f-lift-window", "Продолжительность работы крана", "Например, две смены")
+                          + marker)
+    if rel_path in (roof_access.FILE, "uslugi/razgruzka-fur/index.html"):
+        doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html"):
-        version = 7 if rel_path == roof_access.FILE else 6
-        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', f'/assets/steel-list.js?v={version}', doc)
+        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', '/assets/steel-list.js?v=8', doc)
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -4225,7 +4237,7 @@ def steel_budget_html(slug, terms):
 
 def stage_calculator(classes, stages, metal=False):
     rates = dict(AVTOKRAN)
-    options = ''.join(f'<option value="{rates[t]}">{t} т</option>' for t in classes if rates.get(t))
+    options = ''.join(f'<option value="{rates[t]}" data-tonnes="{t}">{t} т</option>' for t in classes if rates.get(t))
     controls = ''.join(f"""<fieldset data-stage style="border:0;padding:0;margin:16px 0;min-width:0">
       <legend style="font-weight:700">{stage}</legend>
       <div class="price-terms__cols">
@@ -5250,8 +5262,7 @@ def build():
                      '<a href="/geo/moskva/#podacha-avtokrana-v-novoy-moskve">условия подачи в Новой Москве</a>. '
                      'Для объектов в Зеленограде смотрите <a href="/geo/moskva/#podacha-avtokrana-v-zelenograde">'
                      'условия аренды и согласования въезда в Алабушево</a>. '
-                     'Ниже есть страницы по 13 городам. Для объекта в любом другом населённом пункте области '
-                     'также можно <a href="#order">запросить расчёт по адресу</a>. '
+                     'Если вашего города нет в списке, можно <a href="#order">запросить расчёт по адресу</a>. '
                      'Укажите дату, рабочий въезд и задачу. Подачу и смену считаем отдельными строками.</p>'
                      '<p>Какие сведения нужны для разных объектов и как учитывают платные участки, разобрали на странице '
                      '<a href="/geo/moskovskaya-oblast/">подачи автокрана в Московской области</a>.</p>'
@@ -5260,10 +5271,15 @@ def build():
                      'Для выезда <a href="/geo/odincovo/#podacha-tehniki-v-odintsovo">в Одинцово и Одинцовский округ</a> '
                      'нужны населённый пункт и точка въезда. Если на подъезде узкий поворот или ворота, пригодится фото.</p>'
                      '<div class="related-grid">%s</div>'
-                     '<p><a class="btn btn--primary" href="#order">Рассчитать подачу в Московской области</a></p>'
-                     '<h2>Для каких задач</h2><ul><li>Монтаж металлоконструкций и оборудования</li>'
-                     '<li>Разгрузка фур и подача материалов на высоту</li><li>Установка модульных зданий и бытовок</li>'
-                     '<li>Подъём ЖБИ, плит и ферм</li>'
+                     '<p><a class="btn btn--primary" style="color:var(--ink);text-decoration:none" href="#order">Рассчитать подачу в Московской области</a></p>'
+                     '<h2>Для каких задач</h2><ul>'
+                     '<li>Монтаж металлоконструкций и оборудования. '
+                     '<a href="/geo/pavlovskiy-posad/#peredacha-stanka">Как передать станок у ворот цеха в Павловском Посаде</a></li>'
+                     '<li>Разгрузка фур и подача материалов на высоту. '
+                     '<a href="/geo/zhukovskiy/#dve-stoyanki">Сравнение кранов 25 и 32 т у дока в Жуковском</a></li>'
+                     '<li>Установка модульных зданий и бытовок</li>'
+                     '<li>Подъём ЖБИ, плит и ферм. '
+                     '<a href="/geo/kolomna/#primer-smety-kran-i-vyshka">Стоимость разгрузки плит краном 25 т в Коломне</a></li>'
                      '<li><a href="/uslugi/podem-na-kryshu/">Подъём чиллеров и вентиляции на кровлю</a></li>'
                      '<li><a href="/blog/montazh-ktp-kranom/">Подбор автокрана для монтажа КТП и БКТП</a></li>'
                      '<li><a href="/blog/montazh-vitrazhey-ferm-stenovyh-paneley-kranom-fnp-461-p-163/#vakuumnyy-zahvat-dlya-steklopaketov">'
@@ -5314,7 +5330,7 @@ def build():
                           '<a href="#avtovyshka-16-m">Вышки 15 и 16 м</a> · <a href="#avtovyshka-20-m">Вышка 20 м</a> · '
                           '<a href="#avtovyshka-vyshe-50-m">Высоты 60 и 70 м по запросу</a></p>')
             prose = quick_lift + sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки", moscow=True)
-            prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links() + '<h2>Частые вопросы</h2>', 1)
+            prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links(dict(VYSHKI)) + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
         elif t["slug"] == "manipulyatory":

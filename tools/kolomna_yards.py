@@ -23,12 +23,13 @@ def _yard(number):
 
 
 def section(cranes, lifts):
+    options = ''.join(f'<option value="{height}">{height} м</option>' for height in lifts)
     return f"""
 <h2 id="dvory">Как заказать автовышку на несколько дворов в Коломне</h2>
 <p><a href="https://kolomnagrad.ru/presscentr/news/jkh_news/416-kommunalnye-sluzhby-vyrubayut-avariynye-derevya.html">Администрация Коломны</a>
 сообщала, что при удалении аварийных деревьев автовышка за день побывала по трём адресам.
 Ещё одна городская задача — <a href="https://kolomnagrad.ru/presscentr/news/jkh_news/20533-departament-gorodskogo-hozjajstva-vedet-planovyj-remont-balkonov.html">ремонт балконов</a>.</p>
-<p>Для каждого двора укажите, к какой точке нужен доступ и где может встать машина.
+<p id="dvory-18">Для каждого двора укажите, к какой точке нужен доступ и где может встать машина.
 Если ворота открыты три часа, а на осмотр нужно полчаса, укажите оба интервала отдельно.
 Возможность объехать все дворы за смену зависит от переездов и времени на установку вышки.</p>
 <div id="ky-panel" class="ym-hide-content" hidden>
@@ -38,12 +39,15 @@ def section(cranes, lifts):
 <label>Техника для заявки
 <select id="ky-mode" class="input"><option value="lift">Автовышка</option>
 <option value="both">Автовышка и автокран</option></select></label>
+<label>Желаемый класс вышки
+<select id="ky-preference" class="input"><option value="">Нужен подбор</option>{options}</select></label>
 </div>
-<p>Звёздочкой отмечены обязательные поля. Неизвестные параметры оставьте пустыми.
+<p>Желаемый класс передадим диспетчеру для проверки. Высоту точки работы укажите отдельно для каждого двора.
+Звёздочкой отмечены обязательные поля. Неизвестные параметры оставьте пустыми.
 Если нужен и кран, уточните его адрес и задачу отдельно в общей заявке.</p>
 <div class="ky-yards">{''.join(_yard(i) for i in range(1, 4))}</div>
 <p id="ky-hint" role="status"></p>
 <button id="ky-apply" type="button" class="btn btn--primary" disabled>Добавить дворы в заявку</button>
-<small>Если вы уже выбрали класс и число смен вышки, добавление дворов сбросит этот выбор.
+<small>Добавление дворов сбросит класс и число смен в общем расчёте вышки.
 Для маршрута стоимость рассчитывается отдельно с учётом подачи и переездов.</small>
 </div>"""
