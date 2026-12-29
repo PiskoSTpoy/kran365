@@ -61,6 +61,7 @@
   const links = [...document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/avtokrany/"],a[href^="/uslugi/avtovyshka-"]')]
     .filter(a => !a.hasAttribute('data-local-card') && !a.id && (
       /^\/avtokrany\/\d+-tonn\/(?:#[a-z][a-z0-9-]*)?$/.test(a.getAttribute('href')) ||
+      a.pathname === '/avtovyshki/vezdehod/' ||
       a.pathname === '/avtovyshki/22-metra/' && a.hash.startsWith('#proezd-22') ||
       /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:order\?)?place=.*)?$/.test(a.getAttribute('href')) ||
       /^\/uslugi\/avtovyshka-[a-z-]+\/(?:#order\?place=.*)?$/.test(a.getAttribute('href'))))
@@ -130,7 +131,8 @@
       const active = selected(m.key) && !blockedRoute(m);
       // В услуге можно оставить срок и запросить подбор без неподходящего класса.
       const gate = path === '/avtovyshki/22-metra/';
-      const service = (gate || path.startsWith('/uslugi/avtovyshka-')) && selected(m.key) && !special(m.key);
+      const service = selected(m.key) && (path === '/avtovyshki/vezdehod/' ||
+        ((gate || path.startsWith('/uslugi/avtovyshka-')) && !special(m.key)));
       const shifts = sale || (active || service ? m.count.value : '');
       if (term(shifts)) {
         params.set('shifts', shifts);

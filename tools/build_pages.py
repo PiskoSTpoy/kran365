@@ -56,6 +56,7 @@ import lift_20
 import lift_22
 import lift_25
 import lift_30
+import lift_offroad
 import container_unloading
 import lift_terms
 import lift_fast
@@ -776,7 +777,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if rel_path in (lift_20.FILE, lift_25.FILE, lift_30.FILE):
         platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
-    if platform or rel_path in (ruza.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (ruza.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -790,6 +791,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = lift_22.enhance(doc)
     if rel_path == lift_25.FILE:
         doc = lift_25.enhance(doc)
+    if rel_path == lift_offroad.FILE:
+        doc = lift_offroad.enhance(doc)
+    if rel_path in (lift_offroad.FILE, 'avtovyshki/index.html', 'avtovyshki/45-metrov/index.html'):
+        doc = doc.replace('/assets/platform-order.js?v=22', '/assets/platform-order.js?v=23')
     if rel_path == lift_30.FILE:
         doc = lift_30.enhance(doc)
     if rel_path == ruza.FILE:
@@ -807,7 +812,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=13"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
-    if (platform or crane or rel_path in ("avtokrany/index.html", lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE) or
+    if (platform or crane or rel_path in ("avtokrany/index.html", lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_offroad.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     if rel_path == "geo/moskva/index.html":
@@ -994,6 +999,7 @@ def pricing_md():
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
         "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 м](/avtovyshki/#avtovyshka-24-25-m), [25 м со сравнением смет](/avtovyshki/25-metrov/), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
+        "\n[Автовышка-вездеход 4×4 и 6×6](/avtovyshki/vezdehod/). Цена, наличие и подача по запросу. Сравнение ГАЗ и КАМАЗ, расчёт расстояния в плане.\n"
         "\n[Сравнение смены 28 м с тарифом 7+1](/avtovyshki/28-metrov/#smena-28). Если из восьми часов один отведён на подачу, отдельно уточните стоимость восьмого часа на объекте.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
@@ -5862,6 +5868,16 @@ def build():
          body(prose, related_geo(), platform=True),
          [breadcrumb_ld(crumbs), service_ld(lift_30.H1, lift_30.LEAD, None),
           faq_ld(lift_30.FAQ), local_business_ld()])
+    pages += 1
+
+    crumbs = [home, ("Автовышки", "/avtovyshki/"), ("Вездеход", lift_offroad.URL)]
+    prose = lift_offroad.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_offroad.FAQ)
+    page(lift_offroad.FILE, lift_offroad.TITLE, lift_offroad.DESC, crumbs,
+         hero("Автовышки · 4×4 и 6×6", lift_offroad.H1, lift_offroad.LEAD, None, show_hour=False,
+              cta_label="Запросить смету", comparison_link=("#rasstoyanie", "Рассчитать расстояние")),
+         body(prose, related_geo(), platform=True),
+         [breadcrumb_ld(crumbs), service_ld(lift_offroad.H1, lift_offroad.LEAD, None),
+          faq_ld(lift_offroad.FAQ), local_business_ld()])
     pages += 1
 
     # --- манипуляторы по грузоподъёмности стрелы

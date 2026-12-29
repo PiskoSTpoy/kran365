@@ -643,6 +643,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    rental_version = 23 if slug == "krasnogorsk" else 22 if slug in (packages.WITH_LOCAL | {"moskva"}) else 20
+    rental_version = 24 if slug == "solnechnogorsk" else 23 if slug == "krasnogorsk" else 22 if slug in (packages.WITH_LOCAL | {"moskva"}) else 20
     once('</body>', f'<script src="/assets/local-rental.js?v={rental_version}"></script>\n</body>')
     return doc
