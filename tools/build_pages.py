@@ -1181,7 +1181,7 @@ BLOG_TITLE_SHORT = {
     "skolko-vesit-lestnichnyy-marsh-lm-kakoy-kran-nuzhen": "Вес лестничного марша ЛМ, ЛМФ и ЛМП",
     "skolko-vesit-morskoy-konteyner-20-40-futov-kakoy-kran-nuzhen": "Вес морского контейнера 20 и 40 футов",
     "skolko-vesit-peremychka-pb-kakoy-manipulyator-nuzhen": "Вес перемычек ПБ и расчёт партии",
-    "skolko-vesit-plita-pag-14-kakoy-kran-nuzhen": "Вес плиты ПАГ-14 и выбор крана для укладки",
+    "skolko-vesit-plita-pag-14-kakoy-kran-nuzhen": "ПАГ-14 — вес плиты, выбор автокрана и расчёт смены",
     "skolko-vesit-poddon-kirpicha-kakoy-manipulyator-nuzhen": "Вес поддона кирпича с тарой и без неё",
     "skolko-vesit-profilnaya-truba-12-metrov-kakoy-kran-nuzhen": "Вес профильной трубы длиной 12 метров",
     "skolko-vesit-shveller-12-metrov-kakoy-kran-nuzhen": "Сколько весит швеллер длиной 12 метров",
@@ -1344,7 +1344,7 @@ BLOG_META_DESCRIPTION = {
     "skolko-vesit-lestnichnyy-marsh-lm-kakoy-kran-nuzhen": "Таблица размеров и массы 11 марок по ГОСТ 9818-2015. Калькулятор массы одного лестничного марша и партии. Что уточнить для монтажа краном.",
     "skolko-vesit-morskoy-konteyner-20-40-futov-kakoy-kran-nuzhen": "Как отличить тару от массы контейнера с грузом. Что проверить на табличке и какие данные нужны для расчёта разгрузки автокраном.",
     "skolko-vesit-peremychka-pb-kakoy-manipulyator-nuzhen": "Справочные массы железобетонных перемычек по ГОСТ 948-2016. Пример заказа с разными марками и выбор манипулятора для доставки.",
-    "skolko-vesit-plita-pag-14-kakoy-kran-nuzhen": "Масса и размеры аэродромной плиты ПАГ-14. Что проверить при разгрузке с прицепа и подаче краном на место укладки.",
+    "skolko-vesit-plita-pag-14-kakoy-kran-nuzhen": "Плита ПАГ-14 весит 4,2 т. Пример для 12 плит за 8 часов с машины и через склад. Как оценить число подъёмов, выбрать автокран и рассчитать аренду.",
     "skolko-vesit-poddon-kirpicha-kakoy-manipulyator-nuzhen": "Как посчитать массу кирпича по количеству и весу одной штуки. Пример семи поддонов и параметры для расчёта доставки манипулятором.",
     "skolko-vesit-profilnaya-truba-12-metrov-kakoy-kran-nuzhen": "Как по сечению и толщине стенки найти массу одной трубы и рассчитать вес пачки для перевозки и разгрузки.",
     "skolko-vesit-shveller-12-metrov-kakoy-kran-nuzhen": "Как связаны номер швеллера, масса погонного метра и вес 12-метрового профиля. Расчёт партии и данные для заказа крана.",
@@ -3896,6 +3896,13 @@ def geo_mo_prose(slug, prep, neigh, faqs):
                 '<p><a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">Сравнить классы автокранов в каталоге</a> · '
                 '<a href="#order">Запросить смету по адресу</a></p></div>'
                 % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25], estimate=True)))
+    elif slug == "korolev":
+        out += (
+            '<h2 id="tehnika-i-tseny">Стоимость аренды автокрана в Королёве</h2>'
+            f'<p>Дорожный автокран 25 т стоит {local_rental.rub(shifts.PRICES[shifts.CRANE])} '
+            f'за 8 часов с машинистом и топливом. Ставка на {shifts.STAMP}. Подачу считаем отдельно.</p>'
+            '<p>Для разгрузки у цеха отметьте, сможет ли вышка встать у соседнего входа, пока кран '
+            'занимает проезд. Если доступ один, согласуйте с получателем, когда уедет машина с грузом.</p>')
     elif slug in shifts.CITIES:
         crane = shifts.PRICES[shifts.CRANE]
         lift = shifts.PRICES[shifts.LIFT]
@@ -6466,13 +6473,23 @@ def build():
             title = f"Аренда автокрана 25 т и автовышки 28 м в {prep} — цены за 8 часов"
             desc = (f"В {prep} дорожный автокран 25 т стоит {rate}, автовышка 28 м — {platform} "
                     "за 8 часов с оператором и топливом. Подача отдельно.")
-            if slug == "zhukovskiy":
+            if slug == "korolev":
+                title = "Аренда автовышки 28 м в Королёве — цена за смену и на два дня"
+                desc = (f"В КРАН365 автовышка 28 м в Королёве стоит {platform} за 8 часов, "
+                        f"две смены — {local_rental.rub(2 * shifts.PRICES[shifts.LIFT])}. Оператор и топливо включены. "
+                        "Подача отдельно. Сравните стоянку и второй выезд.")
+                hero_lead = (f"Автовышка 28 м с оператором и топливом стоит {platform} за 8 часов. "
+                             f"Дорожный автокран 25 т — {rate} за 8 часов. Подачу считаем отдельно до рабочего въезда.")
+            elif slug == "zhukovskiy":
                 hero_lead = desc + " Для разгрузки укажите док и время прибытия фуры."
             else:
                 hero_lead = desc + " " + district_jobs.LEADS[slug]
             access = ("Укажите сервисный въезд, массу блока с оснасткой, высоту кровли и вылет от оси крана."
                       if slug == "mytishchi" else
                       "Для установки бытовки на участке с грунтовым подъездом укажите покрытие. Кран 6×6 рассчитываем отдельно.")
+            if slug == "korolev":
+                access = ("Для работы у производственного корпуса укажите грузовой КПП, "
+                          "массу груза с оснасткой и расстояние от оси крана до места установки.")
             if slug == "zhukovskiy":
                 access = ("Для разгрузки плит сообщите адрес получателя, массу самой тяжёлой плиты с оснасткой "
                           "и расстояние от оси крана до точки укладки.")

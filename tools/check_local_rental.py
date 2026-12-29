@@ -78,7 +78,10 @@ def check(browser, width):
         q('#f-lift-mass').fill('5,5')
         q('#local-crane-when').fill('Утром')
         fit()
-        assert q('[data-local-plan]').count() == (4 if fixed else 2)
+        if slug == "korolev":
+            assert sorted(q('[data-local-plan]').evaluate_all('items=>items.map(e=>e.dataset.localPlan)')) == ["25,1,28,1", "25,1,28,2"]
+        else:
+            assert q('[data-local-plan]').count() == (4 if fixed else 2)
         if fixed:
             for count, amount in [(1, '45 180 ₽'), (2, '66 480 ₽')]:
                 click(f'[data-local-plan="25,1,28,{count}"]')
