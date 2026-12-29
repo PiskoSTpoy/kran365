@@ -63,6 +63,9 @@ def intro(tonnes, lead, price, phone, display, two_shifts=None):
              'Крановщик и топливо включены. Подача отдельно. Длительность смены и НДС уточним в смете.</p>'
              if price and two_shifts else "")
     if tonnes == 25:
+        badge = f'<b>{price.removeprefix("от ")}</b> <span>за 8 часов, дорожный кран</span>'
+        terms = (f'<p class="crane-terms"><a href="#podacha-i-smeny">Две смены {two_shifts.removeprefix("от ")}</a>. '
+                 'Крановщик и топливо включены. Подача отдельно. Условия по НДС уточним в смете.</p>')
         terms += ('<p class="crane-terms"><a href="#avtokran-vezdehod-25-t-6x6">'
                   'Вездеход 25 т 6×6</a> — смена и подача по запросу.</p>')
     weight = f"{tonnes} тонны" if tonnes == 32 else f"{tonnes} тонн"

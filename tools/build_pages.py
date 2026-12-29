@@ -905,6 +905,7 @@ AI_SEARCH_BOTS = [
 ]
 
 import fleet_estimate
+import confirmed_shifts as shifts
 
 
 def pricing_md():
@@ -930,10 +931,13 @@ def pricing_md():
     lines = []
     lines.append("# КРАН365 — стоимость аренды спецтехники в Москве и Московской области\n")
     lines.append(
-        f"Расчётные ориентиры КРАН365 от {PRICE_UPDATED_HUMAN} года в рублях (RUB). "
-        "Суммы помогают оценить бюджет. Ставку на дату заказа, длительность смены, подачу и доплаты "
-        "подтверждаем в смете по адресу и задаче.\n"
+        f"КРАН365 подтвердил две ставки {shifts.DATE_RU} года. Смена 8 часов с оператором и топливом "
+        f"стоит {rub(shifts.PRICES[shifts.CRANE])} для дорожного автокрана 25 т и "
+        f"{rub(shifts.PRICES[shifts.LIFT])} для автовышки 28 м. Подачу рассчитываем отдельно по адресу. "
+        "Наличие на нужную дату, доплаты и НДС уточняйте при заказе.\n"
     )
+    lines.append(f"Остальные суммы — расчётные ориентиры КРАН365 от {PRICE_UPDATED_HUMAN} года. "
+                 "Продолжительность смены для других классов уточняйте до заказа.\n")
     lines.append("Прайсы для Excel — [все группы техники](/kran365-prices.csv), "
                  "[автокраны](/kran365-avtokrany.csv) и [автовышки](/kran365-avtovyshki.csv). "
                  "В CSV пустое поле ставки означает расчёт по запросу.\n")
@@ -946,11 +950,13 @@ def pricing_md():
                  "Если 14 т весит сам груз, для подбора нужны масса с оснасткой и рабочие вылеты.\n")
     for tonnes, price in AVTOKRAN:
         estimate = f"от {rub(price)} за смену" if price else "стоимость смены по заявке"
+        if tonnes == 25:
+            estimate = f"{rub(price)} за 8 часов для дорожного крана"
         lines.append(f"- [Автокран {tonnes} т](/avtokrany/{tonnes}-tonn/) — {estimate}.")
         if tonnes == 25:
             lines[-1] += " Для [вездехода 25 т с приводом 6×6](/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6) ставка и подача по запросу."
     lines.append(
-        "\nОсновой расчёта послужило [коммерческое предложение «Арконы» от 19 марта 2026 года]"
+        "\nДля расчёта ориентиров использовано [коммерческое предложение «Арконы» от 19 марта 2026 года]"
         "(/arkona-price-list-2026-03-19.md). В архиве ставки указаны по конкретным комплектациям. "
         "В каталоге КРАН365 опубликованы расчётные суммы по классам. "
         "При заказе уточните модель, длину стрелы, условия оплаты и учёт НДС.\n"
@@ -972,6 +978,8 @@ def pricing_md():
     for height, rate in VYSHKI:
         one = f"от {rub(rate)}" if rate else "По запросу"
         two = f"от {rub(2 * rate)}" if rate else "По запросу"
+        if height == 28:
+            one, two = f"{rub(rate)} за 8 часов", rub(2 * rate)
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
         "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 и 25 м](/avtovyshki/#avtovyshka-24-25-m), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
@@ -1547,8 +1555,8 @@ def price_adj(p):
 
 def _apply_price_drift():
     global AVTOKRAN, VYSHKI, MANIP, STRELA, EKSK, SAMOSVAL
-    AVTOKRAN = [(t, price_adj(p)) for t, p in AVTOKRAN]
-    VYSHKI = [(h, price_adj(p)) for h, p in VYSHKI]
+    AVTOKRAN = [(t, shifts.PRICES[shifts.CRANE] if t == 25 else price_adj(p)) for t, p in AVTOKRAN]
+    VYSHKI = [(h, shifts.PRICES[shifts.LIFT] if h == 28 else price_adj(p)) for h, p in VYSHKI]
     MANIP = [(t, price_adj(p)) for t, p in MANIP]
     class_rates = dict(AVTOKRAN)
     STRELA = [(m, class_rates[t] if t and m not in (21, 28) else None, t)
@@ -1994,18 +2002,19 @@ def linkify_geo_neighbors(neigh, active_slug):
 PRICE_UPDATED = "2026-10-26"
 PRICE_UPDATED_HUMAN = "26 октября 2026"
 
-def price_terms(monthly=False, *, estimate=False):
+def price_terms(monthly=False, *, estimate=False, confirmed=False):
     if estimate:
+        note = (f'КРАН365 подтвердил ставку за 8 часов {shifts.STAMP}. '
+                'Наличие на дату работ и условия по НДС уточняйте при заказе.' if confirmed else
+                f'Ориентиры опубликованы <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN}</time>. '
+                'Действующую ставку, продолжительность смены и стоимость подачи подтверждаем по адресу, дате и задаче.')
         return (
           '<div class="price-terms"><div class="price-terms__cols">'
             '<div><p class="price-terms__label">Входит в стандартную смену</p>'
               '<ul><li>работа оператора</li><li>топливо</li></ul></div>'
             '<div><p class="price-terms__label">Считается отдельно</p>'
               '<ul><li>подача до объекта</li><li>переработка и дополнительные расходы по смете</li></ul></div>'
-          '</div><p class="price-terms__note">Ориентиры опубликованы '
-            '<time datetime="%s">%s</time>. Действующую ставку, продолжительность смены '
-            'и стоимость подачи подтверждаем по адресу, дате и задаче.</p>'
-          '</div>' % (PRICE_UPDATED, PRICE_UPDATED_HUMAN))
+          f'</div><p class="price-terms__note">{note}</p></div>')
 
     if monthly:
         # Страница с ценой за месяц аренды (башенные краны) — смена и оператор тут не при чём.
@@ -2065,12 +2074,14 @@ def tonnage_table(active=None, *, classes=None, request_links=False):
             continue
         cls = ' style="background:rgba(255,106,0,.06)"' if active == t else ""
         rate = ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>' % money(p)) if p else '<b>под запрос</b>'
+        if t == 25 and (request_links or active == 25):
+            rate = f'<b>{money(p, estimate=True)}</b> / 8 часов, дорожный'
         if request_links:
             rate += (f'<br><a href="#order" data-order-crane="Автокран {t} т" '
                      f'aria-label="Запросить расчёт аренды автокрана {t} т">Запросить расчёт</a>')
         rows += (f'<tr{cls}><td><a href="/avtokrany/{t}-tonn/" style="color:var(--ink)">Автокран {t} т</a></td>'
                  f'<td>{rate}</td></tr>')
-    heading = "Ориентир за смену" if request_links else "Цена"
+    heading = "Цена за смену" if request_links else "Цена"
     return ('<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Грузоподъёмность</th>'
             f'<th>{heading}</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
@@ -2163,6 +2174,8 @@ def param_table(items, base, unit, active=None, *, show_hour=True, show_rate_cla
         price = ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>%s' % (money(p, estimate=estimate), price_hour_html(p) if show_hour else "")) if p else '<b>под запрос</b>'
         if p and show_rate_class:
             price += ' <span style="color:var(--muted-2);font-size:.82rem">· класс %d т</span>' % it[2]
+        if base == "/avtovyshki/" and v == 28 and active in (None, 28):
+            price = f'<b>{money(p, estimate=True)}</b> / 8 часов'
         rows += '<tr%s><td><a href="%s%d-%s/" style="color:var(--ink)">%d %s</a></td><td>%s</td></tr>' % (
             cls, base, v, unit[1], v, parameter_unit(v, unit[0]), price)
     price_heading = "Ориентир за смену" if show_rate_class or estimate else "Цена"
@@ -2272,7 +2285,7 @@ def hero(kicker, h1, lead, price, price_unit="/ смена", *, show_hour=True, 
     badge = ""
     if price:
         badge = '  <div class="price-badge"><b>%s</b><span>%s</span>%s</div>' % (
-            money(price, estimate=not from_price and price_unit.startswith("ориентир за смену")), price_unit,
+            money(price, estimate=not from_price and price_unit.startswith(("ориентир за смену", "за 8 часов"))), price_unit,
             price_hour_html(price) if show_hour and price_unit == "/ смена" else "")
     comparison = ""
     if comparison_link:
@@ -2655,8 +2668,8 @@ def tonnage_prose(tn, pr, faqs):
     h = "<h2>Стоимость аренды за смену</h2>"
     if pr:
         if tn == 25:
-            h += (f'<p>В каталоге КРАН365 от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time> '
-                  f'ориентир на аренду автокрана 25 т в Москве — {money(pr)} за смену с крановщиком и топливом.</p>'
+            h += (f'<p>Аренда дорожного автокрана 25 т в Москве и Московской области стоит '
+                  f'<strong>{money(pr, estimate=True)} за 8 часов</strong>. В цену входят работа крановщика и топливо.</p>'
                   '<p>Подачу внутри и за МКАД рассчитываем отдельно по адресу и маршруту. В смете '
                   'уточняем, какие участки пути и обратный проезд входят в расчёт. '
                   '<a href="/geo/moskva/#podacha-tehniki-v-moskve">Условия подачи в Москве</a> и '
@@ -2664,10 +2677,10 @@ def tonnage_prose(tn, pr, faqs):
                   '<a href="/blog/skolko-stoit-arenda-krana/#kak-komplektatsiya-vliyaet-na-stavku-avtokrana-25-t">'
                   'Архивный пример расчёта подачи за МКАД</a>.</p>'
                   '<p id="byudzhet-25-t"><strong>Хватит ли 30 000 ₽ на смену с подачей?</strong> '
-                  f"Если за смену дорожного крана согласовали {money(pr).removeprefix('от ')}, на дорогу в обе стороны и все доплаты "
-                  f"остаётся {money(30000-pr).removeprefix('от ')}. "
-                  'Проверьте, сколько часов кран будет на объекте. При <a href="#smena-7-plus-1">схеме 7+1</a> '
-                  'восьмой час работы может потребовать доплаты. Бюджет в примере условный, стоимость выезда уточняем по адресу.</p>'
+                  f"После оплаты смены за {money(pr, estimate=True)} на дорогу в обе стороны и доплаты "
+                  f"остаётся {money(30000-pr, estimate=True)}. "
+                  'В этой ставке все восемь часов отведены на работу. Если сравниваете со сметой '
+                  'по <a href="#smena-7-plus-1">схеме 7+1</a>, проверьте стоимость восьмого часа на объекте.</p>'
                   '<p><a href="#avtokran-vezdehod-25-t-6x6">Сравнить дорожный и полноприводный автокраны 25 т</a>.</p>')
         elif tn in (60, 70, 90, 150, 250):
             h += (f'<p>Опубликованный ориентир для класса {tn} т — {money(pr)} за смену. '
@@ -2675,7 +2688,7 @@ def tonnage_prose(tn, pr, faqs):
                   'Основа ориентира — <a href="/arkona-price-list-2026-03-19.md">архивное КП «Арконы»</a>.</p>')
         else:
             h += "<p>Опубликованный ориентир для автокрана %d т — %s за смену.</p>" % (tn, money(pr))
-        h += price_terms(estimate=True)
+        h += price_terms(estimate=True, confirmed=tn == 25)
         if tn == 50:
             h += ('<p>Для <a href="/avtokrany/#arenda-avtokrana-dlya-organizacii">аренды по договору</a> '
                   'укажите <a href="#f-quote-documents">требования к счёту и документам</a>. '
@@ -2720,7 +2733,7 @@ def tonnage_prose(tn, pr, faqs):
               'Если после разгрузки понадобится доступ к фасаду, '
               '<a href="/geo/moskovskaya-oblast/#kran-i-avtovyshka-v-klinu">сравните расходы на кран и вышку в Клину</a>.</p>')
         lift21 = dict(VYSHKI)[21]
-        h += (f'<p>Одна смена автокрана 25 т с крановщиком — от {money(pr, estimate=True)}. '
+        h += (f'<p>Смена дорожного автокрана 25 т с крановщиком — {money(pr, estimate=True)} за 8 часов. '
               f'Если монтажники работают с вышки 21 м, её смена с оператором обойдётся от {money(lift21, estimate=True)}. '
               f'Аренда обеих машин на одну смену — <strong>от {money(pr + lift21, estimate=True)}</strong>. '
               'Подачу каждой машины рассчитаем отдельно. '
@@ -3434,14 +3447,18 @@ def vyshka_prose(h_, pr, faqs):
         out += ('<p>Для 50 м ставку за смену с оператором и подачу считаем по модели, адресу и дате. '
                 '<a href="#order">Запросить цену на нужные даты</a>.</p>')
     else:
-        out += (f'<p>Ориентир за смену автовышки {h_} м — {money(pr)}. '
+        out += (f'<p>Аренда автовышки 28 м в Москве и Московской области стоит '
+                f'<strong>{money(pr, estimate=True)} за 8 часов</strong>. Оператор и топливо включены. '
+                'Подачу рассчитываем отдельно по адресу. ' if h_ == 28 else
+                f'<p>Ориентир за смену автовышки {h_} м — {money(pr)}. ')
+        out += (
                 f'При той же ставке две смены обойдутся в {money(2 * pr, estimate=True)}, '
                 f'пять смен — в {money(5 * pr, estimate=True)} без подачи и доплат. '
                 'Если машина выезжает каждый день, уточните стоимость повторной подачи.</p>'
                 '<p>Для расчёта <a href="#order">укажите число смен и параметры рабочей точки</a>. '
                 'Для короткой работы отметьте «Нужно на несколько часов» и укажите время доступа. '
                 'Минимальную оплату и стоимость дополнительных часов согласуем отдельно.</p>')
-    out += price_terms(estimate=True)
+    out += price_terms(estimate=True, confirmed=h_ == 28)
     if h_ in (40, 45):
         out += ('<p>Для заказа от компании <a href="/avtovyshki/#avtovyshka-dlya-organizacii">сравните две сметы с подачей</a> '
                 'и укажите <a href="#f-quote-documents">требования к счёту, НДС и ЭДО</a>. Условия согласуем по заявке.</p>')
@@ -5206,12 +5223,12 @@ def build():
                 '<table class="ptable">', '<table class="ptable"><caption>Архивное КП «Арконы» от 19 марта 2026 года. '
                 'Автокран 25 т со стрелой 31 м, смена и 10 км за МКАД</caption>', 1)
             prose = ('<h2>Сколько стоит смена автокрана в Москве и области</h2>'
-                     '<p>По прайсу КРАН365 от <time datetime="%s">%s года</time> смена '
-                     '<a href="/avtokrany/25-tonn/">автокрана 25 т</a> стоит <strong>от %s</strong>, '
-                     f'<a href="/avtokrany/32-tonn/">32 т</a> — {money(dict(AVTOKRAN)[32])}, '
-                     f'<a href="/avtokrany/50-tonn/">50 т</a> — {money(dict(AVTOKRAN)[50])}. '
+                     '<p>КРАН365 подтвердил <time datetime="%s">%s года</time> ставку для '
+                     '<a href="/avtokrany/25-tonn/">дорожного автокрана 25 т</a> — <strong>%s за 8 часов</strong>. '
                      'Включены крановщик и топливо. Подачу считаем отдельно по адресу. '
-                     'Длительность смены, доплаты и условия по НДС уточняем в смете. '
+                     f'Ориентиры за смену для <a href="/avtokrany/32-tonn/">32 т</a> — {money(dict(AVTOKRAN)[32])}, '
+                     f'<a href="/avtokrany/50-tonn/">50 т</a> — {money(dict(AVTOKRAN)[50])}. '
+                     'Доплаты и условия по НДС уточняем в смете. '
                      'Для <a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">вездехода 25 т с приводом 6×6</a> ставка по запросу.</p>'
                      '<p><a href="#avtokrany-po-markam">Найти модель по шасси</a> · '
                      '<a href="/geo/moskovskaya-oblast/#okruga">Выбрать город в Подмосковье</a> · '
@@ -5375,7 +5392,7 @@ def build():
                      '<li><a href="/blog/montazh-vitrazhey-ferm-stenovyh-paneley-kranom-fnp-461-p-163/#vakuumnyy-zahvat-dlya-steklopaketov">'
                      'Как учесть вакуумный захват при монтаже стеклопакетов</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
-                     '<h2>Частые вопросы</h2>%s') % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(crane25_rate, estimate=True),
+                     '<h2>Частые вопросы</h2>%s') % (shifts.DATE, shifts.DATE_RU, money(crane25_rate, estimate=True),
                      tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, crane_quote.hourly_comparison(), dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
@@ -5389,11 +5406,12 @@ def build():
             faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), lift_spec.QUESTION_20, lift_spec.QUESTION, lift_spec.QUESTION_30, *faqs, rental_terms.LIFT_DOCS]
             lift_rates = dict(VYSHKI)
             prose = ('<h2 id="arenda-avtovyshki-po-vysote-podyoma">Сколько стоит аренда автовышки в Москве и области</h2>'
-                     f'<p>По <a href="/kran365-avtovyshki.csv" download>прайсу КРАН365 от {PRICE_UPDATED_HUMAN} года (CSV)</a> '
-                     f'смена вышки <a href="/avtovyshki/18-metrov/">18 м</a> стоит {money(lift_rates[18])}, '
-                     f'<a href="/avtovyshki/21-metrov/">21 м</a> — {money(lift_rates[21])}, '
-                     f'<a href="/avtovyshki/28-metrov/">28 м</a> — {money(lift_rates[28])}. '
-                     'Оператор и топливо включены. Подача оплачивается отдельно. Для 50 м цена по запросу.</p>'
+                     f'<p>Аренда <a href="/avtovyshki/28-metrov/">автовышки 28 м</a> в КРАН365 стоит '
+                     f'<strong>{money(lift_rates[28], estimate=True)} за 8 часов</strong> с оператором и топливом. '
+                     f'Ставка подтверждена {shifts.STAMP}. Подача оплачивается отдельно.</p>'
+                     f'<p>По <a href="/kran365-avtovyshki.csv" download>прайсу КРАН365 (CSV)</a> ориентир за смену для '
+                     f'<a href="/avtovyshki/18-metrov/">18 м</a> — {money(lift_rates[18])}, '
+                     f'<a href="/avtovyshki/21-metrov/">21 м</a> — {money(lift_rates[21])}. Для 50 м цена по запросу.</p>'
                      '<p>Нужна вышка на несколько часов? Уточните минимальную оплату и стоимость выезда по адресу. '
                      'Сменную ставку на часы не делим. Продолжительность смены, доплаты и условия по НДС подтверждаем в смете.</p>%s%s'
                      '<h2 id="rabochaya-vysota-i-pol-lyulki">На какой высоте будет пол люльки</h2>'
@@ -5537,7 +5555,7 @@ def build():
             desc = seo_desc(h1, "Подбор модели и расчёт доставки, аренды, монтажа и демонтажа по адресу объекта")
         elif is_autocrane_hub:
             displayed_price = dict(AVTOKRAN)[25]
-            desc = (f"Автокраны в Москве и Подмосковье. Смена 25 т {money(displayed_price)}, "
+            desc = (f"Автокраны в Москве и Подмосковье. Дорожный 25 т — {money(displayed_price, estimate=True)} за 8 часов, "
                     f"32 т {money(dict(AVTOKRAN)[32])}, 50 т {money(dict(AVTOKRAN)[50])}. "
                     "Крановщик и топливо включены. Подача отдельно.")
         elif is_manip_hub:
@@ -5563,14 +5581,14 @@ def build():
                             "Срок подачи согласуем по адресу и дате")
         if t["slug"] == "avtovyshki":
             desc = (f"Автовышки в Москве и Подмосковье. Смена 18 м {money(displayed_price)}, "
-                    f"28 м {money(dict(VYSHKI)[28])}. Оператор и топливо включены. "
+                    f"28 м — {money(dict(VYSHKI)[28], estimate=True)} за 8 часов. Оператор и топливо включены. "
                     "Подача отдельно. Короткий выезд по запросу.")
         if t["slug"] == "traly":
             title = seo_title("Аренда трала в Москве", None, "перевозка кранов и техники")
         elif is_autocrane_hub or t["slug"] == "avtovyshki":
-            label = "25 т" if is_autocrane_hub else "18 м"
-            title = seo_title(f"Аренда {t['one']} в Москве", None,
-                              (f"{label} {money(displayed_price)}/смена", f"{label} — цена смены"))
+            title = (f"Аренда автокрана в Москве — 25 т, {money(displayed_price, estimate=True)} за 8 ч | КРАН365"
+                     if is_autocrane_hub else seo_title("Аренда автовышки в Москве", None,
+                     (f"18 м {money(displayed_price)}/смена", "18 м — цена смены")))
         else:
             title = (seo_title("Аренда " + t["one"], "в Москве", extra_title) if market else
                      seo_title(h1, None, extra_title))
@@ -5583,12 +5601,12 @@ def build():
                         "высоту подъёма и вылет стрелы при заборе и установке.")
         service_text = hub_lead
         if is_autocrane_hub or t["slug"] == "avtovyshki":
-            service_text = rental_terms.description(service_text, "25 т" if is_autocrane_hub else "18 м", displayed_price)
+            service_text = desc
         service = service_ld(service_name, service_text, None if price_estimate else displayed_price,
                              unit_code="MON" if _month else None)
         price_unit = "/ месяц" if _month else "/ смена"
         if is_autocrane_hub:
-            price_unit = "ориентир за смену (25 т)"
+            price_unit = "за 8 часов (25 т, дорожный)"
         elif is_manip_hub:
             price_unit = "ориентир за смену (3 т по стреле)"
         elif estimate_class:
@@ -5618,7 +5636,7 @@ def build():
                 crumbs2 = [home, ("Автокраны","/avtokrany/"), (weight, "/avtokrany/%d-tonn/" % tn)]
                 h1b = "Аренда автокрана " + weight
                 title2 = seo_title(h1b, "в Москве", title_price(pr, estimate=True))
-                if tn in (25, 60) and pr:
+                if tn == 60 and pr:
                     title2 = f"Аренда автокрана {tn} тонн в Москве {money(pr)} за смену | КРАН365"
                 if tn == 50:
                     title2 = f"Аренда автокрана {tn} тонн в Москве — цена за смену | КРАН365"
@@ -5631,7 +5649,7 @@ def build():
                 if tn == 50:
                     leadb = ("Аренда автокрана 50 т в Москве и Московской области включает работу крановщика и топливо. "
                              "Подачу КРАН365 считает отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
-                faqs = [(question, answer.replace("{shift_rate}", money(pr))) for question, answer in d["faqs"]]
+                faqs = [(q, a.replace("{shift_rate}", money(pr, estimate=tn == 25))) for q, a in d["faqs"]]
                 if tn == 60:
                     desc2 = (f"Аренда крана 60 тонн в Москве и области {money(pr)} за смену с крановщиком и топливом. "
                              "Подача отдельно. Сравните габариты Liebherr и Grove для въезда.")
@@ -5644,6 +5662,11 @@ def build():
                 rel2 = related_tonnages(tn) + related_geo()
                 ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, service_text, None), faq_ld(faqs),
                        local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
+                if tn == 25:
+                    title2 = f"Аренда автокрана 25 тонн в Москве — {money(pr, estimate=True)} за 8 ч | КРАН365"
+                    desc2 = (f"Дорожный автокран 25 т в Москве и области — {money(pr, estimate=True)} за 8 часов. "
+                             "Крановщик и топливо включены. Подача отдельно. Для вездехода 6×6 цена по запросу.")
+                    ld2[1].update(description=desc2, offers=shifts.offer(shifts.CRANE))
                 if tn == 150:
                     desc2 = (f"Аренда автокрана 150 тонн в Москве и области {money(pr)} за смену. "
                              "Сравните габариты Liebherr и доставку противовеса для Liebherr и Grove. Подача по смете.")
@@ -5677,17 +5700,21 @@ def build():
         if h in (40, 45):
             desc = rental_terms.lift_snippet(h, dict(VYSHKI))
         lift_title = seo_title(h1, "в Москве", shift_title_options(pr))
-        if h in (28, 32):
+        if h == 32:
             lift_title = seo_title(f"Аренда автовышки {h} м в Москве", None,
                                    (f"{money(pr)}/смена", "цена смены"))
-            detail = ("Габариты для проезда во двор и сравнение с 32 м." if h == 28
-                      else "Сравните высоту люльки и вылет у вышек 30 и 32 м.")
+            detail = "Сравните высоту люльки и вылет у вышек 30 и 32 м."
             desc = (f"Автовышка {h} м в Москве и области {money(pr)} за смену с оператором и топливом. "
                     "Подача отдельно. " + detail)
+        if h == 28:
+            lift_title = f"Аренда автовышки 28 м в Москве — {money(pr, estimate=True)} за 8 ч | КРАН365"
+            desc = (f"Автовышка 28 м в Москве и области — {money(pr, estimate=True)} за 8 часов с оператором и топливом. "
+                    "Подача отдельно. Проверим вылет до фасада и проезд во двор.")
+            ld[1].update(description=desc, offers=shifts.offer(shifts.LIFT))
         page("avtovyshki/%d-metrov/index.html" % h,
              lift_title, desc, crumbs,
              hero("Автовышки · %d м" % h, h1, lead, pr,
-                  price_unit="ориентир за смену", show_hour=False, from_price=True,
+                  price_unit="за 8 часов" if h == 28 else "ориентир за смену", show_hour=False, from_price=h != 28,
                   cta_label="Запросить смету" if h == 50 else "Рассчитать стоимость и подачу",
                   comparison_link=("#dve-smety", "Сравнить 45 и 50 м") if h == 50 else None),
              body(prose, rel, platform=h), ld)

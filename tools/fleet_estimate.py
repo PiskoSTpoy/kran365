@@ -1,5 +1,6 @@
 """Прайс и состав заявки для нескольких машин на одном объекте."""
 import csv
+import confirmed_shifts as shifts
 from html import escape
 from io import StringIO
 
@@ -25,20 +26,25 @@ def price_csv(groups, date, site, phone):
     """CSV с заголовками для русской локали Excel, числовыми ставками и пустыми ценами по запросу."""
     output = StringIO(newline="")
     writer = csv.writer(output, delimiter=";", lineterminator="\n")
-    writer.writerow(["Группа", "Техника", "Ориентир за смену от, ₽", "Статус цены", "Дата прайса",
+    writer.writerow(["Группа", "Техника", "Ставка за смену, ₽", "Статус цены", "Дата прайса",
                      "Условия", "Карточка техники", "Диспетчер КРАН365"])
     for group, items in groups:
         for label, price, url in items:
             note = ("Оператор и топливо включены. Подача отдельно. " if group in ("Автокраны", "Автовышки")
                     else "Состав смены и подачу уточнить. ")
             if url == "/avtokrany/25-tonn/":
-                note += "Для вездехода 25 т с приводом 6×6 ставка и подача по запросу. "
+                note += "Ставка для дорожного крана. Для вездехода 25 т с приводом 6×6 ставка и подача по запросу. "
             if url == "/traly/":
                 note = "Трал до 20 т. Рейс с грузом, ожидание и обратный пробег уточнить по маршруту. "
-            note += "Длительность смены, доплаты и НДС по смете."
+            fixed = url in shifts.PRICES
+            if fixed:
+                note += "Смена 8 часов. Доплаты и НДС по смете."
+            else:
+                note += "Длительность смены, доплаты и НДС по смете."
             if price is not None and (not isinstance(price, int) or price <= 0):
                 raise ValueError(f"Проверьте цену для {label}")
-            row = [group, label, price, "Ориентир" if price else "По запросу", date,
+            status = "Ставка за 8 часов" if fixed else "Ориентир" if price else "По запросу"
+            row = [group, label, price, status, shifts.DATE if fixed else date,
                    note, site + url, f"Тел. {phone}"]
             if any(str(cell).lstrip().startswith(("=", "-", "+", "@")) for cell in row):
                 raise ValueError(f"Недопустимое значение CSV для {label}")

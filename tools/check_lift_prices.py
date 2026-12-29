@@ -29,8 +29,8 @@ def check(root):
         row = by_url[SITE + path]
         raw = str(rate) if rate else ""
         assert row["Техника"] == f"Автовышка {height} м", path
-        assert row["Дата прайса"] == PRICE_UPDATED and row["Ориентир за смену от, ₽"] == raw, path
-        assert row["Статус цены"] == ("Ориентир" if rate else "По запросу"), path
+        assert row["Дата прайса"] == ("2026-12-29" if height == 28 else PRICE_UPDATED) and row["Ставка за смену, ₽"] == raw, path
+        assert row["Статус цены"] == ("Ставка за 8 часов" if height == 28 else "Ориентир" if rate else "По запросу"), path
         assert "Оператор и топливо включены. Подача отдельно." in row["Условия"], path
         assert f"]({path})" in links and hub.select_one(f'table a[href="{path}"]'), path
         options = hub.select(f'#f-platform-class option[data-rate="{raw}"]')
@@ -38,6 +38,8 @@ def check(root):
         lines = [s for s in prices.splitlines() if f"]({path})" in s]
         assert len(lines) == 1, path
         amounts = [f"от {rate * n:,} ₽".replace(",", " ") if rate else "По запросу" for n in (1, 2)]
+        if height == 28:
+            amounts = ["21 300 ₽ за 8 часов", "42 600 ₽"]
         assert [c.strip() for c in lines[0].strip("|").split("|")][1:] == amounts, path
     print(f"Проверены {len(rows)} высот, цены на одну и две смены, два CSV и ссылки каталога.")
 
