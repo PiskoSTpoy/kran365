@@ -70,7 +70,7 @@ def catalog():
 <p class="lift-spec-links"><a href="#order" data-lift-need="point">Точка работы на 22 м</a>
 <a href="#order" data-lift-need="floor-22">Пол люльки на 22 м</a></p>
 <h3 id="teleskopicheskaya">Нужна телескопическая автовышка?</h3>
-<p>Если тип стрелы обязателен, отметьте его в заявке. Для примера, у телескопической
+<p><a href="/avtovyshki/teleskopicheskaya/">Аренда телескопической автовышки с оператором</a> — сравните работу с одной и двух стоянок. Для примера, у телескопической
 <a href="https://www.nzsa.ru/catalog/avtovyshki/avtogidropodemnik_pss_131_22e_na_baze_gaz_s41r33/" target="_blank" rel="noopener">ПСС-131.22Э на ГАЗ-С41R33 по данным НЗСА</a>
 рабочая высота 22 м. Завод указывает вылет 9 м при 250 кг и 13 м при 120 кг.
 Эти значения не подтверждают вылет на высоте 22 м. Для конкретной задачи нужна рабочая диаграмма машины.</p>
@@ -140,6 +140,7 @@ def compare_28(rates):
 не подходит. Для подбора укажите ещё расстояние до фасада и массу людей с инструментом.</p>
 <p class="lift-spec-links"><a href="#order" data-lift-need="point-28">Точка работы на 28 м</a>
 <a href="#order" data-lift-need="floor-28">Пол люльки на 28 м</a></p>
+<p>В проекте задана прямая стрела? <a href="/avtovyshki/teleskopicheskaya/">Сравните ISOLI PT 280 и PALFINGER P 280 B</a> по высоте и вылету. Цену на обязательный тип стрелы уточняем отдельно.</p>
 <p>У <a href="https://www.palfinger.com/content/dam/palfinger/data/importdata/product-data/access-platforms/brochures/p-280-ck/KP-P280CKM1%2BEN_Ansicht.pdf#page=3" target="_blank" rel="noopener">PALFINGER P 280 CK</a>
 пол люльки поднимается до 26 м. На заводской диаграмме рабочие зоны для 100 и 300 кг различаются.
 Максимальный вылет 18,8 м нельзя считать доступным на любой высоте и при любой нагрузке.</p>

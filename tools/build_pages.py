@@ -59,6 +59,7 @@ import lift_22
 import lift_25
 import lift_30
 import lift_offroad
+import lift_telescope
 import container_unloading
 import lift_terms
 import lift_fast
@@ -779,7 +780,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if rel_path in (lift_16.FILE, lift_20.FILE, lift_25.FILE, lift_30.FILE):
         platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
-    if platform or rel_path in (ruza.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (ruza.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_telescope.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -803,6 +804,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = lift_16.access_fields(doc)
     if rel_path in (lift_16.FILE, 'avtovyshki/18-metrov/index.html', 'avtovyshki/index.html'):
         doc = re.sub(r'/assets/platform-order\.js\?v=\d+', '/assets/platform-order.js?v=24', doc)
+    if rel_path == lift_telescope.FILE:
+        doc = lift_telescope.enhance(doc)
+    if rel_path in (lift_telescope.FILE, lift_22.FILE, "avtovyshki/index.html", "avtovyshki/28-metrov/index.html"):
+        doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=25", doc)
     if rel_path == lift_30.FILE:
         doc = lift_30.enhance(doc)
     if rel_path == ruza.FILE:
@@ -820,7 +825,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=13"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
-    if (platform or crane or rel_path in ("avtokrany/index.html", lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_offroad.FILE) or
+    if (platform or crane or rel_path in ("avtokrany/index.html", lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_telescope.FILE, lift_offroad.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     if rel_path == "geo/moskva/index.html":
@@ -1010,6 +1015,7 @@ def pricing_md():
     lines.append(
         "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/16-metrov/), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 м](/avtovyshki/#avtovyshka-24-25-m), [25 м со сравнением смет](/avtovyshki/25-metrov/), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
         "\n[Автовышка-вездеход 4×4 и 6×6](/avtovyshki/vezdehod/). Цена, наличие и подача по запросу. Сравнение ГАЗ и КАМАЗ, расчёт расстояния в плане.\n"
+        "\n[Телескопическая автовышка](/avtovyshki/teleskopicheskaya/). Тип стрелы обязателен — цена и наличие по запросу. Подача отдельно.\n"
         "\n[Сравнение смены 28 м с тарифом 7+1](/avtovyshki/28-metrov/#smena-28). Если из восьми часов один отведён на подачу, отдельно уточните стоимость восьмого часа на объекте.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
@@ -5931,6 +5937,16 @@ def build():
           faq_ld(lift_30.FAQ), local_business_ld()])
     pages += 1
 
+    crumbs = [home, ("Автовышки", "/avtovyshki/"), ("Телескопическая", lift_telescope.URL)]
+    prose = lift_telescope.prose(dict(VYSHKI)[28]) + "<h2>Частые вопросы</h2>" + faq_html(lift_telescope.FAQ)
+    page(lift_telescope.FILE, lift_telescope.TITLE, lift_telescope.DESC, crumbs,
+         hero("Автовышки · тип стрелы", lift_telescope.H1, lift_telescope.LEAD, None, show_hour=False,
+              cta_label="Рассчитать смену", comparison_link=("#vylet", "Проверить вылет")),
+         body(prose, related_geo(), platform=True),
+         [breadcrumb_ld(crumbs), service_ld(lift_telescope.H1, lift_telescope.LEAD, None),
+          faq_ld(lift_telescope.FAQ), local_business_ld()])
+    pages += 1
+
     crumbs = [home, ("Автовышки", "/avtovyshki/"), ("Вездеход", lift_offroad.URL)]
     prose = lift_offroad.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_offroad.FAQ)
     page(lift_offroad.FILE, lift_offroad.TITLE, lift_offroad.DESC, crumbs,
@@ -6388,6 +6404,7 @@ def build():
         prose = terms + content if s == "arenda-krana-bez-ekipazha" else content + terms
         extra = BLOG_EXTRA.get(s)
         if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
+            prose += '<p>Нужна прямая стрела? <a href="/avtovyshki/teleskopicheskaya/">Рассчитайте аренду телескопической автовышки</a> с одной или двумя стоянками вдоль фасада.</p>'
             prose += platform_prices.guide(dict(VYSHKI)) + sign_link()
         if s == "montazh-metallokonstrukciy-avtokranom":
             prose += steel_example.example(dict(AVTOKRAN))
@@ -7203,7 +7220,7 @@ def build():
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:
         urls.append("/avtovyshki/%d-metrov/" % h)
-    urls.extend((lift_16.URL, lift_20.URL, lift_22.URL, lift_25.URL, lift_30.URL))
+    urls.extend((lift_telescope.URL, lift_16.URL, lift_20.URL, lift_22.URL, lift_25.URL, lift_30.URL))
     for s,_,_,_ in EKSK:
         urls.append("/ekskavatory/%s/" % s)
     for s,_,_,_ in SAMOSVAL:

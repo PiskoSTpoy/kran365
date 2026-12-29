@@ -16,7 +16,7 @@
   const check = byId('platform-check');
   if (!form || !place || !address || !estimate || !height || !shifts || !hourly || !total) return;
 
-  const tasks = ['/avtovyshki/vezdehod/', '/geo/ruza/', '/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
+  const tasks = ['/avtovyshki/teleskopicheskaya/', '/avtovyshki/vezdehod/', '/geo/ruza/', '/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
   const acceptsPreset = path => tasks.includes(path) || path.split('#')[0] === '/avtovyshki/';
   const compactPath = '/avtovyshki/16-metrov/';
   const twentyPath = '/avtovyshki/20-metrov/';
