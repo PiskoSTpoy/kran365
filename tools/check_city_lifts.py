@@ -66,6 +66,16 @@ def run(browser, width, rates):
         assert "два отдельных расчёта" not in q("#local-quote").input_value()
         for example in q("[data-local-plan]").all():
             t, c, h, v = example.get_attribute('data-local-plan').split(',')
+            if example.locator("xpath=ancestor::div[contains(@class,'price-terms')]").count():
+                # The two combined quotes link to the order, not to per-class cards.
+                assert (t, c, h) == ('25', '1', '28') and v in ('1', '2')
+                assert example.get_attribute('href') == '#order'
+                example.click()
+                assert q('#local-mode').input_value() == "both"
+                assert q('#local-crane-class').input_value() == t and q('#local-lift-class').input_value() == h
+                assert q('#local-crane-shifts').input_value() == c and q('#local-lift-shifts').input_value() == v
+                assert str(23880 + 21300 * int(v)) in compact(q('#local-total').inner_text())
+                continue
             row = example.locator("xpath=../preceding-sibling::p[1]")
             for path, n in [(f"/avtokrany/{t}-tonn/", c), (f"/avtovyshki/{h}-metrov/", v)]:
                 dest = urlsplit(row.locator(f'a[href^="{path}"]').get_attribute("href"))
