@@ -47,6 +47,7 @@
   const reach = document.getElementById('f-platform-offset');
   const load = document.getElementById('f-platform-load');
   const boom = document.getElementById('f-platform-boom');
+  const basket = document.getElementById('f-basket-turn');
   const two = document.getElementById('f-platform-two');
   const compact = document.getElementById('f-platform-compact');
   const access = document.getElementById('f-platform-terrain');
@@ -185,7 +186,9 @@
     const highStop = stopOver('[data-part="height"], [data-part="высота, м"]', limit);
     const repeatHeight = form.dataset.reviewHeight === '1' && !point?.value.trim() && !floorHeight?.value.trim();
     const conflict = repeatHeight || !!model || !!highStop || exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
-    const review = conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
+    if (basket?.checked) basket.dataset.liftDetail = 'Требование к люльке';
+    else if (basket) basket.removeAttribute('data-lift-detail');
+    const review = !!basket || conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
     if (access) {
       const needed = !!access.value;
       document.getElementById('platform-approach').hidden = !needed;
@@ -274,6 +277,7 @@
       if (review) {
         result.textContent = conflict ? warning : two?.checked
           ? 'Запросим смету на две машины одновременно. Срок укажите для каждой. Цена по запросу.'
+          : basket ? 'Размеры, нагрузку, наличие и стоимость уточним для выбранной люльки.'
           : 'Комплектацию, наличие и цену уточним по заданию. Ставка из таблицы не применяется.';
       } else if (comparing) {
         const [a, b] = pair.split('-');
@@ -304,7 +308,7 @@
     }
   }
   // Удаление точки вызывает input на скрытом списке внутри route.
-  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, two, compact, access, route].filter(Boolean)) {
+  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, basket, two, compact, access, route].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }
