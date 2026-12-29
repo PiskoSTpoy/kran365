@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T16:36:05Z</updated>
+  <updated>2026-12-29T16:47:16Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -371,7 +371,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/podem-na-kryshu/</id>
     <title>Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365</title>
-    <updated>2026-12-29T15:48:49Z</updated>
+    <updated>2026-12-29T16:47:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/podem-na-kryshu/" type="text/html" />
   </entry>
   <entry>
@@ -611,7 +611,7 @@
   <entry>
     <id>https://kran365.ru/geo/ramenskoe/</id>
     <title>Аренда автокрана и автовышки в Раменском | КРАН365</title>
-    <updated>2026-12-29T13:06:01Z</updated>
+    <updated>2026-12-29T16:47:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/ramenskoe/" type="text/html" />
   </entry>
   <entry>
