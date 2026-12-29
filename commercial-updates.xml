@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T16:47:16Z</updated>
+  <updated>2026-12-29T17:10:01Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -155,7 +155,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве — 18 м от 19 110 ₽/смена | КРАН365</title>
-    <updated>2026-12-29T15:59:03Z</updated>
+    <updated>2026-12-29T17:10:01Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
@@ -195,6 +195,12 @@
     <link rel="alternate" href="https://kran365.ru/avtovyshki/25-metrov/" type="text/html" />
   </entry>
   <entry>
+    <id>https://kran365.ru/avtovyshki/na-chas/</id>
+    <title>Аренда автовышки на час в Москве и области — цена выезда | КРАН365</title>
+    <updated>2026-12-29T17:10:01Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtovyshki/na-chas/" type="text/html" />
+  </entry>
+  <entry>
     <id>https://kran365.ru/avtovyshki/teleskopicheskaya/</id>
     <title>Аренда телескопической автовышки в Москве и области | КРАН365</title>
     <updated>2026-12-29T15:59:03Z</updated>
@@ -203,7 +209,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 м в Москве — 21 300 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T16:36:05Z</updated>
+    <updated>2026-12-29T17:10:01Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -233,7 +239,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/45-metrov/</id>
     <title>Аренда автовышки 45 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-29T16:36:05Z</updated>
+    <updated>2026-12-29T17:10:01Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/45-metrov/" type="text/html" />
   </entry>
   <entry>
