@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T12:24:22Z</updated>
+  <updated>2026-12-29T12:36:04Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана в Москве — 25 т, 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T10:18:53Z</updated>
+    <updated>2026-12-29T12:36:04Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T10:18:53Z</updated>
+    <updated>2026-12-29T12:36:04Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -149,7 +149,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве — 18 м от 19 110 ₽/смена | КРАН365</title>
-    <updated>2026-12-29T12:24:22Z</updated>
+    <updated>2026-12-29T12:36:04Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
@@ -179,7 +179,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 м в Москве — 21 300 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T10:18:53Z</updated>
+    <updated>2026-12-29T12:36:04Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -553,6 +553,12 @@
     <title>Аренда автокрана и автовышки в Люберцах | КРАН365</title>
     <updated>2026-12-27T22:02:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/lyubercy/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/blanki-zayavok/</id>
+    <title>Заявка на автокран и автовышку — бланки Word и PDF | КРАН365</title>
+    <updated>2026-12-29T12:36:04Z</updated>
+    <link rel="alternate" href="https://kran365.ru/blanki-zayavok/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/dolgoprudny/</id>
