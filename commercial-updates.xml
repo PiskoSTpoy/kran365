@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T19:05:10Z</updated>
+  <updated>2026-12-29T19:27:26Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана в Москве — 25 т, 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T19:05:10Z</updated>
+    <updated>2026-12-29T19:27:26Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -47,7 +47,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/35-tonn/</id>
     <title>Аренда автокрана 35 тонн в Москве и области — цена смены | КРАН365</title>
-    <updated>2026-12-29T15:15:39Z</updated>
+    <updated>2026-12-29T19:27:26Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/35-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -142,8 +142,8 @@
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/marki/kato/</id>
-    <title>Аренда автокранов KATO (Като) в Москве | КРАН365</title>
-    <updated>2026-12-27T16:14:30Z</updated>
+    <title>Аренда автокрана KATO (Като) в Москве — 25 и 35 т | КРАН365</title>
+    <updated>2026-12-29T19:27:26Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/kato/" type="text/html" />
   </entry>
   <entry>
