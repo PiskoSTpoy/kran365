@@ -113,6 +113,14 @@
       return manual || (!matching && need.endsWith('-' + size)) ? cardParams(path, terms) : terms;
     }
     for (const [link, path] of links) {
+      if (link.hasAttribute('data-kamaz45')) {
+        // Специальный заказ. Из текущей формы берём только город, срок и число машин.
+        const request = terms.filter(v => /^(place|hours|shifts|two)=/.test(v));
+        request.push('height=45', 'access=offroad', 'base=43118');
+        if (manual) request.push('review=height');
+        link.setAttribute('href', path + '#order?' + request.join('&'));
+        continue;
+      }
       if (link.hasAttribute('data-ruza-towns') && !link.dataset.ruzaTowns.split('|').includes(name)) {
         link.setAttribute('href', path);
         continue;
@@ -174,6 +182,12 @@
     if (access && ['offroad', 'compare'].includes(params.get('access'))) {
       access.selectedIndex = params.get('access') === 'offroad' ? 1 : 2;
       access.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    const chassis = byId('f-road-base');
+    if (chassis && params.get('base') === '43118' && params.get('access') === 'offroad' &&
+        params.get('height') === '45') {
+      chassis.value = 'КАМАЗ-43118 6×6';
+      chassis.dispatchEvent(new Event('change', {bubbles:true}));
     }
     if (compact && params.get('compact') === '1') {
       compact.checked = true;

@@ -78,10 +78,20 @@
   }
   // Сверка только с примерами из каталогов заводов. Разрешение на работу она не даёт.
   function modelWarning(classes) {
-    if (!classes.includes(21) && !classes.includes(28) && !classes.includes(32)) return '';
+    if (!classes.some(n => [21, 28, 32, 45].includes(n))) return '';
     const raw = load?.value.trim();
     const weight = raw ? /^(\d+(?:[.,]\d+)?)\s*(?:кг)?$/i.exec(raw) : null;
     const kg = weight ? Number(weight[1].replace(',', '.')) : 0;
+    if (classes.includes(45)) {
+      // Для SKY450SQ указана рабочая высота, отдельного предела для пола нет.
+      const stop = stopOver('[data-part="height"], [data-part="высота, м"]', 45) ||
+        stopOver('[data-part="offset"], [data-part="отступ, м"]', 29.5);
+      if (stop || exceeds(point, 45, false) || exceeds(reach, 29.5, false) || kg > 400) {
+        return (stop ? stop + '. ' : '') +
+          'У заводского примера Horyong SKY450SQ-A45H0 отдельные пределы — высота 45 м, радиус 29,5 м, нагрузка 400 кг. ' +
+          'Сочетание параметров проверим по диаграмме конкретной машины. Цена по запросу.';
+      }
+    }
     if (raw && !kg) return 'Уточните общий вес людей и снаряжения в килограммах. Цена по запросу.';
     for (const [size, name, floor, distance, capacity] of [
       [21, 'Multitel MX 210', 19.2, 9.8, 200],
@@ -170,7 +180,8 @@
     const spec = option?.dataset.spec;
     const limit = pair ? Math.min(...pair.split('-').map(Number)) :
       spec === 'exact' ? Number(option.dataset.metres || '22') : option?.hasAttribute('data-rate') ? parseInt(option.value, 10) : 0;
-    const model = modelWarning(pair ? pair.split('-').map(Number) : [limit]);
+    const classes = pair ? pair.split('-').map(Number) : [limit];
+    const model = modelWarning(classes);
     const highStop = stopOver('[data-part="height"], [data-part="высота, м"]', limit);
     const repeatHeight = form.dataset.reviewHeight === '1' && !point?.value.trim() && !floorHeight?.value.trim();
     const conflict = repeatHeight || !!model || !!highStop || exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
@@ -213,7 +224,9 @@
       document.querySelector('label[for="f-platform-shifts"]').textContent = two.checked
         ? 'Смен на каждую вышку' : 'Сколько смен нужно';
     }
-    if (fieldLabel) height.dataset.liftDetail = model ? 'Класс на проверку по диаграмме, цена по запросу' :
+    if (fieldLabel) height.dataset.liftDetail = model && classes.includes(45)
+      ? 'Пределы указаны только для заводского примера Horyong SKY450SQ-A45H0. Прошу проверить по диаграмме выбранной машины. Класс, цена по запросу'
+      : model ? 'Класс на проверку по диаграмме, цена по запросу' :
       conflict ? 'Класс на проверку по высоте, нужен подбор' : fieldLabel;
     result.toggleAttribute('data-review', !!review);
     const pricedPair = !review && comparing && pair.split('-').every(n => rates.get(n));
@@ -284,6 +297,9 @@
         result.textContent = valid
           ? 'Ориентир без подачи и доплат — ' + rub(rate) + '\u00a0₽ × ' + shifts + ' = ' + rub(rate * Number(shifts)) + '\u00a0₽.'
           : 'За смену от ' + rub(rate) + '\u00a0₽ без подачи и доплат.';
+      }
+      if (!review && classes.includes(45) && [point, floorHeight, reach, load].filter(f => f?.value.trim()).length > 1) {
+        result.textContent += ' Сочетание высоты, вылета и нагрузки проверим по диаграмме машины.';
       }
     }
   }

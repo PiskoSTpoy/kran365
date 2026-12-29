@@ -61,6 +61,7 @@ import lift_30
 import lift_offroad
 import lift_telescope
 import lift_hour
+import lift_45
 import container_unloading
 import lift_terms
 import lift_fast
@@ -813,6 +814,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=25", doc)
     if rel_path in (lift_hour.FILE, "avtovyshki/index.html", "avtovyshki/45-metrov/index.html", "avtovyshki/28-metrov/index.html"):
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=26", doc)
+    if rel_path in (lift_offroad.FILE, "avtovyshki/45-metrov/index.html"):
+        doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=27", doc)
     if rel_path == lift_30.FILE:
         doc = lift_30.enhance(doc)
     if rel_path == ruza.FILE:
@@ -1021,6 +1024,7 @@ def pricing_md():
     lines.append(
         "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/16-metrov/), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 м](/avtovyshki/#avtovyshka-24-25-m), [25 м со сравнением смет](/avtovyshki/25-metrov/), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
         "\n[Автовышка-вездеход 4×4 и 6×6](/avtovyshki/vezdehod/). Цена, наличие и подача по запросу. Сравнение ГАЗ и КАМАЗ, расчёт расстояния в плане.\n"
+        "\n[Автовышка 45 м на КАМАЗ-43118 6×6](/avtovyshki/45-metrov/#kamaz-45). Габариты АГП-45Т и ML-45. Для шасси 6×6 цена и наличие по запросу.\n"
         "\n[Автовышка на час](/avtovyshki/na-chas/). Минимальная оплата и подача по запросу. Ставка за смену не определяет цену короткого выезда.\n"
         "\n[Телескопическая автовышка](/avtovyshki/teleskopicheskaya/). Тип стрелы обязателен — цена и наличие по запросу. Подача отдельно.\n"
         "\n[Сравнение смены 28 м с тарифом 7+1](/avtovyshki/28-metrov/#smena-28). Если из восьми часов один отведён на подачу, отдельно уточните стоимость восьмого часа на объекте.\n"
@@ -3498,6 +3502,8 @@ def vyshka_prose(h_, pr, faqs):
     out += spec_table(d["specs"], ["Параметр", "Значение"])
     out += "<p>%s</p>" % esc(d["range_note"])
     out += crane_sources_html(d["sources"])
+    if h_ == 45:
+        out += lift_45.comparison()
 
     out += "<h2>Для каких работ подходит</h2><ul>%s</ul>" % ( "".join("<li>%s</li>" % esc(x) for x in d["works"]))
 
@@ -5613,6 +5619,7 @@ def build():
                      '<p>В карточке <a href="/avtovyshki/45-metrov/">автовышки 45 м</a> показано, как направление '
                      'поворота влияет на доступную рабочую зону. У <a href="/avtovyshki/50-metrov/">автовышки 50 м</a> '
                      'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
+                     '<p>Если в задании указан <a href="/avtovyshki/45-metrov/#kamaz-45">КАМАЗ с автовышкой 45 м</a>, сравните габариты двух машин для въезда во двор. Стоимость выезда на шасси 6×6 уточняем отдельно.</p>'
                      f'{access_compare.prose("lift")}'
                      '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li><a href="/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/">Очистка крыш от снега и наледи силами вашей бригады</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li><a href="/blog/avtovyshka-spil-vysokih-derevev/">Обрезка и спил деревьев</a></li><li>Клининг высотных объектов</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (lift_terms.grid(dict(VYSHKI)),
@@ -5885,7 +5892,8 @@ def build():
         crumbs = [home, ("Автовышки","/avtovyshki/"), (height, "/avtovyshki/%d-metrov/" % h)]
         h1 = "Аренда автовышки " + height
         lead = d["intro"][0]
-        faqs = platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) if h == 45 else d["faqs"]
+        faqs = (platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) + [lift_45.FAQ]
+                if h == 45 else d["faqs"])
         if h == 28:
             faqs = [rental_terms.lift_28_question(pr), *faqs]
         prose = lift_spec.nearby(h, dict(VYSHKI)) + vyshka_prose(h, pr, faqs)
@@ -5903,6 +5911,9 @@ def build():
         if h in (40, 45):
             desc = rental_terms.lift_snippet(h, dict(VYSHKI))
         lift_title = seo_title(h1, "в Москве", shift_title_options(pr))
+        if h == 45:
+            desc = (f"Автовышка 45 м с оператором в Москве и области от {money(pr, estimate=True)} за смену без подачи. "
+                    "Сравните вылет и габариты АГП-45Т и ML-45. Цена для КАМАЗа 6×6 по запросу.")
         if h == 32:
             lift_title = seo_title(f"Аренда автовышки {h} м в Москве", None,
                                    (f"{money(pr)}/смена", "цена смены"))

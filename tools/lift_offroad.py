@@ -50,6 +50,7 @@ def prose():
 <tr><th scope="row">Источник</th><td><a href="https://palfinger.ru/product/spetstekhnika-s-podemnym-oborudovaniem/spetstekhnika-avtogidropodemniki/avtogidropodemnik-teleskopicheskiy-velmash-ba180t-sf-na-shassi-gaz-s41a23-sadko-next/">ПАЛФИНГЕР</a></td><td><a href="https://kamaz.ru/catalog/models/avtogidropodemniki/kamaz-43118-k25v3/">КАМАЗ</a></td></tr>
 </tbody></table></div>
 <p>Нельзя рассчитывать, что на предельной высоте будет доступен весь вылет с полной нагрузкой. Для проверки по рабочей диаграмме укажите вес людей, инструмента и материалов вместе.</p>
+<p>Нужна <a href="/avtovyshki/45-metrov/#kamaz-45">автовышка 45 м на базе КАМАЗ-43118</a>? Сравните длину, ширину и высоту двух моделей перед заказом. В заявке ниже выберите класс 45 м и шасси КАМАЗ-43118 6×6.</p>
 <h2 id="rasstoyanie">Достанет ли автовышка с дороги</h2>
 <p>Например, от края асфальта до фонаря 8 м. Ось поворота вышки находится в 2 м от края дороги, а стоянка смещена на 6 м вдоль неё. Расстояние до фонаря в плане составит около 11,7 м. Это примерно на метр больше максимального вылета ВЕЛМАШ BA180T SF, хотя от асфальта до фонаря всего 8 м.</p>
 <div id="road-plan" hidden>
