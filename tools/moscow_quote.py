@@ -67,7 +67,7 @@ def enhance(doc, rate, date, rate50):
     if lead is None:
         raise ValueError("Москва: не найден вводный абзац")
     replace_once(lead[0], (
-        '<p class="lead">Выберите район и график. Кран и вышку можно заказать на разные дни по одному адресу. '
+        '<p class="lead">Выберите район и даты. Закажите кран и вышку по отдельности или на разные дни. <a href="#podacha-v-centr">Подача в центр</a> · '
         '<a href="#ceny-avtovyshek">Цены на 7 высот</a>.</p>'
     ))
     marker = '<li><a href="/korotkobaznye-gorodskie-krany/">'

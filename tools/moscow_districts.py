@@ -64,6 +64,10 @@ def prices(lifts, date):
 
 def questions(cranes, lifts):
     return [
+        ('Сколько стоят автокран 25 т и автовышка 28 м на один день в Москве?',
+         f'Дорожный автокран 25 т стоит {rub(cranes[25])}, вышка 28 м — {rub(lifts[28])}. '
+         f'За одну восьмичасовую смену каждой машины получится {rub(cranes[25]+lifts[28])} с операторами и топливом. '
+         'Подачу каждой машины рассчитываем отдельно. Для крана 6×6 ставка по запросу.'),
         ('Сколько стоит смена автокрана 50 т в Москве с машинистом?',
          f'От {rub(cranes[50])} за смену с машинистом и топливом. За две смены по этой ставке — от {rub(2*cranes[50])}. '
          'Отдельно уточните подачу до рабочего въезда, стоимость возврата и перевозку противовеса, если понадобится отдельная машина.'),
@@ -76,14 +80,49 @@ def questions(cranes, lifts):
 def header(cranes, lifts):
     return f"""<div class="actions local-actions">
     <div class="local-start">
-      <strong>Аренда за смену</strong>
+      <strong>Аренда на 8 часов</strong>
       <div class="local-quick"><a class="local-compare" href="#rayony-moskvy">Выбрать район</a>
       <a class="local-hourly" href="/avtovyshki/#order?place=Москва&amp;hours=0" data-local-pick="" data-shifts="short">Вышка на часы</a></div>
-      <a href="#order" data-local-mode="crane" data-class="50"><span>Автокран 50 т</span> <b>от {rub(cranes[50])}</b></a>
-      <a href="#order" data-local-mode="lift" data-class="32"><span>Автовышка 32 м</span> <b>от {rub(lifts[32])}</b></a>
-      <a href="#order" data-local-mode="both" data-class="50,32"><span>Обе машины</span> <b>от {rub(cranes[50]+lifts[32])}</b></a>
-      <small>С операторами и топливом. Подача и доплаты отдельно.</small>
+      <a href="#order" data-local-mode="crane" data-class="25"><span>Автокран 25 т</span> <b>{rub(cranes[25])}</b></a>
+      <a href="#order" data-local-mode="lift" data-class="28"><span>Автовышка 28 м</span> <b>{rub(lifts[28])}</b></a>
+      <a href="#order" data-local-mode="both" data-class="25,28"><span>Обе машины</span> <b>{rub(cranes[25]+lifts[28])}</b></a>
+      <small>Кран дорожный. Операторы и топливо включены. Подача и доплаты отдельно.</small>
     </div><a class="btn btn--primary btn--lg" href="#order">"""
+
+
+def delivery(cranes, lifts):
+    return f"""<h2 id="podacha-v-centr">Сколько стоит подача автокрана и автовышки в центр Москвы?</h2>
+<p>Подачу рассчитываем по адресу и времени въезда. Для объекта внутри ТТК или Садового кольца укажите рабочие ворота, часы доступа и место ожидания. Адрес здания и въезд во двор могут находиться на разных улицах. Условия въезда проверяем для каждой машины.</p>
+<p>Пример для Пресненского района. В понедельник дорожный <a href="/avtokrany/25-tonn/#ttk">автокран 25 т</a> разгружает рамы во дворе, во вторник и среду нужна <a href="/avtovyshki/28-metrov/#smena-28">автовышка 28 м</a> для монтажа со стороны улицы. По ставкам КРАН365 одна смена крана и две смены вышки по 8 часов стоят <strong>{rub(cranes[25]+2*lifts[28])}</strong> с операторами и топливом, без подачи и доплат.</p>
+<p>Если вышку можно оставить на объекте, запросите сумму за один выезд и возврат. Если парковки нет, попросите посчитать два выезда. К стоимости трёх смен добавьте согласованную подачу крана и выбранный вариант для вышки. Если выезд или возврат уже включён, второй раз его не прибавляйте.</p>
+<p><a href="#order" data-local-plan="25,1,28,2">Рассчитать одну смену крана и две смены вышки</a> · <a href="#f-route-quote">Уточнить подачу по адресу</a></p>
+<p>Для работы с улицы <a href="#avtokran-na-proezzhey-chasti">проверьте условия установки техники</a>. Въезд на объект согласуйте с принимающей стороной.</p>
+<h3 id="kran-50-vyshka-32">Если по расчёту нужны кран 50 т и вышка 32 м</h3>
+<p>Ориентиры за смену с операторами и топливом. Срок работы и подачу согласуем по каждой машине отдельно.</p>
+<div class="local-start">
+<a href="#order" data-local-mode="crane" data-class="50"><span>Автокран 50 т</span> <b>от {rub(cranes[50])}</b></a>
+<a href="#order" data-local-mode="lift" data-class="32"><span>Автовышка 32 м</span> <b>от {rub(lifts[32])}</b></a>
+<a href="#order" data-local-mode="both" data-class="50,32"><span>Обе машины</span> <b>от {rub(cranes[50]+lifts[32])}</b></a>
+</div>"""
+
+
+def route_quote(doc, path):
+    if path not in ("geo/moskva/index.html", "avtokrany/25-tonn/index.html", "avtovyshki/28-metrov/index.html"):
+        return doc
+    marker = 'id="f-platform-address"' if path.startswith('avtovyshki/') else 'id="f-order-address"'
+    assert doc.count(marker) == 1
+    pos = doc.index('</div>', doc.index(marker)) + 6
+    return doc[:pos] + """
+    <div class="field" style="margin-top:12px">
+      <label for="f-route-quote">Что уточнить по подаче</label>
+      <select class="input" id="f-route-quote" data-lift-detail="Расчёт подачи">
+        <option value="">Выбрать при необходимости</option>
+        <option value="Проверить маршрут к рабочему въезду в центре Москвы. Указать цену подачи и возврата, время работы на объекте и условия ожидания.">Въезд в центр Москвы</option>
+        <option value="Сравнить подачу с ночной стоянкой и с ежедневным выездом. Отдельно указать обратный путь и общую сумму за весь срок.">Стоянка или повторная подача</option>
+        <option value="Уточнить, как считается перенос до выезда, после отправления машины и при задержке у КПП. Указать расходы на возврат и повторный выезд.">Перенос работ или задержка на КПП</option>
+      </select>
+    </div>""" + doc[pos:]
+
 
 
 def move_area(doc):

@@ -940,6 +940,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = shifts.yandex_order(doc, rel_path)
+    doc = moscow_districts.route_quote(doc, rel_path)
 
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
@@ -2897,6 +2898,15 @@ def tonnage_prose(tn, pr, faqs):
                   '<a href="https://transport.mos.ru/gruzoviki/ovnesenii">Порядок оформления пропусков '
                   'для грузового транспорта в Москве</a>.</p>')
 
+            h += ('<h3 id="ttk">Подача автокрана 25 т внутрь ТТК и Садового кольца</h3>'
+                  '<p>Если разгрузка идёт со двора, укажите улицу, с которой открывают ворота, и время прибытия фуры. '
+                  'Для <a href="/geo/moskva/#podacha-v-centr">подачи в центр Москвы</a> попросите указать в смете стоимость маршрута '
+                  'туда и обратно и время начала восьмичасовой смены. Условия по пропускам зависят от машины и маршрута. '
+                  '<a href="/blog/propusk-avtokrana-v-moskvu-mkad-ttk/">Как проверить пропуск</a>.</p>'
+                  '<p>Если фура задерживается, до отправления крана согласуйте новое время. Если кран уже выехал, '
+                  'уточните, оплачиваются ли ожидание, возврат и повторная подача. '
+                  '<a href="#f-route-quote">Добавить вопрос о переносе в заявку</a>.</p>')
+
     if tn == 70:
         h += ('<p>Для въезда через КПП сравните <a href="#gabarity-70-t">габариты четырёх моделей 70 т</a>. '
               'Если в задании указана длина стрелы, смотрите <a href="/avtokrany/strela-70-metrov/">краны со стрелой 70 м</a>.</p>')
@@ -3635,6 +3645,9 @@ def vyshka_prose(h_, pr, faqs):
                 'Минимальную оплату и стоимость дополнительных часов согласуем отдельно.</p>')
     if h_ == 28:
         out += rental_terms.lift_28_payment(pr) + order_blanks.pointer("avtovyshku")
+        out += ('<p>Если фасад выходит на улицу, укажите адрес стоянки и время доступа с этой стороны здания. '
+                '<a href="/geo/moskva/#podacha-v-centr">Пример для двух дней в центре Москвы</a>. '
+                '<a href="#f-route-quote">Сравнить ночную стоянку и повторную подачу</a>.</p>')
     if h_ == 18:
         out += lift_footprint.compare(dict(VYSHKI))
     if h_ in (28, 45):
@@ -3958,6 +3971,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     place = next(g[2] for g in GEO if g[0] == slug)
     if slug == "moskva":
         out += moscow_districts.picker() + brand_routes.menu() + moscow_districts.examples()
+        out += moscow_districts.delivery(dict(AVTOKRAN), dict(VYSHKI))
     if slug == 'odincovo':
         out += west_rental.region(dict(AVTOKRAN))
     lift_section = city_lifts.section(slug, place, prep, dict(AVTOKRAN), dict(VYSHKI), PRICE_UPDATED_HUMAN)
@@ -6819,8 +6833,9 @@ def build():
         if slug == "moskva":
             h1 = service_name = "Аренда автокрана и автовышки по районам Москвы"
             title = seo_title("Автокраны и автовышки в Москве", None, "аренда по районам")
-            desc = seo_desc(f"Автокран 50 т {money(dict(AVTOKRAN)[50])}, автовышка 32 м {money(dict(VYSHKI)[32])} за смену.",
-                            "Выберите район Москвы и сроки для каждой машины. Подача по адресу отдельно.")
+            desc = (f"Дорожный автокран 25 т — {local_rental.rub(dict(AVTOKRAN)[25])}, "
+                    f"автовышка 28 м — {local_rental.rub(dict(VYSHKI)[28])} за 8 часов в Москве. "
+                    "Оператор и топливо включены. Подача отдельно. Выберите район и даты.")
             hero_lead = "КРАН365 рассчитает аренду автокрана или автовышки по району Москвы. Для одной площадки можно запросить обе машины на разные дни."
         elif slug in LOCAL_AUTOCRANE_PAGES:
             h1 = "Аренда автокрана в %s" % prep

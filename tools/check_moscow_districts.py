@@ -64,6 +64,12 @@ def check(page):
     assert not query.input_value() and q('.msk-group:visible').count() == 12
     click('.local-start [data-class="50,32"]')
     assert '75830' in total(), total()
+    for classes, amount in [('25', '23880'), ('28', '21300'), ('25,28', '45180')]:
+        click(f'.page-hero [data-class="{classes}"]')
+        assert amount in total() and amount in ''.join(draft().split()), total()
+    click('[data-local-plan="25,1,28,2"]')
+    assert '66480' in total() and '66480' in ''.join(draft().split()), total()
+    click('.page-hero [data-class="25,28"]')
     failed = page.evaluate("""rows => {
       const query = document.getElementById('msk-query');
       const form = document.getElementById('orderForm');
@@ -78,7 +84,8 @@ def check(page):
         if (area.value !== expected) return true;
         window.draft = '';
         form.requestSubmit();
-        return !window.draft.includes(expected) || !window.draft.includes('Телефон');
+        return !window.draft.includes(expected) || !window.draft.includes('Телефон') ||
+          !window.draft.replace(/\\s/g, '').includes('45180');
       });
     }""", ROWS)
     assert not failed, (len(failed), failed[:2])
