@@ -44,6 +44,8 @@ def check_pages(root):
         'politika-obrabotki-personalnyh-dannyh',
         'soglasie-na-obrabotku-personalnyh-dannyh',
         'video/arenda-avtokrana-25-tonn-na-dve-smeny',
+        'video/kak-vybrat-avtovyshku-dlya-fasada',
+        'video/kak-opredelit-vylet-avtokrana',
     }
     for node in ET.parse(root / 'sitemap.xml').findall('{*}url'):
         path = urlsplit(node.findtext('{*}loc')).path.strip('/')

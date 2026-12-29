@@ -12,4 +12,28 @@
       <video:family_friendly>yes</video:family_friendly>
     </video:video>
   </url>
+  <url>
+    <loc>https://kran365.ru/video/kak-opredelit-vylet-avtokrana/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://kran365.ru/assets/video/crane-radius-30m.jpg</video:thumbnail_loc>
+      <video:title>Как определить вылет автокрана по плану площадки — пример на 30 м</video:title>
+      <video:description>Как измерить вылет от оси вращения автокрана до груза. На плане показаны захват на 9 м и установка на 30 м. Почему стрелы 31,2 м может не хватить.</video:description>
+      <video:content_loc>https://kran365.ru/assets/video/crane-radius-30m.mp4</video:content_loc>
+      <video:duration>42</video:duration>
+      <video:publication_date>2026-12-29T19:05:38+08:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://kran365.ru/video/kak-vybrat-avtovyshku-dlya-fasada/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://kran365.ru/assets/video/lift-facade-28m.jpg</video:thumbnail_loc>
+      <video:title>Как выбрать автовышку для работы у фасада</video:title>
+      <video:description>Хватит ли автовышки 28 м для вывески на отметке +27 м? Сравниваем два двора с перепадом высот, учитываем козырёк, высоту пола люльки и боковой вылет.</video:description>
+      <video:content_loc>https://kran365.ru/assets/video/lift-facade-28m.mp4</video:content_loc>
+      <video:duration>42</video:duration>
+      <video:publication_date>2026-12-29T19:05:38+08:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
 </urlset>

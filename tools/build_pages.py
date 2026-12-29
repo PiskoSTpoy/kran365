@@ -6228,6 +6228,10 @@ def build():
             prose += platform_prices.guide(dict(VYSHKI)) + sign_link()
         if s == "montazh-metallokonstrukciy-avtokranom":
             prose += steel_example.example(dict(AVTOKRAN))
+        if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
+            prose += '<p><a href="/video/kak-vybrat-avtovyshku-dlya-fasada/">Как выбрать автовышку для работы у фасада</a> · видео, 42 секунды. Показываем, как перепад между дворами меняет нужную высоту для одной вывески.</p>'
+        if s == "kak-vybrat-avtokran":
+            prose += '<p><a href="/video/kak-opredelit-vylet-avtokrana/">Как определить вылет автокрана при захвате и установке груза</a> · видео, 42 секунды. На плане разбираем, почему стрелы 31,2 м может не хватить для вылета 30 м.</p>'
         if extra:
             prose += "<h2>Частые вопросы</h2>" + faq_html(extra["faqs"])
             # Блок ставим, когда в статье есть источники для приведённых норм или цифр.
