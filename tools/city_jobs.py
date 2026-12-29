@@ -7,7 +7,7 @@ from confirmed_shifts import CRANE, LIFT, PRICES, STAMP
 TOWNS = {
     "odincovo": ("Одинцово", "Разгрузка колец 20-9 в Одинцове", "разгрузку колец"),
     "lyubercy": ("Люберцы", "Одна фура для двух получателей в Томилине", "разгрузку у двух ворот"),
-    "ramenskoe": ("Раменское", "Как посчитать аренду вышки на квадратный метр обшивки", "смену вышки для обшивки"),
+    "ramenskoe": ("Раменское", "Расчёт аренды автовышки 28 м по площади обшивки", "смену вышки для обшивки"),
     "reutov": ("Реутов", "Как уложить работу у двух входов в одну смену", "вышку для двух входов"),
     "krasnogorsk": ("Красногорск", "Как посчитать два выезда во двор в Павшинской пойме", "выезд во двор"),
 }
@@ -58,6 +58,23 @@ def section(slug):
 <p>Допустим, на разгрузку блока у дома отвели понедельник, а осмотр фасадных креплений разрешили во вторник. Если для разгрузки подходит дорожный кран 25 т, а для осмотра достаточно вышки 28 м, две смены обойдутся в {rub(crane+lift)} до оплаты подач.</p>
 <p>Если блок нужно перенести через парапет, укажите расстояние от края кровли до места установки. Для подъёма может понадобиться другой кран. Тогда в расчёте меняется крановая часть, а стоимость одной смены вышки остаётся {rub(lift)}.</p>
 <p>Отметьте оба места стоянки на плане двора. Когда они совпадают, сообщите, во сколько первая машина освободит проезд и когда на это место сможет встать вторая.</p>"""
+    if slug == "ramenskoe":
+        text += """
+<div id="ram-panel" class="price-terms ym-hide-content" hidden>
+  <p><strong>Сколько полных смен потребуется вашей бригаде?</strong> Введите площадь без проёмов и выработку за 8 часов с учётом перестановок. Для сравнения можно указать второй вариант графика.</p>
+  <div class="field"><label for="ram-area">Осталось обшить, м²</label>
+    <input id="ram-area" class="input ym-disable-keys" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="Например, 300"></div>
+  <div class="field"><label for="ram-free">При свободном фасаде, м² за смену</label>
+    <input id="ram-free" class="input ym-disable-keys" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="Например, 150"></div>
+  <p id="ram-free-result" role="status"></p>
+  <div hidden><button type="button" class="btn btn--ghost" id="ram-free-use">Выбрать первый график</button></div>
+  <div class="field"><label for="ram-busy">С перерывами у ворот, м² за смену</label>
+    <input id="ram-busy" class="input ym-disable-keys" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="Например, 100"></div>
+  <p id="ram-busy-result" role="status"></p>
+  <div hidden><button type="button" class="btn btn--ghost" id="ram-busy-use">Выбрать второй график</button></div>
+  <p id="ram-difference" role="status"></p>
+  <small>Неполную смену считаем за полную. В заявку перейдут площадь, выработка и срок для вышки 28 м. Если выбран автокран, он останется в заявке. Подача и монтаж в расчёт не входят.</small>
+</div>"""
     path = CRANE if slug in ("lyubercy", "odincovo") else LIFT
     anchor = "rent" if path == CRANE else "order"
     return (f'<h2 id="tehnika-i-tseny">{title}</h2>' + text +

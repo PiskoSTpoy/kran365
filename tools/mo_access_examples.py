@@ -30,6 +30,15 @@ def site_example(slug):
         )
     if slug == "ramenskoe":
         return (
+            '<h3 id="bykovo-kpp">Куда подавать автокран или автовышку в Быкове</h3>'
+            '<p>Адрес склада может отличаться от адреса въезда. Например, в '
+            '<a href="https://academy.lamoda.ru/articles/prodazha-so-sklada-lamoda-fbo/gate-management-fbo/adresa-raspredelitelnykh-tsentrov-i-skhema-proezda/">схеме Lamoda для поставщиков</a> '
+            'склад в Быкове указан на Аэропортовской, 14, а грузовой КПП № 3 находится в Удельной на улице Горячева, 43. '
+            'Для спецтехники уточните у склада разрешённый въезд и время допуска.</p>'
+            '<p>В <a href="#f-order-address">адресе подачи</a> укажите корпус, КПП и номер ворот. '
+            'Для работы с люльки добавьте высоту точки и расстояние до неё от стоянки. '
+            'Для <a href="/uslugi/podem-na-kryshu/#sklad-kpp">подъёма оборудования на крышу склада</a> '
+            'согласуйте также время прибытия фуры и доступ на кровлю.</p>'
             '<h3 id="adres-ilinskiy">Какой адрес указать для вышки в Ильинском</h3>'
             '<p>У <a href="https://minzhil.mosreg.ru/sobytiya/novosti-ministerstva/u-vtorogo-korpusa-zk-teatralnyi-poiavilsia-oficialnyi-adres">второго корпуса ЖК «Театральный»</a> '
             'почтовый адрес — рабочий посёлок Ильинский, улица Театральная, дом 6А. '

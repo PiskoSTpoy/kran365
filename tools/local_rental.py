@@ -483,6 +483,13 @@ def _order_fields(doc, slug, cranes, lifts):
     }
     if slug == "ramenskoe":
         crane_details = _truss_plan() + crane_details
+        lift_details += """
+        <div class="field ym-hide-content" id="ram-graph" hidden>
+          <label for="ram-plan">График обшивки</label>
+          <input class="input" id="ram-plan" readonly data-local-detail="Обшивка">
+          <a href="#tehnika-i-tseny">Пересчитать площадь и срок</a>
+          <button type="button" class="btn btn--ghost" id="ram-remove">Убрать график</button>
+        </div>"""
         lift_details = """<div class="field ym-hide-content" hidden>
           <label for="truss-lift-stay">Вышка между сменами</label>
           <select class="input" id="truss-lift-stay" data-local-detail="Вышка между сменами">
@@ -497,7 +504,7 @@ def _order_fields(doc, slug, cranes, lifts):
           <small>Отдельная заявка на вышку. Перейдут место из списка и срок до 60 смен или запрос на часы.
           Адрес, высоты и отступы укажите заново. Автокран останется в этой форме.</small>
         </div>"""
-        once('</body>', '<script src="/assets/ramenskoe.js?v=2"></script>\n</body>')
+        once('</body>', '<script src="/assets/ramenskoe.js?v=3"></script>\n</body>')
     if slug in arrivals:
         place, time = arrivals[slug]
         crane_details = f"""<div class="field"><label for="arrival-point">{place}</label>
