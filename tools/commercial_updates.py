@@ -40,6 +40,7 @@ COMMERCIAL_PATHS = (
     "/avtokrany/marki/zoomlion/",
     "/avtokrany/marki/terex/",
     "/avtovyshki/",
+    "/avtovyshki/16-metrov/",
     "/avtovyshki/18-metrov/",
     "/avtovyshki/21-metrov/",
     "/avtovyshki/20-metrov/",
