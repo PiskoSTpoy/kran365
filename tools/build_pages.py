@@ -42,6 +42,7 @@ import west_rental
 import northeast_rental
 import tree_platform
 import local_rental
+import crane_clock
 import district_lifts
 import district_jobs
 import city_lifts
@@ -3884,6 +3885,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     if slug == 'odincovo':
         out += west_rental.region(dict(AVTOKRAN))
     lift_section = city_lifts.section(slug, place, prep, dict(AVTOKRAN), dict(VYSHKI), PRICE_UPDATED_HUMAN)
+    if slug in ("reutov", "korolev"):
+        out += crane_clock.section(slug)
     if slug == "reutov":
         out += lift_section
     if slug == 'podolsk':
@@ -6747,10 +6750,9 @@ def build():
             desc = (f"В {prep} дорожный автокран 25 т стоит {rate}, автовышка 28 м — {platform} "
                     "за 8 часов с оператором и топливом. Подача отдельно.")
             if slug == "korolev":
-                title = "Аренда автовышки 28 м в Королёве — цена за смену и на два дня"
-                desc = (f"В КРАН365 автовышка 28 м в Королёве стоит {platform} за 8 часов, "
-                        f"две смены — {local_rental.rub(2 * shifts.PRICES[shifts.LIFT])}. Оператор и топливо включены. "
-                        "Подача отдельно. Сравните стоянку и второй выезд.")
+                title = "Аренда автокрана и автовышки в Королёве — цены за 8 часов"
+                desc = (f"В Королёве дорожный автокран 25 т стоит {rate}, автовышка 28 м — {platform} за 8 часов "
+                        "с оператором и топливом. Подача отдельно. Расчёт разгрузки у цеха и двух смен вышки.")
                 hero_lead = (f"Автовышка 28 м с оператором и топливом стоит {platform} за 8 часов. "
                              f"Дорожный автокран 25 т — {rate} за 8 часов. Подачу считаем отдельно до рабочего въезда.")
             elif slug == "zhukovskiy":
@@ -6784,6 +6786,12 @@ def build():
                     "Подача отдельно. Расчёт разгрузки у двух рамп и выезда вышки по дворам.")
         if slug in city_jobs.TOWNS:
             desc = city_jobs.description(slug)
+        if slug == "reutov":
+            desc = (f"В Реутове дорожный автокран 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])}, "
+                    f"автовышка 28 м — {local_rental.rub(shifts.PRICES[shifts.LIFT])} за 8 часов с оператором и топливом. "
+                    "Подача отдельно. Запросите расчёт короткой разгрузки.")
+            hero_lead = ("Для разгрузки у склада укажите время прибытия фуры. Для работы с автовышки у двух входов "
+                         "пришлите высоту креплений и фото обоих козырьков. Подачу рассчитываем по адресу.")
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, Лобня')
@@ -6799,7 +6807,7 @@ def build():
                             "Рассчитать подачу по адресу" if d.get("quote") else "Заказать"),
              body(prose, rel, lift_details=slug in LOCAL_AUTOCRANE_PAGES or slug == "moskva",
                   accepts_rental_plan=slug in city_estimate.ENTRIES,
-                  access_details=slug in {"pushkino", "shchelkovo", "ramenskoe", "odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
+                  access_details=slug in {"korolev", "pushkino", "shchelkovo", "ramenskoe", "odincovo", "lyubercy", "podolsk", "krasnogorsk", "balashiha", "moskva", "istra", "vidnoe", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "volokolamsk", "mozhaysk", "serpuhov", "kashira", "elektrostal", "pavlovskiy-posad", "kolomna", "zhukovskiy", "solnechnogorsk", "chekhov", "stupino"}) + TRUST, ld)
         pages += 1
 
     # --- гео-страницы по России (через партнёрскую сеть — честная рамка, без «свой парк/сегодня»)

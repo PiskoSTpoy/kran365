@@ -290,7 +290,8 @@ def enhance(doc, slug, cranes, lifts, town):
              '<div class="local-quick"><a href="#odincovo-50-60">Сравнить 50 и 60 т</a></div>')
     if slug in crane_clock.NOTES:
         point = '<h2 id="rayony-moskvy">' if slug == "moskva" else '<h2 id="avtovyshka">'
-        once(point, crane_clock.section(slug) + point)
+        if 'id="korotkaya-podacha"' not in doc:
+            once(point, crane_clock.section(slug) + point)
         more = '</div><a class="btn btn--primary btn--lg" href="#order">'
         once(more, '<a href="#korotkaya-podacha">Автокран на несколько часов</a>' + more)
         doc = doc.replace('data-shifts="short">На несколько часов', 'data-shifts="short">Вышка на часы')
@@ -415,12 +416,19 @@ def _order_fields(doc, slug, cranes, lifts):
         end = doc.index('</div>', field) + len('</div>')
         overnight += doc[start:end].replace('data-lift-detail=', 'data-local-detail=')
         doc = doc[:start].rstrip() + doc[end:]
-    if slug in ("domodedovo", "pushkino", "shchelkovo", "vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy", "krasnogorsk", "lyubercy", "ramenskoe") or slug in district_sites.PLANS:
+    if slug in ("domodedovo", "pushkino", "shchelkovo", "vidnoe", "odincovo", "dmitrov", "kotelniki", "reutov", "korolev", "sergiev-posad", "noginsk", "solnechnogorsk", "chekhov", "stupino", "kolomna", "zhukovskiy", "krasnogorsk", "lyubercy", "ramenskoe") or slug in district_sites.PLANS:
         crane_params = crane_params.replace("Рабочий вылет", "Вылет при установке")
         crane_params += west_rental.ORIGIN
     if slug == "odincovo":
         crane_params += west_rental.MOVE.replace('data-lift-detail=', 'data-local-detail=')
     crane_details = overnight + city_crane_pair.extra(slug) + f'<details><summary>Параметры груза и подъёма</summary>{crane_params}</details>'
+    if slug in ("reutov", "korolev"):
+        field_label = ("Когда прибудет фура и как оформить пропуск" if slug == "reutov"
+                       else "Грузовой КПП, корпус и время прибытия перевозчика")
+        crane_details += f"""<div class="field">
+        <label for="local-receiver">{field_label}</label>
+        <input class="input ym-disable-keys" id="local-receiver" maxlength="180" data-local-detail="Приём груза и въезд">
+        </div>"""
     lift_details = """<label class="local-time-compare" hidden>
       <input type="checkbox" id="local-time-compare" disabled>
       <span>Сравнить короткий выезд вышки с полной сменой по этому адресу</span></label>
