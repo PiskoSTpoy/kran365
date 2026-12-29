@@ -60,6 +60,7 @@ import lift_22
 import lift_25
 import lift_30
 import lift_offroad
+import crane_offroad
 import lift_telescope
 import lift_hour
 import lift_45
@@ -695,6 +696,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/boom-plan.css?v=1">\n</head>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/brand-index.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/brand-index.js?v=4"></script>\n</body>')
+    if rel_path == crane_offroad.FILE:
+        doc = moscow_quote.add_location_fields(doc, area=False)
+        doc = doc.replace("Техника и задача</label>", "Задача, стоянки и переезды</label>")
+        doc = doc.replace("Например, разгрузить фуру", "Три опоры, переезды 800 м и 1,3 км")
     if rel_path.startswith("avtokrany/marki/"):
         doc = moscow_quote.add_location_fields(doc, area=False)
         slug = rel_path.split("/")[2]
@@ -1011,6 +1016,7 @@ def pricing_md():
         lines.append(f"- [Автокран {tonnes} т](/avtokrany/{tonnes}-tonn/) — {estimate}.")
         if tonnes == 25:
             lines[-1] += " Для [вездехода 25 т с приводом 6×6](/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6) ставка и подача по запросу."
+    lines.append("- [Автокраны-вездеходы 6×6 и 8×8](/avtokrany/vezdehod/) — смена, подача и переезды между точками по запросу.")
     lines.append("- [Автокран 35 т](/avtokrany/35-tonn/) — стоимость смены и подачи по заявке. Сравнение стрел 33,2 и 41 м.")
     lines.append(
         "\nДля расчёта ориентиров использовано [коммерческое предложение «Арконы» от 19 марта 2026 года]"
@@ -5561,6 +5567,8 @@ def build():
                      '<p>Для заявки уточняем габариты и грузовую характеристику доступной машины. '
                      'Смотрите <a href="/avtokrany/25-tonn/#massa-i-vysota-avtokrana-25-t">массу и транспортную высоту моделей 25 т</a> '
                      'и <a href="/geo/moskva/">условия подачи крана на объект в Москве</a>.</p>'
+                     '<p>Для монтажа на нескольких участках запросите <a href="/avtokrany/vezdehod/">аренду автокрана-вездехода 6×6 или 8×8</a> '
+                     'с расчётом подачи и переездов между стоянками.</p>'
                      '<p>Если к объекту ведёт грунтовый участок, сравните '
                      '<a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">дорожный автокран и вездеход 25 т</a> '
                      'по шасси, высоте и массе. Для класса 32 т сравните '
@@ -5903,6 +5911,9 @@ def build():
                 service_text = rental_terms.description(leadb, f"{tn} т", pr)
                 prose2 = mo_locations.crane_route(tonnage_prose(tn, pr, faqs), tn)
                 rel2 = related_tonnages(tn) + related_geo()
+                if tn in (25, 32):
+                    rel2 = ('<p><a href="/avtokrany/vezdehod/#marshrut">Как рассчитать аренду автокрана-вездехода '
+                            'с переездами между точками монтажа</a></p>') + rel2
                 ld2 = [breadcrumb_ld(crumbs2), service_ld(h1b, service_text, None), faq_ld(faqs),
                        local_business_ld(include_registration=tn in CRANE_PRICING_REGISTRATION_CLASSES)]
                 if tn == 25:
@@ -5931,6 +5942,17 @@ def build():
               crane_models=tuple(tonnage_model_name(row[0]) for row in crane_35.MODELS)),
          [breadcrumb_ld(crumbs), service_ld("Аренда автокрана 35 тонн", crane_35.LEAD, None),
           faq_ld(crane_35.FAQ), local_business_ld()])
+    pages += 1
+
+    crumbs = [home, ("Автокраны", "/avtokrany/"), ("Вездеходы", crane_offroad.URL)]
+    prose = crane_offroad.prose() + "<h2>Частые вопросы</h2>" + faq_html(crane_offroad.FAQ)
+    page(crane_offroad.FILE, crane_offroad.TITLE, crane_offroad.DESC, crumbs,
+         hero("Автокраны · 6×6 и 8×8", crane_offroad.H1, crane_offroad.LEAD, None,
+              cta_label="Рассчитать подачу", comparison_link=("#proezd", "Сравнить шасси")),
+         body(prose, related_geo(), lift_details=True, access_details=True, two_points=True,
+              quote_documents=True, crane_models=crane_offroad.OPTIONS),
+         [breadcrumb_ld(crumbs), service_ld(crane_offroad.H1, crane_offroad.LEAD, None),
+          faq_ld(crane_offroad.FAQ), local_business_ld()])
     pages += 1
 
     # --- автовышки по высоте
@@ -7329,12 +7351,12 @@ def build():
         urls.append("/%s/" % t["slug"])
     for tn,_ in AVTOKRAN:
         urls.append("/avtokrany/%d-tonn/" % tn)
-    urls.append(crane_35.URL)
+    urls.extend((crane_35.URL, crane_offroad.URL))
     for m_,_,_ in STRELA:
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:
         urls.append("/avtovyshki/%d-metrov/" % h)
-    urls.extend((lift_hour.URL, lift_telescope.URL, lift_16.URL, lift_20.URL, lift_22.URL, lift_25.URL, lift_30.URL))
+    urls.extend((lift_hour.URL, lift_telescope.URL, lift_16.URL, lift_20.URL, lift_22.URL, lift_25.URL, lift_30.URL, lift_offroad.URL))
     for s,_,_,_ in EKSK:
         urls.append("/ekskavatory/%s/" % s)
     for s,_,_,_ in SAMOSVAL:
