@@ -924,9 +924,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
                     "blog/montazh-ktp-kranom/index.html"):
-        steel_version = 10 if rel_path == roof_access.FILE else 9
-        if rel_path in ("uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html"):
-            steel_version = 11
+        steel_version = 9 if rel_path == "blog/montazh-ktp-kranom/index.html" else 12
         doc = re.sub(r'/assets/steel-list\.js\?v=\d+', f'/assets/steel-list.js?v={steel_version}', doc)
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
     out = os.path.join(ROOT, rel_path)
@@ -4479,6 +4477,7 @@ def steel_budget_html(slug, terms):
             f'<p>Например, на одну смену крана 32 т и две смены вышки 28 м заложите '
             f'<strong>{money(rates[32] + 2 * dict(VYSHKI)[28])}</strong> без подачи и доплат. '
             'Если нужен другой график, укажите сроки обеих машин в <a href="#order">заявке</a>.</p>'
+            + ('' if hangar else lift_terms.installation())
             + stage_calculator(classes, stages, metal=True) + '</div>')
 
 

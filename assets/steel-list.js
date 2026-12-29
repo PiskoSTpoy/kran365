@@ -225,6 +225,8 @@
   const term = document.getElementById('roof-lift-shifts');
   const point = document.getElementById('roof-lift-point');
   const liftFields = !!(lift && term && point);
+  const liftSpecs = Array.from(budget.querySelectorAll('[data-lift-spec]'));
+  const liftDistances = ['roof-lift-distance', 'roof-lift-other'].map(id => document.getElementById(id));
   const roof = !!(operation && work && liftFields);
   const batch = budget.querySelector('#steel-batch');
   const share = budget.querySelector('[data-batch-result]');
@@ -310,7 +312,13 @@
     const count = Number(term.value);
     const name = lift.value === 'match' ? 'Автовышка, нужен подбор' : 'Автовышка ' + lift.value + ' м';
     const length = count ? 'смен — ' + count : term.value === 'hours' ? 'несколько часов' : 'срок уточнить';
-    const location = point.value.trim() ? '. Место и время работы вышки — ' + point.value.trim() : '';
+    const details = liftSpecs.filter(field => field.value.trim())
+      .map(field => field.dataset.liftSpec + ' — ' + field.value.trim());
+    if (point.value.trim()) details.unshift('Место и время работы вышки — ' + point.value.trim());
+    if (liftDistances.every(field => field && field.value.trim())) {
+      details.push('Сравнить две стоянки для вышки по рабочей диаграмме и стоимости выезда');
+    }
+    const location = details.length ? '. ' + details.join('. ') : '';
     const draft = name + ', ' + length + location;
     if (!rate || !count) {
       warnings.push('Для вышки уточним ' + (!term.value ? 'срок и цену.' : 'стоимость по заявке.'));
@@ -318,7 +326,7 @@
       return 0;
     }
     const amount = count * rate;
-    const priced = name + (columns && lift.value === '28' ? ' по 8 часов' : '') + ' — ' + count + ' × ' + rub(rate) + ' = ' + rub(amount) + location;
+    const priced = name + (lift.value === '28' ? ' по 8 часов' : '') + ' — ' + count + ' × ' + rub(rate) + ' = ' + rub(amount) + location;
     lines.push({draft, priced});
     return amount;
   }
@@ -449,7 +457,7 @@
     const costLabel = hasLift
       ? (hasCrane ? 'Кран и вышка вместе от ' : 'Только вышка от ')
       : (together ? 'За общую смену от ' : 'За смены от ');
-    const fixedOnly = fixedCrane && (!hasLift || lift.value === '28');
+    const fixedOnly = (!hasCrane || fixedCrane) && (!hasLift || lift.value === '28');
     const result = (fixedOnly ? costLabel.replace(/от $/, '— ') : costLabel) + rub(total) + ' без подачи и дополнительных работ.';
     let message = ready ? lines.map(x => x.priced).concat(result).join('\n') :
       lines.map(x => x.draft).join('\n');
@@ -492,6 +500,7 @@
     if (liftFields) {
       saved.clear();
       lift.value = term.value = point.value = '';
+      liftSpecs.forEach(field => { field.value = ''; });
     }
     stages.forEach(({ crane, shifts }) => { crane.value = ''; shifts.value = ''; });
     if (joint) joint.checked = false;

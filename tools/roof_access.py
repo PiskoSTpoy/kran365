@@ -14,6 +14,14 @@ EXAMPLE = (
     '<p>Если вместе с краном приедет машина с противовесом, предусмотрите для неё отдельное время у ворот. '
     'В <a href="/avtokrany/strela-70-metrov/#sborka-krana">примере аренды крана со стрелой 70 м</a> '
     'на подъём остаётся шесть часов из десяти, пока открыт въезд.</p>'
+    '<h3 id="podzemnyy-parking">Что указать, если под двором находится паркинг?</h3>'
+    '<p>Попросите у управляющей компании план подземной части и сведения о допустимых нагрузках на перекрытие. '
+    'Отметьте место приёмки на крыше и запасную стоянку крана за границей паркинга. '
+    'Для каждой стоянки укажите вылет до груза и до точки приёмки. При смене стоянки подбор крана нужно проверить заново. '
+    'Размещение техники требует согласования с ответственными за объект.</p>'
+    '<p>Если для крепления воздуховода нужна ещё и автовышка, у неё может быть своя стоянка. '
+    'В <a href="#raschet-smen-na-obekte">расчёте смен</a> выберите для вышки «Подобрать» и укажите расстояния '
+    'до места крепления от двух возможных стоянок. Вылеты автокрана заполняйте отдельно.</p>'
     '<h3 id="grafik-zameny-na-krovle">Как согласовать замену чиллера и вывоз старого блока</h3>'
     '<p>Например, фура с новым чиллером приезжает в 8 утра. На крышу пускают с 10 до 14, '
     'а машину за старым блоком пропустят только в 16. Укажите в <a href="#order">заявке на автокран</a> '
@@ -57,8 +65,7 @@ def questions(cranes, lifts):
 
 def budget(lifts, metal=False):
     legend = "Автовышка для монтажников" if metal else "Автовышка для бригады на фасаде"
-    hint = ("Укажите нужную высоту, расстояние до места крепления, нагрузку в люльке и часы доступа."
-            if metal else "Укажите высоту, отступ от фасада, нагрузку в люльке и часы доступа.")
+    height = "Высота узла крепления" if metal else "Высота рабочей точки на фасаде"
     batch = """
     <div class="field ym-hide-content" style="margin:14px 0">
       <label for="steel-batch">Масса всей партии металлоконструкций, т</label>
@@ -88,7 +95,28 @@ def budget(lifts, metal=False):
           <input class="input" id="roof-lift-point" autocomplete="off" maxlength="180"
                  placeholder="Дата и место работы">
         </label>
-        <small>{hint} Подачу каждой машины согласуем отдельно.</small>
+        <div class="price-terms__cols">
+          <label class="field">{height}, м
+            <input id="roof-lift-height" class="input ym-disable-keys" inputmode="decimal"
+                   data-lift-spec="{height}, м" autocomplete="off" maxlength="24">
+          </label>
+          <label class="field">Люди, инструмент и материалы в люльке, всего кг
+            <input id="roof-lift-load" class="input ym-disable-keys" inputmode="decimal"
+                   data-lift-spec="Нагрузка в люльке, кг" autocomplete="off" maxlength="24">
+          </label>
+        </div>
+        <p style="margin:10px 0 4px">Расстояние по горизонтали от стоянки вышки до одной и той же точки работы</p>
+        <div class="price-terms__cols">
+          <label class="field">От первой стоянки, м
+            <input id="roof-lift-distance" class="input ym-disable-keys" inputmode="decimal"
+                   data-lift-spec="От первой стоянки, м" autocomplete="off" maxlength="24">
+          </label>
+          <label class="field">От второй, если есть, м
+            <input id="roof-lift-other" class="input ym-disable-keys" inputmode="decimal"
+                   data-lift-spec="От второй стоянки, м" autocomplete="off" maxlength="24">
+          </label>
+        </div>
+        <small>Заполните известные параметры. Если указаны обе стоянки, включим в заявку сравнение вариантов. Доступ люльки проверяют по рабочей диаграмме конкретной машины. Подачу считаем отдельно.</small>
       </div>
     </fieldset>{batch}"""
 

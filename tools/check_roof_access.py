@@ -125,8 +125,15 @@ def check(browser, width, html):
     length.select_option(label='2')
     point = field('#roof-lift-point')
     point.fill('Фасад 549')
+    field('#roof-lift-height').fill('12,7')
+    field('#roof-lift-load').fill('220')
+    field('#roof-lift-distance').fill('8')
+    field('#roof-lift-other').fill('6,5')
     msg = copy()
     assert '94 550 ₽' in msg and 'Фасад 549' in msg and '42 600 ₽' in msg, msg
+    for line in ('Высота рабочей точки на фасаде, м — 12,7', 'Нагрузка в люльке, кг — 220',
+                 'От первой стоянки, м — 8', 'От второй стоянки, м — 6,5', 'Сравнить две стоянки'):
+        assert msg.count(line) == 1, msg
     assert '104 000' not in msg and 'Общая смена' in msg
     for value in ('match', '50'):
         lift.select_option(value)
@@ -138,6 +145,7 @@ def check(browser, width, html):
     lift.select_option('')
     msg = copy()
     assert 'Автовышка' not in msg and 'Фасад 549' not in msg and '51 950 ₽' in msg
+    assert 'люльке' not in msg and 'Сравнить две стоянки' not in msg
     field('#roof-work').select_option(label='Подъём оборудования')
     assert '₽' not in copy()
     field('#f-roof-operation').select_option(label='Спуск оборудования')
@@ -146,6 +154,11 @@ def check(browser, width, html):
     assert '₽' not in copy() and 'КПП 341' in copy() and 'Блок 332' in copy()
     field('#f-roof-operation').select_option(label='Замена оборудования')
     assert '₽' not in copy() and not point.input_value()
+    assert field('[data-lift-spec]').evaluate_all("fields => fields.length === 4 && fields.every(f=>!f.value)")
+    lift.select_option('28')
+    length.select_option('1')
+    assert 'Только вышка — 21 300 ₽' in copy(), copy()
+    field('[data-reset-budget]').click()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     urls = [unquote(url) for url in field('a[href]').evaluate_all('links=>links.map(a=>a.href)')]
     urls += [url for _, url in requests] + [unquote(page.url)]

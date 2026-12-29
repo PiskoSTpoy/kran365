@@ -47,6 +47,15 @@ def check(browser, slug, width, screenshot=None):
     assert '₽' not in draft()
     shifts.select_option('2')
     q('#roof-lift-point').fill('Секция 527')
+    for field, value in [('height','16,5'), ('load','300'), ('distance','13'), ('other','10')]:
+        q('#roof-lift-'+field).fill(value)
+    detail = draft()
+    for line in ('Высота узла крепления, м — 16,5', 'Нагрузка в люльке, кг — 300',
+                 'От первой стоянки, м — 13', 'От второй стоянки, м — 10', 'Сравнить две стоянки'):
+        assert detail.count(line) == 1, detail
+    q('#roof-lift-other').fill('')
+    assert 'Сравнить две стоянки' not in draft()
+    q('#roof-lift-other').fill('10')
     stage.locator('input').fill('1')
     weight.fill('10,0')
     text = draft()
@@ -65,15 +74,23 @@ def check(browser, slug, width, screenshot=None):
     assert '₽' not in draft() and 'несколько часов' in draft()
     lift.select_option('match')
     shifts.select_option('2')
-    assert '₽' not in draft() and 'нужен подбор' in draft()
+    inquiry = draft()
+    assert '₽' not in inquiry and 'нужен подбор' in inquiry and 'Сравнить две стоянки' in inquiry
     lift.select_option('')
-    assert 'Секция 527' not in draft() and '27 870 ₽' in draft()
+    crane_only = draft()
+    assert 'Секция 527' not in crane_only and '27 870 ₽' in crane_only
+    assert 'Нагрузка в люльке' not in crane_only and 'От первой стоянки' not in crane_only
     for bad in ('0', '-1', '2e1', '2.4.5'):
         weight.fill(bad)
         assert '₽/т' not in draft() and weight.get_attribute('aria-invalid') == 'true'
     q('[data-reset-budget]').click()
     assert '₽' not in draft() and 'Элемент 847' in draft() and not weight.input_value()
     assert not q('#roof-lift-point').input_value()
+    assert q('[data-lift-spec]').evaluate_all("fields => fields.length === 4 && fields.every(f=>!f.value)")
+    lift.select_option('28')
+    shifts.select_option('1')
+    assert 'Только вышка — 21 300 ₽' in draft(), draft()
+    q('[data-reset-budget]').click()
     assert q('[data-add-columns]').is_hidden()
     assert 'Элемент 847' in draft()
     stage.locator('select').select_option(label='25 т')
