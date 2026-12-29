@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T08:38:31Z</updated>
+  <updated>2026-12-29T08:52:21Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -178,14 +178,14 @@
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
-    <title>Аренда автовышки 28 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-28T08:58:34Z</updated>
+    <title>Аренда автовышки 28 м в Москве — от 21 300 ₽/смена | КРАН365</title>
+    <updated>2026-12-29T08:52:21Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/32-metrov/</id>
-    <title>Аренда автовышки 32 м в Москве — стоимость смены | КРАН365</title>
-    <updated>2026-12-27T20:42:38Z</updated>
+    <title>Аренда автовышки 32 м в Москве — от 23 880 ₽/смена | КРАН365</title>
+    <updated>2026-12-29T08:52:21Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/32-metrov/" type="text/html" />
   </entry>
   <entry>
