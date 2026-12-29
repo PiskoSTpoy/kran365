@@ -47,6 +47,7 @@ import city_lifts
 import platform_order
 import ruza
 import dolgoprudny
+import order_blanks
 import platform_prices
 import lift_spec
 import lift_20
@@ -2687,7 +2688,12 @@ def tonnage_prose(tn, pr, faqs):
                   f"остаётся {money(30000-pr, estimate=True)}. "
                   'В этой ставке все восемь часов отведены на работу. Если сравниваете со сметой '
                   'по <a href="#smena-7-plus-1">схеме 7+1</a>, проверьте стоимость восьмого часа на объекте.</p>'
+                  '<p>Например, если за подачу туда и обратно согласовали 4 000 ₽, '
+                  f'в пределах бюджета останется {money(30000-pr-4000, estimate=True)}. '
+                  'Уточните, кто предоставляет стропальщика, привозит стропы и оплачивает их доставку. '
+                  'Если эти расходы ещё не согласованы, итоговая сумма пока неизвестна.</p>'
                   '<p><a href="#avtokran-vezdehod-25-t-6x6">Сравнить дорожный и полноприводный автокраны 25 т</a>.</p>')
+            h += order_blanks.pointer("avtokran")
         elif tn in (60, 70, 90, 150, 250):
             h += (f'<p>Опубликованный ориентир для класса {tn} т — {money(pr)} за смену. '
                   'Подачу, доставку оснастки и подготовку машины рассчитываем по объекту. '
@@ -3464,6 +3470,8 @@ def vyshka_prose(h_, pr, faqs):
                 '<p>Для расчёта <a href="#order">укажите число смен и параметры рабочей точки</a>. '
                 'Для короткой работы отметьте «Нужно на несколько часов» и укажите время доступа. '
                 'Минимальную оплату и стоимость дополнительных часов согласуем отдельно.</p>')
+    if h_ == 28:
+        out += order_blanks.pointer("avtovyshku")
     out += price_terms(estimate=True, confirmed=h_ == 28)
     if h_ in (40, 45):
         out += ('<p>Для заказа от компании <a href="/avtovyshki/#avtovyshka-dlya-organizacii">сравните две сметы с подачей</a> '
@@ -5286,6 +5294,7 @@ def build():
                      'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>'
                      '<p><a href="/kran365-avtokrany.csv" download>Скачать прайс на 12 классов автокранов (CSV)</a>. '
                      'В таблице для Excel есть ставки за смену и ссылки на условия аренды. Подачу считаем отдельно.</p>%s%s'
+                     + order_blanks.pointer("avtokran") +
                      f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. '
                      '<a href="/uslugi/#smeta-na-tehniku">Рассчитать автокран вместе с другой техникой</a>. '
                      'В <a href="/pricing.md">прайсе КРАН365 по классам</a> приведены расчётные ориентиры на основе <a href="/arkona-price-list-2026-03-19.md">архивного КП «Арконы»</a>. '
@@ -5456,7 +5465,7 @@ def build():
                      f'<a href="/avtovyshki/21-metrov/">21 м</a> — {money(lift_rates[21])}. Для 50 м цена по запросу.</p>'
                      '<p>Нужна вышка на несколько часов? Уточните минимальную оплату и стоимость выезда по адресу. '
                      'Сменную ставку на часы не делим. Продолжительность смены, доплаты и условия по НДС подтверждаем в смете.</p>%s%s'
-                     + dolgoprudny.urgent() +
+                     + order_blanks.pointer("avtovyshku") + dolgoprudny.urgent() +
                      '<h2 id="rabochaya-vysota-i-pol-lyulki">На какой высоте будет пол люльки</h2>'
                      '<p>Для подбора укажите, где должны находиться ноги работника и на какой высоте он будет работать. '
                      'Например, для вывески с точкой крепления на высоте 21 м и для задачи с полом люльки на 21 м '
@@ -6377,6 +6386,18 @@ def build():
           faq_ld(faqs), local_business_ld()])
     pages += 1
 
+    blanks = order_blanks
+    crumbs = [home, ("Бланки заявок", blanks.URL)]
+    page(blanks.FILE, blanks.TITLE, blanks.DESC, crumbs,
+         hero("Москва и Московская область", blanks.H1,
+              "Выберите бланк для своей машины. Заполните его в Word или распечатайте PDF на одном листе А4. "
+              "Ниже показано, какие размеры и условия нужны диспетчеру для расчёта.",
+              None, show_hour=False, cta_label="Заявка на автокран", cta_href="#avtokran",
+              comparison_link=("#avtovyshku", "Заявка на автовышку")),
+         body(blanks.prose(TG, PHONE_TEL, PHONE_DISP), ""),
+         [breadcrumb_ld(crumbs), blanks.schema(SITE), local_business_ld()])
+    pages += 1
+
     dp = dolgoprudny
     crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (dp.TOWN, dp.URL)]
     prices_dp = (dict(AVTOKRAN)[25], rates[28])
@@ -7040,6 +7061,7 @@ def build():
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
     urls.append(dolgoprudny.URL)
+    urls.append(order_blanks.URL)
     for g in GEO:
         urls.append("/geo/%s/" % g[0])
     for g in GEO_RF:
