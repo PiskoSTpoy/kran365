@@ -5642,8 +5642,16 @@ def build():
                             "Ориентир %s за смену" % money(pr), d["focus"])
         if h in (40, 45):
             desc = rental_terms.lift_snippet(h, dict(VYSHKI))
+        lift_title = seo_title(h1, "в Москве", shift_title_options(pr))
+        if h in (28, 32):
+            lift_title = seo_title(f"Аренда автовышки {h} м в Москве", None,
+                                   (f"{money(pr)}/смена", "цена смены"))
+            detail = ("Габариты для проезда во двор и сравнение с 32 м." if h == 28
+                      else "Сравните высоту люльки и вылет у вышек 30 и 32 м.")
+            desc = (f"Автовышка {h} м в Москве и области {money(pr)} за смену с оператором и топливом. "
+                    "Подача отдельно. " + detail)
         page("avtovyshki/%d-metrov/index.html" % h,
-             seo_title(h1, "в Москве", shift_title_options(pr)), desc, crumbs,
+             lift_title, desc, crumbs,
              hero("Автовышки · %d м" % h, h1, lead, pr,
                   price_unit="ориентир за смену", show_hour=False, from_price=True,
                   cta_label="Запросить смету" if h == 50 else "Рассчитать стоимость и подачу",
