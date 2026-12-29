@@ -723,6 +723,21 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == "blog/skolko-vesit-blok-fbs-kakoy-kran-nuzhen/index.html":
         doc = moscow_quote.add_location_fields(doc, area=False)
         doc = doc.replace("/assets/app.js?v=9", "/assets/app.js?v=15")
+        comment = '<label for="f-comment">'
+        assert doc.count(comment) == 1
+        doc = doc.replace(comment, """<label for="fbs-schedule">Как планируете разгружать ФБС?</label>
+      <select id="fbs-schedule" class="input ym-disable-keys" data-lift-detail="Способ разгрузки ФБС" style="scroll-margin-top:120px">
+        <option value="">Уточню позже</option>
+        <option>Сразу с машины на фундамент</option>
+        <option>Сначала на площадку, монтаж позже</option>
+        <option>Сравнить две сметы с подачей — монтаж с колёс и монтаж с площадки</option>
+      </select>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="fbs-arrival">Когда приедут машины и сколько времени даёт перевозчик на разгрузку?</label>
+        <textarea class="input ym-disable-keys" id="fbs-arrival" rows="3" maxlength="320" data-lift-detail="Рейсы и условия ожидания" placeholder="Например, первая к 09:00, вторая к 13:30. На каждую 2 часа."></textarea>
+      </div>
+      <div class="field" style="margin-top:12px">""" + comment)
     if rel_path in {"pnevmokolesnye-krany/index.html", "krany-na-spetsshassi-all-terrain/index.html"}:
         doc = wheel_order(doc)
     if rel_path == "kozlovye-krany/index.html":
@@ -1413,7 +1428,7 @@ BLOG_META_DESCRIPTION = {
         "и какие данные нужны для расчёта монтажа.",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": (
         f"Автокран для монтажа ФБС в Москве и области. 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])} за 8 часов без подачи. "
-        "Вес 14 марок, расчёт числа подъёмов и аренды на один блок."
+        "Вес 14 марок, расчёт по накладной и сравнение затрат на ожидание фур."
     ),
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": (
         "Сколько весят камень БР100.30.15 и поддон. "
@@ -2465,20 +2480,24 @@ def lot_mass_html(kind):
     if kind == "fbs":
         from data_blog_daily_20260927 import FBS_HEAVY
         items = "".join(
-            f'<label class="field">ФБС {mark}-Т<input class="input" inputmode="numeric" '
-            f'data-block="{mark}-Т" data-kg="{kg}" placeholder="0 шт." style="scroll-margin-block:110px 155px"></label>'
+            f'<div data-fbs-row style="display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0">'
+            f'<strong style="grid-column:1/-1">ФБС {mark}-Т</strong>'
+            f'<label class="field">Штук<input class="input ym-disable-keys" inputmode="numeric" aria-label="Число ФБС {mark}-Т" '
+            f'data-block="{mark}-Т" data-kg="{kg}" placeholder="0" style="scroll-margin-block:110px 155px"></label>'
+            f'<label class="field">Кг за шт.<input class="input ym-disable-keys" inputmode="decimal" '
+            f'aria-label="Масса одного ФБС {mark}-Т по документу, кг" data-document-kg="{mark}-Т" placeholder="{kg}"></label></div>'
             for mark, _, _, _, _, kg in FBS_HEAVY)
         return f"""
         <section id="raschet-massy" class="price-terms" style="scroll-margin-top:95px" aria-label="Расчёт массы партии ФБС">
           <h3 style="margin-top:0">Расчёт массы ФБС, числа подъёмов и аренды крана</h3>
           <p>Три ФБС 24.4.6-Т по 1 300 кг и два ФБС 12.5.6-Т по 790 кг весят вместе 5 480 кг.
           При поштучной разгрузке самый тяжёлый блок весит 1 300 кг без оснастки.</p>
-          <div id="mass-panel" hidden>
-            <p>Введите количество в штуках для нужных марок. Остальные поля оставьте пустыми.</p>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:12px">{items}</div>
+          <div id="mass-panel" class="ym-hide-content" hidden>
+            <p>Заполните только нужные марки. В правом поле можно указать массу <strong>одного блока в килограммах</strong> по документу поставщика. Если оставить поле пустым, в расчёт войдёт справочное значение, показанное серым.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:14px 18px">{items}</div>
             <div class="field" style="margin-top:16px">
               <label for="mass-staged">Сколько блоков сначала выгрузят на площадку?</label>
-              <input id="mass-staged" class="input" inputmode="numeric" maxlength="6" placeholder="Укажите число или оставьте пустым">
+              <input id="mass-staged" class="input" style="scroll-margin-top:165px" inputmode="numeric" maxlength="6" placeholder="Укажите число или оставьте пустым">
               <small>Введите 0, если все блоки монтируют прямо с машины. На каждый блок с промежуточной разгрузкой добавляем один подъём.</small>
             </div>
             <div class="field" style="margin-top:12px">
@@ -2494,12 +2513,12 @@ def lot_mass_html(kind):
             <a id="mass-apply" href="#order" hidden>Перенести список блоков в заявку</a>
             <button class="btn btn--ghost" type="button" id="mass-clear">Очистить</button>
           </div>
-          <p>Значения справочные. Для расчёта перевозки уточните массу всей партии у поставщика.
+          <p>Без данных поставщика расчёт опирается на справочные массы. Сверьте итог с отгрузочными документами.
           Для подбора крана укажите массу отдельного груза с оснасткой и вылет к каждой точке укладки.
           Самый дальний блок может оказаться легче самого тяжёлого.</p>
           <p><a href="/avtokrany/#autocrane-estimate">Рассчитать стоимость смен и подачи автокрана в Москве и области</a></p>
         </section>
-        <script defer src="/assets/lot-mass.js?v=3"></script>"""
+        <script defer src="/assets/lot-mass.js?v=4"></script>"""
     if kind == "sheet":
         heading = "Масса листа, пачки и всей партии"
         inputs = (quantity("width", "Ширина, мм", 1500)
@@ -2519,7 +2538,7 @@ def lot_mass_html(kind):
     return f"""
     <section class="price-terms" id="raschet-massy" style="scroll-margin-top:88px" aria-label="{heading}">
       <h3 style="margin-top:0">{heading}</h3>
-      <div id="mass-panel" hidden>
+      <div id="mass-panel" class="ym-hide-content" hidden>
         <div class="price-terms__cols">{inputs}</div>
         <p class="price-terms__note" style="white-space:pre-line;font-size:1rem;font-weight:700;color:inherit"
            role="status" aria-atomic="true" id="mass-result"></p>
@@ -3004,6 +3023,13 @@ def tonnage_prose(tn, pr, faqs):
     h += spec_table(d["site"], ["Параметр", "Что уточнить"])
     h += d.get("site_example_html", "")
     h += "<h2>Типовые задачи</h2><ul>%s</ul>" % (d.get("tasks_html") or "".join("<li>%s</li>" % esc(t) for t in d["tasks"]))
+    if tn == 25:
+        h += ('<h3 id="montazh-fbs">Аренда автокрана 25 т для монтажа ФБС</h3>'
+              '<p>Если в накладной указана масса всего рейса, попросите поставщика выделить массу одного блока каждой марки. '
+              'Для проверки по грузовой таблице нужны масса с оснасткой и вылет при каждом подъёме. '
+              'На плане отметьте, где будет стоять машина с блоками и куда укладывают самый дальний блок.</p>'
+              '<p><a href="/blog/skolko-vesit-blok-fbs-kakoy-kran-nuzhen/#raschet-massy">Рассчитать массу партии ФБС по накладной и долю аренды на блок</a>. '
+              'Если выгрузка и укладка пройдут в разные дни, сообщите обе даты для расчёта повторной подачи.</p>')
     h += "<h2>Когда нужен другой тоннаж</h2><p>%s</p>" % d["compare"]
     if tn == 16:
         h += ('<p>В заявке указаны 14 тонн? <a href="/avtokrany/#avtokran-14-tonn">'
@@ -4686,6 +4712,12 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 f'<p>Ориентир опубликован {PRICE_UPDATED_HUMAN} года. '
                 '<a href="/uslugi/#smeta-na-tehniku">Рассчитать смены техники для объекта</a>.</p>')
     elif slug == "razgruzka-fur":
+        out += ('<h3 id="fbs-s-koles">Разгрузка ФБС с фуры на фундамент</h3>'
+                '<p>Если блоки разных марок приезжают одной машиной, сверьте порядок выгрузки с планом укладки. '
+                'Запишите отдельно, сколько блоков можно сразу поставить на место, а сколько придётся переложить на площадку. '
+                'Во втором случае эти блоки потребуется поднять ещё раз.</p>'
+                '<p>Перед заказом <a href="/blog/skolko-vesit-blok-fbs-kakoy-kran-nuzhen/#prostoy-fur">сравните доплату за ожидание двух фур и расходы на повторный выезд автокрана</a>. '
+                'Запросите у перевозчика время на разгрузку для каждой машины и правило округления неполного часа.</p>')
         out += ('<h3 id="smena-25-t">Сколько стоит смена автокрана для разгрузки фуры?</h3>'
                 '<p>Если по массе самого тяжёлого места и вылету подходит '
                 '<a href="/avtokrany/25-tonn/">дорожный автокран 25 т</a>, '

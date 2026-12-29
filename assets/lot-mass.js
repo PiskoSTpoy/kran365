@@ -52,28 +52,48 @@
     return '';
   }
   const blocks = Array.from(panel.querySelectorAll('[data-block]'));
+  const documents = new Map(Array.from(panel.querySelectorAll('[data-document-kg]'),
+    input => [input.dataset.documentKg, input]));
   const staged = byId('staged');
   const shifts = byId('shifts');
   const rubles = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+  // Складываем целые граммы. Даже у малой партии при переводе в тонны
+  // нужно сохранить все три знака, введённые в поле килограммов.
+  function formatGrams(grams, digits = 3) {
+    const text = String(grams).padStart(digits + 1, '0');
+    const fraction = text.slice(-digits).replace(/0+$/, '');
+    return number.format(Number(text.slice(0, -digits))) + (fraction ? ',' + fraction : '') +
+      (digits === 3 ? ' кг' : ' т');
+  }
   function blockList() {
     let count = 0, total = 0, max = 0, heaviest;
     const rows = [];
     for (const f of blocks) {
+      const mark = f.dataset.block;
+      const supplied = documents.get(mark)?.value.trim() || '';
       const raw = f.value.trim();
-      if (!raw) continue;
       const n = Number(raw);
-      if (!/^\d+$/.test(raw) || n > 9999)
-        return error('ФБС ' + f.dataset.block + ' — введите целое количество от 0 до 9 999.');
+      if (raw && (!/^\d+$/.test(raw) || n > 9999))
+        return error('ФБС ' + mark + ' — введите целое количество от 0 до 9 999.');
+      if (!n && supplied)
+        return error('ФБС ' + mark + ' — укажите количество блоков с массой по документу.');
       if (!n) continue;
-      const unit = Number(f.dataset.kg);
-      rows.push('ФБС ' + f.dataset.block + ' — ' + n + ' шт. × ' + kg(unit) + ' = ' + kg(unit * n));
+      const parts = /^(\d+)(?:[.,](\d{1,3}))?$/.exec(supplied || f.dataset.kg);
+      const unit = parts && Number(parts[1] + (parts[2] || '').padEnd(3, '0'));
+      if (!unit)
+        return error('ФБС ' + mark + ' — введите массу одного блока в кг больше нуля, до трёх знаков после запятой или точки.');
+      if (!Number.isSafeInteger(unit) || unit > Math.floor((Number.MAX_SAFE_INTEGER - total) / n))
+        return error('ФБС ' + mark + ' — слишком большая масса партии. Проверьте массу в кг и количество.');
+      const row = unit * n;
+      rows.push('ФБС ' + mark + ' — ' + n + ' шт. × ' + formatGrams(unit) + ' = ' + formatGrams(row) +
+        (supplied ? ' (по документу поставщика)' : ' (справочно по ГОСТ 13579-2018)'));
       count += n;
-      total += unit * n;
-      if (unit > max) { max = unit; heaviest = f.dataset.block; }
+      total += row;
+      if (unit > max) { max = unit; heaviest = mark; }
     }
     if (!count) return error('Укажите количество хотя бы для одной марки.');
-    rows.push('Всего ' + number.format(count) + ' шт. — ' + kg(total) + ' (' + number.format(total / 1000) + ' т).',
-      'Самый тяжёлый блок — ФБС ' + heaviest + ', ' + kg(max) + ' без оснастки.');
+    rows.push('Всего ' + number.format(count) + ' шт. — ' + formatGrams(total) + ' (' + formatGrams(total, 6) + ').',
+      'Самый тяжёлый блок — ФБС ' + heaviest + ', ' + formatGrams(max) + ' без оснастки.');
     if (staged && staged.value.trim()) {
       const raw = staged.value.trim();
       if (!/^\d+$/.test(raw) || Number(raw) > count)
@@ -88,11 +108,36 @@
     }
     result.textContent = rows.join('\n');
     apply.hidden = false;
-    return 'Справочные массы по ГОСТ 13579-2018. Сверить с поставщиком.\n' + result.textContent;
+    return result.textContent;
   }
+  for (const event of ['input', 'change']) panel.addEventListener(event, () => {
+    const summary = calculate();
+    if (field.value !== summary) clear();
+  });
   if (blocks.length) {
+    // В длинном списке переход к итогам появляется под редактируемой маркой.
+    const jump = document.createElement('a');
+    jump.id = 'mass-jump';
+    jump.href = '#mass-staged';
+    jump.style.gridColumn = '1 / -1';
+    panel.addEventListener('input', event => {
+      const row = event.target.closest('[data-fbs-row]');
+      if (!row) return;
+      const summary = result.textContent.split('\n').find(line => line.startsWith('Всего '));
+      jump.textContent = !apply.hidden && summary ? summary + ' К итогам' : 'Проверить данные партии';
+      if (jump.parentNode !== row) row.append(jump);
+    });
+    const compare = document.querySelector('a[href="#fbs-schedule"]');
+    const schedule = document.getElementById('fbs-schedule');
+    compare?.addEventListener('click', event => {
+      if (!schedule || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      schedule.selectedIndex = 3;
+      schedule.dispatchEvent(new Event('input', {bubbles:true}));
+    });
     byId('clear').addEventListener('click', () => {
+      jump.remove();
       blocks.forEach(input => { input.value = ''; });
+      documents.forEach(input => { input.value = ''; });
       if (staged) staged.value = '';
       if (shifts) shifts.value = '';
       clear();
@@ -123,10 +168,6 @@
     apply.hidden = false;
     return rows.join('. ') + '. Без упаковки и оснастки. Сверить с документами.';
   }
-  for (const event of ['input', 'change']) panel.addEventListener(event, () => {
-    const summary = calculate();
-    if (field.value !== summary) clear();
-  });
   apply.addEventListener('click', e => {
     const summary = calculate();
     if (!summary) { e.preventDefault(); return; }

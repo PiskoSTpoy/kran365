@@ -52,6 +52,47 @@ def check(page, width):
     q("#mass-clear").click()
     assert all(not q("#mass-" + key).input_value() for key in ["staged", "shifts"])
     assert q("#mass-apply").is_hidden()
+    # Масса изделия по поставке и ручные данные подъёма — независимые величины.
+    qty = q('[data-block="24.4.6-Т"]')
+    weight = q('[data-document-kg="24.4.6-Т"]')
+    assert q('[data-document-kg]').count() == 14
+    weight.fill('1308')
+    assert q('#mass-apply').is_hidden() and 'количество' in result()
+    qty.fill('12')
+    for invalid in ['-3', '0', '1,1234', '12e2', '9999999999999999999']:
+        weight.fill(invalid)
+        assert q('#mass-apply').is_hidden(), invalid
+    weight.fill('1308,5')
+    assert '15 702 кг' in result(), result()
+    weight.fill('1308')
+    q('[data-block="12.5.6-Т"]').fill('8')
+    assert '22 016 кг' in ' '.join(q('#mass-jump').inner_text().split())
+    q('#mass-jump').click()
+    assert q('#mass-staged').is_visible()
+    assert '22 016 кг' in result() and '1 308 кг' in result() and '790 кг' in result()
+    assert 'по документу поставщика' in result() and 'справочно по ГОСТ' in result()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    q('#mass-apply').click()
+    q('a[href="#fbs-schedule"]').click()
+    assert q('#fbs-schedule').evaluate('e=>e.selectedIndex') == 3
+    q('#fbs-arrival').fill('Фура к 13:30, 2 часа на разгрузку')
+    for key, value in [('mass','1,35'), ('pickup','6'), ('reach','10')]:
+        field = q('#f-lift-' + key)
+        field.evaluate('e=>{const d=e.closest("details"); if(d) d.open=true;}')
+        field.fill(value)
+    q('a[href="#order"]').filter(has_text="Запросить расчёт автокрана с оператором").click()
+    page.evaluate("window.draft=null")
+    q('form button[type="submit"]').click()
+    page.wait_for_function("typeof window.draft === 'string'")
+    draft = ' '.join(page.evaluate('window.draft').split())
+    for token in ['22 016 кг','по документу поставщика','13:30','Сравнить две сметы','1,35','Вылет при заборе (м): 6','Вылет при установке (м): 10']:
+        assert token in draft, draft
+    weight.fill('1300')
+    assert not q('#mass-summary').input_value() and not q('#order-copy-text').input_value()
+    assert '21 920 кг' in result()
+    q('#mass-clear').click()
+    assert not weight.input_value() and q('#f-lift-mass').input_value()=='1,35'
+    assert q('#fbs-arrival').input_value().startswith('Фура')
     print(width, "OK", flush=True)
 
 
