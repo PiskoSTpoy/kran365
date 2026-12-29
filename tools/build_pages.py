@@ -846,7 +846,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     }.get(rel_path)
     if access_widget:
         doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{access_widget}.css?v=1">\n</head>')
-        widget_version = 2 if access_widget in {"reutov-compare", "kolomna-yards"} else 1
+        widget_version = {"reutov-compare": 3, "kolomna-yards": 2}.get(access_widget, 1)
         doc = doc.replace('</body>', f'<script src="/assets/{access_widget}.js?v={widget_version}"></script>\n</body>')
     if rel_path == "geo/chekhov/index.html":
         doc = doc.replace('</body>', '<script src="/assets/chekhov.js?v=1"></script>\n</body>')
@@ -868,7 +868,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
-    if rel_path in {f"geo/{slug}/index.html" for slug in shifts.CITIES}:
+    if rel_path in {f"geo/{slug}/index.html" for slug in shifts.CITIES | {"reutov"}}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
                     "blog/montazh-ktp-kranom/index.html"):
@@ -1121,7 +1121,7 @@ BLOG_TITLE_SHORT = {
     "evakuaciya-spectehniki-manipulyatorom": "Эвакуация спецтехники манипулятором с объекта",
     "uborka-snega-pogruzchikom-dvor": "Как выбрать погрузчик для уборки снега во дворе дома",
     "razreshenie-na-manipulyator-moskva": "Когда нужен ордер ОАТИ для работы манипулятора в Москве",
-    "arenda-krana-bez-ekipazha": "Аренда крана или манипулятора с экипажем и без него",
+    "arenda-krana-bez-ekipazha": "Можно ли арендовать автокран без экипажа? Цена с машинистом",
     "kran-ili-manipulyator-dlya-kolec-septika": "Кран или манипулятор для установки колец септика",
     "kran-dlya-zameny-lifta-kapremont": "Как подобрать кран для замены лифта при капремонте",
     "kran-dlya-montazha-blochno-modulnoy-kotelnoy": "Как выбрать кран для монтажа блочно-модульной котельной",
@@ -1227,7 +1227,7 @@ BLOG_META_DESCRIPTION = {
     "uborka-snega-pogruzchikom-dvor": "Кто отвечает за уборку снега во дворе многоквартирного дома и почему сроки различаются по регионам. Сравнение погрузчиков для тесных дворов.",
     "avtokran-srochno-segodnya-moskva": "От чего зависит возможность подать автокран в Москве сегодня. Как диспетчер проверяет наличие машины и учитывает в расчёте адрес и условия въезда.",
     "razreshenie-na-manipulyator-moskva": "Чем ордер на работы отличается от учёта манипулятора в Ростехнадзоре. Какие вопросы о разрешениях возникают у заказчика и владельца техники.",
-    "arenda-krana-bez-ekipazha": "Чем различаются два вида договора по ГК РФ, как в них распределена ответственность за вред третьим лицам и почему краны редко сдают без экипажа.",
+    "arenda-krana-bez-ekipazha": "КРАН365 сдаёт автокраны только с машинистом. Сколько стоят одна и две смены крана 25 т в Москве и области, что входит в цену и как учесть подачу.",
     "prostoy-tehniki-na-obekte-kto-platit": "Когда начинается смена и как учитывают ожидание на КПП или площадке. От чего зависит оплата простоя крана или манипулятора в Москве и области.",
     "kran-ili-manipulyator-dlya-kolec-septika": "Сколько весят бетонные кольца для септика и колодца. От чего зависит цена вызова автокрана или манипулятора и что спросит диспетчер.",
     "kran-u-gazoprovoda-ohrannaya-zona": "Как различаются охранные зоны газораспределительной сети и магистрального трубопровода. Что влияет на сроки согласования работ крана у газопровода.",
@@ -6229,7 +6229,8 @@ def build():
             parts.append(reach_plan_html())
         content = "".join(parts) + BLOG_CROSSLINK.get(s, "")
         # лид уже выведен в шапке страницы — в тексте его не повторяем
-        prose = content + lift_terms.article(s, dict(AVTOKRAN), dict(VYSHKI))
+        terms = lift_terms.article(s, dict(AVTOKRAN), dict(VYSHKI))
+        prose = terms + content if s == "arenda-krana-bez-ekipazha" else content + terms
         extra = BLOG_EXTRA.get(s)
         if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
             prose += platform_prices.guide(dict(VYSHKI)) + sign_link()
@@ -6508,6 +6509,9 @@ def build():
         service = service_ld(service_name, hero_lead, None, area=nom)
         if slug in shifts.CITIES:
             service["offers"] = [shifts.offer(path) for path in (shifts.CRANE, shifts.LIFT)]
+        elif slug == "reutov":
+            assert dict(VYSHKI)[28] == shifts.PRICES[shifts.LIFT]
+            service["offers"] = [shifts.offer(shifts.LIFT)]
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=slug == "moskva")]
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,

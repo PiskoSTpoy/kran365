@@ -302,7 +302,8 @@ def _header(doc, town, t, h, cranes, lifts, fixed=False):
         t, h = 25, 28
         assert (cranes[t], lifts[h]) == (packages.PRICES[packages.CRANE], packages.PRICES[packages.LIFT])
     crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>{prefix}{rub(cranes[t])}</b></a>'
-    lift_pick = f'<a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span> <b>{prefix}{rub(lifts[h])}</b></a>'
+    lift_prefix = "" if town == "Реутов" and h == 28 else prefix
+    lift_pick = f'<a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span> <b>{lift_prefix}{rub(lifts[h])}</b></a>'
     if with_rates:
         compare = (
             '<div class="local-quick"><a class="local-compare" href="#ceny-avtovyshek">Цены вышек</a>'
@@ -610,7 +611,7 @@ def _order_fields(doc, slug, cranes, lifts):
     controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details, slug in crane_clock.NOTES,
                                fixed_class=25 if slug in packages.CITIES else None)
                 + _machine('lift', 'Автовышка', lifts, 'м', lift_details,
-                           fixed_class=28 if slug in packages.CITIES else None) + """
+                           fixed_class=28 if slug in packages.CITIES or slug == 'reutov' else None) + """
     <output id="local-total" aria-live="polite"></output>
     <input id="local-quote" type="hidden" data-lift-detail="Запрос по технике">
     <p id="local-note">Подачу по адресу и условия смены уточним отдельно. Выбор класса не подтверждает, что машина подходит для работы.</p>""")
@@ -642,6 +643,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    rental_version = 22 if slug in packages.CITIES else 20
+    rental_version = 22 if slug in packages.CITIES or slug == 'reutov' else 20
     once('</body>', f'<script src="/assets/local-rental.js?v={rental_version}"></script>\n</body>')
     return doc

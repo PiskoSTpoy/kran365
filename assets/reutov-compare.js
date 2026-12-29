@@ -43,7 +43,9 @@
       const amount = v => (v * days).toLocaleString('ru-RU') + ' ₽';
       const low = price(21), high = price(28);
       if (low && high) text += ' Смен — ' + days + '. Без подачи и доплат 21 м от ' + amount(low) +
-        ', 28 м от ' + amount(high) + '. Разница — ' + amount(high - low) + '.';
+        ', 28 м по 8 часов за смену — ' + amount(high) +
+        '. Разница при такой же длительности и стартовой цене 21 м — ' + amount(high - low) +
+        '. Подтвердите длительность и цену смены для 21 м.';
     } else text += ' Цены уточнить по графику.';
     display(text);
   }

@@ -110,8 +110,8 @@ def article(slug, cranes, lifts):
 <p>Для вашего объекта <a href="/geo/moskovskaya-oblast/#okruga">выберите место и укажите график каждой машины</a>. Если осталась работа на несколько часов, <a href="/avtovyshki/28-metrov/#order?hours=0">запросите два варианта для вышки</a> с учётом минимальной оплаты.</p>"""
     if slug == 'arenda-krana-bez-ekipazha':
         return f"""
-<h2 id="smeta-s-mashinistom">Сколько стоит автокран с машинистом на два дня</h2>
-<p>Если подходят условия аренды с экипажем, <a href="/avtokrany/25-tonn/#stoimost-arendy-za-smenu">автокран 25 т</a> у КРАН365 стоит от {_rub(cranes[25])} за смену с машинистом и топливом. За две полные смены по этой ставке получается от <strong>{_rub(2*cranes[25])}</strong> без подачи и доплат.</p>
+<h2 id="smeta-s-mashinistom">Сколько стоит автокран 25 т с машинистом на одну и две смены</h2>
+<p>В Москве и Подмосковье <a href="/avtokrany/25-tonn/#stoimost-arendy-za-smenu">дорожный автокран 25 т</a> в КРАН365 стоит <strong>{_rub(cranes[25])} за 8 часов</strong>. Две смены по 8 часов стоят <strong>{_rub(2*cranes[25])}</strong>. Машинист и топливо включены. Подача оплачивается отдельно. Для полноприводного крана 6×6 запросите отдельную смету.</p>
 <p>Уточните, сколько раз кран приедет на площадку. При двух отдельных выездах проверьте подачу за каждый день. Если машина остаётся, уточните расходы на стоянку и возврат. Можно <a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">сравнить расходы по своему графику</a> или <a href="#order">запросить смету с машинистом</a>.</p>"""
     if slug == 'paukoobraznyy-mini-kran-ili-avtokran-dlya-uzkogo-dvora':
         return """
