@@ -11,6 +11,7 @@
   const summary = list.querySelector('[data-summary]');
   const undo = list.querySelector('[data-undo]');
   const add = list.querySelector('[data-add]');
+  const columns = list.querySelector('[data-columns]');
   let removed;
 
   const preview = document.createElement('details');
@@ -36,6 +37,7 @@
 
   function sync() {
     const filled = values();
+    if (columns) columns.hidden = filled.length > 0 || rows.children.length > 1;
     const text = filled.map((row, i) => {
       const fields = row.map((v, j) => v ? labels[j] + ' — ' + v : '').filter(Boolean);
       return (i + 1) + ') ' + fields.join(' · ');
@@ -73,6 +75,17 @@
     return row;
   }
 
+  if (columns) columns.querySelector('[data-add-columns]').addEventListener('click', () => {
+    if (values().length || rows.children.length > 1) return;
+    const first = rows.firstElementChild || appendRow();
+    for (const [i, row] of [first, appendRow(), appendRow()].entries()) {
+      const fields = row.querySelectorAll('input');
+      fields[0].value = i < 2 ? 'Колонна' : 'Ферма';
+      fields[7].placeholder = ['Первый ряд', 'Второй ряд', 'Пролёт фермы'][i];
+    }
+    sync();
+    first.querySelector('input').focus();
+  });
   rows.addEventListener('input', sync);
   add.addEventListener('click', () => appendRow().querySelector('input').focus());
   undo.addEventListener('click', () => {
@@ -305,7 +318,7 @@
       return 0;
     }
     const amount = count * rate;
-    const priced = name + ' — ' + count + ' × ' + rub(rate) + ' = ' + rub(amount) + location;
+    const priced = name + (columns && lift.value === '28' ? ' по 8 часов' : '') + ' — ' + count + ' × ' + rub(rate) + ' = ' + rub(amount) + location;
     lines.push({draft, priced});
     return amount;
   }
@@ -376,6 +389,7 @@
       shifts: null
     }] : stages;
     let total = 0;
+    let fixedCrane = !!columns;
     const warnings = [];
     const lines = [];
     items.forEach(({ label, crane, shifts }) => {
@@ -387,7 +401,9 @@
       if (!used) return;
       const model = crane.value ? crane.selectedOptions[0].text : 'класс крана уточнить';
       const time = valid ? 'полных смен — ' + count : 'число смен уточнить';
-      const line = label + ', ' + model;
+      const fixed = columns && crane.selectedOptions[0]?.dataset.tonnes === '25';
+      if (!fixed) fixedCrane = false;
+      const line = label + ', ' + model + (fixed ? ' (дорожный, 8 часов)' : '');
       if (!crane.value || !valid) {
         const missing = [];
         if (!crane.value) missing.push('выберите класс крана');
@@ -433,7 +449,8 @@
     const costLabel = hasLift
       ? (hasCrane ? 'Кран и вышка вместе от ' : 'Только вышка от ')
       : (together ? 'За общую смену от ' : 'За смены от ');
-    const result = costLabel + rub(total) + ' без подачи и дополнительных работ.';
+    const fixedOnly = fixedCrane && (!hasLift || lift.value === '28');
+    const result = (fixedOnly ? costLabel.replace(/от $/, '— ') : costLabel) + rub(total) + ' без подачи и дополнительных работ.';
     let message = ready ? lines.map(x => x.priced).concat(result).join('\n') :
       lines.map(x => x.draft).join('\n');
     if (batch && share) {
@@ -446,7 +463,7 @@
       else if (raw && (!ready || !hasCrane)) note = 'Для расчёта на тонну заполните смены крана и проверьте выбранные сроки.';
       else if (raw) {
         const perTonne = (craneCost / tonnes).toLocaleString('ru-RU', {maximumFractionDigits: 2});
-        note = 'На партию ' + tonnes.toLocaleString('ru-RU') + ' т аренда крана от ' +
+        note = 'На партию ' + tonnes.toLocaleString('ru-RU') + (fixedCrane ? ' т аренда крана — ' : ' т аренда крана от ') +
           rub(craneCost) + ', примерно ' + perTonne + ' ₽/т без вышки, подачи и монтажных работ.';
         message += '\n' + note;
       }
@@ -454,7 +471,7 @@
       share.textContent = note;
     }
     sheet.hidden = !message;
-    quote.setAttribute('data-lift-detail', ready ? 'Ориентир по сменам без подачи' : 'Этапы для уточнения');
+    quote.setAttribute('data-lift-detail', ready ? (fixedOnly ? 'Смены по 8 часов без подачи' : 'Ориентир по сменам без подачи') : 'Этапы для уточнения');
     if (quote.value !== message) {
       quote.value = message;
       quote.dispatchEvent(new Event('input', { bubbles: true }));

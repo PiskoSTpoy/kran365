@@ -880,6 +880,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
                     "blog/montazh-ktp-kranom/index.html"):
         steel_version = 10 if rel_path == roof_access.FILE else 9
+        if rel_path in ("uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html"):
+            steel_version = 11
         doc = re.sub(r'/assets/steel-list\.js\?v=\d+', f'/assets/steel-list.js?v={steel_version}', doc)
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
     out = os.path.join(ROOT, rel_path)
@@ -1201,7 +1203,7 @@ BLOG_TITLE_SHORT = {
     "skolko-vesit-zhelezobetonnaya-svaya-kakoy-kran-nuzhen": "Вес железобетонной сваи и подбор крана",
     "montazh-lestnichnyh-marshey-kranom": "Монтаж лестничных маршей и площадок краном",
     "gruzovaya-harakteristika-avtokrana": "Грузовая характеристика автокрана на примерах",
-    "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — ведомость и смета",
+    "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — колонны и фермы",
     "arenda-manipulyatora-gruzopodemnost-borta-i-strely": "Грузоподъёмность манипулятора: борт, стрела и вылет",
     "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве",
     "prostoy-tehniki-na-obekte-kto-platit": "Простой автокрана: кто платит и как считают",
@@ -1370,7 +1372,7 @@ BLOG_META_DESCRIPTION = {
     "montazh-kryshnogo-ventilyatora-avtokranom": "Масса двух исполнений ВКР-8, схема кровли и место приёмки. Что указать при заказе автокрана для замены крышного вентилятора.",
     "podem-ventilyacionnoy-ustanovki-avtokranom": "Как подготовить секции вентиляционной установки к подаче на кровлю. Ведомость грузовых мест, очерёдность подъёма и расчёт смены автокрана.",
     "razgruzka-chillera-avtokranom": "Что запросить у поставщика чиллера для разгрузки автокраном. Как разделить в смете снятие с машины, подачу на кровлю и перемещение до рамы.",
-    "montazh-metallokonstrukciy-avtokranom": "Сравните две смены одного автокрана с выездом двух машин по очереди. Ведомость для колонн и ферм, пример расчёта и заявка в Москве и области.",
+    "montazh-metallokonstrukciy-avtokranom": "Монтаж колонн автокраном в Москве и области. Как заполнить ведомость для стальных колонн и ферм, сверить марки ЖБИ и сравнить две сметы на аренду крана.",
     "kran-dlya-montazha-angara": "Как подобрать автокран для ангара по ведомости колонн, ферм и прогонов. Что включить в заявку и от чего зависит число смен.",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen":
         "Масса плит ПК по заводским таблицам. Как проверить автокран на вылетах 10 и 18 м "
@@ -4353,11 +4355,12 @@ def steel_budget_html(slug, terms):
     hangar = slug == "montazh-angara"
     rates = dict(AVTOKRAN)
     classes = (25, 32, 50)
+    assert rates[25] == shifts.PRICES[shifts.CRANE] and dict(VYSHKI)[28] == shifts.PRICES[shifts.LIFT]
     suffix = "angara" if hangar else "metallokonstruktsiy"
     task = "ангара" if hangar else "металлоконструкций"
     rows = [
         (f'<a href="/avtokrany/{t}-tonn/" target="_blank" rel="noopener" aria-label="Автокран {t} т, в новой вкладке">{t} т</a>',
-         money(rates[t]), money(rates[t] * 2))
+         money(rates[t], estimate=t == 25), money(rates[t] * 2, estimate=t == 25))
         for t in classes if rates.get(t)
     ]
     example = (
@@ -4373,8 +4376,11 @@ def steel_budget_html(slug, terms):
             f'Две смены по той же ставке — {money(rates[32] * 2)} без подачи. '
             'Это стоимость работы крана. Сборку и крепление конструкций в неё не включаем.</p>'
             + spec_table(rows, ["Класс", "1 смена", "2 смены"]).replace('<th>', '<th scope="col">') +
-            f'<p><small>Ориентиры КРАН365 от {PRICE_UPDATED_HUMAN} года. Карточки классов открываются в новой вкладке. '
-            'Продолжительность смены, наличие техники и итоговую сумму уточняйте на дату заказа.</small></p>'
+            f'<p><strong>Дорожный автокран 25 т</strong> — {money(rates[25], estimate=True)} за 8 часов, '
+            f'<a href="/avtovyshki/28-metrov/">автовышка 28 м</a> — {money(dict(VYSHKI)[28], estimate=True)} за 8 часов. '
+            'Оператор и топливо включены. Подача отдельно. На кран 6×6 запросите другую смету.</p>'
+            f'<p><small>Ставки за 8 часов подтверждены {shifts.STAMP}. Для остальных классов приведены ориентиры '
+            f'от {PRICE_UPDATED_HUMAN} года. Срок смены для них уточняйте отдельно. Наличие проверяем на дату заказа.</small></p>'
             f'<p>{terms}</p><p>{example}</p>'
             + f'<div id="steel-budget" style="scroll-margin-top:100px"><h3>Кран и вышка на разные сроки</h3>'
             f'<p>Например, на одну смену крана 32 т и две смены вышки 28 м заложите '
@@ -4495,16 +4501,20 @@ def steel_schedule_html():
     Неизвестные значения оставьте пустыми. Для проверки приложите к сообщению схему объекта.</p>
     <p>Ведомость нужна для предварительной сметы. Машину и условия подъёма проверяют по проекту
     и характеристикам крана. <a href="/blog/montazh-metallokonstrukciy-avtokranom/#primer-vedomosti" target="_blank" rel="noopener">Пример для колонн и ферм (в новой вкладке)</a>.</p>
-    """ + schedule_form_html(fields)
+    """ + schedule_form_html(fields, columns=True)
 
 
-def schedule_form_html(fields):
+def schedule_form_html(fields, columns=False):
     inputs = [
         f'<label class="field"><span style="font-weight:600;font-size:.9rem">{esc(name)}</span>'
         f'<input class="input" maxlength="100" placeholder="{esc(example)}"></label>'
         for name, example in fields
     ]
-    return f"""<div id="steel-list" class="price-terms" hidden>
+    preset = """<div style="margin:12px 0" data-columns>
+        <p>Два ряда колонн и фермы? Начните с трёх строк и впишите свои марки, количество и места приёмки. Сами числа из примера не переносятся.</p>
+        <button type="button" class="btn btn--ghost" style="white-space:normal;height:auto;max-width:100%" data-add-columns>Добавить две строки «Колонна» и одну «Ферма»</button>
+      </div>""" if columns else ""
+    return f"""<div id="steel-list" class="price-terms" hidden>{preset}
       <p>Позиции добавятся в заявку. Перед уходом со страницы сохраните CSV.
       Для пустого шаблона скачайте файл до заполнения.</p>
       <template>
@@ -5940,7 +5950,7 @@ def build():
             faqs = [
                 ("Сколько стоят кран на одну смену и вышка на две при монтаже металлоконструкций?",
                  f"Если по схеме работ согласованы кран 32 т и автовышка 28 м, аренда обойдётся {money(crane32 + 2*lift28)}. "
-                 f"Смена крана стоит {money(crane32)}, две смены вышки — {money(2*lift28)}. "
+                 f"Смена крана стоит {money(crane32)}, две смены вышки по 8 часов — {money(2*lift28, estimate=True)}. "
                  "Включены операторы и топливо. Подачу каждой машины, оснастку и работу монтажников считают отдельно."),
                 ("Как посчитать долю аренды автокрана на тонну металлоконструкций?",
                  f"Разделите стоимость смен автокрана на массу всей партии. Например, две смены крана 32 т стоят {money(2*crane32)}. "
@@ -5977,12 +5987,12 @@ def build():
             description = seo_desc(project_title + " в Москве и области", "Сравните цены для 25, 32 и 50 т, рассчитайте аренду по этапам и скачайте ведомость подъёмов")
         if slug == "montazh-metallokonstrukciy":
             crane25 = dict(AVTOKRAN)[25]
-            price25 = money(crane25).replace(" ", "\u00a0")
+            price25 = money(crane25, estimate=True).replace(" ", "\u00a0")
             price32 = money(crane32).replace(" ", "\u00a0")
-            _hero_lead = (f"В КРАН365 смена автокрана 25 т для подъёма колонн, балок и ферм стоит {price25}, "
-                          f"32 т — {price32}. Крановщик и топливо включены. Подачу, сборку и крепление считают отдельно.")
-            description = (f"Автокран 25 т для монтажа металлоконструкций в Москве и области — {money(crane25)} за смену без подачи. "
-                           "Рассчитайте кран и вышку на разные сроки.")
+            _hero_lead = (f"В КРАН365 аренда дорожного автокрана 25 т для подачи колонн, балок и ферм стоит {price25} за 8 часов. "
+                          f"Автокран 32 т — {price32} за смену. Крановщик и топливо включены. Подачу, сборку и крепление считают отдельно.")
+            description = (f"Дорожный автокран 25 т для монтажа металлоконструкций в Москве и области — {price25} за 8 часов без подачи. "
+                           "Составьте ведомость колонн и ферм и рассчитайте смены.")
         if haulage:
             description = lead
         if slug == "demontazh-zdaniy":
@@ -6007,7 +6017,7 @@ def build():
         }.get(slug, "Заказать")
         lift_details = cabin or roof_lift or project_title is not None or slug == "razgruzka-fur"
         page("uslugi/%s/index.html" % slug,
-             f"Автокран для монтажа металлоконструкций в Москве — 25 т {money(crane25)}" if slug == "montazh-metallokonstrukciy" else
+             f"Автокран для монтажа металлоконструкций в Москве — 25 т за {money(crane25, estimate=True)}" if slug == "montazh-metallokonstrukciy" else
              "Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365" if roof_lift else
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", ["ставка за смену"] if single_machine else title_price(pr)),
              description,

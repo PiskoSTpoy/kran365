@@ -74,11 +74,49 @@ def check(browser, slug, width, screenshot=None):
     q('[data-reset-budget]').click()
     assert '₽' not in draft() and 'Элемент 847' in draft() and not weight.input_value()
     assert not q('#roof-lift-point').input_value()
+    assert q('[data-add-columns]').is_hidden()
+    assert 'Элемент 847' in draft()
+    stage.locator('select').select_option(label='25 т')
+    stage.locator('input').fill('2')
+    weight.fill('20')
+    exact = draft()
+    assert 'За смены — 47 760 ₽' in exact and 'дорожный, 8 часов' in exact, exact
+    assert 'аренда крана — 47 760 ₽' in exact
+    lift.select_option('28')
+    shifts.select_option('2')
+    exact = draft()
+    assert 'Кран и вышка вместе — 90 360 ₽' in exact and '28 м по 8 часов' in exact, exact
+    stage.locator('select').select_option(label='32 т')
+    assert 'Кран и вышка вместе от 98 340 ₽' in draft()
+    stage.locator('select').select_option(label='25 т')
+    lift.select_option('32')
+    assert 'Кран и вышка вместе от 95 520 ₽' in draft()
+    q('[data-reset-budget]').click()
+    q('#steel-list [data-rows] input').first.fill('')
+    q('[data-add-columns]').click()
+    rows = q('#steel-list [data-rows] fieldset')
+    assert rows.count() == 3 and q('[data-add-columns]').is_hidden()
+    for i, name in enumerate(('Колонна', 'Колонна', 'Ферма')):
+        inputs = rows.nth(i).locator('input')
+        assert inputs.evaluate_all('a=>a.map(x=>x.value)') == [name]+['']*11
+        inputs.nth(0).fill(name + ' ' + str(1300+i))
+    assert 'Колонна 1300' in draft() and 'Ферма 1302' in draft()
+    rows.nth(1).locator('button').click()
+    assert 'Колонна 1301' not in draft()
+    q('[data-undo]').click()
+    assert 'Колонна 1301' in draft() and '₽' not in draft()
+    import csv
+    with page.expect_download() as event:
+        q('[data-save]').click()
+    with event.value.path().open(encoding='utf-8-sig', newline='') as f:
+        table = list(csv.reader(f, delimiter=';'))
+    assert len(table)==4 and all(len(r)==12 for r in table)
+    assert [r[0] for r in table[1:]] == ['Колонна 1300','Колонна 1301','Ферма 1302']
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors, errors
     urls = [unquote(url) for url in q('a[href]').evaluate_all('links=>links.map(a=>a.href)')]
     assert all(m == 'GET' for m, _ in requests)
-    assert not any(v in u for u in urls + [url for _, url in requests] for v in ('Каркас 397','Элемент 847','Секция 527'))
+    assert not any(v in u for u in urls + [url for _, url in requests] for v in ('Каркас 397','Элемент 847','Секция 527','Колонна 1301','Ферма 1302'))
     page.close()
     print(slug, width, 'OK')
 
