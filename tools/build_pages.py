@@ -50,6 +50,8 @@ import platform_prices
 import lift_spec
 import lift_20
 import lift_22
+import lift_30
+import container_unloading
 import lift_terms
 import lift_fast
 import boom_shift
@@ -767,9 +769,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if guide and guide[1] == slab_order.SLUG:
         doc = slab_order.enhance(moscow_quote.add_location_fields(doc, area=False))
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
-    if rel_path == lift_20.FILE:
+    if rel_path in (lift_20.FILE, lift_30.FILE):
         platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
-    if platform or rel_path in (ruza.FILE, lift_20.FILE, lift_22.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (ruza.FILE, lift_20.FILE, lift_22.FILE, lift_30.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -781,6 +783,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = lift_20.enhance(doc)
     if rel_path == lift_22.FILE:
         doc = lift_22.enhance(doc)
+    if rel_path == lift_30.FILE:
+        doc = lift_30.enhance(doc)
     if rel_path == ruza.FILE:
         doc = ruza.enhance(doc)
     if rel_path == sign_platform.FILE:
@@ -796,7 +800,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=12"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
-    if (platform or crane or rel_path in ("avtokrany/index.html", lift_20.FILE, lift_22.FILE) or
+    if (platform or crane or rel_path in ("avtokrany/index.html", lift_20.FILE, lift_22.FILE, lift_30.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     if rel_path == "geo/moskva/index.html":
@@ -846,7 +850,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', f'<script src="/assets/{access_widget}.js?v={widget_version}"></script>\n</body>')
     if rel_path == "geo/chekhov/index.html":
         doc = doc.replace('</body>', '<script src="/assets/chekhov.js?v=1"></script>\n</body>')
-    if rel_path == "uslugi/razgruzka-fur/index.html":
+    if rel_path in ("uslugi/razgruzka-fur/index.html", container_unloading.FILE):
         marker = '<div class="field" style="margin-top:12px"><label for="f-comment">'
         if doc.count(marker) != 1:
             raise ValueError("Проверьте форму разгрузки фур")
@@ -857,7 +861,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                           + f'<datalist id="unloading-towns">{options}</datalist>'
                           + roof_access.field("f-lift-window", "Продолжительность работы крана", "Например, две смены")
                           + marker)
-    if rel_path in (roof_access.FILE, "uslugi/razgruzka-fur/index.html"):
+    if rel_path == container_unloading.FILE:
+        doc = doc.replace("Что нужно и на какой объект", "Тип контейнера, задача, адрес и дата")
+        doc = doc.replace("Техника или задача, адрес и дата", "Например, снять контейнер 40 футов с фуры")
+    if rel_path in (roof_access.FILE, "uslugi/razgruzka-fur/index.html", container_unloading.FILE):
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
@@ -967,7 +974,7 @@ def pricing_md():
         two = f"от {rub(2 * rate)}" if rate else "По запросу"
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
-        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 и 25 м](/avtovyshki/#avtovyshka-24-25-m), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
+        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 и 25 м](/avtovyshki/#avtovyshka-24-25-m), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
         "До заказа согласуйте длительность смены, переработку и [условия по НДС и документам]"
@@ -1044,6 +1051,7 @@ def pricing_md():
                           "манипулятор или автокран", "(перевозка по маршруту или перестановка на участке)"))
     lines.append(task_row("podem-na-kryshu", "[Подъём оборудования на кровлю](/uslugi/podem-na-kryshu/)",
                           "автокран по рабочему вылету", "(смена, подача и согласованный состав работ)"))
+    lines.append("| [Разгрузка контейнеров 20 и 40 футов](/uslugi/razgruzka-konteynerov/) | автокран с оператором | По смете с учётом массы, вылета и подачи |")
     lines.append(task_row("razgruzka-fur", "[Разгрузка фур](/uslugi/razgruzka-fur/)", "манипулятор или автокран",
                           "(смена, подача, ожидание и согласованный состав работ)"))
     lines.append(task_row("montazh-metallokonstrukciy", "[Монтаж металлоконструкций](/uslugi/montazh-metallokonstrukciy/)",
@@ -4509,6 +4517,9 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 f'<p>Ориентир опубликован {PRICE_UPDATED_HUMAN} года. '
                 '<a href="/uslugi/#smeta-na-tehniku">Рассчитать смены техники для объекта</a>.</p>')
     elif slug == "razgruzka-fur":
+        out += ('<p>Нужно снять с платформы сам контейнер? '
+                '<a href="/uslugi/razgruzka-konteynerov/">Рассчитайте установку контейнера 20 или 40 футов автокраном</a>. '
+                'Для расчёта укажите фактическую массу и расстояние до места установки.</p>')
         out += ('<h3 id="vezd-na-sklad">Как согласовать разгрузку на складе в Подмосковье</h3>'
                 '<ul><li>Если фура приедет раньше, чем освободят док, '
                 '<a href="/geo/chekhov/#sklad">укажите время приёмки груза на складе в Чехове</a>.</li>'
@@ -5353,6 +5364,7 @@ def build():
                      '<h2>Для каких задач</h2><ul>'
                      '<li>Монтаж металлоконструкций и оборудования. '
                      '<a href="/geo/pavlovskiy-posad/#peredacha-stanka">Как передать станок у ворот цеха в Павловском Посаде</a></li>'
+                     '<li><a href="/uslugi/razgruzka-konteynerov/">Разгрузка контейнеров 20 и 40 футов с установкой на участке</a></li>'
                      '<li>Разгрузка фур и подача материалов на высоту. '
                      '<a href="/geo/zhukovskiy/#dve-stoyanki">Сравнение кранов 25 и 32 т у дока в Жуковском</a></li>'
                      '<li>Установка модульных зданий и бытовок</li>'
@@ -5414,6 +5426,7 @@ def build():
             quick_lift = ('<p><a href="/geo/moskovskaya-oblast/#okruga">Выбрать город в Подмосковье</a> · '
                           '<a href="#avtovyshka-16-m">Вышки 15 и 16 м</a> · <a href="#avtovyshka-20-m">Вышка 20 м</a> · '
                           '<a href="#avtovyshka-24-25-m">Вышки 24 и 25 м</a> · '
+                          '<a href="/avtovyshki/30-metrov/">Автовышка 30 м</a> · '
                           '<a href="#avtovyshka-vyshe-50-m">Высоты 60 и 70 м по запросу</a></p>')
             prose = quick_lift + mo_locations.with_link(prose, "вышки", moscow=True)
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links(dict(VYSHKI)) + '<h2>Частые вопросы</h2>', 1)
@@ -5701,6 +5714,16 @@ def build():
           faq_ld(lift_22.FAQ), local_business_ld()])
     pages += 1
 
+    crumbs = [home, ("Автовышки", "/avtovyshki/"), ("30 метров", lift_30.URL)]
+    prose = lift_30.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_30.FAQ)
+    page(lift_30.FILE, lift_30.TITLE, lift_30.DESC, crumbs,
+         hero("Автовышки · 30 м", lift_30.H1, lift_30.LEAD, None, show_hour=False,
+              cta_label="Запросить стоимость", comparison_link=("#zona-30", "Проверить вылет")),
+         body(prose, related_geo(), platform=True),
+         [breadcrumb_ld(crumbs), service_ld(lift_30.H1, lift_30.LEAD, None),
+          faq_ld(lift_30.FAQ), local_business_ld()])
+    pages += 1
+
     # --- манипуляторы по грузоподъёмности стрелы
     for t, pr in MANIP:
         d = MANIP_DATA[t]
@@ -5890,10 +5913,22 @@ def build():
              [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(faqs), local_business_ld()])
         pages += 1
 
+    task = container_unloading
+    crumbs = [home, ("Услуги", "/uslugi/"), ("Разгрузка контейнеров", "/uslugi/razgruzka-konteynerov/")]
+    prose = task.body(dict(AVTOKRAN), PRICE_UPDATED_HUMAN) + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
+    page(task.FILE, task.TITLE, task.DESC, crumbs,
+         hero("Автокраны · Москва и область", task.H1, task.LEAD, None, show_hour=False,
+              cta_label="Рассчитать разгрузку", comparison_link=("#cena-ustanovki", "Сравнить сметы")),
+         body(prose, related_geo(), lift_details=True),
+         [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(task.FAQ), local_business_ld()])
+    pages += 1
+
     # --- хаб услуг
     crumbs = [home, ("Услуги","/uslugi/")]
     cards = "".join('<tr><td><a href="/uslugi/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td><b>%s</b></td></tr>' % (
         s, esc(n), esc(t), (money(p, estimate=True) + " за смену машины") if p else "По смете") for s, n, _, _, t, p, _ in TASKS)
+    cards += ('<tr><td><a href="/uslugi/razgruzka-konteynerov/">Разгрузка и установка контейнеров 20 и 40 футов</a></td>'
+              '<td>Автокран с оператором</td><td><b>По массе и вылету</b></td></tr>')
     cards += (f'<tr><td><a href="/uslugi/{sign_platform.SLUG}/">Монтаж и замена вывесок</a></td>'
               '<td>Автовышка с оператором</td><td><b>По адресу и высоте</b></td></tr>')
     cards += (f'<tr><td><a href="/uslugi/{lighting.SLUG}/">Автовышка для замены светильников</a></td>'
@@ -6853,7 +6888,7 @@ def build():
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:
         urls.append("/avtovyshki/%d-metrov/" % h)
-    urls.extend((lift_20.URL, lift_22.URL))
+    urls.extend((lift_20.URL, lift_22.URL, lift_30.URL))
     for s,_,_,_ in EKSK:
         urls.append("/ekskavatory/%s/" % s)
     for s,_,_,_ in SAMOSVAL:
@@ -6870,6 +6905,7 @@ def build():
         urls.append("/uslugi/%s/" % s)
     urls.append(f"/uslugi/{sign_platform.SLUG}/")
     urls.append(f"/uslugi/{lighting.SLUG}/")
+    urls.append("/uslugi/razgruzka-konteynerov/")
     urls.append(winter_platform.URL)
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
