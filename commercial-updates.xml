@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T08:55:01Z</updated>
+  <updated>2026-12-29T09:07:27Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -77,7 +77,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/60-tonn/</id>
     <title>Аренда автокрана 60 тонн в Москве от 67 870 ₽ за смену | КРАН365</title>
-    <updated>2026-12-28T08:22:42Z</updated>
+    <updated>2026-12-29T09:07:27Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/60-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -125,7 +125,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/grove/</id>
     <title>Аренда автокрана Grove GMK в Москве — модели и цены | КРАН365</title>
-    <updated>2026-12-27T16:38:52Z</updated>
+    <updated>2026-12-29T09:07:27Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/grove/" type="text/html" />
   </entry>
   <entry>
@@ -323,7 +323,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/liebherr/</id>
     <title>Аренда автокрана Liebherr в Москве — цены на 1 и 2 смены | КРАН365</title>
-    <updated>2026-12-27T20:20:49Z</updated>
+    <updated>2026-12-29T09:07:27Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/liebherr/" type="text/html" />
   </entry>
   <entry>
