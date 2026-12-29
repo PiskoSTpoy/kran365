@@ -2,6 +2,7 @@
 CRANE = "/avtokrany/25-tonn/"
 LIFT = "/avtovyshki/28-metrov/"
 PRICES = {CRANE: 23880, LIFT: 21300}
+SHEET = "/kran365-smena-8-chasov.pdf"
 DATE = "2026-12-29"
 DATE_RU = "29 декабря 2026"
 CITIES = {"zhukovskiy", "pushkino", "mytishchi", "korolev"}
@@ -14,6 +15,10 @@ REGIONAL = {
 }
 WITH_LOCAL = CITIES | LOCAL | REGIONAL
 STAMP = f'<time datetime="{DATE}">{DATE_RU} года</time>'
+
+
+def sheet_link():
+    return (f'<a href="{SHEET}">Прайс на автокран 25 т и автовышку 28 м за 1, 2 и 3 смены (PDF)</a>')
 
 
 def offer(path):

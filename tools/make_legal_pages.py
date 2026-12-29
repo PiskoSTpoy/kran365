@@ -22,6 +22,7 @@ import json
 import re
 import sys
 
+import confirmed_shifts as shifts
 from patch_forms_legal import APP_VERSION, CONSENT, HONEYPOT, ORDER_COPY, ORDER_FALLBACK, ORDER_HELP
 from fix_schema import (
     BUSINESS_LEGAL_NAME as OPERATOR_NAME, BUSINESS_OGRNIP as OPERATOR_OGRNIP, BUSINESS_TAX_ID as OPERATOR_INN,
@@ -535,6 +536,14 @@ CONTACTS_BODY = f"""<section class="section"><div class="wrap"><div class="page-
     </ul>
   </div>
 </div>
+
+<h2 id="smeny">Аренда автокрана и автовышки через Яндекс Исполнителей</h2>
+<p>В <a href="https://uslugi.yandex.ru/profile/AleksejKamnev-3445311">рабочем профиле Алексея Камнева</a>
+нажмите «Показать ещё» и выберите «Аренда автокрана / автовышки». Там можно написать в чат и уточнить наличие техники на дату работ.</p>
+<p>Смена 8 часов с оператором и топливом стоит
+<a href="{shifts.CRANE}">{format(shifts.PRICES[shifts.CRANE], ',').replace(',', ' ')} ₽ за дорожный автокран 25 т</a>
+или <a href="{shifts.LIFT}">{format(shifts.PRICES[shifts.LIFT], ',').replace(',', ' ')} ₽ за автовышку 28 м</a>.
+Подачу считаем отдельно по адресу. {shifts.sheet_link()}.</p>
 
 <p><a href="#adres">Адрес офиса</a> · <a href="#proverka-ispolnitelya">Реквизиты и проверка исполнителя</a> ·
 <a href="#dogovory">Договоры на спецтехнику</a></p>
