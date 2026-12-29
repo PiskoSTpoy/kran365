@@ -28,21 +28,23 @@ def intro(slug, prep, cranes, lifts):
     return lead, f"{rates} за смену в {prep}. Подача отдельно. {focus}"
 
 
-def _quote(city, height, count, rate):
+def _quote(city, height, count, rate, fixed=False):
     query = f"place={quote(city)}&amp;shifts={count}"
     price = f"от {rub(rate * count)}" if rate else "По запросу"
+    if fixed and height == 28:
+        price = rub(rate * count)
     term = "одна смена" if count == 1 else "две смены"
     label = f"{city}, автовышка {height} м, {term}, {price.lower()}"
     return (f'<td><a href="/avtovyshki/{height}-metrov/#order?{query}" '
             f'data-local-pick="{height}" data-shifts="{count}" aria-label="{escape(label)}">{price}</a></td>')
 
 
-def _table(city, lifts):
+def _table(city, lifts, fixed=False):
     rows = []
     for h, rate in sorted(lifts.items()):
         rows.append(
             f'<tr><th scope="row"><a href="/avtovyshki/{h}-metrov/#place={quote(city)}">{h} м</a></th>'
-            + _quote(city, h, 1, rate) + _quote(city, h, 2, rate) + '</tr>')
+            + _quote(city, h, 1, rate, fixed) + _quote(city, h, 2, rate, fixed) + '</tr>')
     return (
         '<p>Выберите сумму, чтобы указать высоту и срок в заявке. По ссылке в первом столбце '
         'можно посмотреть характеристики вышки.</p>'

@@ -868,6 +868,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
+    if rel_path in {f"geo/{slug}/index.html" for slug in shifts.CITIES}:
+        doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
                     "blog/montazh-ktp-kranom/index.html"):
         steel_version = 10 if rel_path == roof_access.FILE else 9
@@ -2045,7 +2047,7 @@ def price_terms(monthly=False, *, estimate=False, confirmed=False):
       '</div>' % (PRICE_UPDATED, PRICE_UPDATED_HUMAN))
 
 
-def price_table_types(active=None, *, show_hour=True):
+def price_table_types(active=None, *, show_hour=True, fixed_crane=False):
     rows = ""
     for t in TYPES:
         cls = ' style="background:rgba(255,106,0,.06)"' if active==t["slug"] else ""
@@ -2054,6 +2056,8 @@ def price_table_types(active=None, *, show_hour=True):
             amount = "<b>По смете</b>"
         elif t["slug"] == "traly":
             amount = "<b>%s</b> за смену" % money(t["price"])
+        elif fixed_crane and t["slug"] == "avtokrany":
+            amount = "<b>%s</b> за 8 часов, дорожный 25 т" % money(shifts.PRICES[shifts.CRANE], estimate=True)
         elif not show_hour and t["slug"] == "avtokrany":
             crane_rate = dict(AVTOKRAN)[25]
             amount = "<b>%s</b>" % money(crane_rate)
@@ -3892,6 +3896,29 @@ def geo_mo_prose(slug, prep, neigh, faqs):
                 '<p><a href="/avtokrany/#arenda-avtokrana-po-gruzopodyomnosti">Сравнить классы автокранов в каталоге</a> · '
                 '<a href="#order">Запросить смету по адресу</a></p></div>'
                 % (PRICE_UPDATED, PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25], estimate=True)))
+    elif slug in shifts.CITIES:
+        crane = shifts.PRICES[shifts.CRANE]
+        lift = shifts.PRICES[shifts.LIFT]
+        if slug == "mytishchi":
+            example = ("Если у торгового центра кран поднимает вентиляционный блок на кровлю, а с вышки крепят вывеску, "
+                       "покажите на схеме сервисный въезд и оба места установки. Если они в одном проезде, "
+                       "укажите, когда после разгрузки его можно занять вышкой.")
+        else:
+            example = ("Если в Мамонтовке нужно поставить бытовку и отремонтировать водосток, "
+                       "отметьте на плане, где окажется бытовка после разгрузки. "
+                       "Если она перекроет подъезд к карнизу, укажите в заявке, что вышка нужна первой.")
+        out += (
+            f'<h2 id="tehnika-i-tseny">Стоимость аренды автокрана в {esc(prep)}</h2>'
+            f'<div class="price-terms"><p><a href="{shifts.CRANE}">Дорожный автокран 25 т</a> стоит '
+            f'<strong>{local_rental.rub(crane)} за 8 часов</strong> с оператором и топливом. '
+            'Подачу считаем отдельно до рабочего въезда.</p>'
+            f'<p>{example}</p>'
+            f'<p>Если подходят кран 25 т и <a href="{shifts.LIFT}">автовышка 28 м</a>, '
+            f'за одну смену каждой машины в сумме получится {local_rental.rub(crane + lift)}. '
+            f'Если на второй день нужна только вышка, три смены обойдутся в {local_rental.rub(crane + 2*lift)}. '
+            f'Расчёт без подачи и доплат по ставкам на {shifts.STAMP}.</p>'
+            '<p><a href="#order" data-local-plan="25,1,28,1">Выбрать по смене каждой машины</a> · '
+            '<a href="#order" data-local-plan="25,1,28,2">Добавить вторую смену вышки</a></p></div>')
     elif d.get("estimate_note"):
         out += (
             f'<h2 id="tehnika-i-tseny">Стоимость аренды автокрана в {esc(prep)}</h2>'
@@ -3924,9 +3951,9 @@ def geo_mo_prose(slug, prep, neigh, faqs):
 
     if slug in city_estimate.ENTRIES:
         out += city_estimate.cost_example(slug, dict(AVTOKRAN))
-        out += city_estimate.calculator(AVTOKRAN)
+        out += city_estimate.calculator(AVTOKRAN, fixed=slug in shifts.CITIES)
         out += '<h3>Цены на спецтехнику за смену</h3>'
-        out += price_table_types(show_hour=False).replace('class="ptable"', 'class="ptable city-rates"')
+        out += price_table_types(show_hour=False, fixed_crane=slug in shifts.CITIES).replace('class="ptable"', 'class="ptable city-rates"')
     if slug == "moskva":
         out += (
             '<p>Для заказа в Москве <a href="/avtokrany/#raschyot-odnoy-ili-neskolkih-smen">рассчитайте ориентир за смены '
@@ -6361,7 +6388,7 @@ def build():
         faqs = d["faqs"]
         if slug == "moskva":
             faqs = moscow_districts.questions(dict(AVTOKRAN), dict(VYSHKI)) + faqs
-        if slug in LOCAL_CRANE_PRICE_PAGES:
+        if slug in LOCAL_CRANE_PRICE_PAGES - shifts.CITIES:
             rate_25 = money(dict(AVTOKRAN)[25], estimate=True)
             desc = seo_desc(f"Автокран 25 т с оператором и топливом в {prep}. Ориентир {rate_25} за смену.",
                             "Стоимость подачи рассчитываем отдельно по адресу и дате.")
@@ -6423,11 +6450,31 @@ def build():
             desc = ("Аренда автокрана и автовышки в Одинцово с оператором. "
                     f"Смена крана 50 т {money(dict(AVTOKRAN)[50])}, 60 т {money(dict(AVTOKRAN)[60])}. "
                     "Подача отдельно. Подбор вышки по заданию.")
+        if slug in shifts.CITIES:
+            rate = local_rental.rub(shifts.PRICES[shifts.CRANE])
+            platform = local_rental.rub(shifts.PRICES[shifts.LIFT])
+            title = f"Аренда автокрана 25 т и автовышки 28 м в {prep} — цены за 8 часов"
+            desc = (f"В {prep} дорожный автокран 25 т стоит {rate}, автовышка 28 м — {platform} "
+                    "за 8 часов с оператором и топливом. Подача отдельно.")
+            hero_lead = desc + " " + district_jobs.LEADS[slug]
+            access = ("Укажите сервисный въезд, массу блока с оснасткой, высоту кровли и вылет от оси крана."
+                      if slug == "mytishchi" else
+                      "Для установки бытовки на участке с грунтовым подъездом укажите покрытие. Кран 6×6 рассчитываем отдельно.")
+            faqs = [
+                (f"Сколько стоит аренда автокрана 25 тонн в {prep}?",
+                 f"Дорожный автокран 25 т стоит {rate} за смену 8 часов с оператором и топливом. "
+                 f"Подачу рассчитываем отдельно до рабочего въезда. {access}"),
+                (f"Сколько стоят две смены автовышки 28 м в {prep}?",
+                 f"Одна смена на 8 часов с оператором и топливом стоит {platform}. Две по той же ставке — "
+                 f"{local_rental.rub(2*shifts.PRICES[shifts.LIFT])} без подачи и доплат. Для расчёта выездов укажите даты и время доступа."),
+                *faqs]
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>, Лобня')
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
+        if slug in shifts.CITIES:
+            service["offers"] = [shifts.offer(path) for path in (shifts.CRANE, shifts.LIFT)]
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=slug == "moskva")]
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,

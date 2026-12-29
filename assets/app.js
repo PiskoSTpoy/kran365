@@ -621,8 +621,9 @@
       price.textContent = 'По запросу';
       note.textContent = 'Стоимость уточним по адресу и задаче.';
     } else {
-      price.textContent = 'от ' + (rate * shifts).toLocaleString('ru-RU') + ' ₽';
-      note.textContent = rate.toLocaleString('ru-RU') + ' ₽ за смену × ' + shifts;
+      var hours = selected.dataset.shiftHours;
+      price.textContent = (hours ? '' : 'от ') + (rate * shifts).toLocaleString('ru-RU') + ' ₽';
+      note.textContent = rate.toLocaleString('ru-RU') + (hours ? ' ₽ за ' + hours + ' часов × ' : ' ₽ за смену × ') + shifts;
     }
   }
 

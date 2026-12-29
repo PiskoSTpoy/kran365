@@ -387,6 +387,7 @@
     const lines = [];
     let sum = 0;
     let complete = true;
+    let fixed = true;
     const pair = choice.value !== 'lift' && choice.value !== '' && isPair(machines[0].model.value);
     for (const machine of machines) {
       const {key, label, group, model, count, unit} = machine;
@@ -440,8 +441,10 @@
       const title = label + (model.value ? ' ' + model.value + ' ' + unit : ', нужен подбор');
       const shifts = Number(count.value);
       if (price && shifts > 0) {
+        const hours = model.selectedOptions[0].dataset.shiftHours;
+        if (!hours) fixed = false;
         sum += price * shifts;
-        lines.push(title + ' — ' + money(price) + ' × ' + shifts + ' = ' + money(price * shifts));
+        lines.push(title + (hours ? ' за ' + hours + ' часов' : '') + ' — ' + money(price) + ' × ' + shifts + ' = ' + money(price * shifts));
         if (key === 'crane' && route === 'two') {
           const extra = Number(routeDays.value);
           if (extra > 0) {
@@ -467,7 +470,7 @@
     overnight.closest('[data-local-stay]').hidden = !showStay;
     if (showStay) overnight.dataset.liftDetail = 'Кран между сменами';
     else overnight.removeAttribute('data-lift-detail');
-    if (complete && lines.length) lines.push('Без подачи и доплат — от ' + money(sum) + '.');
+    if (complete && lines.length) lines.push('Без подачи и доплат — ' + (fixed ? '' : 'от ') + money(sum) + '.');
     else if (pair && choice.value === 'both') lines.push('Вышку учесть отдельно в каждом варианте.');
     else if (choice.value === 'both' && !compareTime?.checked) lines.push('Общая сумма после уточнения обеих ставок.');
     if (trip && !trip.disabled && trip.value && !machines[0].group.hidden) {
@@ -490,13 +493,15 @@
       }
       selection.textContent = labels.join('\n');
       subtotal.textContent = !labels.length ? 'Поможем подобрать технику'
-        : complete ? 'От ' + money(sum) + ' без подачи и доплат'
+        : complete ? (fixed ? '' : 'От ') + money(sum) + ' без подачи и доплат'
         : pair ? 'Сравнение смет ниже. Подача отдельно.'
         : 'Стоимость и подача по запросу';
     }
     result.textContent = lines.join('\n');
     quote.value = result.textContent;
-    if (lines.length && !interval && !compareTime?.checked) quote.value += '\nПрошу указать стоимость подачи, часы в смене и итог с доплатами.';
+    if (lines.length && !interval && !compareTime?.checked) quote.value += complete && fixed
+      ? '\nПрошу указать стоимость подачи и итог с доплатами.'
+      : '\nПрошу указать стоимость подачи, часы в смене и итог с доплатами.';
   }
 
   function selectMode(value) {

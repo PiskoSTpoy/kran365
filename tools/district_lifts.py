@@ -2,6 +2,7 @@
 from html import escape
 import re
 
+import confirmed_shifts as shifts
 from city_lifts import _table, rub
 from mo_locations import AREAS
 import district_jobs
@@ -186,10 +187,15 @@ def section(slug, city, prep, lifts, date):
             '<p>Стоимость <a href="/avtovyshki/22-metra/#place=Раменское">аренды автовышки 22 м в Раменском</a> '
             'рассчитываем по запросу. Если бригаде нужны два полных часа в люльке, попросите отдельно указать '
             'время на установку, минимальную оплату и подачу до объекта.</p>')
+    pricing = (f'<p>Ориентиры без подачи по <a href="/kran365-avtovyshki.csv" download>прайсу КРАН365 '
+               f'от {escape(date)} года</a>.</p>')
+    if slug in shifts.CITIES:
+        pricing = (f'<p>Для вышки 28 м указана цена за 8 часов по <a href="/kran365-avtovyshki.csv" download>'
+                   f'прайсу КРАН365</a> на {shifts.STAMP}. Для остальных высот указаны ориентиры.</p>')
     return (heading + example +
             f'<h3 id="ceny-avtovyshek">Сколько стоит автовышка в {prep} на одну или две смены</h3>'
-            f'<p>Ориентиры без подачи по <a href="/kran365-avtovyshki.csv" download>прайсу КРАН365 '
-            f'от {escape(date)} года</a>.</p>' + _table(city, lifts) + note)
+            + pricing + _table(city, lifts, fixed=slug in shifts.CITIES) + note)
+
 
 
 def move_location(doc):

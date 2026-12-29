@@ -1,6 +1,7 @@
 """Конкретные задачи двух типов техники в одном городе. Примеры не означают участие в проектах."""
 
 from urllib.parse import quote
+import confirmed_shifts as packages
 import city_crane_pair
 import west_rental
 
@@ -231,11 +232,12 @@ def details(slug):
             '<p><a href="#order" data-order-area="Игумново">Указать Игумново в заявке</a></p>')
     return ""
 
-def _machine(key, label, rates, unit, extra, timed=False):
+def _machine(key, label, rates, unit, extra, timed=False, fixed_class=None):
     classes = ''.join(
-        f'<option value="{n}" data-price="{rate or ""}">{n} {unit} · '
-        f'{"от " + rub(rate) if rate else "по запросу"}</option>'
-        for n, rate in rates.items())
+        f'<option value="{n}" data-price="{rate or ""}"{marker}>{n} {unit} · '
+        f'{("" if marker else "от ") + rub(rate) if rate else "по запросу"}</option>'
+        for n, rate in rates.items()
+        for marker in [' data-shift-hours="8"' if n == fixed_class else ""])
     if key == 'crane':
         classes += '<option value="pair">Сравнить 25 и 32 т</option>'
     shifts = ''.join(f'<option>{i}</option>' for i in range(1, 61))
@@ -271,7 +273,7 @@ def enhance(doc, slug, cranes, lifts, town):
             once(marker, example + marker)
         else:
             once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
-        once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts))
+        once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts, slug in packages.CITIES))
     else:
         once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', moscow_districts.header(cranes, lifts))
     if slug in ('balashiha', 'podolsk'):
@@ -292,10 +294,14 @@ def enhance(doc, slug, cranes, lifts, town):
     return doc
 
 
-def _header(doc, town, t, h, cranes, lifts):
+def _header(doc, town, t, h, cranes, lifts, fixed=False):
     with_rates = 'class="local-rates"' in doc
-    crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>от {rub(cranes[t])}</b></a>'
-    lift_pick = f'<a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span> <b>от {rub(lifts[h])}</b></a>'
+    prefix = "" if fixed else "от "
+    if fixed:
+        t, h = 25, 28
+        assert (cranes[t], lifts[h]) == (packages.PRICES[packages.CRANE], packages.PRICES[packages.LIFT])
+    crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>{prefix}{rub(cranes[t])}</b></a>'
+    lift_pick = f'<a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span> <b>{prefix}{rub(lifts[h])}</b></a>'
     if with_rates:
         compare = (
             '<div class="local-quick"><a class="local-compare" href="#ceny-avtovyshek">Цены вышек</a>'
@@ -308,9 +314,9 @@ def _header(doc, town, t, h, cranes, lifts):
     choices = "\n      ".join(picks)
     return f"""<div class="actions local-actions">
     <div class="local-start">
-      <strong>Аренда за смену</strong>
+      <strong>Аренда за {"8 часов" if fixed else "смену"}</strong>
       {choices}
-      <a href="#order" data-local-mode="both" data-class="{t},{h}"><span>Обе машины</span> <b>от {rub(cranes[t]+lifts[h])}</b></a>
+      <a href="#order" data-local-mode="both" data-class="{t},{h}"><span>Обе машины</span> <b>{prefix}{rub(cranes[t]+lifts[h])}</b></a>
       <small>По одной смене с оператором и топливом. Подача отдельно.</small>
     </div><a class="btn btn--primary btn--lg" href="#order">"""
 
@@ -600,8 +606,10 @@ def _order_fields(doc, slug, cranes, lifts):
         </div>''' + crane_details
     if slug == 'odincovo':
         lift_details = west_rental.LIFT + lift_details
-    controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details, slug in crane_clock.NOTES)
-                + _machine('lift', 'Автовышка', lifts, 'м', lift_details) + """
+    controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details, slug in crane_clock.NOTES,
+                               fixed_class=25 if slug in packages.CITIES else None)
+                + _machine('lift', 'Автовышка', lifts, 'м', lift_details,
+                           fixed_class=28 if slug in packages.CITIES else None) + """
     <output id="local-total" aria-live="polite"></output>
     <input id="local-quote" type="hidden" data-lift-detail="Запрос по технике">
     <p id="local-note">Подачу по адресу и условия смены уточним отдельно. Выбор класса не подтверждает, что машина подходит для работы.</p>""")
@@ -633,5 +641,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    once('</body>', '<script src="/assets/local-rental.js?v=20"></script>\n</body>')
+    rental_version = 21 if slug in packages.CITIES else 20
+    once('</body>', f'<script src="/assets/local-rental.js?v={rental_version}"></script>\n</body>')
     return doc

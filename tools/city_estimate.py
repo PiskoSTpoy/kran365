@@ -68,7 +68,7 @@ def cost_example(slug, rates):
                 '<p>Если до участка в Мамонтовке последние 200 м идут по грунту, опишите покрытие и ширину поворота '
                 'у ворот. Отдельно отметьте, где остановится машина с бытовкой и где можно поставить кран. '
                 'Для шасси 6×6 наличие, ставку и подачу уточним по адресу. '
-                f'Ориентир от {rub(rates[25])} за обычную смену 25 т к этому выезду не применяется.</p>'
+                f'Ставка {rub(rates[25])} за 8 часов дорожного крана 25 т к этому выезду не применяется.</p>'
                 '<p><a href="#order" data-local-offroad>Запросить в Пушкино автокран 25 т на шасси 6×6</a></p>')
     if slug == "balashiha":
         return ("<p>Для выезда в Дятловку на полноприводном шасси запросите отдельную ставку. "
@@ -77,10 +77,10 @@ def cost_example(slug, rates):
     return ""
 
 
-def calculator(rates):
+def calculator(rates, *, fixed=False):
     options = ''.join(
-        f'<option{" selected" if t == 25 else ""} value="/avtokrany/{t}-tonn/" data-rate="{price or ""}">Автокран {t} т</option>'
-        for t, price in rates
+        f'<option{" selected" if t == 25 else ""} value="/avtokrany/{t}-tonn/" data-rate="{price or ""}"{marker}>Автокран {t} т</option>'
+        for t, price in rates for marker in [' data-shift-hours="8"' if fixed and t == 25 else ""]
     )
     return f"""<div class="price-terms" id="autocrane-estimate" hidden>
   <div class="price-terms__cols">
@@ -100,7 +100,7 @@ def calculator(rates):
       </select>
     </div>
   </div>
-  <p role="status" aria-atomic="true">Ориентир за смены: <strong id="kk-price">—</strong>. <span id="kk-note">Выберите технику</span></p>
+  <p role="status" aria-atomic="true">{"Стоимость смен" if fixed else "Ориентир за смены"}: <strong id="kk-price">—</strong>. <span id="kk-note">Выберите технику</span></p>
   <p class="small">Подачу, возврат и ожидание согласуем отдельно.</p>
   <p class="city-links"><a href="#order" id="kk-request">Перенести в заявку</a><a id="kk-details" href="/avtokrany/">Условия аренды</a></p>
   <div><button type="button" id="kk-print" class="btn btn--ghost" hidden>Распечатать расчёт или сохранить в PDF</button></div>

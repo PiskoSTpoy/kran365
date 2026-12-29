@@ -68,7 +68,9 @@ def check(browser, width):
         assert not copy()
         q('#f-consent').evaluate('e=>e.checked=true')
         msg = copy()
-        for item in (town, 'Улица 235','Во вторник',f'Автовышка {h} м',local_rental.rub(dict(b.VYSHKI)[h]), 'Нагрузка в люльке (кг): 178'):
+        fixed = slug in b.shifts.CITIES
+        first_height = 28 if fixed else h
+        for item in (town, 'Улица 235','Во вторник',f'Автовышка {first_height} м',local_rental.rub(dict(b.VYSHKI)[first_height]), 'Нагрузка в люльке (кг): 178'):
             assert item in msg,(slug,item,msg)
         assert 'Автокран' not in msg
         click('.local-start [data-local-mode=both]')
@@ -76,7 +78,17 @@ def check(browser, width):
         q('#f-lift-mass').fill('5,5')
         q('#local-crane-when').fill('Утром')
         fit()
-        assert q('[data-local-plan]').count() == 2
+        assert q('[data-local-plan]').count() == (4 if fixed else 2)
+        if fixed:
+            for count, amount in [(1, '45 180 ₽'), (2, '66 480 ₽')]:
+                click(f'[data-local-plan="25,1,28,{count}"]')
+                msg = copy()
+                assert 'Без подачи и доплат — ' + amount in msg and 'часы в смене' not in msg, msg
+                assert msg.count('за 8 часов') >= 2 and town in msg
+            if slug == 'pushkino':
+                click('[data-local-offroad]')
+                assert '23 880' not in copy()
+            assert 'от' not in q('#kk-price').inner_text().lower()
         a, x, b_height, y, _ = local_rental.ALTERNATIVES[slug]
         alt = dict(b.AVTOKRAN)[a]*x+dict(b.VYSHKI)[b_height]*y
         click(f'[data-local-plan="{a},{x},{b_height},{y}"]')
