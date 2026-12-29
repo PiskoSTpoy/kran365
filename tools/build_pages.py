@@ -892,6 +892,18 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in (roof_access.FILE, "uslugi/razgruzka-fur/index.html", container_unloading.FILE):
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
+    if rel_path in ('avtokrany/index.html', 'avtokrany/16-tonn/index.html', 'avtokrany/25-tonn/index.html',
+                    'avtokrany/60-tonn/index.html', 'avtovyshki/index.html', 'avtovyshki/28-metrov/index.html'):
+        marker = '<label for="f-quote-documents">'
+        assert doc.count(marker) == 1, rel_path
+        doc = doc.replace(marker, """<label for="f-other-quote">Есть смета дешевле? Укажите сумму и условия (необязательно)</label>
+      <input class="input ym-disable-keys" id="f-other-quote" name="other-quote" type="text" maxlength="160"
+             data-lift-detail="Прошу проверить, можно ли предложить дешевле на тех же условиях. Другая смета"
+             placeholder="Сумма, часы на объекте, подача, НДС" aria-describedby="other-quote-hint">
+      <small id="other-quote-hint">Проверим, можно ли снизить итог на тех же условиях. Название подрядчика и его контакты не нужны.</small>
+    </div>
+    <div class="field ym-hide-content" style="margin-top:12px">
+      """ + marker)
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
@@ -2751,6 +2763,10 @@ def tonnage_prose(tn, pr, faqs):
                   f'в пределах бюджета останется {money(30000-pr-4000, estimate=True)}. '
                   'Уточните, кто предоставляет стропальщика, привозит стропы и оплачивает их доставку. '
                   'Если эти расходы ещё не согласованы, итоговая сумма пока неизвестна.</p>'
+                  '<p><strong>Как проверить, какой заказ дешевле с подачей?</strong> Если вам предлагают восемь рабочих часов '
+                  'с подачей за 28 000 ₽, итог КРАН365 будет ниже при сумме подачи и доплат меньше '
+                  f'{money(28000-pr, estimate=True)}. При равных суммах проверьте расходы на обратный выезд и условия по НДС. '
+                  '<a href="#f-other-quote">Указать сумму другой сметы</a>.</p>'
                   '<p><a href="#avtokran-vezdehod-25-t-6x6">Сравнить дорожный и полноприводный автокраны 25 т</a>.</p>')
             h += order_blanks.pointer("avtokran")
         elif tn in (60, 70, 90, 150, 250):
@@ -2959,6 +2975,20 @@ def tonnage_prose(tn, pr, faqs):
                 '<a href="#order">Рассчитать подачу с учётом ограничений</a>.</p>'
             )
         h += "<h2>Как проверить грузоподъёмность на вылете</h2><p>%s</p>" % esc(d["boom_note"])
+        if tn == 16:
+            h += ('<h3 id="ivanovets-10-m">Сможет ли Ивановец 16 т разгрузить две тонны на вылете 10 м?</h3>'
+                  '<p>У КС-35714К-3 при одинаковом вылете 10 м завод указывает разные значения для двух длин основной стрелы. '
+                  'Для сравнения возьмём груз 2 000 кг до учёта стропов и других приспособлений.</p>')
+            h += spec_table([
+                ("14 м", "2 200 кг", "Разница 200 кг. Нужна проверка суммарной массы и высоты крюка."),
+                ("18 м", "1 950 кг", "Груз превышает значение на 50 кг уже без оснастки."),
+            ], ["Длина стрелы", "Значение на вылете 10 м", "Что это значит для заявки"])
+            h += ('<p>Источник — <a href="https://en.avtokran.ru/upload/iblock/e19/Ivanovets_ks_35714k_3_eng.pdf#page=2">'
+                  'заводская диаграмма КС-35714К-3, стр. 2, сектор 240°</a>. Данные относятся к исполнению из этого листа. '
+                  'Они не подтверждают возможность подъёма на конкретной площадке. '
+                  'Исполнитель сверяет паспорт назначенной машины, состав нагрузки, высоту и весь путь груза.</p>'
+                  '<p>Если нужно перенести груз через ограждение, укажите его высоту и расстояния до груза в кузове и после разгрузки. '
+                  '<a href="#order">Запросить подбор по двум вылетам</a>.</p>')
         if tn == 25:
             h += ('<h3>Пример на вылете 10 м для КС-55713-1В</h3>'
                   '<p>Для «Галичанина» КС-55713-1В <a href="https://www.gakz.ru/upload/catalog/wh_files/Tablica_KC-55713-1B.pdf#page=11">'
@@ -2985,6 +3015,10 @@ def tonnage_prose(tn, pr, faqs):
     if tn == 16:
         h += ('<p>В заявке указаны 14 тонн? <a href="/avtokrany/#avtokran-14-tonn">'
               'Уточните, речь о классе автокрана или о массе груза</a>. Согласуйте замену до заказа.</p>')
+    if tn == 60:
+        h += ('<p>Если в ведомости указана грузоподъёмность 16 т, '
+              '<a href="/avtokrany/16-tonn/#ivanovets-10-m">сравните две длины стрелы у крана 16 т на вылете 10 м</a>. '
+              'При массе самого груза 16 т нужен отдельный подбор по вылету и высоте.</p>')
     h += "<h2>Частые вопросы</h2>%s" % faq_html(faqs)
     return h
 
@@ -5385,6 +5419,8 @@ def build():
                      'для <a href="/avtokrany/16-tonn/">16 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
                      'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>'
                      '<p><a href="/kran365-avtokrany.csv" download>Скачать прайс на 12 классов автокранов (CSV)</a>. '
+                     '<p>Для разгрузки у склада <a href="/avtokrany/16-tonn/#razgruzka-so-sklada">сравните цену автокрана 16 т с подачей</a> '
+                     'и <a href="/avtokrany/16-tonn/#ivanovets-10-m">проверьте пример для груза 2 т на вылете 10 м</a>.</p>'
                      'В таблице для Excel есть ставки за смену и ссылки на условия аренды. Подачу считаем отдельно.</p>%s%s'
                      + order_blanks.pointer("avtokran") +
                      f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. '
