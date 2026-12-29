@@ -46,6 +46,7 @@ import district_jobs
 import city_lifts
 import platform_order
 import ruza
+import dolgoprudny
 import platform_prices
 import lift_spec
 import lift_20
@@ -991,6 +992,7 @@ def pricing_md():
         "(/avtovyshki/#avtovyshka-dlya-organizacii).\n"
     )
 
+    lines.append("В [Долгопрудном](/geo/dolgoprudny/#ceny) можно рассчитать две подачи для разгрузки и монтажа в разные дни. Ставку полноприводной автовышки 32 м уточняйте отдельно.\n")
     lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
                  "вышек 18, 21 и 28 м. Стоимость подачи зависит от населённого пункта и конкретного въезда.\n")
     lines.append("## Манипуляторы (кран-борт)\n")
@@ -3620,12 +3622,12 @@ def mo_delivery_prose():
     city_names = {slug: name for slug, _, name, *_ in GEO}
     city_rows = ''.join(
         f'<li><strong>{direction}</strong> — ' + ', '.join(
-            '<a href="#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>' if slug == "dolgoprudny"
+            '<a href="/geo/dolgoprudny/">Долгопрудный</a>' if slug == "dolgoprudny"
             else f'<a href="/geo/{slug}/">{esc(city_names[slug])}</a>' for slug in slugs
         ) + '</li>' for direction, slugs in directions
     )
     return (
-        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza"}).replace(
+        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny"}).replace(
             '<h3 id="ceny-vyshek-mo">', brand_routes.menu() + '<h3 id="ceny-vyshek-mo">') +
         '<h2>Из чего складывается смета</h2>'
         '<p><strong>Стоимость подачи автокрана за МКАД</strong> КРАН365 рассчитывает по адресу рабочего въезда, '
@@ -3727,7 +3729,7 @@ def mo_delivery_prose():
         f'<p>Если рассматриваете <a href="/avtokrany/25-tonn/#rent?place={quote("Долгопрудный")}">автокран 25 т</a>, приложите габариты и массу самого '
         'тяжёлого места с оснасткой. На схеме отметьте кузов, точку разгрузки и стоянку крана. КРАН365 проверит вылет '
         'на обеих точках и отдельно посчитает подачу до нужных ворот.</p>'
-        '<p><a data-order-area="Долгопрудный" href="#order">Рассчитать подачу в Долгопрудный</a></p>'
+        '<p><a data-order-area="Долгопрудный" href="#order">Рассчитать подачу в Долгопрудный</a> или <a href="/geo/dolgoprudny/#ceny">сравнить стоимость смен крана и вышки</a>.</p>'
         + mo_locations.orehovo() + mo_locations.klin(dict(AVTOKRAN), dict(VYSHKI)) +
         '<h2>Что проверить на объекте</h2>' + scenarios +
         '<p>Для подбора укажите массу груза с оснасткой, высоту установки и рабочий вылет. '
@@ -5454,6 +5456,7 @@ def build():
                      f'<a href="/avtovyshki/21-metrov/">21 м</a> — {money(lift_rates[21])}. Для 50 м цена по запросу.</p>'
                      '<p>Нужна вышка на несколько часов? Уточните минимальную оплату и стоимость выезда по адресу. '
                      'Сменную ставку на часы не делим. Продолжительность смены, доплаты и условия по НДС подтверждаем в смете.</p>%s%s'
+                     + dolgoprudny.urgent() +
                      '<h2 id="rabochaya-vysota-i-pol-lyulki">На какой высоте будет пол люльки</h2>'
                      '<p>Для подбора укажите, где должны находиться ноги работника и на какой высоте он будет работать. '
                      'Например, для вывески с точкой крепления на высоте 21 м и для задачи с полом люльки на 21 м '
@@ -6374,6 +6377,20 @@ def build():
           faq_ld(faqs), local_business_ld()])
     pages += 1
 
+    dp = dolgoprudny
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (dp.TOWN, dp.URL)]
+    prices_dp = (dict(AVTOKRAN)[25], rates[28])
+    lead = dp.lead(*prices_dp)
+    faqs = dp.questions()
+    prose = dp.prose(*prices_dp) + price_terms(estimate=True, confirmed=True) + "<h2>Частые вопросы</h2>" + faq_html(faqs)
+    page(dp.FILE, dp.TITLE, dp.DESC, crumbs,
+         hero("Московская область", dp.H1, lead, None, show_hour=False,
+              cta_label="Рассчитать подачу", comparison_link=("#ceny", "Цены за смену")),
+         body(prose, ""),
+         [breadcrumb_ld(crumbs), service_ld(dp.H1, lead, None, area=dp.TOWN),
+          faq_ld(faqs), local_business_ld()])
+    pages += 1
+
     # --- гео-страницы
     for slug, prep, nom, route, neigh, spec in GEO:
         d = GEO_MO_DATA[slug]
@@ -6506,7 +6523,7 @@ def build():
                 *faqs]
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
-            prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/moskovskaya-oblast/#podacha-avtokrana-v-dolgoprudnom">Долгопрудный</a>, Лобня')
+            prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, Лобня')
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
         if slug in shifts.CITIES:
@@ -7022,6 +7039,7 @@ def build():
     urls.append(winter_platform.URL)
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
+    urls.append(dolgoprudny.URL)
     for g in GEO:
         urls.append("/geo/%s/" % g[0])
     for g in GEO_RF:
@@ -7044,6 +7062,7 @@ def build():
         "/geo/moskva/": "0.9",
         MO_DELIVERY_PATH: "0.9",
         ruza.URL: "0.8",
+        dolgoprudny.URL: "0.8",
         "/avtokrany/25-tonn/": "0.8",
         "/avtokrany/32-tonn/": "0.8",
         "/avtokrany/50-tonn/": "0.8",
