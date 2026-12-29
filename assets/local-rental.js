@@ -297,7 +297,8 @@
     if (!(days > 0)) return heading + ', срок — ' + count.selectedOptions[0].textContent.toLowerCase() + '. Две сметы по запросу.';
     const line = tonnes => {
       const hours = model.querySelector('option[value="' + tonnes + '"]').dataset.shiftHours;
-      return tonnes + ' т' + (hours ? ' за ' + hours + ' часов — ' : ' — от ') + money(days * rate(tonnes));
+      const duration = days === 1 ? hours + ' часов' : days + ' × ' + hours + ' часов';
+      return tonnes + ' т' + (hours ? ' за ' + duration + ' — ' : ' — от ') + money(days * rate(tonnes));
     };
     return heading + ', смен — ' + days + '.\n' + line(a) +
       '.\n' + line(b) + '.\nРазница без подачи и доплат — ' +

@@ -48,6 +48,7 @@ import platform_order
 import ruza
 import dolgoprudny
 import order_blanks
+import city_jobs
 import platform_prices
 import lift_spec
 import lift_20
@@ -870,7 +871,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
-    if rel_path in {f"geo/{slug}/index.html" for slug in shifts.CITIES | {"reutov"}}:
+    if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
                     "blog/montazh-ktp-kranom/index.html"):
@@ -3963,6 +3964,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         )
         if slug not in city_estimate.ENTRIES:
             out += price_table_types(show_hour=False)
+    elif slug in city_jobs.TOWNS:
+        out += city_jobs.section(slug)
     else:
         out += "<h2>Техника и цены</h2>"
         out += ("<p>В таблице указаны стартовые ориентиры по видам техники. "
@@ -6460,6 +6463,7 @@ def build():
                      "Подачу рассчитываем отдельно по рабочему въезду и дате.")] + faqs
         if slug in {"krasnogorsk", "lyubercy", "ramenskoe"}:
             prices = {f"rate_{t}": money(dict(AVTOKRAN)[t]) for t in (25, 32, 40)}
+            prices["rate_25"] = money(dict(AVTOKRAN)[25], estimate=True) + " за 8 часов"
             faqs = [(question, answer.format(**prices)) for question, answer in faqs]
         if slug in city_estimate.ENTRIES:
             title = f"{h1} — цены за смену и подача | КРАН365"
@@ -6480,14 +6484,14 @@ def build():
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
             if slug == "ramenskoe":
                 rates = dict(VYSHKI)
-                hero_lead = (f"Автовышка 18 м — от {local_rental.rub(rates[18])} за смену, 28 м — от {local_rental.rub(rates[28])}. "
+                hero_lead = (f"Автовышка 18 м — от {local_rental.rub(rates[18])} за смену, 28 м — {local_rental.rub(rates[28])} за 8 часов. "
                              "Оператор и топливо включены. Подачу рассчитаем до ваших ворот. "
                              "Для монтажа ангара укажите, когда приедут фермы и сколько дней нужна люлька.")
                 faqs.insert(0, (
                     "Сколько стоит аренда автовышки в Раменском на несколько часов?",
                     f"При коротком выезде КРАН365 согласует минимальную оплату по адресу и времени работ. "
                     f"Для сравнения, полная смена вышки 18 м стоит от {local_rental.rub(rates[18])}, "
-                    f"28 м — от {local_rental.rub(rates[28])} без подачи. Делить эти цены на часы для расчёта короткого выезда нельзя. "
+                    f"28 м — {local_rental.rub(rates[28])} за 8 часов без подачи. Делить эти цены на часы для расчёта короткого выезда нельзя. "
                     "Если нужно заменить светильники у ворот, укажите, когда проезд свободен и сколько точек нужно обслужить."
                 ))
         if slug in ("balashiha", "podolsk"):
@@ -6546,16 +6550,16 @@ def build():
                  f"Одна смена на 8 часов с оператором и топливом стоит {platform}. Две по той же ставке — "
                  f"{local_rental.rub(2*shifts.PRICES[shifts.LIFT])} без подачи и доплат. Для расчёта выездов укажите даты и время доступа."),
                 *faqs]
+        if slug in city_jobs.TOWNS:
+            desc = city_jobs.description(slug)
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, Лобня')
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
-        if slug in shifts.CITIES:
+        if slug in shifts.WITH_LOCAL:
+            assert dict(AVTOKRAN)[25] == shifts.PRICES[shifts.CRANE] and dict(VYSHKI)[28] == shifts.PRICES[shifts.LIFT]
             service["offers"] = [shifts.offer(path) for path in (shifts.CRANE, shifts.LIFT)]
-        elif slug == "reutov":
-            assert dict(VYSHKI)[28] == shifts.PRICES[shifts.LIFT]
-            service["offers"] = [shifts.offer(shifts.LIFT)]
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=slug == "moskva")]
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,

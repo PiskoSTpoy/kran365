@@ -72,7 +72,8 @@ def check(page, slug, width, rates):
             a, b = rates[25] * days, rates[40] * days
             for raw in (q('#local-total').inner_text(), draft()):
                 value = ''.join(raw.split())
-                assert '25и40т' in value and f'25т—от{a}₽' in value and f'40т—от{b}₽' in value, raw
+                period = "за8часов" if days == 1 else f"за{days}×8часов"
+                assert '25и40т' in value and f'25т{period}—{a}₽' in value and f'40т—от{b}₽' in value, raw
                 assert f'{b-a}₽' in value and f'{a+b}₽' not in value, raw
             assert '₽' not in q('#local-subtotal').inner_text()
             assert not q('#local-crane-card').is_visible()

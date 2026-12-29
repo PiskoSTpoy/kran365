@@ -168,8 +168,8 @@ def section(slug, city, prep, lifts, date):
             '<p>Для монтажа ангара в Игумнове и работы вдоль фасада задайте графики крана и вышки отдельно. '
             'Если фермы привозят в первый день, а обшивку крепят ещё два дня, уточните, '
             'нужна ли люлька в день разгрузки. От этого зависит число оплачиваемых смен вышки.</p>'
-            f'<p>Например, две смены вышки 28 м стоят от {rub(lifts[28]*2)}, '
-            f'три — от {rub(lifts[28]*3)}. Автокран, подача каждой машины и доплаты считаются отдельно.</p>'
+            f'<p>Например, две смены вышки 28 м по 8 часов стоят {rub(lifts[28]*2)}, '
+            f'три — {rub(lifts[28]*3)}. Автокран, подача каждой машины и доплаты считаются отдельно.</p>'
             '<p>Нужна только люлька на несколько часов? '
             '<a id="ram-short-28" href="#order" data-local-mode="lift" data-class="28" data-term="short">'
             'Запросить короткий выезд вышки 28 м в Раменском</a>. Укажите часы доступа к фасаду. '
@@ -189,12 +189,12 @@ def section(slug, city, prep, lifts, date):
             'время на установку, минимальную оплату и подачу до объекта.</p>')
     pricing = (f'<p>Ориентиры без подачи по <a href="/kran365-avtovyshki.csv" download>прайсу КРАН365 '
                f'от {escape(date)} года</a>.</p>')
-    if slug in shifts.CITIES:
+    if slug in shifts.WITH_LOCAL:
         pricing = (f'<p>Для вышки 28 м указана цена за 8 часов по <a href="/kran365-avtovyshki.csv" download>'
                    f'прайсу КРАН365</a> на {shifts.STAMP}. Для остальных высот указаны ориентиры.</p>')
     return (heading + example +
             f'<h3 id="ceny-avtovyshek">Сколько стоит автовышка в {prep} на одну или две смены</h3>'
-            + pricing + _table(city, lifts, fixed=slug in shifts.CITIES) + note)
+            + pricing + _table(city, lifts, fixed=slug in shifts.WITH_LOCAL) + note)
 
 
 
