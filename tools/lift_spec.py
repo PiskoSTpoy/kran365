@@ -238,6 +238,11 @@ def fields(doc, multiple_stops=False):
           <option data-spec="exact" data-metres="{m}" value="Именно {m} м по ТЗ, ставка по запросу">{m} м по ТЗ</option>
           <option data-spec="min" data-metres="{m}" value="От {m} м по ТЗ, ставка по запросу">От {m} м по ТЗ</option>'''
                       for m in (15, 16, 20, 22, 24, 25, 30, 60, 70))
+    if 'data-pair-request="18-21"' in doc:
+        end = doc.index('</select>', doc.index('id="f-platform-class"'))
+        doc = (doc[:end] + '<option data-pair="18-21" value="Сравнить 18 и 21 м. Нужна одна вышка. '
+               'Укажите время на объекте, стоимость перестановки, продления и подачи для обоих вариантов.">'
+               'Сравнить 18 и 21 м</option>' + doc[end:])
     if 'data-pair-request="28-32"' in doc:
         end = doc.index('</select>', doc.index('id="f-platform-class"'))
         doc = (doc[:end] + '<option data-pair="28-32" value="Сравнить 28 и 32 м, нужна одна вышка на выбор">'

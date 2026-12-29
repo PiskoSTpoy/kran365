@@ -54,6 +54,7 @@
   const soil = document.getElementById('f-platform-soil');
   const offset = document.getElementById('f-platform-road-distance');
   const clearance = document.getElementById('platform-clearance');
+  const yard = document.getElementById('f-footprint');
   const gate = document.getElementById('f-platform-gate');
   const pads = document.getElementById('f-platform-pads');
   const check = document.getElementById('platform-check');
@@ -139,6 +140,10 @@
         access.selectedIndex = need === 'offroad' ? 1 : 2;
         access.dispatchEvent(new Event('input', {bubbles:true}));
         focus = soil;
+      } else if (need === 'footprint' && yard) {
+        yard.checked = true;
+        yard.dispatchEvent(new Event('input', {bubbles:true}));
+        focus = gate;
       } else if (need === 'compact') {
         compact.checked = true;
         compact.dispatchEvent(new Event('input', {bubbles:true}));
@@ -188,7 +193,9 @@
     const conflict = repeatHeight || !!model || !!highStop || exceeds(point, limit, false) || exceeds(floorHeight, limit, true);
     if (basket?.checked) basket.dataset.liftDetail = 'Требование к люльке';
     else if (basket) basket.removeAttribute('data-lift-detail');
-    const review = !!basket || conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
+    if (yard?.checked) yard.dataset.liftDetail = 'Проверка';
+    else if (yard) yard.removeAttribute('data-lift-detail');
+    const review = !!basket || yard?.checked || conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
     if (access) {
       const needed = !!access.value;
       document.getElementById('platform-approach').hidden = !needed;
@@ -199,7 +206,7 @@
       }
     }
     if (compact) {
-      const show = compact.checked || !!spec || !!access?.value;
+      const show = yard?.checked || compact.checked || !!spec || !!access?.value;
       clearance.hidden = !show;
       gate.disabled = pads.disabled = !show;
       if (compact.checked) compact.dataset.liftDetail = 'Требование к машине';
@@ -277,6 +284,7 @@
       if (review) {
         result.textContent = conflict ? warning : two?.checked
           ? 'Запросим смету на две машины одновременно. Срок укажите для каждой. Цена по запросу.'
+          : yard?.checked ? 'Для проверки въезда и опор нужны размеры площадки и проезда. Цена по запросу.'
           : basket ? 'Размеры, нагрузку, наличие и стоимость уточним для выбранной люльки.'
           : 'Комплектацию, наличие и цену уточним по заданию. Ставка из таблицы не применяется.';
       } else if (comparing) {
@@ -308,7 +316,7 @@
     }
   }
   // Удаление точки вызывает input на скрытом списке внутри route.
-  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, basket, two, compact, access, route].filter(Boolean)) {
+  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, basket, yard, two, compact, access, route].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }
