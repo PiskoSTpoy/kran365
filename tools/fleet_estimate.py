@@ -58,9 +58,16 @@ def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human
     for title, rows in groups:
         markup += f'<details class="rate-list"><summary style="cursor:pointer;padding:12px 0"><strong>{title}</strong></summary>'
         markup += ('<div class="ptable-wrap"><table class="ptable"><thead><tr>'
-                   '<th>Техника</th><th>Ориентир за смену</th></tr></thead><tbody>')
+                   '<th>Техника</th><th>Цена за смену</th></tr></thead><tbody>')
         for label, rate, url in rows:
             amount = f'{rate:,} ₽'.replace(',', ' ') if rate else 'По запросу'
+            if url in shifts.PRICES:
+                assert rate == shifts.PRICES[url]
+                amount += ' за 8 часов'
+                if url == shifts.CRANE:
+                    amount += ', дорожный кран'
+            elif rate:
+                amount = 'от ' + amount
             markup += (f'<tr data-shift-rate="{rate or ""}"><td><a href="{url}">{escape(label)}</a></td>'
                        f'<td>{amount}</td></tr>')
         markup += '</tbody></table></div></details>'
@@ -70,14 +77,16 @@ def price_section(cranes, lifts, loaders, excavators, trucks, tasks, date, human
         return f'{value:,} ₽'.replace(',', ' ')
     return f"""
     <h2 id="ceny-za-smenu">Цены на аренду спецтехники за смену в Москве и области</h2>
-    <p>Расчётные ориентиры КРАН365 от <time datetime="{date}">{human}</time> года.
+    <p>Дорожный автокран 25 т — {rub(shifts.PRICES[shifts.CRANE])}, автовышка 28 м — {rub(shifts.PRICES[shifts.LIFT])}
+    за 8 часов с оператором и топливом без подачи. КРАН365 подтвердил эти ставки {shifts.STAMP}.
+    Для вездехода 6×6 нужен отдельный расчёт. Другие цены указаны как ориентиры от <time datetime="{date}">{human}</time> года.
     Откройте нужную группу, чтобы посмотреть ставку и условия конкретной машины.
     Для манипуляторов указан номинал стрелы. Грузоподъёмность борта уточняйте отдельно.</p>
     <p><a href="/kran365-prices.csv" download>Скачать прайс по этим группам техники (CSV)</a>.
     Файл можно открыть в Excel. Пустая ячейка цены означает, что нужен расчёт по заявке.</p>
     {markup}
     <p>У автокрана в смену входят работа оператора и топливо. Ставки относятся к классам техники.
-    Длительность смены, подачу каждой машины, оснастку, переработку и НДС уточняйте в смете.
+    Длительность смены для других классов, подачу, оснастку, переработку и НДС уточняйте в смете.
     Для <a href="/traly/#skolko-eto-stoit">трала 20 т</a> указана смена. Стоимость перевозки крана или другой техники зависит от массы и габаритов груза, маршрута и обратного пробега. <a href="/pricing.md">Прайс в текстовом формате</a>.</p>
     <h2 id="smeta-na-tehniku">Как посчитать аренду нескольких машин на один объект</h2>
     <p>Например, автокран 25 т нужен на одну смену для разгрузки, а автовышка 18 м на две смены для монтажа.

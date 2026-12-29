@@ -39,10 +39,10 @@ def route_fields(doc):
 def lift_prices(lifts):
     rows = []
     for h, rate in sorted(lifts.items()):
-        price = f"от {rub(rate)}" if rate else "по запросу"
+        price = (rub(rate) + " за 8 часов" if h == 28 else f"от {rub(rate)}") if rate else "по запросу"
         costs = ''
         for days, term in ((1, "1 смена"), (2, "2 смены")):
-            total = f"от {rub(rate * days)}" if rate else "Уточнить"
+            total = (("" if h == 28 else "от ") + rub(rate * days)) if rate else "Уточнить"
             costs += (f'<td><a data-mo-days="{days}" data-mo-size="{h}" '
                       f'href="/avtovyshki/{h}-metrov/#order?shifts={days}" '
                       f'aria-label="Автовышка {h} м, {term}, {total}">{total}</a></td>')
@@ -52,7 +52,7 @@ def lift_prices(lifts):
     <h3 id="ceny-vyshek-mo">Сколько стоит автовышка в Московской области</h3>
     <p>Нажмите на сумму за одну или две смены. В заявку перейдут высота вышки, срок и выбранный населённый пункт. Если срок пока неизвестен, выберите ссылку с высотой.</p>
     <div class="ptable-wrap"><table class="ptable">
-    <caption>С оператором и топливом, без подачи и доплат. <a href="/pricing.md">Прайс КРАН365</a></caption>
+    <caption>У вышки 28 м смена длится 8 часов. Оператор и топливо включены. Подача и доплаты отдельно. <a href="/pricing.md">Прайс КРАН365</a></caption>
     <thead><tr><th scope="col">Вышка</th><th scope="col">1 смена</th><th scope="col">2 смены</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table></div>"""
 
@@ -166,7 +166,7 @@ def picker(cranes, lifts, cities):
     <strong id="mo-selected">Расчёт смены в Московской области</strong>
     <p id="mo-instructions">Для точной сметы укажите населённый пункт, улицу и рабочий въезд. Для закрытой территории уточните порядок допуска машины и экипажа.</p>
     <div class="mo-actions">
-      <a href="#raschet-za-mkad" id="mo-crane"><b>Автокран</b><span id="mo-class">25 т от {rub(cranes[25])} за смену</span><span>Рассчитать с подачей ↓</span></a>
+      <a href="#raschet-za-mkad" id="mo-crane"><b>Автокран</b><span id="mo-class">25 т, дорожный — {rub(cranes[25])} за 8 часов</span><span>Рассчитать с подачей ↓</span></a>
       <a href="/avtovyshki/" id="mo-lift"><b>Автовышка</b><span id="mo-height">Пример для 18 м — от {rub(lifts[18])} за смену без подачи и доплат</span><span id="mo-lift-action">Выбрать высоту →</span></a>
     </div>
     <p id="mo-ruza-row" hidden><a id="mo-ruza" href="/geo/ruza/">Расчёт вышки для Рузского округа</a></p>

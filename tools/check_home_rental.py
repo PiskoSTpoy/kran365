@@ -29,7 +29,7 @@ def check(page):
     assert 'id="raschet-smen"' in (ROOT / "avtovyshki/index.html").read_text(encoding="utf-8")
 
     for kind, title, count, main in [("avtokrany", "Автокран", 12, "Автокран 25 т"),
-                                     ("avtovyshki", "Автовышка", 7, "Автовышка 18 м")]:
+                                     ("avtovyshki", "Автовышка", 7, "Автовышка 28 м")]:
         with (ROOT / f"kran365-{kind}.csv").open(encoding="utf-8-sig") as f:
             rows = list(csv.reader(f, delimiter=";"))[1:]
         assert len(rows) == q(f'#kk-type option[data-order-type="{title}"]').count() == count
@@ -42,7 +42,10 @@ def check(page):
             q("#kk-type").select_option(path)
             assert not q("#f-rental-plan").input_value(), label
             q("#kk-shifts").fill("3")
-            expected = "от" + str(int(rate) * 3) + "₽" if rate else "Позапросу"
+            fixed = path in ("/avtokrany/25-tonn/", "/avtovyshki/28-metrov/")
+            expected = ("" if fixed else "от") + str(int(rate) * 3) + "₽" if rate else "Позапросу"
+            if fixed:
+                assert "за 8 часов" in q("#kk-note").inner_text()
             assert "".join(q("#kk-price").inner_text().split()) == expected, label
             assert urlsplit(q("#kk-details").get_attribute("href")).path == path
             q("#kk-request").click()

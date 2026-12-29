@@ -1,6 +1,7 @@
 """Локальные ориентиры, условия въезда и поля заявки для /geo/moskva/."""
 from html import escape
 import re
+import confirmed_shifts as shifts
 
 
 # В листинге указана стартовая ставка конкретного класса, а не всего диапазона.
@@ -83,9 +84,9 @@ def enhance(doc, rate, date, rate50):
     replace_once(
         '<p>В таблице указаны стартовые ориентиры по видам техники. '
         'Подачу и итоговую цену рассчитываем по адресу, технике и условиям работы.</p>',
-        f'<p>В <a href="/pricing.md">прайсе КРАН365 от {date} года</a> приведены ориентиры '
-        'для указанных классов техники. Ставку на дату работ, продолжительность смены и '
-        'стоимость подачи подтвердим по адресу объекта и условиям въезда.</p>'
+        f'<p>По <a href="/pricing.md">прайсу КРАН365</a> дорожный автокран 25 т и автовышка 28 м '
+        f'оплачиваются за 8 часов с оператором и топливом. Ставки подтверждены {shifts.STAMP}. '
+        f'Для остальных классов указаны ориентиры от {date} года. Подача отдельно.</p>'
     )
     for group, model, label in _PRICE_LINKS:
         row_start = doc.index(f'<tr><td><a href="/{group}/"')
@@ -95,13 +96,13 @@ def enhance(doc, rate, date, rate50):
             raise ValueError(f"Москва: не найдена ставка {group}")
         updated = row.replace(suffix, f'за смену, <a href="/{group}/{model}/">{label}</a>')
         if group == "avtokrany":
-            updated = re.sub(r'<b>от [\d\s]+ ₽</b>', f'<b>от {price}</b>', updated)
+            updated = re.sub(r'<b>от [\d\s]+ ₽</b>', f'<b>{price}</b>', updated).replace('за смену,', 'за 8 часов, дорожный кран')
         replace_once(row, updated)
 
     marker = '<h2 id="mestnaya-osobennost">'
     replace_once(marker, (
-        f'<p>По <a href="/pricing.md">прайсу КРАН365 от {date} года</a> смена с машинистом и топливом для автокрана 25 т стоит от {price}, '
-        f'для <a href="/avtokrany/50-tonn/#podacha-i-smeny">автокрана 50 т</a> — от {price50}. Подача отдельно. '
+        f'<p>Дорожный автокран 25 т стоит {price} за 8 часов с машинистом и топливом. '
+        f'Ориентир для <a href="/avtokrany/50-tonn/#podacha-i-smeny">автокрана 50 т</a> — от {price50} за смену. Подача отдельно. Для 6×6 запросите смету. '
         '<a href="/avtokrany/#autocrane-estimate">Рассчитать несколько смен</a>.</p>' + marker))
     return add_location_fields(doc)
 

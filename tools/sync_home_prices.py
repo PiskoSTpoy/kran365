@@ -18,6 +18,9 @@ index.html — статичный файл, его не генерирует bui
 изменилась — правило надо обновить).
 """
 import io
+import csv
+from urllib.parse import urlsplit
+import confirmed_shifts as shifts
 import os
 import re
 import sys
@@ -37,7 +40,7 @@ BADGE = re.compile(
 
 def money(n, unit):
     amount = format(n, ",d").replace(",", " ")
-    return "%s ₽" % amount if unit.startswith("ориентир за смену") else "от %s ₽" % amount
+    return "%s ₽" % amount if unit.startswith(("ориентир за смену", "за 8 часов")) else "от %s ₽" % amount
 
 
 def page_badge(href):
@@ -95,6 +98,10 @@ def main():
     # В карточках ряда КМУ цена есть только во вступлении. Ищем именно класс стрелы.
     def shift_rate(href):
         badge = page_badge(href)
+        if href in shifts.PRICES:
+            if not badge or badge[0] != shifts.PRICES[href] or not badge[1].startswith("за 8 часов"):
+                raise ValueError("Проверьте подтверждённую смену " + href)
+            return str(shifts.PRICES[href])
         if badge and (badge[1] == "/ смена" or badge[1].startswith("ориентир за смену")):
             return str(badge[0])
         capacity = re.fullmatch(r"/manipulyatory/([0-9]+)-tonn/", href)
@@ -113,12 +120,12 @@ def main():
     # Проверяем все варианты, в том числе ставки по запросу.
     def calculator(match):
         # Текст варианта переходит в заявку, а URL определяет цену и ссылку на карточку.
-        lifts = re.findall(r'<option data-order-type="Автовышка" value="([^"]+)" data-rate="[^"]*">([^<]*)</option>',
+        lifts = re.findall(r'<option data-order-type="Автовышка"(?: data-shift-hours="8")? value="([^"]+)" data-rate="[^"]*">([^<]*)</option>',
                            match.group(0))
-        with io.open(os.path.join(ROOT, "avtovyshki", "index.html"), encoding="utf-8") as source:
-            heights = set(re.findall(r'href="/avtovyshki/(\d+)-metrov/"', source.read()))
-        expected = {(f"/avtovyshki/{h}-metrov/", f"Автовышка {h} м") for h in heights}
-        if not heights or len(lifts) != len(expected) or set(lifts) != expected:
+        # В меню только классы из прайса. На подбор 20, 22 и 30 м ведут отдельные ссылки.
+        with io.open(os.path.join(ROOT, "kran365-avtovyshki.csv"), encoding="utf-8-sig") as source:
+            expected = {(urlsplit(row[6]).path, row[1]) for row in list(csv.reader(source, delimiter=";"))[1:]}
+        if not expected or len(lifts) != len(expected) or set(lifts) != expected:
             raise ValueError("Проверьте высоты и ссылки автовышек в калькуляторе")
 
         def update_rate(option):
@@ -142,6 +149,13 @@ def main():
     if not found:
         raise ValueError("Не найден калькулятор на главной")
 
+    fixed = set(re.findall(r'data-shift-hours="8" value="([^"]+)"', html))
+    for link in ("/avtovyshki/20-metrov/", "/avtovyshki/22-metra/", "/avtovyshki/30-metrov/"):
+        if f'href="{link}"' not in html:
+            raise ValueError("Пропала ссылка на подбор " + link)
+    if fixed != set(shifts.PRICES):
+        raise ValueError("Проверьте восьмичасовые ставки в калькуляторе")
+
     # дата прайса — из build_pages.py
     src = io.open(BUILD, encoding="utf-8").read()
     iso = re.search(r'^PRICE_UPDATED = "(\d{4}-\d{2}-\d{2})"', src, re.M)
@@ -150,11 +164,14 @@ def main():
         human = "%d %s %d" % (d, MONTHS[mo - 1], y)
         dated, n = re.subn(r'(<time data-price-date datetime=")[\d-]+(">)[^<]+(</time>)',
                            lambda m: m[1] + iso[1] + m[2] + human + m[3], html)
-        if n != 2:
+        if n != 1:
             raise ValueError("Проверьте даты прайса в первом экране и каталоге")
         if dated != html:
             changed.append(("дата прайса", human))
-        html = dated
+        html, n = re.subn(r'<time data-shift-date datetime="[^"]+">[^<]+</time>',
+                          f'<time data-shift-date datetime="{shifts.DATE}">{shifts.DATE_RU}</time>', dated)
+        if n != 1:
+            raise ValueError("Проверьте дату подтверждённых ставок")
     else:
         raise ValueError("Не найдена дата прайса")
 

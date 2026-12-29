@@ -42,7 +42,8 @@
       return;
     }
     byId('mo-class').textContent = opt.textContent.replace('Автокран ', '') +
-      (rate ? ' от ' + rate.toLocaleString('ru-RU') + ' ₽ за смену' : ' по запросу');
+      (opt.dataset.shiftHours ? ' — ' + money(rate) + ' за 8 часов, дорожный кран' :
+        rate ? ' от ' + money(rate) + ' за смену' : ' по запросу');
   }
   const defaultClass = byId('mo-class').textContent;
   const metres = byId('mo-metres');
@@ -90,7 +91,7 @@
     const n = period.valueAsNumber;
     const term = hourly.checked ? (hours.value === '0' ? 'неполная смена' : hours.value + ' ч') :
       fullTerm() ? n + ' ' + shiftNames[plurals.select(n)] : 'уточните число смен';
-    const price = amount ? 'от ' + money(amount) + ' без подачи и доплат' : 'цена по запросу';
+    const price = amount ? (metres.value === '28' ? 'по 8 часов — ' : 'от ') + money(amount) + ' без подачи и доплат' : 'цена по запросу';
     liftLabel.textContent = liftStarted
       ? [label, term, ...extras.map(key => requirements.get(key)), price].join(', ')
       : example;
@@ -239,14 +240,14 @@
         else {
           if (manual) lines.push('Автокран по отдельным условиям. Проверьте текст заявки ниже.');
           else lines.push((tonnes.value ? 'Автокран ' + c.textContent : 'Автокран, нужен подбор') + ', смен: ' + days.value +
-            (craneAmount ? ' — от ' + money(craneAmount) : ' — по запросу'));
+            (craneAmount ? (c.dataset.shiftHours ? ' по 8 часов — ' : ' — от ') + money(craneAmount) : ' — по запросу'));
           const term = hourly.checked ? (hours.value === '0' ? 'неполная смена' : 'часов: ' + hours.value) : 'смен: ' + period.value;
           lines.push('Автовышка ' + (metres.value ? h.textContent : 'по подбору') + ', ' + term +
-            (amount ? ' — от ' + money(amount) : ' — по запросу'));
+            (amount ? (metres.value === '28' ? ' по 8 часов — ' : ' — от ') + money(amount) : ' — по запросу'));
           if (extras.length) lines.push('Требования к вышке — ' + extras.map(key => requirements.get(key)).join(', ') + '.');
           if (hourly.checked) lines.push('Уточните минимальную оплату вышки.');
           lines.push(!manual && craneAmount && amount
-            ? 'Без подачи и доплат — от ' + money(craneAmount + amount) + '.'
+            ? 'Без подачи и доплат — ' + (c.dataset.shiftHours && metres.value === '28' ? '' : 'от ') + money(craneAmount + amount) + '.'
             : 'Общая сумма после уточнения обеих ставок.');
         }
       }

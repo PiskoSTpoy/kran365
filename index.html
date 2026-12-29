@@ -116,12 +116,12 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
     <!-- Цена на первом экране: те же цифры, что на карточках каталога ниже.
          Без неё человек с телефона узнавал стоимость только на четвёртом экране. -->
     <div class="hero__prices">
-      <a class="hero__price" href="/avtokrany/25-tonn/"><span>Автокран 25 т</span><b>23 880 ₽</b><i>ориентир за смену</i></a>
-      <a class="hero__price" href="/avtovyshki/18-metrov/"><span>Автовышка 18 м</span><b>19 110 ₽</b><i>ориентир за смену</i></a>
+      <a class="hero__price" href="/avtokrany/25-tonn/"><span>Автокран 25 т</span><b>23 880 ₽</b><i>за 8 часов, дорожный кран</i></a>
+      <a class="hero__price" href="/avtovyshki/28-metrov/"><span>Автовышка 28 м</span><b>21 300 ₽</b><i>за 8 часов</i></a>
     </div>
 
     <p style="margin:8px 0 0;color:#fff"><a href="/geo/moskovskaya-oblast/#okruga" style="text-decoration:underline">Выбрать город в Подмосковье</a></p>
-    <p style="margin:10px 0 0;font-size:.91rem;color:#fff"><a href="/uslugi/#ceny-za-smenu" style="text-decoration:underline">Прайс</a> от <time data-price-date datetime="2026-10-26">26 октября 2026</time> · Подача отдельно</p>
+    <p style="margin:10px 0 0;font-size:.91rem;color:#fff"><a href="/uslugi/#ceny-za-smenu" style="text-decoration:underline">Ставки</a> на <time data-shift-date datetime="2026-12-29">29 декабря 2026</time>. Оператор и топливо включены. Подача отдельно.</p>
     <div class="hero__actions">
       <a class="btn btn--primary btn--lg" href="#order">Заказать технику <span class="arr">→</span></a>
       <a class="btn btn--ghost btn--lg" href="#calc">Рассчитать стоимость</a>
@@ -219,7 +219,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         <svg class="cat__ico"><use href="#i-crane"/></svg>
         <h3>Автокраны</h3>
         <span class="cat__meta">16–250 т в каталоге</span>
-        <span class="cat__price"><b>23 880 ₽</b> <span>ориентир за смену (25 т)</span></span>
+        <span class="cat__price"><b>23 880 ₽</b> <span>за 8 часов (25 т, дорожный)</span></span>
         <span class="cat__go"><svg width="22" height="22"><use href="#i-go"/></svg></span>
       </a>
       <a class="cat reveal" href="/gusenichnye-krany/">
@@ -284,8 +284,8 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
          стоит на страницах разделов, куда эти карточки и ведут; здесь достаточно
          строки, потому что цена на витрине — ориентир, а не расчёт. Дата та же,
          что в tools/build_pages.py (PRICE_UPDATED) и в pricing.md. -->
-    <p class="cat__terms reveal">В карточках указаны расчётные ориентиры. В смете уточняем состав смены, работу оператора, топливо,
-      стоимость подачи и возможные доплаты. Итог зависит от адреса, даты и задачи. Ориентиры опубликованы в <a href="/pricing.md">прайсе КРАН365</a> от
+    <p class="cat__terms reveal">Для дорожного автокрана 25 т и автовышки 28 м смена длится 8 часов. Для крана 6×6 запросите отдельную смету. В смете уточняем
+      стоимость подачи и возможные доплаты. Итог зависит от адреса, даты и задачи. Ориентиры для других классов опубликованы в <a href="/pricing.md">прайсе КРАН365</a> от
       <time data-price-date datetime="2026-10-26">26 октября 2026</time> года. <a href="/avtokrany/#autocrane-estimate">Рассчитать смены и подачу автокрана</a> · <a href="/avtovyshki/#raschet-smen">Сравнить смены автовышек</a>.<br>
       Скачать прайс для Excel — <a href="/kran365-avtokrany.csv" download>автокраны</a> · <a href="/kran365-avtovyshki.csv" download>автовышки</a>.</p>
 
@@ -350,6 +350,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <div class="calc__text">
         <h2 style="margin-top:12px">Рассчитайте аренду по сменам</h2>
         <p><a href="/uslugi/#smeta-na-tehniku" style="text-decoration:underline">Рассчитать аренду нескольких машин вместе</a></p>
+        <p>Указана высота в задании? Подберём вышку <a href="/avtovyshki/20-metrov/">20 м</a>, <a href="/avtovyshki/22-metra/">22 м</a> или <a href="/avtovyshki/30-metrov/">30 м</a> по вылету и нагрузке. Цена по запросу.</p>
         <p><a href="/avtokrany/50-tonn/#podacha-i-smeny">Автокран 50 т — от 51 950 ₽ за смену. Рассчитать подачу отдельно</a></p>
         <p>Автокран 25 т · <a href="/avtokrany/25-tonn/#avtokran-na-2-ili-4-chasa">Сравнить 2 или 4 часа со сменой</a> · <a href="/video/arenda-avtokrana-25-tonn-na-dve-smeny/">Видео о расчёте двух смен</a></p>
         <p><a href="/avtovyshki/#raschet-smen" style="text-decoration:underline">Сравнить цены автовышек от 18 до 50 м</a> на одну, две или три смены</p>
@@ -359,7 +360,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
             <select id="kk-type">
               <option value="">Выберите технику…</option>
               <option data-order-type="Автокран" value="/avtokrany/16-tonn/" data-rate="">Автокран 16 т</option>
-              <option data-order-type="Автокран" value="/avtokrany/25-tonn/" data-rate="23880">Автокран 25 т</option>
+              <option data-order-type="Автокран" data-shift-hours="8" value="/avtokrany/25-tonn/" data-rate="23880">Автокран 25 т</option>
               <option data-order-type="Автокран" value="/avtokrany/32-tonn/" data-rate="27870">Автокран 32 т</option>
               <option data-order-type="Автокран" value="/avtokrany/40-tonn/" data-rate="45180">Автокран 40 т</option>
               <option data-order-type="Автокран" value="/avtokrany/50-tonn/" data-rate="51950">Автокран 50 т</option>
@@ -372,7 +373,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
               <option data-order-type="Автокран" value="/avtokrany/250-tonn/" data-rate="262330">Автокран 250 т</option>
               <option data-order-type="Автовышка" value="/avtovyshki/18-metrov/" data-rate="19110">Автовышка 18 м</option>
               <option data-order-type="Автовышка" value="/avtovyshki/21-metrov/" data-rate="19900">Автовышка 21 м</option>
-              <option data-order-type="Автовышка" value="/avtovyshki/28-metrov/" data-rate="21300">Автовышка 28 м</option>
+              <option data-order-type="Автовышка" data-shift-hours="8" value="/avtovyshki/28-metrov/" data-rate="21300">Автовышка 28 м</option>
               <option data-order-type="Автовышка" value="/avtovyshki/32-metrov/" data-rate="23880">Автовышка 32 м</option>
               <option data-order-type="Автовышка" value="/avtovyshki/40-metrov/" data-rate="32800">Автовышка 40 м</option>
               <option data-order-type="Автовышка" value="/avtovyshki/45-metrov/" data-rate="37420">Автовышка 45 м</option>
@@ -393,7 +394,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
         </div>
       </div>
       <div class="calc__result">
-        <span class="calc__result-label">Ориентир за смены</span>
+        <span class="calc__result-label">Стоимость смен без подачи</span>
         <b id="kk-price" aria-live="polite">—</b>
         <em id="kk-note">Выберите технику</em>
         <div class="calc__cta">

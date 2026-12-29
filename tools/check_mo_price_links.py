@@ -56,7 +56,10 @@ def check(browser, width):
             link = f'[data-mo-size="{h}"][data-mo-days="{days}"]'
             assert unquote(q(link).get_attribute('href')) == f'/avtovyshki/{h}-metrov/#order?place=Руза&shifts={days}'
             shown = ''.join(q(link).text_content().split())
-            assert shown == (f'от{rate * days}₽' if rate else 'Уточнить'), shown
+            if h == 28:
+                assert rate == 21300 and shown == f'{21300 * days}₽', shown
+            else:
+                assert shown == (f'от{rate * days}₽' if rate else 'Уточнить'), shown
             follow(link)
             assert q('#f-platform-place').input_value() == 'Руза'
             assert q('#f-platform-class').input_value() == f'{h} м'

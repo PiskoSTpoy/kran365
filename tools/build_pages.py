@@ -801,7 +801,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=12"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=13"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
     if (platform or crane or rel_path in ("avtokrany/index.html", lift_20.FILE, lift_22.FILE, lift_30.FILE) or
@@ -2011,12 +2011,16 @@ def linkify_geo_neighbors(neigh, active_slug):
 PRICE_UPDATED = "2026-10-26"
 PRICE_UPDATED_HUMAN = "26 октября 2026"
 
-def price_terms(monthly=False, *, estimate=False, confirmed=False):
+def price_terms(monthly=False, *, estimate=False, confirmed=False, package=None):
     if estimate:
         note = (f'КРАН365 подтвердил ставку за 8 часов {shifts.STAMP}. '
                 'Наличие на дату работ и условия по НДС уточняйте при заказе.' if confirmed else
                 f'Ориентиры опубликованы <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN}</time>. '
                 'Действующую ставку, продолжительность смены и стоимость подачи подтверждаем по адресу, дате и задаче.')
+        if package:
+            note = (f'{package} — ставка за 8 часов от {shifts.STAMP}. '
+                    f'Для остальных классов приведены ориентиры от {PRICE_UPDATED_HUMAN} года. '
+                    'Для них длительность смены уточняйте при заказе. Подача и доплаты по смете.')
         return (
           '<div class="price-terms"><div class="price-terms__cols">'
             '<div><p class="price-terms__label">Входит в стандартную смену</p>'
@@ -2106,6 +2110,8 @@ def autocrane_shift_calculator(fixed=None, *, regional=False):
     compare = '' if fixed else ' · <a id="kk-details" href="#arenda-avtokrana-po-gruzopodyomnosti">Условия аренды</a>'
     if regional:
         compare = compare.replace('href="#', 'href="/avtokrany/#')
+    if fixed is None:
+        options = [o.replace(' data-rate=', ' data-shift-hours="8" data-rate=') if shifts.CRANE in o else o for o in options]
     label = f'Количество смен автокрана {fixed} т' if fixed else 'Количество смен'
     type_field = 'hidden' if fixed else 'class="field"'
     note = '<small>Подачу, ожидание и дополнительные работы согласуем отдельно.</small>' if fixed else ''
@@ -3665,13 +3671,13 @@ def mo_delivery_prose():
         'Если противовес или гусёк везут отдельно, уточните число рейсов до объекта и обратно. '
         'В расчёте укажите согласованную сумму за все выезды.</p>'
         '<h2 id="raschet-za-mkad">Сколько стоит автокран 25 т с подачей за МКАД</h2>'
-        f'<div class="price-terms"><p>Ориентир для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> в Московской области — '
-        f'<strong>{money(dict(AVTOKRAN)[25])} за смену</strong> с крановщиком и топливом по '
-        f'<a href="/pricing.md">прайсу КРАН365 от <time datetime="{PRICE_UPDATED}">{PRICE_UPDATED_HUMAN} года</time></a>. '
-        'Подачу, возврат и переработку считаем отдельно. Ставку и длительность смены подтверждаем на дату работ. Это ориентир для сметы, не публичная оферта.</p></div>'
+        f'<div class="price-terms"><p>В Московской области <a href="/avtokrany/25-tonn/">дорожный автокран 25 т</a> стоит '
+        f'<strong>{money(shifts.PRICES[shifts.CRANE], estimate=True)} за 8 часов</strong> с крановщиком и топливом по '
+        f'<a href="/pricing.md">прайсу КРАН365 от {shifts.STAMP}</a>. '
+        'Подача, возврат и переработка оплачиваются отдельно. Для вездехода 6×6 запросите другую смету.</p></div>'
         '<p>Например, за два дня кран может приехать один раз и остаться на объекте либо приехать дважды. '
         'При 18 оплачиваемых километрах туда и 22 обратно это 40 или 80 км за заказ. '
-        f'К ориентиру {money(dict(AVTOKRAN)[25] * 2)} за две смены прибавьте стоимость согласованного пробега.</p>'
+        f'К сумме {money(shifts.PRICES[shifts.CRANE] * 2, estimate=True)} за две смены по 8 часов прибавьте стоимость согласованного пробега.</p>'
         '<p>Выберите 25 т или другой класс. Если стоимость подачи известна, укажите сумму за весь заказ или вашу ставку за километр. '
         'Если её ещё нет, оставьте «Уточнить подачу» и укажите рабочие ворота в <a href="#order">заявке</a>.</p>'
         + autocrane_shift_calculator(regional=True) +
@@ -5157,8 +5163,8 @@ BLOG_FOR_TYPE = {
 HUB_FAQS = {
   "avtokrany": [
     ("Сколько стоит смена автокрана с оператором?",
-     f"Расчётный ориентир КРАН365 для автокрана 25 т от {PRICE_UPDATED_HUMAN} года — {money(dict(AVTOKRAN)[25], estimate=True)} за смену с крановщиком и топливом. "
-     "Действующую ставку, длительность смены, стоимость подачи и дополнительные работы согласуем по адресу и дате."),
+     f"Дорожный автокран 25 т в Москве и области стоит {money(shifts.PRICES[shifts.CRANE], estimate=True)} за 8 часов с крановщиком и топливом. "
+     f"Ставка КРАН365 на {shifts.DATE_RU} года. Подачу рассчитываем отдельно. Для 6×6 стоимость уточняйте по адресу и дате."),
     ("Какой автокран заказать, если груз весит 14 тонн?",
      "По одной массе груза класс крана выбрать нельзя. Уточните массу вместе с оснасткой, вылет при заборе и установке, "
      "высоту подъёма и место для опор. В форме КРАН365 выберите «Груз без оснастки 14 т». "
@@ -5464,7 +5470,7 @@ def build():
                      'Как учесть вакуумный захват при монтаже стеклопакетов</a></li>'
                      '<li><a href="/blog/kran-dlya-montazha-kns/">Подбор крана для монтажа КНС</a></li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (shifts.DATE, shifts.DATE_RU, money(crane25_rate, estimate=True),
-                     tonnage_table(request_links=True), price_terms(estimate=True), fix_geo2026.TOC_MARKER, crane_quote.hourly_comparison(), dispatch_example,
+                     tonnage_table(request_links=True), price_terms(estimate=True, package="Дорожный автокран 25 т"), fix_geo2026.TOC_MARKER, crane_quote.hourly_comparison(), dispatch_example,
                      money(crane25_rate, estimate=True), money(crane25_rate * 2, estimate=True),
                      video_sitemap.WATCH_LINK + autocrane_shift_calculator(), grafit_25t_request_html(),
                      model_examples, crane_brands.directory(MARKI, MARKI_DATA, class_models()), reach_examples, reach_plan_html(), TG, city_examples, TG, autocrane_business_quote_html(),
@@ -5507,7 +5513,7 @@ def build():
                      f'{access_compare.prose("lift")}'
                      '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li><a href="/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/">Очистка крыш от снега и наледи силами вашей бригады</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li><a href="/blog/avtovyshka-spil-vysokih-derevev/">Обрезка и спил деревьев</a></li><li>Клининг высотных объектов</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (lift_terms.grid(dict(VYSHKI)),
-                                                     price_terms(estimate=True), faq_html(faqs))
+                                                     price_terms(estimate=True, package="Автовышка 28 м"), faq_html(faqs))
             short = platform_prices.short_rental(dict(VYSHKI)) + lift_terms.short()
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
             prose = prose.replace(marker, fix_geo2026.TOC_MARKER + sign_link() + hub_extra_intro("avtovyshki")
@@ -5723,6 +5729,11 @@ def build():
                              "Подачу КРАН365 считает отдельно по маршруту. Длительность смены, доступную модель и итоговую цену уточняем по адресу и дате работ.")
                 faqs = [(q, a.replace("{shift_rate}", money(pr, estimate=tn == 25))) for q, a in d["faqs"]]
                 if tn == 60:
+                    faqs.append(("Как рассчитать ночную смену автокрана 60 т в Москве?",
+                                 "Укажите время въезда и выезда с датами, отдельно начало и конец монтажа. "
+                                 "Например, с 21:00 пятницы до 07:00 субботы кран будет на объекте 10 часов. "
+                                 "Если монтаж идёт с 22:00 до 06:00, на него приходится 8 часов. "
+                                 "Уточните оплачиваемый период, условия ночной работы, переработки и подачи противовеса."))
                     desc2 = (f"Аренда крана 60 тонн в Москве и области {money(pr)} за смену с крановщиком и топливом. "
                              "Подача отдельно. Сравните габариты Liebherr и Grove для въезда.")
                 if tn in (50, 70):
@@ -6383,14 +6394,15 @@ def build():
 
     # --- подача автокранов по Московской области
     mo_h1 = "Аренда автокрана и автовышки в Московской области"
-    mo_lead = (f"В КРАН365 смена автокрана 25 т стоит {money(dict(AVTOKRAN)[25])}, "
-               f"автовышки 18 м — {money(dict(VYSHKI)[18])}. Подачу и возврат считаем отдельно. "
-               "Выберите округ и населённый пункт, чтобы перенести место подачи в заявку.")
+    mo_lead = (f"В Подмосковье дорожный автокран 25 т стоит {local_rental.rub(shifts.PRICES[shifts.CRANE])}, "
+               f"автовышка 28 м — {local_rental.rub(shifts.PRICES[shifts.LIFT])} за 8 часов с оператором и топливом. "
+               "Выберите округ и населённый пункт. Подачу и возврат рассчитаем отдельно.")
     mo_crumbs = [home, ("Автокраны", "/avtokrany/"), ("Московская область", MO_DELIVERY_PATH)]
     mo_service = service_ld(mo_h1, mo_lead, None, area="Московская область")
+    mo_service["offers"] = [shifts.offer(path) for path in (shifts.CRANE, shifts.LIFT)]
     mo_ld = [breadcrumb_ld(mo_crumbs), mo_service, faq_ld(MO_DELIVERY_FAQS), local_business_ld(include_registration=True)]
     page(MO_DELIVERY_PATH.strip('/') + "/index.html",
-         seo_title(mo_h1), seo_desc(f"Автокран 25 т — {money(dict(AVTOKRAN)[25])}, автовышка 18 м — {money(dict(VYSHKI)[18])} за смену без подачи. Выберите место в одном из 56 округов и рассчитайте обе машины на разные сроки."),
+         seo_title(mo_h1), seo_desc(f"Дорожный автокран 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])}, автовышка 28 м — {local_rental.rub(shifts.PRICES[shifts.LIFT])} за 8 часов с оператором и топливом. Расчёт подачи по 56 округам Подмосковья."),
          mo_crumbs, hero("Московская область", mo_h1, mo_lead, None,
                          cta_label="Выбрать округ и технику", cta_href="#okruga"),
          body(mo_delivery_prose(), "", lift_details=True, two_points=True, access_details=True, accepts_rental_plan=True), mo_ld)
@@ -6586,7 +6598,7 @@ def build():
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, Лобня')
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
-        if slug in shifts.WITH_LOCAL:
+        if slug in shifts.WITH_LOCAL or slug == "moskva":
             assert dict(AVTOKRAN)[25] == shifts.PRICES[shifts.CRANE] and dict(VYSHKI)[28] == shifts.PRICES[shifts.LIFT]
             service["offers"] = [shifts.offer(path) for path in (shifts.CRANE, shifts.LIFT)]
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=slug == "moskva")]

@@ -71,7 +71,7 @@ def scenarios(slug, cranes, lifts):
         base = "Если дополнительно нужен кран на одну смену" if district_sites.FIELDS[slug][0] == "lift" else "Если дополнительно нужна вышка на одну смену"
     def row(t, c, h, v, reason):
         total = rub(cranes[t] * c + lifts[h] * v)
-        estimate = "" if slug in packages.WITH_LOCAL and (t, h) == (25, 28) else "от "
+        estimate = "" if slug in (packages.WITH_LOCAL | {"moskva"}) and (t, h) == (25, 28) else "от "
         return (f'<p>{reason} — <a href="/avtokrany/{t}-tonn/" data-shifts="{c}">кран {t} т</a> × {c} и '
                 f'<a href="/avtovyshki/{h}-metrov/" data-shifts="{v}">вышка {h} м</a> × {v}. '
                 f'<b>{estimate.capitalize()}{total}</b> без подачи.</p>'
@@ -609,9 +609,9 @@ def _order_fields(doc, slug, cranes, lifts):
     if slug == 'odincovo':
         lift_details = west_rental.LIFT + lift_details
     controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details, slug in crane_clock.NOTES,
-                               fixed_class=25 if slug in packages.WITH_LOCAL else None)
+                               fixed_class=25 if slug in (packages.WITH_LOCAL | {"moskva"}) else None)
                 + _machine('lift', 'Автовышка', lifts, 'м', lift_details,
-                           fixed_class=28 if slug in packages.WITH_LOCAL else None) + """
+                           fixed_class=28 if slug in (packages.WITH_LOCAL | {"moskva"}) else None) + """
     <output id="local-total" aria-live="polite"></output>
     <input id="local-quote" type="hidden" data-lift-detail="Запрос по технике">
     <p id="local-note">Подачу по адресу и условия смены уточним отдельно. Выбор класса не подтверждает, что машина подходит для работы.</p>""")
@@ -643,6 +643,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    rental_version = 23 if slug == "krasnogorsk" else 22 if slug in packages.WITH_LOCAL else 20
+    rental_version = 23 if slug == "krasnogorsk" else 22 if slug in (packages.WITH_LOCAL | {"moskva"}) else 20
     once('</body>', f'<script src="/assets/local-rental.js?v={rental_version}"></script>\n</body>')
     return doc
