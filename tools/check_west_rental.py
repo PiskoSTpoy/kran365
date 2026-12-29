@@ -82,7 +82,7 @@ def test(browser, width, shots):
         if q('#kk-delivery').count():
             assert q('#kk-total').is_hidden() and not q('#f-delivery').input_value()
         else:
-            assert urlsplit(page.url).path in ('/avtokrany/16-tonn/', '/avtokrany/200-tonn/')
+            assert urlsplit(page.url).path in ('/avtokrany/16-tonn/', '/avtokrany/35-tonn/', '/avtokrany/200-tonn/')
             assert not q('#f-delivery').count()
         assert q('#kk-print').is_disabled() and q('#kk-price').is_hidden()
         page.evaluate("()=>{window.sheet='';document.getElementById('kk-print').dispatchEvent(new Event('click'))}")
@@ -122,7 +122,7 @@ def test(browser, width, shots):
         assert q('#crane-review').is_hidden()
         assert q('#kk-price').is_visible(),folder
     assert not errors and set(events)=={'GET'},errors
-    print(width,'Odintsovo, 12 classes, region, catalog, totals, print OK')
+    print(width,'Odintsovo, 13 classes, region, catalog, totals, print OK')
     page.close()
 
 

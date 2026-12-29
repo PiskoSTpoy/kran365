@@ -21,6 +21,7 @@ COMMERCIAL_PATHS = (
     "/geo/moskovskaya-oblast/",
     "/avtokrany/25-tonn/",
     "/avtokrany/32-tonn/",
+    "/avtokrany/35-tonn/",
     "/avtokrany/50-tonn/",
     "/avtokrany/150-tonn/",
     "/avtokrany/250-tonn/",

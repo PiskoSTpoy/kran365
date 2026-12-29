@@ -17,11 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 def published_dates(path):
     # Compare the actual page content independently of the local Git checkout date.
     dates = re.findall(r'<time datetime="([0-9-]+)"', (ROOT / path).read_text("utf-8"))
-    return dates[0], dates[1] if len(dates) > 1 else dates[0]
+    return dates[0], dates[1] if len(dates) > 1 else None
 
 
 def run():
     rates = dict(pages.AVTOKRAN)
+    rates[35] = None
     targets = {f"avtokrany/{tn}-tonn/index.html": tn for tn in rates}
     assert set(targets) == {p.relative_to(ROOT).as_posix() for p in ROOT.glob("avtokrany/*-tonn/index.html")}
     page = pages.page
@@ -55,7 +56,8 @@ def run():
                 assert "6×6 и 8×8" in comparisons[0]["value"] and "подачей" in comparisons[0]["value"], path
             options = {x.get("value", x.text) for x in soup.select("#f-crane-model option:not([data-compare]):not([data-catalog-only])")
                        if x.get("value", x.text)}
-            assert models == options and len(models) == len(pages.TONNAGE[tn]["models"]), path
+            expected = pages.crane_35.MODELS if tn == 35 else pages.TONNAGE[tn]["models"]
+            assert models == options and len(models) == len(expected), path
             assert soup.select_one("#kk-type option")["data-rate"] == str(rates[tn] or ""), path
             assert ("kk-delivery" in ids) == bool(rates[tn]), path
             if not rates[tn]:
