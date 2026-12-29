@@ -97,6 +97,12 @@
       : example;
     byId('mo-lift-action').textContent = metres.value ? 'Указать адрес и дату →' : 'Выбрать высоту →';
     const selection = need?.endsWith('-50') ? '/avtovyshki/50-metrov/' : '/avtovyshki/';
+    const routeLink = byId('mo-route-lift');
+    if (routeLink) {
+      const suffix = orderSuffix(spec, liftTerm, need).replace('#order?', '#');
+      const size = active ? 'height=' + active[0].dataset.moHeight : '';
+      routeLink.href = '/avtovyshki/moskovskaya-oblast/' + suffix + (size ? (suffix ? '&' : '#') + size : '');
+    }
     lift.href = (active ? active[1] : selection) + orderSuffix(spec, liftTerm, need);
     const local = byId('mo-ruza');
     if (local) {

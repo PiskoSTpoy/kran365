@@ -61,8 +61,9 @@
   const links = [...document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/avtokrany/"],a[href^="/uslugi/avtovyshka-"]')]
     .filter(a => !a.hasAttribute('data-local-card') && !a.id && (
       /^\/avtokrany\/\d+-tonn\/(?:#[a-z][a-z0-9-]*)?$/.test(a.getAttribute('href')) ||
+      a.pathname === '/avtovyshki/moskovskaya-oblast/' || a.pathname === '/avtovyshki/s-lyulkoy/' ||
       a.pathname === '/avtovyshki/vezdehod/' ||
-      a.pathname === '/avtovyshki/22-metra/' && a.hash.startsWith('#proezd-22') ||
+      a.pathname === '/avtovyshki/22-metra/' && (a.hash.startsWith('#proezd-22') || a.hash.startsWith('#place=')) ||
       /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:order\?)?place=.*)?$/.test(a.getAttribute('href')) ||
       /^\/uslugi\/avtovyshka-[a-z-]+\/(?:#order\?place=.*)?$/.test(a.getAttribute('href'))))
     .map(a => ({a, path:a.pathname, crane:a.pathname.startsWith('/avtokrany/'), anchor:a.hash,
