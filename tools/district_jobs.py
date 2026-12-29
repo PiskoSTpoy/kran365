@@ -122,6 +122,36 @@ def section(slug, city, prep, lifts):
         mode = 'both' if slug == 'mytishchi' else 'lift'
         extra = (f'<p><a href="#order" data-order-area="{place}" data-local-mode="{mode}">'
                  f'{label}</a></p>')
+    if slug == 'podolsk':
+        extra += (
+            '<h3 id="synkovo">Какой адрес указать для подачи в «Сынково»</h3>'
+            '<p>В деревне Новосёлки у двух площадок похожие названия. На территории технопарка '
+            '<a href="https://icpark.ru/parks?queue=synkovo">Industrial City указывает дом 6</a> для очередей «Сынково» 1–3. '
+            '<a href="https://rfl.ru/sklady/">Склад «Сынково» компании RFL</a> находится в доме 8. '
+            'У него десять пандусов и одни ворота на уровне земли. Сверьте с получателем дом, номер ворот и въезд для техники.</p>'
+            '<p>Допустим, светильник над рампой находится на высоте 12 м, а из-за навеса ближайшая стоянка даёт '
+            'горизонтальный вылет 11 м. У <a href="https://multitelgroup.com/en/Piattaforme/mx-210/">Multitel MX 210</a> '
+            'максимальный вылет 9,8 м. Даже при рабочей высоте 21,2 м эта модель до светильника с такой позиции не достанет.</p>'
+            '<p>Для сравнения, у <a href="https://www.palfinger.com/africa/en/our-products/aerial-platforms/aerial-work-platforms/models/p-280-ck.html">'
+            'PALFINGER P 280 CK</a> предельный вылет 18,8 м. Доступ над навесом проверяют по диаграмме конкретной машины '
+            'с учётом высоты, нагрузки в люльке и расстановки опор. Это примеры моделей. Наличие уточним на дату работ.</p>'
+            f'<p>Если по расчёту нужна <a href="/avtovyshki/28-metrov/">вышка 28 м</a> вместо '
+            f'<a href="/avtovyshki/21-metrov/">21 м</a>, разница начальных ставок за смену составит '
+            f'<strong>{rub(lifts[28] - lifts[21])}</strong> без подачи и доплат.</p>'
+        )
+    if slug == 'pushkino':
+        extra += (
+            '<h3 id="vodostok">Когда для ремонта кровли нужны две разные машины</h3>'
+            '<p>В <a href="https://mgkh.mosreg.ru/sobytiya/novosti-ministerstva/v-pushkino-otremontirovali-dom-na-1-m-nadsonovskom-proezde">'
+            'доме № 3 на 1-м Надсоновском проезде в Пушкино</a> при ремонте крыши заменили наружный водосток. '
+            'В <a href="https://mgkh.mosreg.ru/sobytiya/novosti-ministerstva/v-lesnom-zavershat-kapitalnyi-remont-kryshi-mkd-do-serediny-noyabrya">'
+            'посёлке Лесной</a> областное МинЖКХ отдельно упоминает подъём материалов и спуск строительного мусора.</p>'
+            '<p>Для похожих работ укажите, в какой день нужно <a href="/uslugi/podem-na-kryshu/">поднять материалы на крышу</a> '
+            'и когда монтажники смогут подъехать к водостоку с каждой стороны дома. Если весь груз уже наверху '
+            'и спускать его не нужно, запросите только вышку. Для <a href="/avtovyshki/28-metrov/">класса 28 м</a> '
+            f'это от {rub(lifts[28])} за смену или от {rub(2*lifts[28])} за две без подачи и доплат. '
+            'Высоту и вылет подбирают по размерам фасада и расстоянию от стоянки до желоба.</p>'
+        )
     if slug == 'domodedovo':
         extra += (
             '<h3 id="peredacha-u-ceha">Как разгрузить оборудование, если крану нельзя въезжать в цех</h3>'

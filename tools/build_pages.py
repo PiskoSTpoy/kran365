@@ -3732,6 +3732,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     lift_section = city_lifts.section(slug, place, prep, dict(AVTOKRAN), dict(VYSHKI), PRICE_UPDATED_HUMAN)
     if slug == "reutov":
         out += lift_section
+    if slug == 'podolsk':
+        out += district_lifts.section(slug, place, prep, dict(VYSHKI), PRICE_UPDATED_HUMAN)
     out += city_crane_pair.city(slug, dict(AVTOKRAN))
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += brand_routes.project(slug)
@@ -3740,6 +3742,8 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     if lift_section:
         if slug != "reutov":
             out += lift_section
+    elif slug == 'podolsk':
+        pass  # Цены на вышки уже показаны перед примером расчёта крана.
     elif slug in local_rental.PLANS:
         out += district_lifts.section(slug, place, prep, dict(VYSHKI), PRICE_UPDATED_HUMAN)
     else:
@@ -6314,6 +6318,14 @@ def build():
                          "КРАН365 рассчитает смены и переезд между двумя объектами.")
             desc = (f"Аренда автокрана в {prep} с оператором. 25 т {money(dict(AVTOKRAN)[25])}, "
                     f"32 т {money(dict(AVTOKRAN)[32])} за смену. Подача отдельно. " + example)
+        if slug == 'podolsk':
+            h1 = service_name = 'Аренда автовышки и автокрана в Подольске'
+            title = seo_title(h1, None, 'цены за смену')
+            hero_lead = ('КРАН365 подберёт вышку для работы над воротами и кран для разгрузки. '
+                         'Укажите адрес склада и время, когда освободится рампа.')
+            desc = (f"Автовышка 18 м {money(dict(VYSHKI)[18])}, 28 м {money(dict(VYSHKI)[28])}, "
+                    f"автокран 25 т {money(dict(AVTOKRAN)[25])} за смену в Подольске. "
+                    "Оператор и топливо включены. Подача отдельно.")
         if slug == 'odincovo':
             faqs = [west_rental.faq(dict(AVTOKRAN)), *faqs]
             hero_lead = "КРАН365 сравнит краны 50 и 60 т и подберёт вышку для фасада."
