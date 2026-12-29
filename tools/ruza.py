@@ -1,6 +1,7 @@
 """Автовышка в Рузе. Условия подачи и расчёт берём из общей формы вышек."""
 from html import escape
 
+import confirmed_shifts as shifts
 from mo_locations import AREAS, rub
 
 URL = "/geo/ruza/"
@@ -15,8 +16,8 @@ SOURCE = "https://ruzaregion.ru/municipalitet/itogi-raboty-municipaliteta-v-2024
 
 
 def lead(rates):
-    return (f"Одна смена вышки 18 м — от {rub(rates[18])}, 21 м — от {rub(rates[21])}. "
-            "Подачу и доплаты укажем отдельно. Для расчёта выберите населённый пункт "
+    return (f"Автовышка 28 м в Рузе стоит {rub(rates[28])} за 8 часов с оператором и топливом. "
+            "Подачу оплачивают отдельно. Для расчёта выберите населённый пункт "
             "и отметьте, к какой стороне здания или линии освещения нужен подъезд.")
 
 
@@ -44,13 +45,18 @@ def lighting_link():
 
 def prose(rates, date):
     towns = ''.join(f'<option>{escape(t)}</option>' for t in TOWNS)
+    lift = shifts.PRICES[shifts.LIFT]
+    crane = shifts.PRICES[shifts.CRANE]
+    if rates.get(28) != lift:
+        raise ValueError("Ставка 28 м в Рузе расходится с подтверждённой ценой за 8 часов")
     rows = []
     for h in (18, 21, 28):
         if not rates.get(h):
             raise ValueError(f"Нужна подтверждённая ставка для {h} м")
+        prefix = '' if h == 28 else 'от '
         cells = ''.join(
             f'<td><a href="#order" data-ruza-height="{h}" data-ruza-days="{n}" '
-            f'aria-label="{h} м, смен — {n}, от {rub(n*rates[h])}">от {rub(n*rates[h])}</a></td>'
+            f'aria-label="{h} м, смен — {n}, {prefix}{rub(n*rates[h])}">{prefix}{rub(n*rates[h])}</a></td>'
             for n in (1, 2))
         rows.append(f'<tr><th scope="row"><a href="/avtovyshki/{h}-metrov/">{h} м</a></th>{cells}</tr>')
     return f"""
@@ -70,7 +76,8 @@ def prose(rates, date):
 <p>Нажмите на сумму, чтобы указать класс и срок в заявке. По ссылке с высотой откроется карточка машины.</p>
 <div class="table-wrap"><table class="ruza-rates"><thead><tr><th scope="col">Вышка</th><th scope="col">1 смена</th>
 <th scope="col">2 смены</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
-<p>Ориентиры по <a href="/kran365-avtovyshki.csv">прайсу</a> от {escape(date)} без подачи и доплат.
+<p>Для 18 и 21 м указаны ориентиры по <a href="/kran365-avtovyshki.csv">прайсу</a> от {escape(date)}.
+Для 28 м одна смена длится 8 часов, две смены рассчитаны по той же ставке. Подача и доплаты отдельно.
 Класс машины и доступность на выбранную дату нужно подтвердить. <a href="#order">Запросить подбор и стоимость выезда</a>.</p>
 <h2 id="opory">Как обозначить участок освещения в Рузе</h2>
 <p>В <a href="{SOURCE}">материалах округа о наружном освещении</a> есть участок от дома 2 на Луговой улице
@@ -90,10 +97,19 @@ def prose(rates, date):
 <p>Для осмотра фасада с люльки приложите фото стены и места стоянки. Если в другой день нужно разгрузить
 насос или опустить корпус станции, сообщите отдельно дату поставки, массу оборудования с оснасткой и место установки.
 <a href="/blog/kran-dlya-montazha-kns/">Какие данные нужны для подбора крана под КНС</a>.</p>
+<p><strong>Пример расчёта на два дня.</strong> Если для осмотра фасада подходит вышка 28 м,
+<a href="#ceny">выберите в таблице одну смену за {rub(lift)}</a>. Если для разгрузки насоса на следующий день
+подходит <a href="{shifts.CRANE}">дорожный автокран 25 т</a>, его аренда стоит {rub(crane)} за 8 часов.
+Итого {rub(lift + crane)} за две машины по 8 часов с оператором и топливом.
+Подачу каждой машины в Рузу рассчитаем отдельно.</p>
 """
 
 
 def enhance(doc):
+    option = f'<option data-rate="{shifts.PRICES[shifts.LIFT]}">28 м</option>'
+    assert doc.count(option) == 1
+    doc = doc.replace(option, option.replace('data-rate=', 'data-shift-hours="8" data-rate='))
+    doc = doc.replace('/assets/platform-quote.js?v=13', '/assets/platform-quote.js?v=14')
     marker = '<div class="platform-plan">'
     if doc.count(marker) != 1 or doc.count('id="f-platform-place"') != 1:
         raise ValueError('Проверьте форму Рузы')

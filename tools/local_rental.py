@@ -107,8 +107,13 @@ def lead(slug, prep, cranes, lifts):
         "krasnogorsk": "Для работ во дворе укажите точку разгрузки и сторону фасада.",
         "himki": "Для разгрузки станка и замены вывесок укажите корпус и КПП.",
     }[slug]
-    desc = (f"В {prep} смена автокрана {t} т — от {rub(cranes[t])}, автовышки {h} м — от {rub(lifts[h])} "
-            f"без подачи. {topic}")
+    if slug in packages.REGIONAL:
+        crane = f"дорожный автокран 25 т — {rub(cranes[t])} за 8 часов" if t == 25 else f"автокран {t} т от {rub(cranes[t])} за смену"
+        lift = f"автовышка 28 м — {rub(lifts[h])} за 8 часов" if h == 28 else f"автовышка {h} м от {rub(lifts[h])} за смену"
+        desc = f"В {prep} {crane}, {lift} без подачи. {topic}"
+    else:
+        desc = (f"В {prep} смена автокрана {t} т — от {rub(cranes[t])}, автовышки {h} м — от {rub(lifts[h])} "
+                f"без подачи. {topic}")
     return f"{topic} КРАН365 уточнит стоимость выезда по адресу и дате.", desc
 
 
@@ -124,19 +129,19 @@ def question(slug, lifts):
         "zhukovskiy": ("Сколько стоит автовышка 21 м в Жуковском для осмотра ворот?",
                        f"Смена с оператором и топливом стоит от {rub(lifts[21])} без подачи. Для короткого осмотра сообщите часы доступа к воротам. Минимальную оплату уточним отдельно."),
         "solnechnogorsk": ("Сколько стоят две смены автовышки 28 м в Солнечногорске?",
-                          f"При обычном подъезде две смены по одинаковой ставке стоят от {rub(2*lifts[28])} без подачи. Оператор и топливо включены. Если нужен вездеход, подтвердим другую ставку по условиям подъезда."),
+                          f"При обычном подъезде две смены по 8 часов стоят {rub(2*lifts[28])} без подачи. Оператор и топливо включены. Если нужен вездеход, подтвердим другую ставку по условиям подъезда."),
         "chekhov": ("Сколько стоит аренда автовышки 18 м в Чехове для замены освещения?",
                     f"Одна полная смена с оператором и топливом стоит от {rub(lifts[18])}, две — от {rub(2*lifts[18])}. При коротком доступе к светильникам запросите минимальную оплату. Подачу считаем отдельно."),
         "stupino": ("Как считается смена вышки 21 м для работы на двух сторонах корпуса в Ступине?",
                     f"Если обе стороны удаётся обслужить за одну смену, аренда с оператором и топливом стоит от {rub(lifts[21])} без подачи. Уточните, нужен ли выезд за территорию между точками и когда откроют второй проезд."),
         "sergiev-posad": (
             "Можно ли заказать кран и вышку в Сергиев Посад на разные дни?",
-            f"Да. Например, смена автовышки 28 м стоит от {shift} без подачи. Укажите отдельные даты разгрузки "
+            f"Да. Например, смена автовышки 28 м на 8 часов стоит {shift} без подачи. Укажите отдельные даты разгрузки "
             "и высотных работ. Диспетчер уточнит стоимость выезда каждой машины и доступ к месту монтажа."),
         "noginsk": (
             "Как рассчитать выезд автовышки 28 м к двум воротам в Обухове?",
-            f"Если обе точки доступны за одну согласованную смену, работа стоит от {shift} без подачи. "
-            "Для двух полных смен ориентир без подачи — от " + rub(2*lifts[28]) + ". "
+            f"Если обе точки доступны за одну смену на 8 часов, работа стоит {shift} без подачи. "
+            "За две полные смены без подачи — " + rub(2*lifts[28]) + ". "
             "Укажите часы доступа у каждых ворот и время на переезд между ними."),
         "dmitrov": (
             "Как узнать цену автовышки-вездехода в Дмитровском округе?",
@@ -274,7 +279,7 @@ def enhance(doc, slug, cranes, lifts, town):
             once(marker, example + marker)
         else:
             once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
-        once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts, slug in packages.CITIES or slug in {"odincovo", "lyubercy"}))
+        once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts, slug in packages.CITIES or slug in {"odincovo", "lyubercy"} or (slug in packages.REGIONAL and (t, h) == (25, 28))))
     else:
         once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', moscow_districts.header(cranes, lifts))
     if slug in ('balashiha', 'podolsk'):
@@ -301,8 +306,9 @@ def _header(doc, town, t, h, cranes, lifts, fixed=False):
     if fixed:
         t, h = 25, 28
         assert (cranes[t], lifts[h]) == (packages.PRICES[packages.CRANE], packages.PRICES[packages.LIFT])
-    crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>{prefix}{rub(cranes[t])}</b></a>'
-    lift_prefix = "" if town in ("Реутов", "Раменское", "Красногорск") and h == 28 else prefix
+    crane_prefix = "" if t == 25 else prefix
+    crane_pick = f'<a href="#order" data-local-mode="crane" data-class="{t}"><span>Автокран {t} т</span> <b>{crane_prefix}{rub(cranes[t])}</b></a>'
+    lift_prefix = "" if h == 28 else prefix
     lift_pick = f'<a href="#order" data-local-mode="lift" data-class="{h}"><span>Автовышка {h} м</span> <b>{lift_prefix}{rub(lifts[h])}</b></a>'
     if with_rates:
         compare = (
@@ -643,6 +649,6 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
-    rental_version = 24 if slug == "solnechnogorsk" else 23 if slug == "krasnogorsk" else 22 if slug in (packages.WITH_LOCAL | {"moskva"}) else 20
+    rental_version = 25 if slug in packages.REGIONAL else 23 if slug == "krasnogorsk" else 22 if slug in (packages.WITH_LOCAL | {"moskva"}) else 20
     once('</body>', f'<script src="/assets/local-rental.js?v={rental_version}"></script>\n</body>')
     return doc

@@ -81,7 +81,15 @@ def check(browser, width):
         if slug == "korolev":
             assert sorted(q('[data-local-plan]').evaluate_all('items=>items.map(e=>e.dataset.localPlan)')) == ["25,1,28,1", "25,1,28,2"]
         else:
-            assert q('[data-local-plan]').count() == (4 if fixed else 2)
+            assert q('[data-local-plan]').count() == (4 if fixed or slug in ('kolomna', 'noginsk') else 2)
+        for link in q('[data-east-request]').all():
+            t1, c1, h1, v1 = link.get_attribute('data-local-plan').split(',')
+            assert (t1, h1) == ('25', '28')
+            link.click()
+            expected = local_rental.rub(23880 * int(c1) + 21300 * int(v1))
+            msg = copy()
+            assert 'Без подачи и доплат — ' + expected in msg and msg.count('за 8 часов') >= 2, msg
+            assert 'Оба дока в один день' not in msg and 'Доки в разные дни' not in msg, msg
         if fixed:
             for count, amount in [(1, '45 180 ₽'), (2, '66 480 ₽')]:
                 click(f'[data-local-plan="25,1,28,{count}"]')

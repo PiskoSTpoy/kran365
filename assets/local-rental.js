@@ -614,7 +614,7 @@
     link.parentElement.hidden = false;
     link.addEventListener('click', () => {
       const plan = link.dataset.localPlan.split(',');
-      if (job) job.selectedIndex = plan[docks ? 3 : 1] === '2' ? 2 : 1;
+      if (job) job.selectedIndex = link.hasAttribute('data-east-request') ? 0 : plan[docks ? 3 : 1] === '2' ? 2 : 1;
       if (routeJob) routeJob.value = '';
       if (drive) drive.selectedIndex = 0;
       machines.forEach(({model,count}, i) => {

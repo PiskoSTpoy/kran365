@@ -273,6 +273,9 @@
         result.textContent = 'Выберите высоту для расчёта или запросите подбор.';
       } else if (!rate) {
         result.textContent = 'Для 50 м стоимость смены и подачу уточним по заявке.';
+      } else if (option.dataset.shiftHours === '8') {
+        result.textContent = 'Смена 8 часов с оператором и топливом без подачи и доплат — ' +
+          rub(rate) + '\u00a0₽' + (valid ? ' × ' + shifts + ' = ' + rub(rate * Number(shifts)) + '\u00a0₽.' : '.');
       } else {
         result.textContent = valid
           ? 'Ориентир без подачи и доплат — ' + rub(rate) + '\u00a0₽ × ' + shifts + ' = ' + rub(rate * Number(shifts)) + '\u00a0₽.'

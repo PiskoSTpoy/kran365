@@ -283,7 +283,8 @@ def local(slug, place, prep, lifts):
                  'убрать снег с крыши</a>, укажите длину карниза и время, когда двор будет свободен.')
     link = f'/avtovyshki/{h}-metrov/#order?place={quote(place)}'
     return (f'<h2 id="avtovyshka">{title}</h2><p>{task}</p>'
-            f'<p>Ориентир для аренды автовышки {h} м в {prep} — от {rub(lifts[h])} за смену без подачи. '
+            + (f'<p>Аренда автовышки 28 м в {prep} стоит {rub(lifts[h])} за 8 часов без подачи. ' if h == 28 else
+             f'<p>Ориентир для аренды автовышки {h} м в {prep} — от {rub(lifts[h])} за смену без подачи. ') +
             f'Высоту и вылет проверим с учётом нагрузки в люльке. <a href="{link}">Рассчитать вышку {h} м</a> '
             f'или <a href="/avtovyshki/#place={quote(place)}">сравнить все высоты</a>.</p>')
 

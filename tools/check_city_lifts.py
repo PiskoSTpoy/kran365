@@ -68,13 +68,13 @@ def run(browser, width, rates):
             t, c, h, v = example.get_attribute('data-local-plan').split(',')
             if example.locator("xpath=ancestor::div[contains(@class,'price-terms')]").count():
                 # The two combined quotes link to the order, not to per-class cards.
-                assert (t, c, h) == ('25', '1', '28') and v in ('1', '2')
+                assert (t, h) == ('25', '28') and (c, v) in [('1','1'),('1','2'),('2','1')]
                 assert example.get_attribute('href') == '#order'
                 example.click()
                 assert q('#local-mode').input_value() == "both"
                 assert q('#local-crane-class').input_value() == t and q('#local-lift-class').input_value() == h
                 assert q('#local-crane-shifts').input_value() == c and q('#local-lift-shifts').input_value() == v
-                assert str(23880 + 21300 * int(v)) in compact(q('#local-total').inner_text())
+                assert str(23880 * int(c) + 21300 * int(v)) in compact(q('#local-total').inner_text())
                 continue
             row = example.locator("xpath=../preceding-sibling::p[1]")
             for path, n in [(f"/avtokrany/{t}-tonn/", c), (f"/avtovyshki/{h}-metrov/", v)]:

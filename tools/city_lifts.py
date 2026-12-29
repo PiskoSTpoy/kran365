@@ -2,6 +2,8 @@
 from html import escape
 from urllib.parse import quote
 
+import confirmed_shifts as shifts
+
 CITIES = {"korolev", "reutov", "shchelkovo"}
 
 
@@ -25,10 +27,9 @@ def intro(slug, prep, cranes, lifts):
                       f"Вышка 21 м — от {rub(lifts[21])} за смену. Подача отдельно. Сравните вылет над козырьком.")
     if slug == "shchelkovo":
         rates = f"Автовышка 18 м от {rub(lifts[18])}, автокран 32 т от {rub(cranes[32])}"
-    else:
-        t = 25 if slug == "korolev" else 32
-        rates = f"Автовышка 28 м от {rub(lifts[28])}, автокран {t} т от {rub(cranes[t])}"
-    return lead, f"{rates} за смену в {prep}. Подача отдельно. {focus}"
+        return lead, f"{rates} за смену в {prep}. Подача отдельно. {focus}"
+    return lead, (f"В {prep} автовышка 28 м стоит {rub(lifts[28])}, дорожный автокран 25 т — "
+                  f"{rub(cranes[25])} за 8 часов с оператором и топливом. Подача отдельно. {focus}")
 
 
 def _quote(city, height, count, rate, fixed=False):
@@ -189,7 +190,7 @@ def section(slug, city, prep, cranes, lifts, price_date):
             'Запросить вышку для вывесок по нескольким адресам</a></p>'
             '<h3>Если нужно разгрузить оборудование и обеспечить доступ к фасаду</h3>'
             '<p>Для разгрузки у проходной и монтажа с люльки запросите две позиции. '
-            f'Например, по одной смене крана 25 т и вышки 28 м стоят от {rub(cranes[25] + lifts[28])} '
+            f'Например, аренда дорожного крана 25 т и вышки 28 м на 8 часов стоит {rub(cranes[25] + lifts[28])} '
             'без подачи. Для проверки крана укажите массу оборудования с оснасткой и вылет.</p>'
         )
     elif slug == "shchelkovo":
@@ -239,10 +240,10 @@ def section(slug, city, prep, cranes, lifts, price_date):
         f'<h2 id="avtovyshka">Аренда автовышки в {prep} на одну или две смены</h2>'
         + case +
         f'<h3 id="ceny-avtovyshek">Цены без подачи по <a href="/kran365-avtovyshki.csv" download>'
-        f'прайсу{" КРАН365" if slug in {"korolev", "reutov"} else " от " + escape(price_date) + " года"}</a></h3>'
-        + ('<p>Для вышки 28 м ставка за 8 часов подтверждена 29 декабря 2026 года. '
-           'Цены других высот приведены для сравнения.</p>' if slug in {"korolev", "reutov"} else "")
-        + _table(city, lifts, fixed=slug in {"korolev", "reutov"}) + after
+        'прайсу КРАН365</a></h3>'
+        f'<p>Для вышки 28 м ставка за 8 часов подтверждена {shifts.STAMP}. '
+        'Цены других высот приведены для сравнения.</p>'
+        + _table(city, lifts, fixed=True) + after
     )
 
 

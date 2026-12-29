@@ -6,7 +6,13 @@ DATE = "2026-12-29"
 DATE_RU = "29 декабря 2026"
 CITIES = {"zhukovskiy", "pushkino", "mytishchi", "korolev"}
 LOCAL = {"odincovo", "lyubercy", "ramenskoe", "reutov", "krasnogorsk"}
-WITH_LOCAL = CITIES | LOCAL
+REGIONAL = {
+    "balashiha", "chekhov", "dmitrov", "domodedovo", "elektrostal", "himki", "istra",
+    "kashira", "kolomna", "kotelniki", "mozhaysk", "noginsk", "pavlovskiy-posad",
+    "podolsk", "sergiev-posad", "serpuhov", "shchelkovo", "solnechnogorsk", "stupino",
+    "vidnoe", "volokolamsk",
+}
+WITH_LOCAL = CITIES | LOCAL | REGIONAL
 STAMP = f'<time datetime="{DATE}">{DATE_RU} года</time>'
 
 
