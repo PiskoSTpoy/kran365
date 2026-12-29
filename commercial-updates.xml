@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T20:36:06Z</updated>
+  <updated>2026-12-29T20:49:55Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -449,7 +449,7 @@
   <entry>
     <id>https://kran365.ru/geo/odincovo/</id>
     <title>Аренда автокрана и автовышки в Одинцово | КРАН365</title>
-    <updated>2026-12-29T13:06:01Z</updated>
+    <updated>2026-12-29T20:49:55Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/odincovo/" type="text/html" />
   </entry>
   <entry>
@@ -473,13 +473,13 @@
   <entry>
     <id>https://kran365.ru/geo/krasnogorsk/</id>
     <title>Аренда автокрана и автовышки в Красногорске | КРАН365</title>
-    <updated>2026-12-29T13:06:01Z</updated>
+    <updated>2026-12-29T20:49:55Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/krasnogorsk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/himki/</id>
     <title>Аренда автокрана и автовышки в Химках | КРАН365</title>
-    <updated>2026-12-29T14:48:40Z</updated>
+    <updated>2026-12-29T20:49:55Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/himki/" type="text/html" />
   </entry>
   <entry>
@@ -611,7 +611,7 @@
   <entry>
     <id>https://kran365.ru/geo/lyubercy/</id>
     <title>Аренда автокрана и автовышки в Люберцах | КРАН365</title>
-    <updated>2026-12-29T13:06:01Z</updated>
+    <updated>2026-12-29T20:49:55Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/lyubercy/" type="text/html" />
   </entry>
   <entry>
@@ -653,13 +653,13 @@
   <entry>
     <id>https://kran365.ru/geo/ramenskoe/</id>
     <title>Аренда автокрана и автовышки в Раменском | КРАН365</title>
-    <updated>2026-12-29T20:36:06Z</updated>
+    <updated>2026-12-29T20:49:55Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/ramenskoe/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/reutov/</id>
-    <title>Аренда автовышки и автокрана в Реутове | КРАН365</title>
-    <updated>2026-12-29T17:29:25Z</updated>
+    <title>Аренда автовышки и автокрана в Реутове — цены за 8 часов</title>
+    <updated>2026-12-29T20:49:55Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/reutov/" type="text/html" />
   </entry>
   <entry>
