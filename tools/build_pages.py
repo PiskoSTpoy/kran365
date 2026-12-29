@@ -2655,6 +2655,11 @@ def tonnage_prose(tn, pr, faqs):
                   '<a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta">расчёт подачи в Московской области</a>. '
                   '<a href="/blog/skolko-stoit-arenda-krana/#kak-komplektatsiya-vliyaet-na-stavku-avtokrana-25-t">'
                   'Архивный пример расчёта подачи за МКАД</a>.</p>'
+                  '<p id="byudzhet-25-t"><strong>Хватит ли 30 000 ₽ на смену с подачей?</strong> '
+                  f"Если за смену дорожного крана согласовали {money(pr).removeprefix('от ')}, на дорогу в обе стороны и все доплаты "
+                  f"остаётся {money(30000-pr).removeprefix('от ')}. "
+                  'Проверьте, сколько часов кран будет на объекте. При <a href="#smena-7-plus-1">схеме 7+1</a> '
+                  'восьмой час работы может потребовать доплаты. Бюджет в примере условный, стоимость выезда уточняем по адресу.</p>'
                   '<p><a href="#avtokran-vezdehod-25-t-6x6">Сравнить дорожный и полноприводный автокраны 25 т</a>.</p>')
         elif tn in (60, 70, 90, 150, 250):
             h += (f'<p>Опубликованный ориентир для класса {tn} т — {money(pr)} за смену. '
