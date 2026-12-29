@@ -4,7 +4,7 @@ LIFT = "/avtovyshki/28-metrov/"
 PRICES = {CRANE: 23880, LIFT: 21300}
 DATE = "2026-12-29"
 DATE_RU = "29 декабря 2026"
-CITIES = {"pushkino", "mytishchi"}
+CITIES = {"zhukovskiy", "pushkino", "mytishchi"}
 STAMP = f'<time datetime="{DATE}">{DATE_RU} года</time>'
 
 

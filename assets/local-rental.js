@@ -295,8 +295,12 @@
     if (needsReview(a)) return heading + ', срок — ' + count.selectedOptions[0].textContent +
       '. Сверьте массу с оснасткой и класс крана. Нужен подбор, цена по запросу.';
     if (!(days > 0)) return heading + ', срок — ' + count.selectedOptions[0].textContent.toLowerCase() + '. Две сметы по запросу.';
-    return heading + ', смен — ' + days + '.\n' + a + ' т — от ' + money(days * rate(a)) +
-      '.\n' + b + ' т — от ' + money(days * rate(b)) + '.\nРазница без подачи и доплат — ' +
+    const line = tonnes => {
+      const hours = model.querySelector('option[value="' + tonnes + '"]').dataset.shiftHours;
+      return tonnes + ' т' + (hours ? ' за ' + hours + ' часов — ' : ' — от ') + money(days * rate(tonnes));
+    };
+    return heading + ', смен — ' + days + '.\n' + line(a) +
+      '.\n' + line(b) + '.\nРазница без подачи и доплат — ' +
       money(days * (rate(b) - rate(a))) + '.';
   }
 

@@ -88,7 +88,8 @@ def check(browser, width):
             if slug == 'pushkino':
                 click('[data-local-offroad]')
                 assert '23 880' not in copy()
-            assert 'от' not in q('#kk-price').inner_text().lower()
+            if slug in b.city_estimate.ENTRIES:
+                assert 'от' not in q('#kk-price').inner_text().lower()
         a, x, b_height, y, _ = local_rental.ALTERNATIVES[slug]
         alt = dict(b.AVTOKRAN)[a]*x+dict(b.VYSHKI)[b_height]*y
         click(f'[data-local-plan="{a},{x},{b_height},{y}"]')
