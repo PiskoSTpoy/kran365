@@ -5170,9 +5170,13 @@ def build():
                 '<table class="ptable">', '<table class="ptable"><caption>Архивное КП «Арконы» от 19 марта 2026 года. '
                 'Автокран 25 т со стрелой 31 м, смена и 10 км за МКАД</caption>', 1)
             prose = ('<h2>Сколько стоит смена автокрана в Москве и области</h2>'
-                     '<p>Расчётный ориентир от <time datetime="%s">%s года</time> для <a href="/avtokrany/25-tonn/">автокрана 25 т</a> — '
-                     '<strong>%s за смену с оператором и топливом</strong>. Подачу рассчитываем по адресу и маршруту. '
-                     'При заказе подтверждаем действующую ставку, длительность смены, время подачи и доплаты.</p>'
+                     '<p>По прайсу КРАН365 от <time datetime="%s">%s года</time> смена '
+                     '<a href="/avtokrany/25-tonn/">автокрана 25 т</a> стоит <strong>от %s</strong>, '
+                     f'<a href="/avtokrany/32-tonn/">32 т</a> — {money(dict(AVTOKRAN)[32])}, '
+                     f'<a href="/avtokrany/50-tonn/">50 т</a> — {money(dict(AVTOKRAN)[50])}. '
+                     'Включены крановщик и топливо. Подачу считаем отдельно по адресу. '
+                     'Длительность смены, доплаты и условия по НДС уточняем в смете. '
+                     'Для <a href="/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6">вездехода 25 т с приводом 6×6</a> ставка по запросу.</p>'
                      '<p><a href="#avtokrany-po-markam">Найти модель по шасси</a> · '
                      '<a href="/geo/moskovskaya-oblast/#okruga">Выбрать город в Подмосковье</a> · '
                      '<a href="#raschyot-odnoy-ili-neskolkih-smen">Рассчитать смены и подачу</a> · '
@@ -5346,10 +5350,15 @@ def build():
             prose = mo_locations.with_link(prose, "автокрана", moscow=True)
         elif t["slug"] == "avtovyshki":
             faqs = [*lift_terms.questions(dict(AVTOKRAN), dict(VYSHKI)), lift_spec.QUESTION_20, lift_spec.QUESTION, lift_spec.QUESTION_30, *faqs, rental_terms.LIFT_DOCS]
-            prose = hub_extra_intro("avtovyshki") + ('<h2>Аренда автовышки по высоте подъёма</h2>'
-                     '<p><a href="/kran365-avtovyshki.csv" download>Скачать прайс на 7 классов автовышек (CSV)</a>. '
-                     'В файле указаны ориентиры за смену с оператором и топливом. Для 50 м цена по запросу. '
-                     'Подачу и доплаты рассчитываем отдельно. Ставку и наличие подтверждаем на дату работ.</p>%s%s'
+            lift_rates = dict(VYSHKI)
+            prose = ('<h2 id="arenda-avtovyshki-po-vysote-podyoma">Сколько стоит аренда автовышки в Москве и области</h2>'
+                     f'<p>По <a href="/kran365-avtovyshki.csv" download>прайсу КРАН365 от {PRICE_UPDATED_HUMAN} года (CSV)</a> '
+                     f'смена вышки <a href="/avtovyshki/18-metrov/">18 м</a> стоит {money(lift_rates[18])}, '
+                     f'<a href="/avtovyshki/21-metrov/">21 м</a> — {money(lift_rates[21])}, '
+                     f'<a href="/avtovyshki/28-metrov/">28 м</a> — {money(lift_rates[28])}. '
+                     'Оператор и топливо включены. Подача оплачивается отдельно. Для 50 м цена по запросу.</p>'
+                     '<p>Нужна вышка на несколько часов? Уточните минимальную оплату и стоимость выезда по адресу. '
+                     'Сменную ставку на часы не делим. Продолжительность смены, доплаты и условия по НДС подтверждаем в смете.</p>%s%s'
                      '<h2 id="rabochaya-vysota-i-pol-lyulki">На какой высоте будет пол люльки</h2>'
                      '<p>Для подбора укажите, где должны находиться ноги работника и на какой высоте он будет работать. '
                      'Например, для вывески с точкой крепления на высоте 21 м и для задачи с полом люльки на 21 м '
@@ -5374,11 +5383,14 @@ def build():
                                                      price_terms(estimate=True), faq_html(faqs))
             short = platform_prices.short_rental(dict(VYSHKI)) + lift_terms.short()
             marker = '<h2 id="rabochaya-vysota-i-pol-lyulki">'
-            prose = prose.replace(marker, lift_spec.catalog() + short + rental_terms.lift_budget(dict(VYSHKI)) + platform_prices.compare_40_45(dict(VYSHKI)) + marker)
+            prose = prose.replace(marker, fix_geo2026.TOC_MARKER + sign_link() + hub_extra_intro("avtovyshki")
+                                  + lift_terms.choose() + lift_spec.catalog() + short + rental_terms.lift_budget(lift_rates)
+                                  + platform_prices.compare_40_45(lift_rates) + marker)
             quick_lift = ('<p><a href="/geo/moskovskaya-oblast/#okruga">Выбрать город в Подмосковье</a> · '
                           '<a href="#avtovyshka-16-m">Вышки 15 и 16 м</a> · <a href="#avtovyshka-20-m">Вышка 20 м</a> · '
+                          '<a href="#avtovyshka-24-25-m">Вышки 24 и 25 м</a> · '
                           '<a href="#avtovyshka-vyshe-50-m">Высоты 60 и 70 м по запросу</a></p>')
-            prose = quick_lift + sign_link() + lift_terms.choose() + mo_locations.with_link(prose, "вышки", moscow=True)
+            prose = quick_lift + mo_locations.with_link(prose, "вышки", moscow=True)
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links(dict(VYSHKI)) + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
                    + related_blog(*BLOG_FOR_TYPE["avtovyshki"]) + related_types(t["slug"]) + related_geo())
@@ -5487,9 +5499,9 @@ def build():
             desc = seo_desc(h1, "Подбор модели и расчёт доставки, аренды, монтажа и демонтажа по адресу объекта")
         elif is_autocrane_hub:
             displayed_price = dict(AVTOKRAN)[25]
-            desc = seo_desc("Аренда автокрана с оператором в Москве и области",
-                            f"{money(displayed_price, estimate=True)} — ориентир за смену автокрана 25 т",
-                            "Подача по адресу")
+            desc = (f"Автокраны в Москве и Подмосковье. Смена 25 т {money(displayed_price)}, "
+                    f"32 т {money(dict(AVTOKRAN)[32])}, 50 т {money(dict(AVTOKRAN)[50])}. "
+                    "Крановщик и топливо включены. Подача отдельно.")
         elif is_manip_hub:
             displayed_price = dict(MANIP)[3]
             extra_title = None
@@ -5512,18 +5524,26 @@ def build():
                             ("Цена %s/месяц, монтаж и демонтаж отдельно" if _month else "Цена %s/смена, оператор и топливо включены") % money(t["price"]).lower(),
                             "Срок подачи согласуем по адресу и дате")
         if t["slug"] == "avtovyshki":
-            desc = (f"Аренда автовышки в Москве и области с оператором. Смена 18 м {money(displayed_price)}. "
-                    "Подача отдельно. Вышки 15, 16, 20, 22 и 30 м по запросу.")
+            desc = (f"Автовышки в Москве и Подмосковье. Смена 18 м {money(displayed_price)}, "
+                    f"28 м {money(dict(VYSHKI)[28])}. Оператор и топливо включены. "
+                    "Подача отдельно. Короткий выезд по запросу.")
         if t["slug"] == "traly":
             title = seo_title("Аренда трала в Москве", None, "перевозка кранов и техники")
-        elif is_autocrane_hub:
-            title = seo_title("Аренда автокрана с оператором", "в Москве и области")
+        elif is_autocrane_hub or t["slug"] == "avtovyshki":
+            label = "25 т" if is_autocrane_hub else "18 м"
+            title = seo_title(f"Аренда {t['one']} в Москве", None,
+                              (f"{label} {money(displayed_price)}/смена", f"{label} — цена смены"))
         else:
             title = (seo_title("Аренда " + t["one"], "в Москве", extra_title) if market else
                      seo_title(h1, None, extra_title))
         price_estimate = is_autocrane_hub or is_manip_hub or bool(estimate_class)
         service_name = "Аренда автокрана с оператором" if is_autocrane_hub else "Аренда " + t["one"]
-        service_text = t["lead"]
+        hub_lead = t["lead"]
+        if is_autocrane_hub:
+            hub_lead = ("В стоимость смены входят работа крановщика и топливо. "
+                        "Подачу по Москве и Подмосковью считаем отдельно. Для подбора сообщите массу груза с оснасткой, "
+                        "высоту подъёма и вылет стрелы при заборе и установке.")
+        service_text = hub_lead
         if is_autocrane_hub or t["slug"] == "avtovyshki":
             service_text = rental_terms.description(service_text, "25 т" if is_autocrane_hub else "18 м", displayed_price)
         service = service_ld(service_name, service_text, None if price_estimate else displayed_price,
@@ -5542,7 +5562,7 @@ def build():
             ("#avtovyshka-22-m", "Вышки 22 и 30 м, тип стрелы") if t["slug"] == "avtovyshki" else None
         )
         page("%s/index.html" % t["slug"], title, desc, crumbs,
-             hero("Аренда спецтехники", h1, t["lead"], displayed_price, price_unit,
+             hero("Аренда спецтехники", h1, hub_lead, displayed_price, price_unit,
                   show_hour=not price_estimate, cta_label="Рассчитать аренду и подачу" if price_estimate else "Заказать",
                   comparison_link=comparison_link, from_price=bool(estimate_class)),
              body(prose, rel, lift_details=is_autocrane_hub or is_manip_hub or t["slug"] == "gusenichnye-krany",
