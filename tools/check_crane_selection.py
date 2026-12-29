@@ -90,11 +90,36 @@ def check(browser, width, shots):
     catalog()
     q('[data-order-crane*="ГРАФИТ"][data-chassis="6×6"]').evaluate('e=>e.click()')
     inquiry('ГРАФИТ')
-    for tn in (160,500):
+    for tn in (14,160,500):
         for rule in ('min','exact'):
             q('#kk-type').select_option(f'/avtokrany/#tz-{tn}-{rule}')
             for text in [submit(), sheet()]:
                 assert str(tn)+' т' in text and '₽' not in text and '6×6' not in text,text
+    catalog()
+    choose('SANY STC250T5-8')
+    route()
+    q('#f-order-address').fill('Руза')
+    for key, label in [('exact','ровно 14 т'), ('min','не менее 14 т'), ('cargo','Груз без оснастки 14 т')]:
+        q(f'[data-tz14="{key}"]').click()
+        assert q('#kk-type').input_value() == '/avtokrany/#tz-14-' + key
+        assert q('#kk-details').get_attribute('href') == '#avtokran-14-tonn'
+        assert q('#kk-shifts').input_value() == '2' and q('#kk-overnight').input_value() == 'stay'
+        assert q('#kk-delivery').is_hidden() and q('#kk-price').inner_text() == 'По запросу'
+        assert not q('#f-crane-model').input_value() and not q('#f-delivery').input_value()
+        q('#kk-request').click()
+        draft = submit()
+        assert 'Руза' in draft and 'смен: 2' in draft,draft
+        for text in [draft, sheet()]:
+            assert label in text and '₽' not in text and 'SANY' not in text,text
+        assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
+    q('#f-lift-mass').fill('13')
+    assert q('#kk-print').is_disabled() and 'меньше' in q('#crane-review').inner_text()
+    q('#f-lift-mass').fill('14,4')
+    assert q('#kk-print').is_enabled()
+    q('[data-tz14="exact"]').click()
+    assert q('#kk-print').is_disabled() and 'превышает' in q('#crane-review').inner_text()
+    q('[data-tz14="min"]').click()
+    assert q('#kk-print').is_enabled() and 'не менее 14 т' in submit()
     catalog()
     q('[data-class="40"][data-order-crane*="65719-3К"]').evaluate('e=>e.click()')
     q('#kk-shifts').fill('2')
@@ -105,7 +130,7 @@ def check(browser, width, shots):
     details()
     assert '65719-3К' in submit() and '92 860' in sheet()
     assert not errors,errors
-    print(width, '7 offroad models, both selection orders, print, drafts, two transfer modes, 160/500 OK')
+    print(width, '7 offroad models, both selection orders, print, drafts, two transfer modes, 14/160/500 and cargo OK')
     page.close()
 
 

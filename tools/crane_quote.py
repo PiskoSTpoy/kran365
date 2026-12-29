@@ -24,7 +24,7 @@ def catalog_order(doc):
     # Порядок важен. Сначала калькулятор записывает текущую сумму, затем её читает печатный лист.
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
     doc = doc.replace('<script src="/assets/shift-sheet.js?v=2"></script>',
-                      '<script src="/assets/crane-delivery.js?v=14"></script>\n'
+                      '<script src="/assets/crane-delivery.js?v=15"></script>\n'
                       '<script src="/assets/shift-sheet.js?v=5"></script>')
     doc = doc.replace('Что нужно и на какой объект</label>', 'Задача и требования к крану</label>')
     doc = doc.replace('Техника или задача, адрес и дата', 'Например, монтаж фермы, нужен гусёк')

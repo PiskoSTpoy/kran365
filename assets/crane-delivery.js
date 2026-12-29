@@ -135,6 +135,19 @@
   // Только противоречия исходным данным. Допуск нагрузки по вылету требует таблицы машины.
   function checkRequest() {
     const card = /^\/avtokrany\/(\d+)-tonn\/$/.exec(type.value);
+    const rule14 = catalog && type.value.match(/^\/avtokrany\/#tz-14-(exact|min|cargo)$/)?.[1];
+    if (rule14) {
+      const weight = mass?.value.trim();
+      if (!weight) return '';
+      const value = /^(\d+(?:[.,]\d+)?)\s*(?:т|тонн[ыа]?)?$/i.exec(weight);
+      const total = Number(value?.[1].replace(',', '.'));
+      if (!(total > 0)) return 'Уточните общую массу с оснасткой в тоннах.';
+      if (rule14 === 'cargo' && total < 14)
+        return 'Масса с оснасткой меньше указанной массы груза 14 т. Сверьте данные.';
+      if (rule14 === 'exact' && total > 14)
+        return 'Масса с оснасткой превышает 14 т. Согласуйте другой класс с заказчиком.';
+      return '';
+    }
     if (!card) return '';
     const raw = mass?.value.trim();
     if (raw) {
@@ -219,8 +232,11 @@
       type.dispatchEvent(new Event('change'));
     }
     if (panel) panel.hidden = !priced();
-    if (catalog) get('kk-details').href = type.value && type.value !== '/avtokrany/'
-      ? (choice.dataset.spec ? '#klass-po-tz' : type.value + '#autocrane-estimate') : '#arenda-avtokrana-po-gruzopodyomnosti';
+    if (catalog) {
+      const specAnchor = type.value.startsWith('/avtokrany/#tz-14-') ? '#avtokran-14-tonn' : '#klass-po-tz';
+      get('kk-details').href = type.value && type.value !== '/avtokrany/'
+        ? (choice.dataset.spec ? specAnchor : type.value + '#autocrane-estimate') : '#arenda-avtokrana-po-gruzopodyomnosti';
+    }
     if (panel && !priced()) {
       total.hidden = true;
       total.textContent = '';
@@ -320,6 +336,14 @@
     changed(model);
   }
   if (catalog) {
+    for (const link of document.querySelectorAll('[data-tz14]')) {
+      link.addEventListener('click', event => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        type.value = '/avtokrany/#tz-14-' + link.dataset.tz14;
+        type.dispatchEvent(new Event('change', {bubbles:true}));
+        type.focus({preventScroll:true});
+      });
+    }
     const mainAction = document.querySelector('main .actions a[href="#order"]');
     if (mainAction) mainAction.href = '#autocrane-estimate';
     get('remove-model').addEventListener('click', () => {
