@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T18:16:57Z</updated>
+  <updated>2026-12-29T18:43:47Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана в Москве — 25 т, 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T18:05:22Z</updated>
+    <updated>2026-12-29T18:43:47Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -35,13 +35,13 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T17:53:44Z</updated>
+    <updated>2026-12-29T18:43:47Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/32-tonn/</id>
     <title>Аренда автокрана 32 тонны в Москве | КРАН365</title>
-    <updated>2026-12-29T15:15:39Z</updated>
+    <updated>2026-12-29T18:43:47Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/32-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -49,6 +49,12 @@
     <title>Аренда автокрана 35 тонн в Москве и области — цена смены | КРАН365</title>
     <updated>2026-12-29T15:15:39Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/35-tonn/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtokrany/vezdehod/</id>
+    <title>Аренда автокрана-вездехода 6×6 и 8×8 в Москве и МО | КРАН365</title>
+    <updated>2026-12-29T18:43:47Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/vezdehod/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/50-tonn/</id>
