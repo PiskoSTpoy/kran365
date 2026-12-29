@@ -43,7 +43,7 @@
     }
     const choice = type.selectedOptions[0];
     const count = shifts.valueAsNumber;
-    const priced = !calc.hasAttribute('data-offroad') && Number(choice.dataset.rate) > 0;
+    const priced = !calc.hasAttribute('data-offroad') && !calc.hasAttribute('data-kato') && Number(choice.dataset.rate) > 0;
     const priceDate = document.querySelector('.price-terms time[datetime]');
     const sheet = create('article', document.body, '');
     sheet.id = 'shift-sheet';

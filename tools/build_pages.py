@@ -23,6 +23,7 @@ import fix_sitemap_lastmod
 import video_sitemap
 import crane_brands
 import model_plan
+import kato_rental
 import crane_comparisons
 import crane_quote
 import crane_35
@@ -706,7 +707,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = moscow_quote.add_location_fields(doc, area=False)
         slug = rel_path.split("/")[2]
         brand_anchor = {"ivanovec": "ivanovets", "klincy": "klintsy"}.get(slug, slug)
-        price_anchor = {"kato": "orientir-za-smenu-avtokrana-25-t",
+        price_anchor = {"kato": "smeta-kato",
                         "terex": "orientiry-po-gruzopodyomnosti"}.get(slug, "orientiry-po-sopostavimym-klassam")
         doc = doc.replace('<table class="ptable">', '<table class="ptable" style="min-width:0">')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-class.css?v=1">\n</head>')
@@ -718,6 +719,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         name = next(n for s, n, _ in MARKI if s == slug)
         model_classes = model_plan.classes(slug, name, MARKI_DATA[slug], class_models())
         doc = model_plan.enhance(doc, model_classes, dict(AVTOKRAN), crane_brands.brand_name(slug, name))
+        if slug == "kato":
+            doc = doc.replace('</body>', '<script src="/assets/kato-compare.js?v=1"></script>\n</body>')
         if slug == "grove":
             doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/grove.css?v=1">\n</head>')
             doc = doc.replace('<a href="#orientiry-po-sopostavimym-klassam">Условия смены</a>',
@@ -1121,6 +1124,7 @@ def pricing_md():
     lines.append("[Козловые краны](/kozlovye-krany/): смета аренды, доставки и монтажа по сроку, грузу и площадке. "
                  "Для рельсового крана нужны данные пути. Для [мобильной рамы](/kozlovye-krany/#mobilnye-kozlovye-krany-bez-relsov) "
                  "укажите свободную ширину, высоту и состояние пола.\n")
+    lines.append("[Аренда KATO 25 и 35 т](/avtokrany/marki/kato/#smeta-kato). Ставка и минимум смен по запросу. Для сравнения предложений укажите число смен по графику, минимум по договору, доставку, вывоз и доплаты.\n")
     lines.append("[Короткобазные городские краны](/korotkobaznye-gorodskie-krany/): аренду и подачу рассчитываем по выбранной модели, маршруту и месту установки.\n")
     lines.append("[Паукообразные мини-краны](/mini-krany-paukoobraznye/): цену подтверждаем после проверки проезда, площадки, рабочего вылета и способа доставки.\n")
     lines.append("## Услуги под задачу\n")
@@ -1762,7 +1766,7 @@ MARKA_H1_OVERRIDE = {
   "terex": "Аренда автокрана Terex Demag",
   "liebherr": "Аренда автокрана Liebherr (Либхер)",
   "xcmg": "Аренда автокрана XCMG в Москве",
-  "kato": "Аренда автокрана KATO",
+  "kato": "Аренда автокрана KATO в Москве",
   "ivanovec": "Аренда автокрана «Ивановец»",
   "galichanin": "Аренда автокрана «Галичанин»",
   "klincy": "Аренда автокрана «Клинцы»",
@@ -3461,10 +3465,16 @@ def marka_prose(slug, name):
 
     h += "<h2>Примеры моделей %s</h2>" % esc(name)
     model_classes = model_plan.classes(slug, name, d, class_models())
-    h += ('<p>Выберите одну или две смены, чтобы перенести модель и срок в заявку. '
-          'Цены указаны для класса грузоподъёмности с оператором и топливом, без подачи и доплат. '
-          'Наличие и ставку конкретной машины проверим на дату работ.</p>')
+    if slug == "kato":
+        h += ('<p>Выберите модель для расчёта. В заявке можно указать срок и допустимость замены. '
+              'Если уже получили два предложения, <a href="#smeta-kato">сравните итоговые суммы за весь заказ</a>.</p>')
+    else:
+        h += ('<p>Выберите одну или две смены, чтобы перенести модель и срок в заявку. '
+              'Цены указаны для класса грузоподъёмности с оператором и топливом, без подачи и доплат. '
+              'Наличие и ставку конкретной машины проверим на дату работ.</p>')
     h += brand_model_table(d, name, slug, model_classes)
+    if slug == "kato":
+        h += kato_rental.comparison()
     if slug == "liebherr":
         h += model_plan.liebherr(dict(AVTOKRAN), money)
         h += crane_comparisons.liebherr(dict(AVTOKRAN), money)
@@ -3490,7 +3500,9 @@ def marka_prose(slug, name):
         h += "<ul>%s</ul>" % "".join("<li>%s</li>" % esc(p) for p in d["pros"] + d["cons"])
         h += "<p>%s</p>" % esc(d["service"])
         h += "<p>%s</p>" % esc(d["who"])
-        if len(classes) == 1:
+        if slug == "kato":
+            h += kato_rental.road_alternative()
+        elif len(classes) == 1:
             h += ("<h2>Ориентир за смену автокрана %d т</h2>"
                   "<p>В таблице приведён общий ориентир каталога за смену этого класса.</p>" % classes[0])
             h += ("<p>Ставку выбранной модели, подачу и комплектацию КРАН365 подтверждает по заявке.</p>")
@@ -3513,7 +3525,8 @@ def marka_prose(slug, name):
         h += ('<p>Если по проекту подходят обе машины, сравните стоимость двух смен с оператором и топливом. '
               f'Для 90 т это {money(rates[90] * 2)}, для 100 т — {money(rates[100] * 2)}. '
               f'Разница за две смены составит {difference} ₽ до учёта подачи и перевозки противовеса.</p>')
-    h += tonnage_table(classes=classes) + price_terms(estimate=True)
+    if slug != "kato":
+        h += tonnage_table(classes=classes) + price_terms(estimate=True)
     if slug == "ivanovec":
         h += ('<p>Например, для разгрузки на складе в Химках запланированы две смены крана 25 т. '
               'Работа по ориентиру класса обойдётся от 47 760 ₽. Если кран уезжает после первой смены, '
@@ -6148,7 +6161,7 @@ def build():
                                 "Смета по адресу и дате") if verified_lineup else
                        seo_desc("Аренда автокранов %s в Москве и области: модели, характеристики и ориентиры по тоннажу" % name,
                                 "Расчёт техники и подачи по адресу"))
-        title = (seo_title("Аренда автокранов KATO (Като)", "в Москве") if slug == "kato" else
+        title = ("Аренда автокрана KATO (Като) в Москве — 25 и 35 т | КРАН365" if slug == "kato" else
                  seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"))
         if sany:
             title = "Аренда автокрана SANY в Москве — модели и цены за смену | КРАН365"

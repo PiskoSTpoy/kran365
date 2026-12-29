@@ -124,7 +124,15 @@ def run(root):
             tonnes = brands[path]
             for source in (meta["description"], text(soup.h1.parent)):
                 assert re.search(rf"(?<!\d){tonnes}\s*т\b", source, re.I), (path, tonnes, source)
-                assert cranes[tonnes] in amounts(source), (path, cranes[tonnes], source)
+                if path.endswith('/kato/'):
+                    assert 'по запросу' in source and not amounts(source), (path, source)
+                else:
+                    assert cranes[tonnes] in amounts(source), (path, cranes[tonnes], source)
+            if path.endswith('/kato/'):
+                alternative = soup.find(id='orientir-za-smenu-avtokrana-25-t').find_next_sibling('p')
+                assert 'дорожный автокран' in text(alternative) and '8 часов' in text(alternative)
+                assert amounts(text(alternative)) == [cranes[25]]
+                assert not amounts(text(soup.select_one('.model-list')))
         else:
             faq_count += check_service(soup, path, rates[path])
     print(f"OK — {len(rates)} страниц аренды, {len(brands)} марки, {faq_count} ответов FAQ")

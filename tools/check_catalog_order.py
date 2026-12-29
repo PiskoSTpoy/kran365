@@ -47,6 +47,14 @@ def test_order(page):
         q("#kk-type").select_option(f"/avtokrany/{number}-tonn/")
 
     assert q("#kk-print").is_disabled()
+    choose("SR-250R PREMIUM X-PJ")
+    q("#kk-shifts").fill("2")
+    assert q("#kk-price").inner_text() == "По запросу" and q("#kk-delivery").is_hidden()
+    assert "KATO SR-250R PREMIUM X-PJ" in draft() and "₽" not in draft()
+    q("#kk-print").click()
+    sheet = page.evaluate("window.sheet")
+    assert "X-PJ" in sheet and "₽" not in sheet and "6×6" not in sheet, sheet
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     choose("STC700T")
     q("#kk-shifts").fill("3")
     q("#kk-overnight").select_option("return")

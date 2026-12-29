@@ -64,7 +64,9 @@ def verify(root, page):
             else:
                 assert classes[prefix + name] == tonnes, (path, name, tonnes)
                 seen.add(prefix + name)
-            if name in OFFROAD_25:
+            if path.endswith('/kato/'):
+                assert name.startswith('KATO ') and tonnes in ('25', '35') and rate == 0, (name, tonnes, rate)
+            elif name in OFFROAD_25:
                 assert tonnes == '25' and rate == 0, (name, tonnes, rate)
                 offroad.add(name)
             else:
@@ -121,11 +123,18 @@ def verify(root, page):
             return failures;
         }''')
         assert not invalid, invalid[:4]
-        name, limit, rate, _ = next(row for row in options if row[2] and not row[3])
+        quote_only = path.endswith('/kato/')
+        if quote_only:
+            assert len(values) == 6 and not any(values.values())
+            assert {'KATO SR-250R PREMIUM H-PJ', 'KATO SR-250R PREMIUM X-PJ'} <= set(values)
+        name, limit, rate, _ = next(row for row in options if (row[2] or quote_only) and not row[3])
         q('#f-crane-model').select_option(value=name)
         q('#model-shifts').fill('2')
         mass = q('#f-lift-mass')
-        assert amount(rate * 2) in draft()
+        def valid_quote():
+            msg = draft()
+            return ('₽' not in msg and 'по запросу' in msg and name in msg) if quote_only else amount(rate * 2) in msg
+        assert valid_quote()
         for raw in ('0', '-1', '1e2', '8–10 т', '1200 кг', limit + ',01'):
             mass.fill(raw)
             assert not q('#order-copy-text').input_value()
@@ -133,7 +142,7 @@ def verify(root, page):
             assert '₽' not in msg and 'по запросу' in msg and name in msg and raw in msg, (path, msg)
         for raw in (limit + ' т', '1,25 тонны', ''):
             mass.fill(raw)
-            assert amount(rate * 2) in draft(), (name, raw)
+            assert valid_quote(), (name, raw)
         for width in (320, 390, 700, 950, 1150, 1280):
             page.set_viewport_size({'width': width, 'height': 880})
             issues = page.evaluate("""()=>[document.documentElement,...document.querySelectorAll(

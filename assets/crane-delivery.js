@@ -9,11 +9,12 @@
   const catalog = get('catalog-model');
   const multiClass = type.options.length > 1;
   let previousClass = type.value;
-  const priced = () => !!panel && !offroad() && Number(type.selectedOptions[0]?.dataset.rate) > 0;
+  const priced = () => !!panel && !offroad() && !kato() && Number(type.selectedOptions[0]?.dataset.rate) > 0;
   const shifts = get('kk-shifts');
   const overnight = get('kk-overnight');
   const model = get('f-crane-model');
   const drive = get('f-drive');
+  const kato = () => catalog && model.dataset.catalog === 'listed' && model.value.startsWith('KATO ');
   const fullDrive = () => (catalog ? model.dataset : model?.selectedOptions?.[0]?.dataset)?.chassis === '6×6';
   const offroad = () => type.value === '/avtokrany/25-tonn/' && (drive?.value || fullDrive());
   const estimate = get('autocrane-estimate');
@@ -218,15 +219,19 @@
     const choice = type.selectedOptions[0];
     const ratePerShift = Number(choice?.dataset.rate);
     const special = !!offroad();
-    const wasSpecial = estimate.hasAttribute('data-offroad');
+    const katoQuote = kato();
+    const wasSpecial = estimate.hasAttribute('data-offroad') || estimate.hasAttribute('data-kato');
+    estimate.toggleAttribute('data-kato', katoQuote);
     const wasBlocked = estimate.hasAttribute('data-review');
     const warning = checkRequest();
     const blocked = !!warning;
     estimate.toggleAttribute('data-offroad', special);
     estimate.toggleAttribute('data-review', blocked);
-    if (blocked || special) {
+    if (blocked || special || katoQuote) {
       get('kk-price').textContent = 'По запросу';
-      get('kk-note').textContent = warning || 'Для вездехода 25 т 6×6 уточним ставку и подачу по адресу.';
+      get('kk-note').textContent = warning || (katoQuote
+        ? 'Для KATO уточним тариф, минимум смен, доставку и вывоз.'
+        : 'Для вездехода 25 т 6×6 уточним ставку и подачу по адресу.');
     } else if (wasSpecial || wasBlocked) {
       // Обновить только базовую оценку app.js, не запуская повторный пересчёт подачи.
       type.dispatchEvent(new Event('change'));
@@ -250,7 +255,7 @@
     const count = shifts.valueAsNumber;
     const valid = shifts.validity.valid && Number.isInteger(count);
     const deliveryQuote = priced() ? quote() : null;
-    const message = warning || (special ? 'Вездеход 25 т 6×6. Ставку за смену и подачу уточнить по адресу.' : '');
+    const message = warning || (katoQuote ? 'KATO. Уточнить ставку, минимум смен, доставку и вывоз.' : special ? 'Вездеход 25 т 6×6. Ставку за смену и подачу уточнить по адресу.' : '');
     if (review.value !== message) {
       review.value = message;
       changed(review);
@@ -358,7 +363,7 @@
       const path = '/avtokrany/' + tonnage + '-tonn/';
       const next = Array.from(type.options).some(o => o.value === path) ? path : '/avtokrany/';
       const old = model.value;
-      if (((old && old !== label) || chassis === '6×6') && mode.value) resetRoute();
+      if (((old && old !== label) || chassis === '6×6' || label.startsWith('KATO ')) && mode.value) resetRoute();
       model.dataset.path = next;
       selectModel(label, listed, chassis, next === '/avtokrany/' ? tonnage : '');
       type.value = next;

@@ -10,7 +10,7 @@ BRANDS = {
     "sany": ("сани санни саны", "STC250T5 · STC300T5 · STC550T5"),
     "xcmg": ("икссмджи икссиэмджи", "Дорожные XCT и XCA100_S на спецшасси"),
     "zoomlion": ("зумлион зумлайон", "ZTC · стрела до 45 м у моделей 50 и 60 т"),
-    "kato": ("като", "CR-250RV и SR-250R · ширина 2,395 и 2,62 м"),
+    "kato": ("като", "CR-250RV и SR-250R · сравнение габаритов и смет"),
     "grove": ("гроув грув", "GMK4100 и GMK4100L-1 · стрелы 52 и 60 м"),
     "liebherr": ("либхер либхерр либхэр", "LTM 1100 · стрелы 52, 60 и 62 м"),
     "terex": ("терекс демаг тадано", "Индексы Demag AC и Tadano"),
@@ -36,7 +36,7 @@ def source_url(slug, model, data):
         options = data["order_models"]
         key = options[options.index(model) + 1]
     elif slug == "kato":
-        key = model.split(",")[0].split()[0]
+        key = model if model.startswith("SR-250R PREMIUM") else model.split(",")[0].split()[0]
     else:
         key = model
     token = re.compile(r"(?<![\w.-])" + re.escape(key) + r"(?![\w.-])")

@@ -32,7 +32,7 @@ OFFROAD_25 = frozenset({
 
 
 def row(model, tonnes, rate, money):
-    if not rate or unescape(model) in OFFROAD_25:
+    if not rate or unescape(model) in OFFROAD_25 or model.startswith("KATO "):
         return (f'<small class="model-rate">Ставка по запросу</small>'
                 f'<span hidden><a class="model-ask" href="#order" data-request-model="{model}" '
                 f'aria-label="Уточнить цену {model}">Запросить цену</a></span>')
@@ -94,7 +94,7 @@ def enhance(doc, model_classes, rates, brand):
         if options.count(marker) != 1:
             raise ValueError(name)
         extra = ' data-multi' if compare else ''
-        rate = rates.get(tonnes)
+        rate = None if brand == "KATO" else rates.get(tonnes)
         if name in OFFROAD_25:
             rate = None
             extra += ' data-offroad'
@@ -102,7 +102,12 @@ def enhance(doc, model_classes, rates, brand):
         options = options.replace(marker, marker.replace('<option', '<option' + attrs))
     end = doc.index('</div>', stop) + len('</div>')
     brand_field = f'<input type="hidden" data-lift-detail="Марка автокрана" value="{escape(brand)}">'
-    doc = doc[:start] + options + doc[stop:end] + brand_field + FIELDS + doc[end:]
+    fields = FIELDS
+    if brand == "KATO":
+        fields = fields.replace("Ориентир по классу включает оператора и топливо. Ставку конкретной модели, подачу и доплаты уточним на дату работ.",
+                                "Уточним ставку KATO, минимум оплачиваемых смен, доставку и вывоз.")
+        fields = fields.replace("Ориентир без подачи и доплат", "Ставка KATO")
+    doc = doc[:start] + options + doc[stop:end] + brand_field + fields + doc[end:]
     doc = doc.replace('Две смены, нужна повторная подача', 'Работа с 9 до 17, въезд с 8')
     doc = doc.replace('Часы на объекте, число смен', 'Часы на объекте и время въезда')
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/model-plan.css?v=1">\n</head>')
