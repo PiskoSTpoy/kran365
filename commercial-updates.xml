@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T13:30:54Z</updated>
+  <updated>2026-12-29T13:45:46Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -11,25 +11,25 @@
   <entry>
     <id>https://kran365.ru/</id>
     <title>Аренда кранов и спецтехники в Москве и области | КРАН365</title>
-    <updated>2026-12-27T20:20:49Z</updated>
+    <updated>2026-12-29T13:45:46Z</updated>
     <link rel="alternate" href="https://kran365.ru/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана в Москве — 25 т, 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T12:36:04Z</updated>
+    <updated>2026-12-29T13:45:46Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/moskva/</id>
     <title>Автокраны и автовышки в Москве — аренда по районам | КРАН365</title>
-    <updated>2026-12-29T09:18:46Z</updated>
+    <updated>2026-12-29T13:45:46Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskva/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/moskovskaya-oblast/</id>
     <title>Аренда автокрана и автовышки в Московской области | КРАН365</title>
-    <updated>2026-12-29T13:30:54Z</updated>
+    <updated>2026-12-29T13:45:46Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -77,7 +77,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/60-tonn/</id>
     <title>Аренда автокрана 60 тонн в Москве от 67 870 ₽ за смену | КРАН365</title>
-    <updated>2026-12-29T09:07:27Z</updated>
+    <updated>2026-12-29T13:45:46Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/60-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -149,7 +149,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве — 18 м от 19 110 ₽/смена | КРАН365</title>
-    <updated>2026-12-29T13:30:54Z</updated>
+    <updated>2026-12-29T13:45:46Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
@@ -335,7 +335,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/</id>
     <title>Услуги спецтехники в Москве и области — цены за смену | КРАН365</title>
-    <updated>2026-12-29T09:39:20Z</updated>
+    <updated>2026-12-29T13:45:46Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/" type="text/html" />
   </entry>
   <entry>
