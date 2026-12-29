@@ -54,7 +54,10 @@ def check(browser, width, rates, render=None):
     page.goto(catalog.HOST + '/avtovyshki/#order?place=' + quote('Химки'))
     link = page.locator('a[href*="avtovyshka-dlya-zameny-svetilnikov/"]').first
     assert unquote(link.get_attribute('href')).endswith('#place=Химки')
+    target = link.evaluate('a => a.href')
     link.click()
+    page.wait_for_url(target)
+    page.wait_for_load_state()
     field = page.locator
 
     def copy():

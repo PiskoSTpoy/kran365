@@ -1,0 +1,12 @@
+#oz-handoff,#oz-attached{border:1px solid #dedfe1;background:#f6f8fa;color:#19212b;border-radius:14px;padding:clamp(12px,3vw,18px);margin:14px 0;overflow-wrap:anywhere}
+#oz-handoff[hidden],#oz-attached[hidden],#oz-add[hidden]{display:none}
+#oz-handoff label,#oz-handoff legend{font-weight:650;font-size:1rem;line-height:1.45}
+#oz-handoff .input{margin:6px 0 14px;max-width:100%}
+#oz-handoff fieldset{border:none;padding:0;margin:0;min-width:0}
+#oz-handoff fieldset label{display:flex;align-items:start;gap:10px;min-height:44px;padding:8px 0;font-weight:400}
+#oz-handoff input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:#a34000}
+#oz-handoff #oz-tip{font-size:.95rem;line-height:1.4;margin:8px 0;color:#45505a}
+#oz-handoff .btn{color:#241205;max-width:100%;white-space:normal;line-height:1.3;padding:12px;text-align:center}
+#oz-attached .field{margin:12px 0 0;min-width:0}
+#oz-attached a,#oz-attached button{display:inline-flex;align-items:center;color:#843603;background:transparent;border:0;padding:6px 12px 6px 0;min-height:44px;font:inherit;font-size:.94rem;text-decoration:underline;cursor:pointer}
+@media(max-width:760px){body:has(#oz-handoff:focus-within) .fab{display:none}}

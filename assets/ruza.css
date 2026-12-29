@@ -1,0 +1,12 @@
+#ruza-picker{padding:16px;margin:16px 0;background:#f4f6f8;border:1px solid #dce1e6;border-radius:14px}
+#ruza-picker label{display:block;margin-bottom:8px;font-weight:700}
+#ruza-picker select{width:100%;min-height:46px;border:1px solid #b4bec9;border-radius:9px;padding:8px;background:white;font-size:16px;color:#1d2834}
+#ruza-picker p{margin:8px 0 0;font-size:14px}
+.ruza-rates{width:100%;border-spacing:0;table-layout:fixed;border-radius:12px;overflow:hidden;font-size:clamp(13px,3.6vw,16px);margin:18px 0;border:1px solid #dce1e6;line-height:1.35}
+.ruza-rates thead th{background:#1c2733;color:#fff;padding:12px 0}
+.ruza-rates th:first-child{width:23%}
+.ruza-rates :is(th,td){padding:0;text-align:center}
+.ruza-rates tbody tr:nth-child(even){background:#f4f6f8}
+.ruza-rates td{border-left:1px solid #dce1e6}
+.prose .ruza-rates a{display:flex;align-items:center;justify-content:center;min-height:50px;font-weight:700;color:#a63c00;text-underline-offset:3px}
+.prose .ruza-rates a:is(:hover,:focus-visible){background:#fff0df;color:#7c3000;outline-offset:-2px}

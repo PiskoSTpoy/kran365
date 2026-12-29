@@ -86,7 +86,7 @@ def run(browser, width):
     setup(page)
     check_list('#mo-route-towns')
     data = inspect_names(page)
-    assert len(PLACES) == 206 and [(code, name) for code, name, *_ in data] == PLACES
+    assert len(PLACES) == 208 and [(code, name) for code, name, *_ in data] == PLACES
     for code, town, crane, lift, typed_crane, typed_lift in data:
         for url in (crane, typed_crane):
             check_link(url, CRANE, town, '3')

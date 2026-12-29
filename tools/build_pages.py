@@ -45,6 +45,7 @@ import district_lifts
 import district_jobs
 import city_lifts
 import platform_order
+import ruza
 import platform_prices
 import lift_spec
 import lift_20
@@ -669,7 +670,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path.startswith("avtovyshki/") or rel_path in (sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if rel_path.startswith("avtovyshki/") or rel_path in (ruza.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=6"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
@@ -768,7 +769,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if rel_path == lift_20.FILE:
         platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
-    if platform or rel_path in (lift_20.FILE, lift_22.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (ruza.FILE, lift_20.FILE, lift_22.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -780,6 +781,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = lift_20.enhance(doc)
     if rel_path == lift_22.FILE:
         doc = lift_22.enhance(doc)
+    if rel_path == ruza.FILE:
+        doc = ruza.enhance(doc)
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
     if rel_path == lighting.FILE:
@@ -790,7 +793,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=10"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=11"></script>\n</body>')
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
     if (platform or crane or rel_path in ("avtokrany/index.html", lift_20.FILE, lift_22.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
@@ -966,6 +971,8 @@ def pricing_md():
         "(/avtovyshki/#avtovyshka-dlya-organizacii).\n"
     )
 
+    lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
+                 "вышек 18, 21 и 28 м. Стоимость подачи зависит от населённого пункта и конкретного въезда.\n")
     lines.append("## Манипуляторы (кран-борт)\n")
     lines.append("- Классы 3–15 т относятся к номиналу стрелы. Борт, платформу и допустимую нагрузку на вылете уточняют по конкретной машине.")
     lines.append("- Опубликованные ориентиры за смену: " + ", ".join("%d т — %s" % (t, rub(p)) for t, p in MANIP))
@@ -3560,7 +3567,7 @@ def mo_delivery_prose():
         ) + '</li>' for direction, slugs in directions
     )
     return (
-        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO}).replace(
+        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza"}).replace(
             '<h3 id="ceny-vyshek-mo">', brand_routes.menu() + '<h3 id="ceny-vyshek-mo">') +
         '<h2>Из чего складывается смета</h2>'
         '<p><strong>Стоимость подачи автокрана за МКАД</strong> КРАН365 рассчитывает по адресу рабочего въезда, '
@@ -3663,7 +3670,7 @@ def mo_delivery_prose():
         'тяжёлого места с оснасткой. На схеме отметьте кузов, точку разгрузки и стоянку крана. КРАН365 проверит вылет '
         'на обеих точках и отдельно посчитает подачу до нужных ворот.</p>'
         '<p><a data-order-area="Долгопрудный" href="#order">Рассчитать подачу в Долгопрудный</a></p>'
-        + mo_locations.klin(dict(AVTOKRAN), dict(VYSHKI)) +
+        + mo_locations.orehovo() + mo_locations.klin(dict(AVTOKRAN), dict(VYSHKI)) +
         '<h2>Что проверить на объекте</h2>' + scenarios +
         '<p>Для подбора укажите массу груза с оснасткой, высоту установки и рабочий вылет. '
         'Если вылет ещё неизвестен, на плане отметьте стоянку крана и места забора и установки. '
@@ -4473,6 +4480,9 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 '<a href="/geo/chekhov/#sklad">укажите время приёмки груза на складе в Чехове</a>.</li>'
                 '<li>Если на территории несколько КПП, '
                 '<a href="/geo/solnechnogorsk/#esipovo">выберите въезд для каждой машины в Есипове</a>.</li>'
+                '<li>Если склад берёт на себя часть работ, '
+                '<a href="/geo/moskovskaya-oblast/#orehovo-zuevo">уточните, нужен ли автокран для разгрузки в Орехово-Зуеве</a> '
+                'или только для подъёма после приёмки.</li>'
                 '<li>Если в накладной только Индустриальная, вл. 4, '
                 '<a href="/geo/stupino/#industrialnaya">уточните, в Ступино или Шматово направить автокран</a>.</li></ul>')
         out += ('<p>Для <a href="/manipulyatory/3-tonn/">манипулятора со стрелой класса 3 т</a> опубликован '
@@ -5783,6 +5793,7 @@ def build():
         crumbs = [home, ("Услуги", "/uslugi/"), (task.H1, f"/uslugi/{task.SLUG}/")]
         faqs = task.faqs(rates)
         prose = (mo_locations.with_link(task.prose(rates, PRICE_UPDATED_HUMAN), "вышки")
+                 + (ruza.lighting_link() if task is lighting else "")
                  + city_lifts.service_links(task.SLUG) + mo_city_examples.related_estimate(task.SLUG)
                  + "<h2>Частые вопросы</h2>" + faq_html(faqs))
         rel = related_param(VYSHKI, "/avtovyshki/", ("метров", "metrov"), -1, "Высота подъёма") + related_geo()
@@ -6152,6 +6163,20 @@ def build():
          mo_crumbs, hero("Московская область", mo_h1, mo_lead, None,
                          cta_label="Выбрать округ и технику", cta_href="#okruga"),
          body(mo_delivery_prose(), "", lift_details=True, two_points=True, access_details=True, accepts_rental_plan=True), mo_ld)
+    pages += 1
+
+    # Самостоятельная страница аренды вышек с общей формой каталога.
+    rates = dict(VYSHKI)
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), ("Руза", ruza.URL)]
+    lead = ruza.lead(rates)
+    faqs = ruza.faqs()
+    prose = ruza.prose(rates, PRICE_UPDATED_HUMAN) + "<h2>Частые вопросы</h2>" + faq_html(faqs)
+    page(ruza.FILE, ruza.TITLE, ruza.DESC, crumbs,
+         hero("Московская область", ruza.H1, lead, None, show_hour=False,
+              cta_label="Выбрать место подачи", cta_href="#vyezd", comparison_link=("#ceny", "Сравнить смены")),
+         body(prose, "", platform=True),
+         [breadcrumb_ld(crumbs), service_ld(ruza.H1, lead, None, area="Рузский муниципальный округ"),
+          faq_ld(faqs), local_business_ld()])
     pages += 1
 
     # --- гео-страницы
@@ -6753,6 +6778,7 @@ def build():
     urls.append(f"/uslugi/{lighting.SLUG}/")
     urls.append(winter_platform.URL)
     urls.append(MO_DELIVERY_PATH)
+    urls.append(ruza.URL)
     for g in GEO:
         urls.append("/geo/%s/" % g[0])
     for g in GEO_RF:
@@ -6774,6 +6800,7 @@ def build():
         "/avtokrany/": "1.0",
         "/geo/moskva/": "0.9",
         MO_DELIVERY_PATH: "0.9",
+        ruza.URL: "0.8",
         "/avtokrany/25-tonn/": "0.8",
         "/avtokrany/32-tonn/": "0.8",
         "/avtokrany/50-tonn/": "0.8",

@@ -97,6 +97,15 @@
     byId('mo-lift-action').textContent = metres.value ? 'Указать адрес и дату →' : 'Выбрать высоту →';
     const selection = need?.endsWith('-50') ? '/avtovyshki/50-metrov/' : '/avtovyshki/';
     lift.href = (active ? active[1] : selection) + orderSuffix(spec, liftTerm, need);
+    const local = byId('mo-ruza');
+    if (local) {
+      const show = towns.get(townKey(choice))?.row.id === 'mo-46566000';
+      byId('mo-ruza-row').hidden = !show;
+      const size = active ? '&height=' + active[0].dataset.moHeight : '';
+      local.href = '/geo/ruza/' + (show ? orderSuffix(spec, liftTerm, need) + size : '');
+      const rowLink = document.querySelector('#mo-46566000 a[href^="/geo/ruza/"]');
+      if (rowLink) rowLink.href = local.href;
+    }
     // Для проверки ворот сохраняем город и срок. Класс из соседней строки прайса сюда не переносим.
     const gate = byId('mo-gate');
     if (gate) {

@@ -58,10 +58,36 @@ def lift_prices(lifts):
 
 
 LOCAL_EXAMPLES = {
+    "Орехово-Зуево": ("orehovo-zuevo", "Кто разгружает оборудование"),
     "Клин": ("kran-i-avtovyshka-v-klinu", "Склад и фасад"),
     "Видное": ("podacha-avtokrana-v-vidnom", "Въезд и работа у дома"),
     "Долгопрудный": ("podacha-avtokrana-v-dolgoprudnom", "Разгрузка на складе"),
 }
+
+
+def orehovo():
+    return """
+<h2 id="orehovo-zuevo">Разгрузка оборудования автокраном в Орехово-Зуеве</h2>
+<p>Согласуйте со складом, кто снимет оборудование с машины и где его примут. Если склад берёт на себя всю разгрузку, повторно заказывать её не нужно.</p>
+<p>Например, <a href="https://kabanovopark.ru/about/">парк «Кабаново»</a> находится в деревне Кабаново Орехово-Зуевского округа. При <a href="https://kabanovopark.ru/storages/">ответственном хранении</a> оператор указывает погрузку и разгрузку среди своих услуг. Для арендованного помещения условия могут отличаться. Проверьте по договору, примут ли ваш груз и разрешён ли въезд сторонней техники.</p>
+<p>Если нужен автокран, укажите массу груза с оснасткой, вылет при заборе и установке и номер ворот. Для перемещения внутри цеха отдельно согласуйте <a href="/uslugi/takelazhnye-raboty/">такелажные работы</a>.</p>
+<div id="oz-handoff" hidden>
+  <label for="oz-town">Куда подать кран</label>
+  <select class="input" id="oz-town" autocomplete="off">
+    <option value="">Выберите место</option>
+    <option>Орехово-Зуево</option>
+    <option value="д. Кабаново, Орехово-Зуевский округ">Деревня Кабаново</option>
+  </select>
+  <fieldset>
+    <legend>Кто принимает груз</legend>
+    <label><input type="radio" name="oz-task" value="truck">Склад примет груз на площадке. Нужен кран для разгрузки с машины</label>
+    <label><input type="radio" name="oz-task" value="next">Склад разгрузит машину. Нужен только следующий подъём</label>
+    <label><input type="radio" name="oz-task" value="done">Склад выполнит всё сам</label>
+    <label><input type="radio" name="oz-task" value="unknown">Ещё не договорились</label>
+  </fieldset>
+  <p id="oz-tip" role="status"></p>
+  <button class="btn btn--primary" type="button" id="oz-add" hidden>Добавить задачу в заявку</button>
+</div>"""
 
 
 def klin(cranes, lifts):
@@ -142,6 +168,7 @@ def picker(cranes, lifts, cities):
       <a href="#raschet-za-mkad" id="mo-crane"><b>Автокран</b><span id="mo-class">25 т от {rub(cranes[25])} за смену</span><span>Рассчитать с подачей ↓</span></a>
       <a href="/avtovyshki/" id="mo-lift"><b>Автовышка</b><span id="mo-height">Пример для 18 м — от {rub(lifts[18])} за смену без подачи и доплат</span><span id="mo-lift-action">Выбрать высоту →</span></a>
     </div>
+    <p id="mo-ruza-row" hidden><a id="mo-ruza" href="/geo/ruza/">Расчёт вышки для Рузского округа</a></p>
     <a id="mo-both" href="#order" hidden>Рассчитать кран и вышку на один объект ↓</a>
 {lift_prices(lifts)}
     <p id="vyezd-22"><strong>Сколько стоит автовышка 22 м с подачей за МКАД?</strong> Ставку и выезд рассчитываем по запросу. Если водосток находится на высоте 22 м, укажите отступ от фасада до стоянки. Для двора с аркой измерьте высоту и ширину проезда. <a id="mo-gate" href="/avtovyshki/22-metra/#proezd-22">Проверить въезд автовышки 22 м</a>.</p>
@@ -155,6 +182,16 @@ def pair_form(doc, lifts):
     options = ''.join(f'<option value="{h}" data-rate="{rate or ""}">{h} м</option>'
                       for h, rate in sorted(lifts.items()))
     group = f"""
+    <div id="oz-attached" class="ym-hide-content" hidden>
+      <strong id="oz-summary"></strong>
+      <input id="oz-operation" type="hidden" data-lift-detail="Задача автокрана">
+      <div class="field">
+        <label for="oz-point">Где передают груз</label>
+        <input class="input" id="oz-point" maxlength="150" autocomplete="off" placeholder="Например, площадка у ворот № 4">
+      </div>
+      <a href="#orehovo-zuevo">Изменить задачу</a>
+      <button type="button" id="oz-clear">Убрать задачу</button>
+    </div>
     <div class="mo-pair" hidden>
       <label class="mo-check"><input id="mo-pair-on" type="checkbox">Нужны и автокран, и автовышка</label>
       <input type="hidden" id="mo-mode" value="both">

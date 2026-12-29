@@ -16,12 +16,12 @@
   const check = byId('platform-check');
   if (!form || !place || !address || !estimate || !height || !shifts || !hourly || !total) return;
 
-  const tasks = ['/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
+  const tasks = ['/geo/ruza/', '/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
   const acceptsPreset = path => tasks.includes(path) || path.split('#')[0] === '/avtovyshki/';
   const twentyPath = '/avtovyshki/20-metrov/';
   const gatePath = '/avtovyshki/22-metra/';
   const highPath = '/avtovyshki/50-metrov/';
-  const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"]'))
+  const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"],a[data-ruza-towns]'))
     .map(a => [a, a.getAttribute('href')])
     .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path) || path === gatePath);
 
@@ -111,6 +111,10 @@
       return manual || (!matching && need.endsWith('-' + size)) ? cardParams(path, terms) : terms;
     }
     for (const [link, path] of links) {
+      if (link.hasAttribute('data-ruza-towns') && !link.dataset.ruzaTowns.split('|').includes(name)) {
+        link.setAttribute('href', path);
+        continue;
+      }
       const params = path === twentyPath ? specParams(path, '20') :
         path === gatePath ? specParams(path, '22') :
         path.includes('-metrov/') ? cardParams(path, cardQuery) :
