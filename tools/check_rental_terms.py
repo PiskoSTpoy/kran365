@@ -72,16 +72,32 @@ def check_service(soup, path, rate):
     assert len(services) == 1, (path, "Service")
     service = services[0]
     assert service.get("areaServed") == "Москва и Московская область", (path, "areaServed")
-    assert "offers" not in service and "availability" not in service, (path, "offers, availability")
+    assert "availability" not in service
+    if path in ("/avtokrany/25-tonn/", "/avtovyshki/28-metrov/"):
+        offer = service["offers"]
+        spec = offer["priceSpecification"]
+        assert offer["price"] == spec["price"] == rate and "availability" not in offer
+        assert offer["priceCurrency"] == spec["priceCurrency"] == "RUB"
+        assert spec["referenceQuantity"]["value"] == 8 and spec["referenceQuantity"]["unitCode"] == "HUR"
+        assert "Подача оплачивается отдельно" in offer["description"]
+    else:
+        assert "offers" not in service, (path, "offers")
     desc = norm(service["description"])
     assert "подач" in desc.lower(), (path, "подача", desc)
     badges = soup.select(".price-badge")
     assert len(badges) <= 1, (path, "price-badge")
     badge = text(badges[0]) if badges else ""
     if rate:
-        assert amounts(badge) == [rate] and "ориентир" in badge.lower(), (path, rate, badge)
-        assert amounts(desc) == [rate], (path, rate, desc)
-        assert all("смен" in v.lower() for v in (badge, desc)), (path, "смена")
+        assert amounts(badge) == [rate], (path, rate, badge)
+        extra = {"/avtokrany/": [dict(AVTOKRAN)[n] for n in (32, 50)], "/avtovyshki/": [dict(VYSHKI)[28]]}
+        assert amounts(desc) == [rate, *extra.get(path, [])], (path, rate, desc)
+        if path in ("/avtokrany/", "/avtokrany/25-tonn/", "/avtovyshki/28-metrov/"):
+            assert "ориентир" not in badge.lower() and "от " not in badge.lower(), (path, badge)
+            assert all("8 часов" in v for v in (badge, desc)), (path, badge, desc)
+            assert "топлив" in desc.lower(), (path, desc)
+        else:
+            assert "ориентир" in badge.lower(), (path, rate, badge)
+            assert all("смен" in v.lower() for v in (badge, desc)), (path, "смена")
     else:
         assert "₽" not in badge + desc and REQUEST.search(desc), (path, "по запросу", badge, desc)
         assert REQUEST.search(badge or text(soup.main)), (path, "цена по запросу")

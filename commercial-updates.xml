@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T16:24:50Z</updated>
+  <updated>2026-12-29T16:36:05Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T16:24:50Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -71,7 +71,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/16-tonn/</id>
     <title>Аренда автокрана 16 тонн в Москве | КРАН365</title>
-    <updated>2026-12-29T16:24:50Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/16-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -113,7 +113,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/ivanovec/</id>
     <title>Аренда автокрана «Ивановец» в Москве — 16, 25 и 40 т | КРАН365</title>
-    <updated>2026-12-29T16:24:50Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/ivanovec/" type="text/html" />
   </entry>
   <entry>
@@ -143,7 +143,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/zoomlion/</id>
     <title>Аренда автокрана Zoomlion в Москве — модели | КРАН365</title>
-    <updated>2026-12-27T16:14:30Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/zoomlion/" type="text/html" />
   </entry>
   <entry>
@@ -167,13 +167,13 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/18-metrov/</id>
     <title>Аренда автовышки 18 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-29T15:36:12Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/18-metrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/21-metrov/</id>
     <title>Аренда автовышки 21 м в Москве — стоимость смены | КРАН365</title>
-    <updated>2026-12-28T09:09:37Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/21-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -203,7 +203,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 м в Москве — 21 300 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T16:24:50Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -221,25 +221,25 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/32-metrov/</id>
     <title>Аренда автовышки 32 м в Москве — от 23 880 ₽/смена | КРАН365</title>
-    <updated>2026-12-29T09:39:20Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/32-metrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/40-metrov/</id>
     <title>Аренда автовышки 40 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-28T08:42:38Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/40-metrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/45-metrov/</id>
     <title>Аренда автовышки 45 метров в Москве — цена смены | КРАН365</title>
-    <updated>2026-12-29T14:32:24Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/45-metrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/50-metrov/</id>
     <title>Аренда автовышки 50 метров в Москве | КРАН365</title>
-    <updated>2026-12-28T08:22:42Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/50-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -353,7 +353,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/xcmg/</id>
     <title>Аренда автокрана XCMG в Москве — модели и цены | КРАН365</title>
-    <updated>2026-12-27T16:14:30Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/xcmg/" type="text/html" />
   </entry>
   <entry>
@@ -377,19 +377,19 @@
   <entry>
     <id>https://kran365.ru/uslugi/avtovyshka-dlya-montazha-vyvesok/</id>
     <title>Автовышка для монтажа вывесок в Москве и МО — аренда | КРАН365</title>
-    <updated>2026-12-29T13:57:57Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-montazha-vyvesok/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/avtovyshka-dlya-zameny-svetilnikov/</id>
     <title>Автовышка для замены светильников в Москве и МО | КРАН365</title>
-    <updated>2026-12-29T08:02:09Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-zameny-svetilnikov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/</id>
     <title>Автовышка для очистки крыш от снега в Москве и МО | КРАН365</title>
-    <updated>2026-12-27T16:02:57Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/" type="text/html" />
   </entry>
   <entry>
@@ -413,7 +413,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/razgruzka-fur/</id>
     <title>Разгрузка фур в Москве — цена под запрос | КРАН365</title>
-    <updated>2026-12-29T10:41:44Z</updated>
+    <updated>2026-12-29T16:36:05Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/razgruzka-fur/" type="text/html" />
   </entry>
   <entry>
