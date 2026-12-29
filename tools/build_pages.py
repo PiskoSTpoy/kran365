@@ -6064,6 +6064,8 @@ def build():
         crumbs = [home, ("Автокраны","/avtokrany/"), ("стрела %d м" % m_, "/avtokrany/strela-%d-metrov/" % m_)]
         h1 = "Аренда автокрана со стрелой %d м" % m_
         lead = d["intro"][0]
+        if m_ == 40:
+            lead = lead.format(rate50=money(pr).lower())
         if m_ in BOOM_MODEL_CLASSES:
             rates = dict(AVTOKRAN)
             highlights = {
@@ -6105,7 +6107,7 @@ def build():
                                    "Четыре модели 25 т на шасси 6×4 и 6×6, габариты, расчёт вылета и условия смены")
         if m_ == 40:
             description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области",
-                                   f"Класс {tn} т {money(pr).lower()} за смену", "Подача на крышу, расчёт вылета")
+                                   f"Класс {tn} т {money(pr).lower()} за смену", "Пример для кровли и проверка вылета по таблице SANY")
         if m_ in BOOM_MODEL_CLASSES:
             models += (boom_quote_option(m_),)
             details = {
