@@ -4440,6 +4440,16 @@ def roof_shift_examples():
         f'ориентир за обе смены — {money(unload + lift)} ({money(unload, estimate=True)} + {money(lift, estimate=True)}).</li></ul>'
         '<p>Это пример расчёта стоимости. Возможность выполнить обе операции одним краном уточняют по массе груза, '
         'вылетам в обеих точках, высоте крюка и доступному времени на объекте.</p>'
+        '<h3 id="smena-60-t">Когда одна смена 60 т обойдётся дешевле двух выездов</h3>'
+        '<p>Например, чиллер можно подать с полуприцепа прямо на раму. Для этого варианта в проекте предусмотрен '
+        f'<a href="/avtokrany/60-tonn/">автокран 60 т</a>. Ориентир за одну смену — {money(rates[60])}. '
+        f'Разница со сменами 25 и 50 т из примера выше — {money(unload + lift - rates[60], estimate=True)} '
+        'в пользу прямого подъёма до учёта подачи и доплат.</p>'
+        f'<p>Если подача и доплаты за прямой подъём окажутся на {money(unload + lift - rates[60], estimate=True)} '
+        'дороже, чем за два выезда вместе, итоговые суммы сравняются. '
+        'Сопоставьте подачу и возврат всех машин, <a href="/avtokrany/60-tonn/#dostavka-protivovesa">перевозку противовеса</a>, '
+        'сборку гуська и ожидание полуприцепа. Уточните одинаковые условия по НДС. '
+        'Для прямой подачи проверьте, готова ли рама к моменту прибытия груза.</p>'
     )
 
 
@@ -5009,6 +5019,28 @@ def wheel_order(doc):
     doc = doc.replace('/assets/app.js?v=9', '/assets/app.js?v=15')
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/wheel-quotes.css?v=1">\n</head>')
     return doc.replace('</body>', '<script src="/assets/wheel-quotes.js?v=1"></script>\n</body>')
+
+
+def gantry_single_lift(rates):
+    """Сопоставление цены смен дорожного крана с отдельной сметой на козловой."""
+    rate = rates[25]
+    return f"""<h2 id="razovaya-razgruzka">Козловой кран или автокран для разгрузки на складе</h2>
+<p>Если нужно один раз снять станок с фуры у ворот, запросите стоимость выезда автокрана и отдельно
+<a href="/uslugi/takelazhnye-raboty/">перемещения станка в цех</a>. Для регулярной работы по всей длине склада
+уточните пролёт, длину пути и график перемещений. Эти данные нужны для сметы на козловой кран.</p>
+<p>Допустим, на открытой площадке есть место для опор, а по массе груза и вылету подходит
+<a href="/avtokrany/25-tonn/">дорожный автокран 25 т</a>. КРАН365 считает его работу по {money(rate, estimate=True)}
+за 8 часов с машинистом и топливом. Подача отдельно.</p>
+<div class="ptable-wrap"><table class="ptable"><thead><tr><th scope="col">График поставок</th>
+<th scope="col">Работа автокрана 25 т</th><th scope="col">Что добавить</th></tr></thead><tbody>
+<tr><th scope="row">Две фуры за одну смену</th><td>{money(rate, estimate=True)}</td><td>Одна подача, ожидание сверх смены при задержке.</td></tr>
+<tr><th scope="row">По одной фуре в два дня, по смене в день</th><td>{money(2 * rate, estimate=True)}</td><td>Два выезда либо стоянка на объекте по согласованию.</td></tr>
+</tbody></table></div>
+<p>Это стоимость работы автокрана. Для козлового крана сравните за тот же период аренду, подготовку путей, монтаж,
+демонтаж и вывоз. В обеих сметах укажите одну и ту же конечную точку, например место установки станка в цехе.</p>
+<p><a href="/avtokrany/25-tonn/#autocrane-estimate">Рассчитать смены и подачу автокрана</a> ·
+<a href="#order">Запросить смету на козловой кран</a></p>"""
+
 
 
 def gantry_template(part):
@@ -6952,7 +6984,8 @@ def build():
                 models = tonnage_model_rows(models)
             examples += spec_table(models, model_columns)
             if gantry:
-                examples = gantry_template("mobile") + gantry_template("rail") + examples + gantry_wheel_load_html()
+                examples = (gantry_template("mobile") + gantry_single_lift(dict(AVTOKRAN))
+                            + gantry_template("rail") + examples + gantry_wheel_load_html())
             if pneumatic:
                 examples += (
                     '<h2 id="dostavka-lrt-1090">Что входит в доставку Liebherr LRT 1090-2.1 на трале</h2>'

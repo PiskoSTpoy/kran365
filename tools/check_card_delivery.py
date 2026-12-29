@@ -12,7 +12,7 @@ def check(page, tonnes):
     amount = q("#f-delivery")
     links = q("[data-request-model]")
     rate = int(q("#kk-type option").get_attribute("data-rate"))
-    heavy = tonnes in (90, 150, 250)
+    heavy = tonnes in (60, 90, 150, 250)
     assert q("#kk-ballast").count() == int(heavy)
 
     def read_copy():

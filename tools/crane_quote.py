@@ -141,7 +141,7 @@ def enhance(doc, tn=None):
                       '<link rel="stylesheet" href="/assets/shift-sheet.css?v=2">\n'
                       '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
     sheet = 5 if tn else 4
-    if tn in (90, 150, 250):
+    if tn in (60, 90, 150, 250):
         # Доставка плит за весь заказ не зависит от числа выездов самого крана.
         marker = '<div role="status" aria-atomic="true">\n    <p id="kk-travel">'
         assert marker in doc
@@ -232,7 +232,7 @@ def site_examples(tn, rates):
     if tn in (60, 70, 90):
         other, task = {
             60: (50, 'Для подачи на кровлю сравните <a href="#liebherr-1060-3-1-vysota-kryuka-60-m">высоту крюка и рабочий вылет</a>. '
-                     'Уточните, входит ли в смету подготовка удлинителя.'),
+                     'Для Liebherr LTM 1060-3.1 посмотрите <a href="#dostavka-protivovesa">два варианта перевозки противовеса</a>.'),
             70: (60, 'Для дальнего пролёта приложите схему стоянки. '
                      'Сначала проверьте <a href="#liebherr-1070-4-2-na-vylete-20-m">условия подъёма на заданном вылете</a>.'),
             90: (100, 'Для установки оборудования за зданием важна вся траектория. '
