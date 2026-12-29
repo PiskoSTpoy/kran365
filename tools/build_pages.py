@@ -47,6 +47,7 @@ import city_lifts
 import platform_order
 import ruza
 import dolgoprudny
+import klin
 import order_blanks
 import city_jobs
 import platform_prices
@@ -995,6 +996,7 @@ def pricing_md():
         "(/avtovyshki/#avtovyshka-dlya-organizacii).\n"
     )
 
+    lines.append(f"В [Клину](/geo/klin/) вышка 28 м стоит {local_rental.rub(shifts.PRICES[shifts.LIFT])} за 8 часов с оператором и топливом. Подача отдельно. [Сравнение графиков на 7 и 8 часов](/geo/klin/#grafik).")
     lines.append("В [Долгопрудном](/geo/dolgoprudny/#ceny) можно рассчитать две подачи для разгрузки и монтажа в разные дни. Ставку полноприводной автовышки 32 м уточняйте отдельно.\n")
     lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
                  "вышек 18, 21 и 28 м. Стоимость подачи зависит от населённого пункта и конкретного въезда.\n")
@@ -3638,12 +3640,12 @@ def mo_delivery_prose():
     ], ["Объект", "Что указать диспетчеру"])
     directions = [
         ("Запад", ("odincovo", "krasnogorsk", "istra", "volokolamsk", "mozhaysk")),
-        ("Север и северо-восток", ("solnechnogorsk", "dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
+        ("Север и северо-восток", ("klin", "solnechnogorsk", "dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
         ("Восток", ("balashiha", "reutov", "noginsk", "elektrostal", "pavlovskiy-posad")),
         ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe", "zhukovskiy", "kolomna")),
         ("Юг", ("vidnoe", "podolsk", "domodedovo", "chekhov", "stupino", "serpuhov", "kashira")),
     ]
-    city_names = {slug: name for slug, _, name, *_ in GEO}
+    city_names = {slug: name for slug, _, name, *_ in GEO} | {"klin": klin.TOWN}
     city_rows = ''.join(
         f'<li><strong>{direction}</strong> — ' + ', '.join(
             '<a href="/geo/dolgoprudny/">Долгопрудный</a>' if slug == "dolgoprudny"
@@ -3651,7 +3653,7 @@ def mo_delivery_prose():
         ) + '</li>' for direction, slugs in directions
     )
     return (
-        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny"}).replace(
+        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny", klin.TOWN: "klin"}).replace(
             '<h3 id="ceny-vyshek-mo">', brand_routes.menu() + '<h3 id="ceny-vyshek-mo">') +
         '<h2>Из чего складывается смета</h2>'
         '<p><strong>Стоимость подачи автокрана за МКАД</strong> КРАН365 рассчитывает по адресу рабочего въезда, '
@@ -6420,6 +6422,18 @@ def build():
          [breadcrumb_ld(crumbs), blanks.schema(SITE), local_business_ld()])
     pages += 1
 
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (klin.TOWN, klin.URL)]
+    assert dict(AVTOKRAN)[25] == shifts.PRICES[shifts.CRANE] and rates[28] == shifts.PRICES[shifts.LIFT]
+    service = service_ld(klin.H1, klin.LEAD, None, area=klin.TOWN)
+    service["offers"] = [shifts.offer(path) for path in (shifts.LIFT, shifts.CRANE)]
+    prose = klin.prose() + price_terms(estimate=True, confirmed=True) + "<h2>Частые вопросы</h2>" + faq_html(klin.FAQ)
+    page(klin.FILE, klin.TITLE, klin.DESC, crumbs,
+         hero("Московская область", klin.H1, klin.LEAD, None, show_hour=False,
+              cta_label="Рассчитать подачу", comparison_link=("#grafik", "Проверить график вышки")),
+         klin.order(body(prose, "")),
+         [breadcrumb_ld(crumbs), service, faq_ld(klin.FAQ), local_business_ld()])
+    pages += 1
+
     dp = dolgoprudny
     crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (dp.TOWN, dp.URL)]
     prices_dp = (dict(AVTOKRAN)[25], rates[28])
@@ -7084,6 +7098,7 @@ def build():
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
     urls.append(dolgoprudny.URL)
+    urls.append(klin.URL)
     urls.append(order_blanks.URL)
     for g in GEO:
         urls.append("/geo/%s/" % g[0])
@@ -7108,6 +7123,7 @@ def build():
         MO_DELIVERY_PATH: "0.9",
         ruza.URL: "0.8",
         dolgoprudny.URL: "0.8",
+        klin.URL: "0.8",
         "/avtokrany/25-tonn/": "0.8",
         "/avtokrany/32-tonn/": "0.8",
         "/avtokrany/50-tonn/": "0.8",
