@@ -24,9 +24,11 @@
   remove.className = 'btn btn--ghost';
   remove.textContent = 'Убрать расчёт';
   const preview = document.createElement('div');
-  preview.className = 'field';
+  const fields = document.createElement('div');
+  fields.className = 'field';
   preview.hidden = true;
-  preview.append(label, field, remove);
+  fields.append(label, field, remove);
+  preview.append(fields);
   form.querySelector('button[type="submit"]').before(preview);
 
   function setSummary(text) {
@@ -50,6 +52,9 @@
     return '';
   }
   const blocks = Array.from(panel.querySelectorAll('[data-block]'));
+  const staged = byId('staged');
+  const shifts = byId('shifts');
+  const rubles = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
   function blockList() {
     let count = 0, total = 0, max = 0, heaviest;
     const rows = [];
@@ -69,6 +74,18 @@
     if (!count) return error('Укажите количество хотя бы для одной марки.');
     rows.push('Всего ' + number.format(count) + ' шт. — ' + kg(total) + ' (' + number.format(total / 1000) + ' т).',
       'Самый тяжёлый блок — ФБС ' + heaviest + ', ' + kg(max) + ' без оснастки.');
+    if (staged && staged.value.trim()) {
+      const raw = staged.value.trim();
+      if (!/^\d+$/.test(raw) || Number(raw) > count)
+        return error('Блоков с промежуточной разгрузкой должно быть от 0 до ' + count + '. Укажите целое число.');
+      rows.push('Сначала на площадку — ' + Number(raw) + ' шт. Поштучные подъёмы с учётом монтажа — ' + (count + Number(raw)) + '.');
+    }
+    if (shifts && shifts.value) {
+      const cost = Number(shifts.dataset.rate) * Number(shifts.value);
+      rows.push('Для сравнения, дорожный автокран 25 т, ' + shifts.value + ' × 8 ч — ' + rubles.format(cost) + ' ₽.',
+        'Доля аренды на блок ≈ ' + rubles.format(cost / count) + ' ₽. Оператор и топливо включены. Без подачи, доставки блоков и работы бригады.',
+        'Уточнить применимость крана и срок работ.');
+    }
     result.textContent = rows.join('\n');
     apply.hidden = false;
     return 'Справочные массы по ГОСТ 13579-2018. Сверить с поставщиком.\n' + result.textContent;
@@ -76,6 +93,8 @@
   if (blocks.length) {
     byId('clear').addEventListener('click', () => {
       blocks.forEach(input => { input.value = ''; });
+      if (staged) staged.value = '';
+      if (shifts) shifts.value = '';
       clear();
       calculate();
       blocks[0].focus();

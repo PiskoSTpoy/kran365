@@ -1177,7 +1177,7 @@ BLOG_TITLE_SHORT = {
     "jcb-3cx-ili-4cx-chto-vybrat": "JCB 3CX или 4CX — сравнение и цены за смену",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen": "Вес плиты перекрытия ПК и выбор крана",
     "skolko-vesit-armatura-12-metrov-kakoy-kran-nuzhen": "Вес арматуры 12 метров и расчёт пачки",
-    "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": "Сколько весит блок ФБС и как выбрать кран",
+    "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": "Кран для ФБС — монтаж, вес блоков и цена аренды",
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": "Вес бортового камня и выбор техники",
     "skolko-vesit-dorozhnaya-plita-2p30-18-30-kakoy-kran-nuzhen": "Вес дорожной плиты 2П30.18-30 и выбор крана",
     "skolko-vesit-dvutavr-12-metrov-kakoy-kran-nuzhen": "Сколько весит двутавр длиной 12 метров",
@@ -1371,8 +1371,8 @@ BLOG_META_DESCRIPTION = {
         "Масса плит ПК по заводским таблицам. Как проверить автокран на вылетах 10 и 18 м "
         "и какие данные нужны для расчёта монтажа.",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": (
-        "ФБС 24.4.6-Т — 1 300 кг, 24.6.6-Т — 1 960 кг по ГОСТ. "
-        "Размеры 14 марок, расчёт массы партии и заявка на автокран в Москве и области."
+        f"Автокран для монтажа ФБС в Москве и области. 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])} за 8 часов без подачи. "
+        "Вес 14 марок, расчёт числа подъёмов и аренды на один блок."
     ),
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": (
         "Сколько весят камень БР100.30.15 и поддон. "
@@ -2416,12 +2416,26 @@ def lot_mass_html(kind):
             for mark, _, _, _, _, kg in FBS_HEAVY)
         return f"""
         <section id="raschet-massy" class="price-terms" style="scroll-margin-top:95px" aria-label="Расчёт массы партии ФБС">
-          <h3 style="margin-top:0">Сколько весят блоки разных марок в одной партии?</h3>
+          <h3 style="margin-top:0">Расчёт массы ФБС, числа подъёмов и аренды крана</h3>
           <p>Три ФБС 24.4.6-Т по 1 300 кг и два ФБС 12.5.6-Т по 790 кг весят вместе 5 480 кг.
           При поштучной разгрузке самый тяжёлый блок весит 1 300 кг без оснастки.</p>
           <div id="mass-panel" hidden>
             <p>Введите количество в штуках для нужных марок. Остальные поля оставьте пустыми.</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:12px">{items}</div>
+            <div class="field" style="margin-top:16px">
+              <label for="mass-staged">Сколько блоков сначала выгрузят на площадку?</label>
+              <input id="mass-staged" class="input" inputmode="numeric" maxlength="6" placeholder="Укажите число или оставьте пустым">
+              <small>Введите 0, если все блоки монтируют прямо с машины. На каждый блок с промежуточной разгрузкой добавляем один подъём.</small>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label for="mass-shifts">Аренда дорожного автокрана 25 т для сравнения</label>
+              <select class="input" id="mass-shifts" data-rate="{shifts.PRICES[shifts.CRANE]}">
+                <option value="">Подобрать кран и срок по заявке</option>
+                <option value="1">1 смена на 8 часов</option>
+                <option value="2">2 смены по 8 часов</option>
+              </select>
+              <small>Срок берите из графика работ. Класс машины проверим по вылету и грузу с оснасткой.</small>
+            </div>
             <p id="mass-result" style="font-weight:700;white-space:pre-line" role="status" aria-atomic="true"></p>
             <a id="mass-apply" href="#order" hidden>Перенести список блоков в заявку</a>
             <button class="btn btn--ghost" type="button" id="mass-clear">Очистить</button>
@@ -2431,7 +2445,7 @@ def lot_mass_html(kind):
           Самый дальний блок может оказаться легче самого тяжёлого.</p>
           <p><a href="/avtokrany/#autocrane-estimate">Рассчитать стоимость смен и подачи автокрана в Москве и области</a></p>
         </section>
-        <script defer src="/assets/lot-mass.js?v=2"></script>"""
+        <script defer src="/assets/lot-mass.js?v=3"></script>"""
     if kind == "sheet":
         heading = "Масса листа, пачки и всей партии"
         inputs = (quantity("width", "Ширина, мм", 1500)
@@ -6231,7 +6245,8 @@ def build():
                     parts.append(equipment_budget())
             if s == "skolko-stoit-arenda-krana" and anchor == "sravnit-smety":
                 parts.append(compare_quotes_html())
-            if index == 0 and s in MASS_CALCULATORS:
+            if (anchor == "massa-blokov-fbs-po-gost-13579-2018" or
+                    (index == 0 and s in MASS_CALCULATORS and MASS_CALCULATORS[s] != "fbs")):
                 parts.append(lot_mass_html(MASS_CALCULATORS[s]))
             if index == 0 and article_cover:
                 path, width, height, alt, caption = article_cover
@@ -6296,7 +6311,7 @@ def build():
         if s == "montazh-ktp-kranom":
             sheet_link = ("#vedomost", "Заполнить ведомость")
         if s in MASS_CALCULATORS:
-            sheet_link = ("#raschet-massy", "Рассчитать массу")
+            sheet_link = ("#raschet-massy", "Рассчитать массу и аренду" if MASS_CALCULATORS[s] == "fbs" else "Рассчитать массу")
         if s in ROOF_GUIDES:
             sheet_link = ("/uslugi/podem-na-kryshu/#vedomost", "Ведомость для кровли")
         if s == "skolko-stoit-arenda-krana":
