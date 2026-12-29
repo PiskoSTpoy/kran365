@@ -106,10 +106,7 @@ def prose(rates, date):
 
 
 def enhance(doc):
-    option = f'<option data-rate="{shifts.PRICES[shifts.LIFT]}">28 м</option>'
-    assert doc.count(option) == 1
-    doc = doc.replace(option, option.replace('data-rate=', 'data-shift-hours="8" data-rate='))
-    doc = doc.replace('/assets/platform-quote.js?v=13', '/assets/platform-quote.js?v=14')
+
     marker = '<div class="platform-plan">'
     if doc.count(marker) != 1 or doc.count('id="f-platform-place"') != 1:
         raise ValueError('Проверьте форму Рузы')

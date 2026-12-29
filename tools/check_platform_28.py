@@ -86,6 +86,7 @@ def check(browser, width, shots):
         visit(f'/avtovyshki/{size}-metrov/')
         q('[data-pair-request="28-32"]').click()
         text = draft()
+        assert '28 м — 42 600 ₽' in text and '32 м — от 47 760 ₽' in text, text
         assert all(money(2*n) in text for n in (rates[28], rates[32], rates[32]-rates[28])), text
         floor.evaluate("e=>e.closest('details').open=true")
         floor.fill('27')

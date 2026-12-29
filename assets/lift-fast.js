@@ -67,7 +67,10 @@
       note = true;
     } else if (option?.dataset.rate) {
       const amount = Number(option.dataset.rate) * (valid ? Number(n) : 1);
-      message = 'от ' + amount.toLocaleString('ru-RU') + '\u00a0₽' + (valid ? '' : ' за смену');
+      const price = amount.toLocaleString('ru-RU') + '\u00a0₽';
+      message = option.dataset.shiftHours === '8'
+        ? price + (valid && Number(n) > 1 ? ' за ' + n + ' × 8 ч' : ' за 8 часов')
+        : 'от ' + price + (valid ? '' : ' за смену');
     } else {
       const needs = ['f-platform-height','f-platform-floor','f-platform-load','f-platform-offset'];
       if (n || needs.some(k => id(k)?.value.trim())) {

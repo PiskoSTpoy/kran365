@@ -39,4 +39,4 @@ def enhance(doc, height):
 </div></section>'''
     doc = doc[:start] + replacement + doc[end:]
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/lift-fast.css?v=1">\n</head>')
-    return doc.replace('</body>', '<script src="/assets/lift-fast.js?v=1"></script>\n</body>')
+    return doc.replace('</body>', '<script src="/assets/lift-fast.js?v=2"></script>\n</body>')

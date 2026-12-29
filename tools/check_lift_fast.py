@@ -58,6 +58,8 @@ def check(browser, width, screen, shots):
         expected = f'{3*rate:,} ₽'.replace(',',' ') if rate else ''
         if rate:
             assert str(rate*3) in digits(result)
+        if n == 28:
+            assert 'от ' not in result.inner_text() and '8 ч' in result.inner_text()
         cta.click()
         msg = copy()
         assert f'{n} м' in msg and 'Число смен: 3' in msg

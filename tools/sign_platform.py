@@ -1,6 +1,8 @@
 """Страница аренды автовышки для вывесок и дополнительные точки в общей заявке."""
 from html import escape
 
+import confirmed_shifts as shifts
+
 
 SLUG = "avtovyshka-dlya-montazha-vyvesok"
 FILE = f"uslugi/{SLUG}/index.html"
@@ -16,12 +18,20 @@ def money(amount):
     return f"{amount:,}".replace(",", " ") + " ₽"
 
 
+def shift_price(height, rate, count):
+    if height == 28:
+        if rate != shifts.PRICES[shifts.LIFT]:
+            raise ValueError("Ставка 28 м расходится с подтверждённой ценой за 8 часов")
+        return money(rate * count)
+    return f"от {money(rate * count)}" if rate else "По запросу"
+
+
 def faqs(rates):
     return [
         ("Входит ли монтаж вывески в цену аренды автовышки?",
          "В ставку КРАН365 входят работа оператора и топливо. Монтажников, подключение подсветки и крепёж в расчёт аренды не включаем. Отдельно уточните подачу и возможную переработку."),
         ("Сколько стоят две смены автовышки 28 м для замены вывесок?",
-         f"По прайсу КРАН365 одна смена автовышки 28 м стоит от {money(rates[28])}, две — от {money(2 * rates[28])} без подачи и доплат. Стоимость выездов зависит от адресов и графика."),
+         f"Автовышка 28 м стоит {money(rates[28])} за 8 часов с оператором и топливом. Две такие смены стоят {money(2 * rates[28])}. Подачу и доплаты считаем отдельно."),
         ("Как запросить автовышку на несколько часов до открытия магазина?",
          "Отметьте в форме «Нужно на несколько часов». Укажите, когда откроют въезд и к какому времени нужно освободить площадку. Минимальную оплату и подачу КРАН365 уточнит по заявке."),
         ("Можно ли за одну смену поменять вывески на двух магазинах?",
@@ -34,10 +44,10 @@ def faqs(rates):
 def shift_table(rates, price_date, table_id):
     rows = []
     for height, rate in sorted(rates.items()):
-        costs = (f"<td>от {money(rate)}</td><td>от {money(rate * 2)}</td>"
-                 if rate else '<td colspan="2">По запросу</td>')
+        costs = (''.join(f"<td>{shift_price(height, rate, n)}</td>" for n in (1, 2))
+                 if rate or height == 28 else '<td colspan="2">По запросу</td>')
         rows.append(f'<tr><th scope="row"><a href="/avtovyshki/{height}-metrov/">{height} м</a></th>{costs}</tr>')
-    return f"""<div class="ptable-wrap"><table class="ptable" id="{table_id}"><caption>Аренда без подачи и доплат по прайсу от {escape(price_date)}</caption>
+    return f"""<div class="ptable-wrap"><table class="ptable" id="{table_id}"><caption>Аренда без подачи и доплат. Для 28 м — смена 8 часов с оператором и топливом. Остальные классы по прайсу от {escape(price_date)}.</caption>
 <thead><tr><th scope="col">Класс</th><th scope="col">1 смена</th><th scope="col">2 смены</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>"""
 

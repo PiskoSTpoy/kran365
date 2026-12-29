@@ -892,18 +892,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in (roof_access.FILE, "uslugi/razgruzka-fur/index.html", container_unloading.FILE):
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
-    if rel_path in ('avtokrany/index.html', 'avtokrany/16-tonn/index.html', 'avtokrany/25-tonn/index.html',
-                    'avtokrany/60-tonn/index.html', 'avtovyshki/index.html', 'avtovyshki/28-metrov/index.html'):
-        marker = '<label for="f-quote-documents">'
-        assert doc.count(marker) == 1, rel_path
-        doc = doc.replace(marker, """<label for="f-other-quote">Есть смета дешевле? Укажите сумму и условия (необязательно)</label>
-      <input class="input ym-disable-keys" id="f-other-quote" name="other-quote" type="text" maxlength="160"
-             data-lift-detail="Прошу проверить, можно ли предложить дешевле на тех же условиях. Другая смета"
-             placeholder="Сумма, часы на объекте, подача, НДС" aria-describedby="other-quote-hint">
-      <small id="other-quote-hint">Проверим, можно ли снизить итог на тех же условиях. Название подрядчика и его контакты не нужны.</small>
-    </div>
-    <div class="field ym-hide-content" style="margin-top:12px">
-      """ + marker)
+
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
@@ -2235,11 +2224,13 @@ def param_table(items, base, unit, active=None, *, show_hour=True, show_rate_cla
         price = ('<b>%s</b> <span style="color:var(--muted-2);font-size:.82rem">/ смена</span>%s' % (money(p, estimate=estimate), price_hour_html(p) if show_hour else "")) if p else '<b>под запрос</b>'
         if p and show_rate_class:
             price += ' <span style="color:var(--muted-2);font-size:.82rem">· класс %d т</span>' % it[2]
-        if base == "/avtovyshki/" and v == 28 and active in (None, 28):
+        if base == "/avtovyshki/" and v == 28:
             price = f'<b>{money(p, estimate=True)}</b> / 8 часов'
         rows += '<tr%s><td><a href="%s%d-%s/" style="color:var(--ink)">%d %s</a></td><td>%s</td></tr>' % (
             cls, base, v, unit[1], v, parameter_unit(v, unit[0]), price)
     price_heading = "Ориентир за смену" if show_rate_class or estimate else "Цена"
+    if base == "/avtovyshki/":
+        price_heading = "Цена за смену"
     return '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Параметр</th><th>%s</th></tr></thead><tbody>%s</tbody></table></div>' % (price_heading, rows)
 
 def related_param(items, base, unit, active, title):
@@ -2754,19 +2745,10 @@ def tonnage_prose(tn, pr, faqs):
                   '<a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta">расчёт подачи в Московской области</a>. '
                   '<a href="/blog/skolko-stoit-arenda-krana/#kak-komplektatsiya-vliyaet-na-stavku-avtokrana-25-t">'
                   'Архивный пример расчёта подачи за МКАД</a>.</p>'
-                  '<p id="byudzhet-25-t"><strong>Хватит ли 30 000 ₽ на смену с подачей?</strong> '
-                  f"После оплаты смены за {money(pr, estimate=True)} на дорогу в обе стороны и доплаты "
-                  f"остаётся {money(30000-pr, estimate=True)}. "
-                  'В этой ставке все восемь часов отведены на работу. Если сравниваете со сметой '
-                  'по <a href="#smena-7-plus-1">схеме 7+1</a>, проверьте стоимость восьмого часа на объекте.</p>'
-                  '<p>Например, если за подачу туда и обратно согласовали 4 000 ₽, '
-                  f'в пределах бюджета останется {money(30000-pr-4000, estimate=True)}. '
-                  'Уточните, кто предоставляет стропальщика, привозит стропы и оплачивает их доставку. '
-                  'Если эти расходы ещё не согласованы, итоговая сумма пока неизвестна.</p>'
-                  '<p><strong>Как проверить, какой заказ дешевле с подачей?</strong> Если вам предлагают восемь рабочих часов '
-                  'с подачей за 28 000 ₽, итог КРАН365 будет ниже при сумме подачи и доплат меньше '
-                  f'{money(28000-pr, estimate=True)}. При равных суммах проверьте расходы на обратный выезд и условия по НДС. '
-                  '<a href="#f-other-quote">Указать сумму другой сметы</a>.</p>'
+                  '<p id="byudzhet-25-t"><strong>Что добавить к стоимости смены?</strong> '
+                  'Уточните стоимость подачи и обратного выезда, кто предоставляет стропальщика и привозит стропы. '
+                  'Если сравниваете со сметой по <a href="#smena-7-plus-1">схеме 7+1</a>, '
+                  'проверьте, сколько будет стоить восьмой час на объекте.</p>'
                   '<p><a href="#avtokran-vezdehod-25-t-6x6">Сравнить дорожный и полноприводный автокраны 25 т</a>.</p>')
             h += order_blanks.pointer("avtokran")
         elif tn in (60, 70, 90, 150, 250):
@@ -4686,6 +4668,12 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 f'<p>Ориентир опубликован {PRICE_UPDATED_HUMAN} года. '
                 '<a href="/uslugi/#smeta-na-tehniku">Рассчитать смены техники для объекта</a>.</p>')
     elif slug == "razgruzka-fur":
+        out += ('<h3 id="smena-25-t">Сколько стоит смена автокрана для разгрузки фуры?</h3>'
+                '<p>Если по массе самого тяжёлого места и вылету подходит '
+                '<a href="/avtokrany/25-tonn/">дорожный автокран 25 т</a>, '
+                f'8 часов с машинистом и топливом стоят {money(shifts.PRICES[shifts.CRANE], estimate=True)}. '
+                'Подачу рассчитываем отдельно по адресу. '
+                'Чтобы оценить, хватит ли одной смены, укажите число подъёмов и время прибытия каждой машины.</p>')
         out += ('<p>Нужно снять с платформы сам контейнер? '
                 '<a href="/uslugi/razgruzka-konteynerov/">Рассчитайте установку контейнера 20 или 40 футов автокраном</a>. '
                 'Для расчёта укажите фактическую массу и расстояние до места установки.</p>')

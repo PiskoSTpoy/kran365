@@ -21,6 +21,8 @@
   const parking = document.getElementById('f-platform-return');
   const rates = new Map(Array.from(height.querySelectorAll('[data-rate]'),
     o => [o.value.split(' ')[0], Number(o.dataset.rate)]));
+  const confirmed = new Set(Array.from(height.querySelectorAll('[data-shift-hours="8"]'),
+    o => o.value.split(' ')[0]));
   const rub = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   for (const link of document.querySelectorAll('[data-pair-request],[data-floor-request]')) {
     link.addEventListener('click', () => {
@@ -264,9 +266,11 @@
         const [a, b] = pair.split('-');
         const amount = n => rub(n * (valid ? Number(shifts) : 1)) + '\u00a0₽';
         const term = valid ? 'Количество смен — ' + shifts : 'За одну смену';
+        const price = metres => metres + ' м — ' + (confirmed.has(metres)
+          ? amount(rates.get(metres)) + ' (смена 8 часов)'
+          : 'от ' + amount(rates.get(metres)));
         result.textContent = pricedPair
-          ? term + '. ' + a + ' м — от ' + amount(rates.get(a)) + ', ' +
-            b + ' м — от ' + amount(rates.get(b)) + '. Разница — ' +
+          ? term + '. ' + price(a) + ', ' + price(b) + '. Разница — ' +
             amount(Math.abs(rates.get(a) - rates.get(b))) + '. Без подачи и доплат.'
           : 'Запросим две отдельные сметы на одну задачу. Цена 50 м по запросу.';
       } else if (!height.selectedOptions[0]?.hasAttribute("data-rate")) {

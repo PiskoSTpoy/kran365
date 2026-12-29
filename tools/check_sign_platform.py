@@ -28,12 +28,21 @@ def markup(html):
     rates = {el.get_text(strip=True): int(el['data-rate'] or 0)
              for el in soup.select('#f-platform-class option[data-rate]')}
     assert rates['50 м'] == 0
+    assert rates['28 м'] == 21300
+    visible = ' '.join(soup.main.get_text(' ', strip=True).split())
+    assert '8 часов' in visible and 'от 21 300 ₽' not in visible and 'от 42 600 ₽' not in visible
+    answers = ' '.join(str(item) for item in schema if 'FAQPage' in str(item))
+    assert '21 300 ₽ за 8 часов' in answers and '42 600 ₽' in answers
+    assert 'от 21 300 ₽' not in answers and 'от 42 600 ₽' not in answers
     rows = soup.select('#sign-rates tbody tr')
     assert len(rows) == len(rates)
     for row in rows:
         rate = rates[row.th.get_text(strip=True)]
         values = [' '.join(el.get_text().split()) for el in row.select('td')]
-        expected = ['от ' + signs.money(rate * count) for count in (1, 2)] if rate else ['По запросу']
+        if row.th.get_text(strip=True) == '28 м':
+            expected = ['21 300 ₽', '42 600 ₽']
+        else:
+            expected = ['от ' + signs.money(rate * count) for count in (1, 2)] if rate else ['По запросу']
         assert values == expected, (values, expected)
     return rates
 

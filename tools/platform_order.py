@@ -1,6 +1,7 @@
 """Адрес подачи и перенос сметы в заявку на автовышку."""
 
 from html import escape
+import confirmed_shifts as shifts
 from mo_locations import route_places
 
 
@@ -19,6 +20,10 @@ def enhance(doc, height, rates):
         option = f'<option data-rate="{rate or ""}"{selected}>{meters} м</option>'
         if doc.count(option) != 1:
             raise ValueError(f"Проверьте ставку и выбранную высоту {meters} м")
+        if meters == 28:
+            if rate != shifts.PRICES[shifts.LIFT]:
+                raise ValueError("Сверьте ставку за 8 часов для автовышки 28 м")
+            replace_once(option, option.replace('data-rate=', 'data-shift-hours="8" data-rate='))
 
     replace_once('<label for="f-comment">Что нужно и на какой объект</label>',
                  '<label for="f-comment">Какая работа нужна</label>')

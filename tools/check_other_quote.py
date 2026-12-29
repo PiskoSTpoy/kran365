@@ -1,4 +1,4 @@
-"""Offline test for competing estimates in hire requests."""
+"""Offline test for published rates in hire requests."""
 import argparse
 from pathlib import Path
 
@@ -30,13 +30,11 @@ def run(browser, width):
     for path in ["/avtokrany/16-tonn/","/avtokrany/","/avtokrany/60-tonn/","/avtokrany/25-tonn/","/avtovyshki/28-metrov/","/avtovyshki/"]:
         p.goto(cat.HOST + path)
         p.add_style_tag(content='html,*{scroll-behavior:auto!important;transition:none!important}')
-        box = q('#f-other-quote')
-        assert box.count()==1 and 'Другая смета' not in draft(), path
-        entry = '29419, 8 ч на объекте с подачей'
-        box.fill(entry)
-        t = draft()
-        assert t.count(entry)==1 and 'предложить дешевле' in t, (path,t[:420])
-        assert '29419' not in p.url
+        assert not q('#f-other-quote').count(), path
+        message = draft()
+        assert 'предложить дешевле' not in message and 'Другая смета' not in message, path
+        if '16-tonn' in path:
+            assert '20 800' not in message and '20 800' not in p.locator('body').inner_text()
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), path
     assert not errors, errors
     ctx.close()

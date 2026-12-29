@@ -29,6 +29,10 @@ def markup(html):
     rates = {el.get_text(strip=True): int(el['data-rate'] or 0)
              for el in soup.select('#f-platform-class option[data-rate]')}
     assert rates['50 м'] == 0
+    assert rates['28 м'] == 21300
+    visible = ' '.join(soup.main.get_text(' ', strip=True).split())
+    assert '8 часов' in visible and 'от 21 300 ₽' not in visible and 'от 42 600 ₽' not in visible
+    assert '28 м стоит 21 300 ₽ за 8 часов' in visible
     with (catalog.ROOT / "kran365-avtovyshki.csv").open(encoding="utf-8-sig") as fp:
         table = csv.reader(fp, delimiter=";")
         next(table)
@@ -38,7 +42,13 @@ def markup(html):
     for row in rows:
         rate = rates[row.th.get_text(strip=True)]
         values = [' '.join(el.get_text().split()) for el in row.select('td')]
-        expected = ['от ' + winter_platform.money(rate * count) for count in (1, 2)] if rate else ['По запросу'] * 2
+        if row.th.get_text(strip=True) == '28 м':
+            expected = ['21 300 ₽', '42 600 ₽']
+            labels = [a['aria-label'] for a in row.select('td a')]
+            assert labels == ['Автовышка 28 м, одна смена на 8 часов, 21 300 ₽',
+                              'Автовышка 28 м, две смены по 8 часов, 42 600 ₽']
+        else:
+            expected = ['от ' + winter_platform.money(rate * count) for count in (1, 2)] if rate else ['По запросу'] * 2
         assert values == expected, (values, expected)
     return rates
 

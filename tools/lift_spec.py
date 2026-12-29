@@ -147,13 +147,13 @@ def compare_28(rates):
 <p>Для сравнения, у <a href="https://multitelgroup.com/en/Piattaforme/mj-320/" target="_blank" rel="noopener">Multitel Pagliero MJ 320</a>
 высота платформы до 30,2 м. Завод указывает максимальный вылет 23 м при 280 кг и 24,7 м при 120 кг.
 Это примеры двух моделей. Доступ к точке проверяем по диаграмме конкретной машины с учётом шасси и препятствий.</p>
-<p>Смена автовышки 28 м на 8 часов стоит {rub(rates[28])}, ориентир для <a href="/avtovyshki/32-metrov/">32 м</a> — от {rub(rates[32])}.
+<p>Аренда автовышки 28 м стоит {rub(rates[28])} за 8 часов с оператором и топливом. Ориентир для <a href="/avtovyshki/32-metrov/">32 м</a> — от {rub(rates[32])}.
 При одинаковой продолжительности смены разница по этим ставкам составит {rub(abs(rates[32] - rates[28]))} без подачи и доплат.
 Наличие и стоимость согласуем на дату работ.</p>
 <p>Если в задании указано 30 м, <a href="/avtovyshki/32-metrov/#vysota-30-ili-32">сравните вышки 30 и 32 м при нагрузке 280 кг</a>.
 Отдельно уточните, относится ли отметка к светильнику или к полу люльки.</p>
-<p>Для обшивки ангара в Раменском две смены вышки 28 м стоят от {rub(2 * rates[28])} без подачи и доплат.
-Если монтажникам нужна люлька ещё и в день приёмки ферм, три смены обойдутся от {rub(3 * rates[28])}.
+<p>Для обшивки ангара в Раменском две смены вышки 28 м по 8 часов стоят {rub(2 * rates[28])}.
+Если монтажникам нужна люлька ещё и в день приёмки ферм, три смены обойдутся в {rub(3 * rates[28])}. Оператор и топливо включены. Подача и доплаты отдельно.
 <a href="/geo/ramenskoe/#avtovyshka">Сравнить графики вышки в Раменском</a>. Работу крана для разгрузки считают отдельно.</p>
 <p class="lift-spec-links"><a href="#order" data-pair-request="28-32">Сравнить 28 и 32 м на свой срок</a></p>
 </section><!-- section-toc -->'''
@@ -297,5 +297,5 @@ body.print-platform > :not(#platform-sheet) { display:none !important }
 #platform-sheet { white-space:pre-wrap; overflow-wrap:anywhere; font:12pt/1.5 sans-serif; color:#111 }
 </style>
 </head>''')
-    version = 14 if multiple_stops else 13
+    version = 15
     return doc.replace('platform-quote.js?v=6', f'platform-quote.js?v={version}')
