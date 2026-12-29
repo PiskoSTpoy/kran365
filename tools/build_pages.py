@@ -925,6 +925,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in (roof_access.FILE, "uslugi/razgruzka-fur/index.html", container_unloading.FILE):
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
+    doc = shifts.yandex_order(doc, rel_path)
 
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:

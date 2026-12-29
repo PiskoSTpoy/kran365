@@ -34,3 +34,27 @@ def offer(path):
             "referenceQuantity": {"@type": "QuantitativeValue", "value": 8, "unitCode": "HUR"},
         },
     }
+
+
+# Ссылка без якоря оставляет кнопку чата над раскрытой специализацией.
+def yandex_link(path, title):
+    service_id = {CRANE: 4521, LIFT: 4522}[path]
+    return (f'<a href="https://uslugi.yandex.ru/profile/AleksejKamnev-3445311?occupationId=%2Farenda'
+            f'&amp;serviceId={service_id}&amp;specId=4524" target="_blank" rel="noopener">{title}</a>')
+
+
+def yandex_order(doc, file):
+    target = {
+        "avtokrany/index.html": (CRANE, "автокрана"),
+        "avtovyshki/index.html": (LIFT, "автовышки"),
+        CRANE[1:] + "index.html": (CRANE, "автокрана 25 т"),
+        LIFT[1:] + "index.html": (LIFT, "автовышки 28 м"),
+    }.get(file)
+    if not target:
+        return doc
+    marker = '<p id="orderFallback"'
+    assert doc.count(marker) == 1
+    end = doc.index('</p>', doc.index(marker)) + len('</p>')
+    path, machine = target
+    link = yandex_link(path, f"Аренда {machine} через Яндекс Исполнителей")
+    return doc[:end] + f'\n  <p class="order-fallback">{link}. В профиле Алексея Камнева нажмите «Чат» и отправьте текст заявки.</p>' + doc[end:]
