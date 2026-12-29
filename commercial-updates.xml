@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T14:32:24Z</updated>
+  <updated>2026-12-29T14:48:40Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -407,19 +407,19 @@
   <entry>
     <id>https://kran365.ru/geo/podolsk/</id>
     <title>Аренда автовышки и автокрана в Подольске | КРАН365</title>
-    <updated>2026-12-29T08:38:31Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/podolsk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/balashiha/</id>
     <title>Аренда автокрана и автовышки в Балашихе | КРАН365</title>
-    <updated>2026-12-28T08:22:42Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/balashiha/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/domodedovo/</id>
     <title>Аренда автокрана и автовышки в Домодедово | КРАН365</title>
-    <updated>2026-12-28T08:22:42Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/domodedovo/" type="text/html" />
   </entry>
   <entry>
@@ -431,7 +431,7 @@
   <entry>
     <id>https://kran365.ru/geo/himki/</id>
     <title>Аренда автокрана и автовышки в Химках | КРАН365</title>
-    <updated>2026-12-29T12:24:22Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/himki/" type="text/html" />
   </entry>
   <entry>
@@ -449,61 +449,61 @@
   <entry>
     <id>https://kran365.ru/geo/istra/</id>
     <title>Аренда автокрана и автовышки в Истре | КРАН365</title>
-    <updated>2026-12-27T22:42:20Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/istra/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/vidnoe/</id>
     <title>Аренда автокрана и автовышки в Видном | КРАН365</title>
-    <updated>2026-12-27T19:24:27Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/vidnoe/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/dmitrov/</id>
     <title>Аренда автокрана и автовышки в Дмитрове | КРАН365</title>
-    <updated>2026-12-27T19:37:31Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/dmitrov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/kotelniki/</id>
     <title>Аренда автокрана и автовышки в Котельниках | КРАН365</title>
-    <updated>2026-12-27T19:37:31Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/kotelniki/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/sergiev-posad/</id>
     <title>Аренда автокрана и автовышки в Сергиевом Посаде | КРАН365</title>
-    <updated>2026-12-27T20:06:40Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/sergiev-posad/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/noginsk/</id>
-    <title>Аренда автокрана и автовышки в Ногинске | КРАН365</title>
-    <updated>2026-12-27T20:06:40Z</updated>
+    <title>Аренда автовышки и автокрана в Ногинске — цены за 8 часов</title>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/noginsk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/solnechnogorsk/</id>
     <title>Аренда автокрана и автовышки в Солнечногорске | КРАН365</title>
-    <updated>2026-12-29T14:32:24Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/solnechnogorsk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/chekhov/</id>
     <title>Аренда автокрана и автовышки в Чехове | КРАН365</title>
-    <updated>2026-12-27T21:23:04Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/chekhov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/stupino/</id>
     <title>Аренда автокрана и автовышки в Ступине | КРАН365</title>
-    <updated>2026-12-27T21:23:04Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/stupino/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/kolomna/</id>
-    <title>Аренда автокрана и автовышки в Коломне | КРАН365</title>
-    <updated>2026-12-28T08:32:59Z</updated>
+    <title>Аренда автокрана и автовышки в Коломне — цены за 8 часов</title>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/kolomna/" type="text/html" />
   </entry>
   <entry>
@@ -515,43 +515,43 @@
   <entry>
     <id>https://kran365.ru/geo/volokolamsk/</id>
     <title>Аренда автовышки и автокрана в Волоколамске | КРАН365</title>
-    <updated>2026-12-27T21:50:16Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/volokolamsk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/mozhaysk/</id>
     <title>Аренда автокрана 25 т и автовышки в Можайске | КРАН365</title>
-    <updated>2026-12-27T21:50:16Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/mozhaysk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/serpuhov/</id>
     <title>Аренда автовышки и автокрана в Серпухове | КРАН365</title>
-    <updated>2026-12-27T21:50:16Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/serpuhov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/kashira/</id>
     <title>Аренда автокрана 25 т и автовышки в Кашире | КРАН365</title>
-    <updated>2026-12-27T22:58:17Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/kashira/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/elektrostal/</id>
     <title>Аренда автовышки и автокрана в Электростали | КРАН365</title>
-    <updated>2026-12-27T21:50:16Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/elektrostal/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/pavlovskiy-posad/</id>
     <title>Аренда автокрана 25 т и автовышки в Павловском Посаде</title>
-    <updated>2026-12-27T21:50:16Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/pavlovskiy-posad/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/shchelkovo/</id>
     <title>Аренда автокрана и автовышки в Щёлково — цены за смену</title>
-    <updated>2026-12-29T08:55:01Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/shchelkovo/" type="text/html" />
   </entry>
   <entry>
@@ -587,7 +587,7 @@
   <entry>
     <id>https://kran365.ru/geo/ruza/</id>
     <title>Аренда автовышки в Рузе — цены за смену и подача | КРАН365</title>
-    <updated>2026-12-29T08:02:09Z</updated>
+    <updated>2026-12-29T14:48:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/ruza/" type="text/html" />
   </entry>
   <entry>
