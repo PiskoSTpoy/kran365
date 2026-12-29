@@ -47,7 +47,7 @@
 | [Автовышка 45 м](/avtovyshki/45-metrov/) | от 37 420 ₽ | от 74 840 ₽ |
 | [Автовышка 50 м](/avtovyshki/50-metrov/) | По запросу | По запросу |
 
-Цена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 и 25 м](/avtovyshki/#avtovyshka-24-25-m), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.
+Цена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 м](/avtovyshki/#avtovyshka-24-25-m), [25 м со сравнением смет](/avtovyshki/25-metrov/), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.
 
 [Сравнение смены 28 м с тарифом 7+1](/avtovyshki/28-metrov/#smena-28). Если из восьми часов один отведён на подачу, отдельно уточните стоимость восьмого часа на объекте.
 

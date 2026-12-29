@@ -122,7 +122,7 @@ def main():
         # Текст варианта переходит в заявку, а URL определяет цену и ссылку на карточку.
         lifts = re.findall(r'<option data-order-type="Автовышка"(?: data-shift-hours="8")? value="([^"]+)" data-rate="[^"]*">([^<]*)</option>',
                            match.group(0))
-        # В меню только классы из прайса. На подбор 20, 22 и 30 м ведут отдельные ссылки.
+        # В меню только классы из прайса. На подбор 20, 22, 25 и 30 м ведут отдельные ссылки.
         with io.open(os.path.join(ROOT, "kran365-avtovyshki.csv"), encoding="utf-8-sig") as source:
             expected = {(urlsplit(row[6]).path, row[1]) for row in list(csv.reader(source, delimiter=";"))[1:]}
         if not expected or len(lifts) != len(expected) or set(lifts) != expected:
@@ -150,7 +150,7 @@ def main():
         raise ValueError("Не найден калькулятор на главной")
 
     fixed = set(re.findall(r'data-shift-hours="8" value="([^"]+)"', html))
-    for link in ("/avtovyshki/20-metrov/", "/avtovyshki/22-metra/", "/avtovyshki/30-metrov/"):
+    for link in ("/avtovyshki/20-metrov/", "/avtovyshki/22-metra/", "/avtovyshki/25-metrov/", "/avtovyshki/30-metrov/"):
         if f'href="{link}"' not in html:
             raise ValueError("Пропала ссылка на подбор " + link)
     if fixed != set(shifts.PRICES):

@@ -1,0 +1,11 @@
+#bill25{padding:clamp(12px,3vw,22px);border:1px solid #d6dde3;border-radius:14px;background:#f7f9fb;color:#172432;margin-block:1.25rem}
+#bill25 label,#bill25 output{display:block;font-size:1rem;line-height:1.45}
+#bill25 label{margin-block:.6rem}
+#bill25 input{display:block;width:100%;margin-top:.25rem;box-sizing:border-box;min-width:0;background:white;color:#172432;border:1px solid #8595a3;border-radius:6px;padding:.6rem;font-size:1rem}
+#bill25 input:focus-visible{outline:2px solid #245688}
+#bill25 .bill25-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:1rem}
+#bill25 fieldset{min-width:0;margin:0;border:0;padding:0}
+#bill25 legend{font-size:1.08rem;font-weight:700;padding:0}
+#bill25 output{padding:1rem;background:#fff2d7;border-left:4px solid #f5a400;font-weight:600;margin:.75rem 0;overflow-wrap:anywhere}
+#bill25 button{color:#172432;border:1px solid #8595a3;background:white;white-space:normal;line-height:1.4;max-width:100%}
+#bill25 button:hover{background:#fff2d7}

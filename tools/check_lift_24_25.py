@@ -77,6 +77,14 @@ def check(browser, width):
             for url in urls:
                 assert parse_qs(urlsplit(url).fragment.removeprefix('order?')) == expected, unquote(url)
             assert '82817' in draft(mode, size, hours)
+            if size == 25:
+                dest = q('a[href^="/avtovyshki/25-metrov/"]').first.evaluate('a=>a.href')
+                assert parse_qs(urlsplit(dest).fragment) == expected, unquote(dest)
+                page.goto(dest)
+                assert '82817' not in draft(mode, size, hours)
+                back = q('a[href^="/avtovyshki/#avtovyshka-24-25-m"]').evaluate('a=>a.href')
+                page.goto(back)
+                assert '82817' not in draft(mode, size, hours)
             url = next(url for url in urls if urlsplit(url).path == sorted(SERVICES)[(size + idx) % 3])
             page.goto(url)
             assert '82817' not in draft(mode, size, hours)
@@ -94,6 +102,32 @@ def check(browser, width):
     assert q('#avtovyshka-24-25-m').evaluate('e=>e.getBoundingClientRect().top < innerHeight')
     choose('floor-25')
     assert '82817' not in draft('floor',25,False)
+    page.goto(catalog.HOST + '/avtovyshki/25-metrov/')
+    assert 'Именно 25 м по ТЗ' in field.input_value()
+    assert q('#bill25').is_visible()
+    result = q('#bill25-result')
+    def calc(**terms):
+        for name, value in terms.items():
+            q('#bill25-' + name).fill(str(value))
+        return ''.join(result.inner_text().split())
+
+    assert 'Почасоваяоплатадешевлена3000₽' in calc(time=3, rate=2000, min=4, trip=1000, base=12000, included=7, travel=0)
+    assert '₽' not in calc(time=8)
+    assert 'Сменадешевлена2500₽' in calc(extra=2500)
+    assert 'Стоимостьодинакова' in calc(extra=5000)
+    assert '₽' not in calc(rate=-1)
+    assert '₽' not in calc(rate=2000,time=2.5)
+    assert '₽' in calc(time=3, base=82817)
+    q('#f-platform-place').fill('Химки')
+    q('#f-platform-shifts').fill('2')
+    assert '82817' not in draft('exact', 25, False)
+    for mode in ('min','point','floor','exact'):
+        q(f'[data-lift-need="{mode}-25"]').click()
+        assert '82817' not in draft(mode, 25, False)
+    q('#bill25 button[type=reset]').click()
+    assert '₽' not in calc() and not q('#bill25-time').input_value()
+    assert not errors
+    print(width, '25 m hourly vs shift, overtime, reset and draft separation OK')
     print(width, '24 and 25 m, eight choices, shifts and hours, draft, links, no previous rate OK', flush=True)
     page.close()
 

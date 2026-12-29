@@ -19,6 +19,7 @@
   const tasks = ['/geo/ruza/', '/uslugi/avtovyshka-dlya-montazha-vyvesok/', '/uslugi/avtovyshka-dlya-zameny-svetilnikov/', '/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/'];
   const acceptsPreset = path => tasks.includes(path) || path.split('#')[0] === '/avtovyshki/';
   const twentyPath = '/avtovyshki/20-metrov/';
+  const quotePath = '/avtovyshki/25-metrov/';
   const gatePath = '/avtovyshki/22-metra/';
   const highPath = '/avtovyshki/50-metrov/';
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"],a[data-ruza-towns]'))
@@ -116,6 +117,7 @@
         continue;
       }
       const params = path === twentyPath ? specParams(path, '20') :
+        path === quotePath ? specParams(path, '25') :
         path === gatePath ? specParams(path, '22') :
         path.includes('-metrov/') ? cardParams(path, cardQuery) :
         acceptsPreset(path) && manual ? cardParams(path, serviceQuery) :
@@ -183,11 +185,11 @@
       two.dispatchEvent(new Event('input', {bubbles:true}));
     }
     const preset = presetPattern.exec(params.get('need') || '');
-    const twenty = location.pathname === twentyPath;
-    const cardPreset = (twenty && preset?.[2] === '20') ||
+    const specSize = location.pathname === twentyPath ? '20' : location.pathname === quotePath ? '25' : '';
+    const cardPreset = (specSize && preset?.[2] === specSize) ||
       (location.pathname === gatePath && preset?.[2] === '22') ||
       (location.pathname === highPath && preset?.[2] === '50');
-    const keepClass = classPage && !twenty && location.pathname !== highPath;
+    const keepClass = classPage && !specSize && location.pathname !== highPath;
     if (params.get('review') === 'height' && !Object.values(presetFields).some(f => f?.value)) {
       form.dataset.reviewHeight = '1';
       const details = presetFields.point?.closest('details');
@@ -208,9 +210,9 @@
         updateLinks();
       }
     }
-    const twentySpec = twenty && params.getAll('spec').length === 1 &&
-      /^(exact|min)-20$/.test(params.get('spec')) && !params.has('need') && !params.has('height');
-    if ((!classPage || twentySpec) && params.has('spec')) {
+    const matchingSpec = specSize && params.getAll('spec').length === 1 &&
+      ['exact-' + specSize, 'min-' + specSize].includes(params.get('spec')) && !params.has('need') && !params.has('height');
+    if ((!classPage || matchingSpec) && params.has('spec')) {
       const option = Array.from(height.options).find(o =>
         o.dataset.spec && o.dataset.spec + '-' + o.dataset.metres === params.get('spec'));
       if (option) {
