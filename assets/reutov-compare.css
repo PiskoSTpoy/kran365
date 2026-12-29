@@ -3,9 +3,14 @@
 .rt-models {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
 .rt-models>div,#rt-selected {padding:15px;border-radius:14px;border:1px solid #e6ceba;background:#fff9f2;color:#372717;line-height:1.55}
 .rt-models p,#rt-choice p {margin:6px 0 0;font-size:.95rem}
-#rt-apply {white-space:normal;line-height:1.3;text-align:center;color:#211504}
+#rt-apply,#rt-send {white-space:normal;line-height:1.3;text-align:center;color:#211504}
 #rt-selected {margin:12px 0;font-size:.95rem}
 #rt-selected span {display:block}
 #rt-selected button {min-height:44px;border:0;background:none;font:inherit;color:#853806;text-decoration:underline;cursor:pointer;padding:0}
 body:has(#rt-choice) #local-lift {scroll-margin-top:90px}
-@media(max-width:480px){#rt-apply{padding:12px 13px;font-size:.93rem}.rt-models>div,#rt-selected{padding:12px}}
+@media(max-width:480px){#rt-apply,#rt-send{padding:12px 13px;font-size:.93rem}.rt-models>div,#rt-selected{padding:12px}}
+
+#rt-send[hidden],#rt-timing[hidden]{display:none}
+#rt-timing label{display:block;font-size:.94rem}
+#rt-timing input{width:100%;min-width:0;box-sizing:border-box;margin:3px 0 10px}
+#rt-timing .rt-models>div{min-width:0}

@@ -933,8 +933,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         "geo/moskovskaya-oblast/index.html": "klin-order",
     }.get(rel_path)
     if access_widget:
-        doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{access_widget}.css?v=1">\n</head>')
-        widget_version = {"reutov-compare": 3, "kolomna-yards": 2}.get(access_widget, 1)
+        style_version = 2 if access_widget == "reutov-compare" else 1
+        doc = doc.replace('</head>', f'<link rel="stylesheet" href="/assets/{access_widget}.css?v={style_version}">\n</head>')
+        widget_version = {"reutov-compare": 4, "kolomna-yards": 2}.get(access_widget, 1)
         doc = doc.replace('</body>', f'<script src="/assets/{access_widget}.js?v={widget_version}"></script>\n</body>')
     if rel_path == "geo/chekhov/index.html":
         doc = doc.replace('</body>', '<script src="/assets/chekhov.js?v=1"></script>\n</body>')
@@ -7009,11 +7010,11 @@ def build():
         if slug in city_jobs.TOWNS:
             desc = city_jobs.description(slug)
         if slug == "reutov":
-            desc = (f"В Реутове дорожный автокран 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])}, "
-                    f"автовышка 28 м — {local_rental.rub(shifts.PRICES[shifts.LIFT])} за 8 часов с оператором и топливом. "
-                    "Подача отдельно. Запросите расчёт короткой разгрузки.")
-            hero_lead = ("Для разгрузки у склада укажите время прибытия фуры. Для работы с автовышки у двух входов "
-                         "пришлите высоту креплений и фото обоих козырьков. Подачу рассчитываем по адресу.")
+            title = "Аренда автовышки и автокрана в Реутове — цены за 8 часов"
+            hero_lead = (f"Автовышка 28 м — {local_rental.rub(shifts.PRICES[shifts.LIFT])}, "
+                         f"дорожный автокран 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])} "
+                         "за 8 часов с оператором и топливом. Подача отдельно.")
+            desc = hero_lead + " Проверьте график монтажа двух вывесок за смену."
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, Лобня')

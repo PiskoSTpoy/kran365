@@ -70,4 +70,74 @@
     model.focus({preventScroll:true});
   });
   panel.hidden = false;
+  const timing = el('rt-timing');
+  if (!timing) return;
+  const fields = ['rt-a', 'rt-b', 'rt-c', 'rt-d'].map(el);
+  const summary = el('rt-summary');
+  const send = el('rt-send');
+  const schedule = el('local-lift-when');
+  const duration = mins => Math.floor(mins / 60) + ' ч ' + (mins % 60) + ' мин';
+  let inserted = '';
+
+  // Никогда не заменяем график, введённый заказчиком вручную.
+  function clearTiming() {
+    if (inserted && inserted === schedule.value) {
+      schedule.value = '';
+      schedule.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    inserted = '';
+  }
+  function calculate() {
+    send.hidden = true;
+    const [a,b,c,d] = fields.map(f => f.valueAsNumber / 60000);
+    if (fields.some(f => !f.value || !f.validity.valid)) {
+      summary.textContent = 'Заполните все четыре поля времени.';
+      return;
+    }
+    if (a >= b || c >= d || b > c) {
+      summary.textContent = 'Проверьте порядок работы. Время у двух входов не должно пересекаться.';
+      return;
+    }
+    const total = d - a, gap = c - b;
+    const note = total > 480 ? 'Сверх восьми часов — ' + duration(total - 480) + '. Уточните доплату или стоимость двух выездов.'
+      : total === 480 ? 'Ровно 8 часов без запаса.' : 'До восьми часов остаётся ' + duration(480 - total) + '.';
+    summary.textContent = 'У двух входов — ' + duration(total - gap) +
+      '. Между работами — ' + duration(gap) + '. От начала до выезда — ' + duration(total) + '. ' +
+      note + (gap ? ' Согласуйте время перестановки с оператором.' : ' Времени на перестановку нет. Измените график, если нужен переезд.');
+    if (!gap) return;
+    if (schedule.value && schedule.value !== inserted) {
+      summary.textContent += ' В заявке уже есть свой график. Чтобы перенести эти часы, очистите поле «График этой машины» у вышки.';
+      return;
+    }
+    send.hidden = false;
+    send.textContent = total > 480 ? 'В заявку с расчётом по графику' : 'В заявку на одну смену';
+    return total;
+  }
+  fields.forEach(field => field.addEventListener('input', () => {
+    clearTiming();
+    calculate();
+  }));
+  schedule.addEventListener('input', calculate);
+  town.addEventListener('input', clearTiming);
+  town.addEventListener('change', clearTiming);
+  form.addEventListener('reset', () => {
+    inserted = '';
+    fields.forEach(field => field.value = '');
+    calculate();
+  });
+  send.addEventListener('click', () => {
+    const minutes = calculate();
+    if (!minutes) return;
+    mode.value = ['crane','both'].includes(mode.value) ? 'both' : 'lift';
+    shifts.value = minutes > 480 ? '' : '1';
+    const [a,b,c,d] = fields.map(f => f.value);
+    inserted = 'Вход 1 — ' + a + '–' + b + ', вход 2 — ' + c + '–' + d + ' МСК. Уточнить перестановку и ожидание.';
+    schedule.value = inserted;
+    mode.dispatchEvent(new Event('change', {bubbles:true}));
+    shifts.dispatchEvent(new Event('change', {bubbles:true}));
+    schedule.dispatchEvent(new Event('input', {bubbles:true}));
+    schedule.focus();
+  });
+  calculate();
+  timing.hidden = false;
 })();
