@@ -56,3 +56,24 @@ def extend_order(doc, models, classes, rates, metres):
     doc = doc[:end] + block + doc[end:]
     return doc.replace('Часы на объекте, число смен', 'Часы работы, перерывы, выезды').replace(
         '</body>', '<script src="/assets/boom-shift.js?v=3"></script>\n</body>')
+
+
+def assembly_terms(doc):
+    """Окно для монтажа и выдачи пропусков может отличаться от рабочих часов."""
+    field = doc.index('id="f-lift-window"')
+    pos = doc.index('</div>', field) + len('</div>')
+    return doc[:pos] + """
+    <div class="field" style="margin-top:12px">
+      <label for="f-assembly-plan">Как учесть сборку и перевозку противовеса?</label>
+      <select class="input" id="f-assembly-plan" data-lift-detail="Условия сметы">
+        <option value="">Уточнить при подборе</option>
+        <option value="Выделить доставку и возврат противовеса, сборку и разборку. Указать часы работы и стоимость вспомогательной машины, если нужна.">Разбить смету по этапам</option>
+        <option value="Сравнить завоз противовеса накануне и в день работ. Указать общую цену и часы на подъём.">Сравнить даты завоза</option>
+      </select>
+      <small>Можно сравнить завоз накануне и в день работ.</small>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label for="f-assembly-hours">Когда можно завезти и вывезти оборудование?</label>
+      <input class="input ym-disable-keys" id="f-assembly-hours" maxlength="140" data-lift-detail="Доступ для сборки и вывоза"
+        placeholder="КПП с 08:00 до 18:00">
+    </div>""" + doc[pos:]

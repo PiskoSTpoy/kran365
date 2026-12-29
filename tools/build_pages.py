@@ -869,6 +869,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         metres = int(long_boom[1])
         models = [tonnage_model_name(r[0]) for r in STRELA_DATA[metres]["model_examples"]]
         doc = boom_shift.extend_order(doc, models, BOOM_MODEL_CLASSES[metres], dict(AVTOKRAN), metres)
+    if rel_path in ("avtokrany/marki/sany/index.html", "avtokrany/strela-70-metrov/index.html"):
+        doc = boom_shift.assembly_terms(doc)
     if rel_path == roof_access.FILE:
         doc = roof_access.enhance(doc, dict(VYSHKI))
     if rel_path in ("uslugi/montazh-metallokonstrukciy/index.html", "uslugi/montazh-angara/index.html"):
@@ -6102,7 +6104,7 @@ def build():
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         description = (seo_desc("Аренда автокранов SANY в Москве и области",
-                                "STC300T5 на 30 т и STC550T5 на 55 т по запросу. Цены классов 25, 50, 60 и 70 т",
+                                "STC300T5 на 30 т, STC550T5 на 55 т и STC1200T5 на 120 т по запросу. Цены классов 25, 50, 60 и 70 т",
                                 "Смета по адресу и дате") if sany else
                        seo_desc("Аренда автокранов Terex Demag в Москве и области",
                                 "Модели AC 100-4L и AC 250-5, обозначения Tadano, габариты и расчёт подачи") if slug == "terex" else
@@ -6388,7 +6390,7 @@ def build():
                 30: "Галичанин 25 и 32 т, цены за одну и две смены, расчёт высоты и вылета",
                 50: "Ставка за смену для 70 т, расчёт по запросу для 80 т, вылет и подача",
                 60: f"Смена 90 т {money(rates[90])}, 100 т {money(rates[100])} без подачи. Сравните шесть моделей",
-                70: f"Смена 250 т {money(rates[250])} без подачи. Краны 120, 200 и 230 т по запросу",
+                70: f"SANY STC1200T5 на 120 т по запросу. Смена 250 т {money(rates[250])} без подачи. Расчёт перевозки противовеса",
             }
             description = seo_desc(f"Аренда автокрана со стрелой {m_} м в Москве и области", details[m_])
         page("avtokrany/strela-%d-metrov/index.html" % m_,

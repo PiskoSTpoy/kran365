@@ -1,4 +1,4 @@
-"""Offline test for SANY 30/55 t enquiries and the transfer to the 50 t quote."""
+"""Offline test for SANY 30/55/120 t enquiries and the transfer to the 50 t quote."""
 import argparse
 from pathlib import Path
 
@@ -58,6 +58,29 @@ def run(browser, width):
         q('#kk-request').click()
         text = draft()
         assert all(x in text for x in ['SANY STC500T5', 'Химки', 'смен: 2', '113 900 ₽']), text
+    # No price is published for the STC1200T5. Neither path may reuse an earlier quote.
+    for url, previous in [('/avtokrany/marki/sany/', 'SANY STC500T5'),
+                          ('/avtokrany/strela-70-metrov/', 'Grove GMK5250L-1')]:
+        p.goto(cat.HOST + url)
+        q('#f-order-address').fill('Ворота 12')
+        q('#f-order-window').fill('10–16')
+        q('#f-crane-model').select_option(previous)
+        assert '₽' in draft()
+        q('[data-request-model="SANY STC1200T5"]').last.click()
+        q('#f-assembly-plan').select_option(index=2)
+        q('#f-assembly-hours').fill('КПП открыт 08–18')
+        text = draft()
+        assert all(v in text for v in ('SANY STC1200T5', 'Ворота 12', '10–16', 'КПП открыт 08–18',
+                                       'Сравнить завоз противовеса накануне')), text
+        assert '₽' not in text and previous not in text, text
+        q('#f-assembly-plan').select_option(index=1)
+        text = draft()
+        assert 'сборку и разборку' in text and 'накануне' not in text, text
+        q('#f-assembly-plan').select_option(index=0)
+        q('#f-assembly-hours').fill('')
+        text = draft()
+        assert 'сборку и разборку' not in text and 'КПП открыт' not in text, text
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors, errors
     ctx.close()
     print(width,'OK')
