@@ -6435,6 +6435,7 @@ def build():
             prose += '<p>Нужна прямая стрела? <a href="/avtovyshki/teleskopicheskaya/">Рассчитайте аренду телескопической автовышки</a> с одной или двумя стоянками вдоль фасада.</p>'
             prose += platform_prices.guide(dict(VYSHKI)) + sign_link()
         if s == "montazh-metallokonstrukciy-avtokranom":
+            prose = steel_example.link_request(prose)
             prose += steel_example.example(dict(AVTOKRAN))
         if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
             prose += '<p><a href="/video/kak-vybrat-avtovyshku-dlya-fasada/">Как выбрать автовышку для работы у фасада</a> · видео, 42 секунды. Показываем, как перепад между дворами меняет нужную высоту для одной вывески.</p>'
@@ -6516,7 +6517,7 @@ def build():
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
                              quote_documents=s in BLOG_CREW_DOCUMENTS,
                              crane_models=pair_models,
-                             two_points=s == slab_order.SLUG or bool(pair_models) or local_plan or s in MASS_CALCULATORS
+                             two_points=s in (slab_order.SLUG, "montazh-metallokonstrukciy-avtokranom") or bool(pair_models) or local_plan or s in MASS_CALCULATORS
                              or s in {"montazh-lestnichnyh-marshey-kranom", "montazh-ktp-kranom"},
                              steel_schedule=s == "montazh-ktp-kranom",
                              access_details=s == slab_order.SLUG or bool(pair_models) or local_plan or MASS_CALCULATORS.get(s) == "fbs" or s in {"montazh-ktp-kranom", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),

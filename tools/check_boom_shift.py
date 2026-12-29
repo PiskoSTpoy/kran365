@@ -109,6 +109,20 @@ def test(browser, width):
             assert build_pages.money(rates[32]+rates[50], estimate=True) in draft()
         else:
             assert q('#dva-grafika-montazha').count() == 1
+            assert q('#kran-v-smete').count() == 1
+            q('a[href="#f-steel-element"]').click()
+            for field, value in [('steel-element', 'К1-777, 6 м, 2 шт.'), ('steel-route', 'Ворота 482, ряд Б'),
+                                 ('lift-pickup', '7,25'), ('lift-reach', '12,75'), ('lift-mass', '2,1')]:
+                q('#f-' + field).fill(value)
+            message = draft()
+            for token in ['К1-777, 6 м, 2 шт.', 'Ворота 482, ряд Б', 'Вылет при заборе (м): 7,25',
+                          'Вылет при установке (м): 12,75', 'Масса с оснасткой (т): 2,1']:
+                assert message.count(token) == 1, (token, message)
+            for value in ['К1-777', 'Ворота 482', '7,25', '12,75']:
+                assert value not in unquote(page.url) and value not in page.evaluate('window.stats.join()')
+            q('#f-lift-pickup').fill('')
+            assert not q('#order-copy-text').input_value()
+            assert 'Вылет при заборе' not in draft()
 
     for slug, anchor, name in [('mytishchi', 'magazin-na-pervom-etazhe', 'Мытищи'),
                                ('krasnogorsk', 'vezd-k-fasadu', 'Красногорск'),
