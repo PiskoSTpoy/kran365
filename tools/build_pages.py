@@ -50,6 +50,7 @@ import platform_order
 import ruza
 import dolgoprudny
 import zelenograd
+import troitsk
 import klin
 import order_blanks
 import city_jobs
@@ -1059,6 +1060,7 @@ def pricing_md():
     )
 
     lines.append(f"В [Клину](/geo/klin/) вышка 28 м стоит {local_rental.rub(shifts.PRICES[shifts.LIFT])} за 8 часов с оператором и топливом. Подача отдельно. [Сравнение графиков на 7 и 8 часов](/geo/klin/#grafik).")
+    lines.append("В [Троицке, Новая Москва](/geo/troitsk/#grafik) можно рассчитать график крана и вышки у общих ворот. Одна смена дорожного автокрана 25 т и одна смена вышки 28 м вместе стоят 45 180 ₽ без подачи. В каждую смену входят 8 часов работы с оператором и топливо.\n")
     lines.append("В [Зеленограде](/geo/zelenograd/#ceny) одна смена дорожного автокрана 25 т и две смены автовышки 28 м стоят 66 480 ₽ без подачи. Каждая смена длится 8 часов, оператор и топливо включены.\n")
     lines.append("В [Долгопрудном](/geo/dolgoprudny/#ceny) можно рассчитать две подачи для разгрузки и монтажа в разные дни. Ставку полноприводной автовышки 32 м уточняйте отдельно.\n")
     lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
@@ -3906,7 +3908,7 @@ def mo_delivery_prose():
         'ограничение проезда для машин свыше 8 т в Обухове</a>.</p>'
         '<p>Для Видного и Ленинского округа смотрите <a href="#podacha-avtokrana-v-vidnom">расчёт подачи через развязки '
         'ЮЛА</a>.</p>'
-        '<p>Троицк, Щербинка и Коммунарка находятся в Москве. Для них смотрите '
+        '<p><a href="/geo/troitsk/">Троицк</a>, Щербинка и Коммунарка находятся в Москве. Для них смотрите '
         '<a href="/geo/moskva/#podacha-avtokrana-v-novoy-moskve">условия подачи автокрана в Новой Москве</a>. '
         'Площадка «Алабушево» ОЭЗ находится в Зеленограде, а одноимённое село — в Солнечногорском округе области. '
         '<a href="/geo/zelenograd/#alabushevo">Сверить адреса для подачи в Алабушево</a>. '
@@ -4011,6 +4013,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
             'открыт для техники на дату работ. Например, на <a href="https://t.mos.ru/mostrans/closures">карте ограничений движения</a> '
             '12 декабря 2026 года отмечено перекрытие местного проезда между домами 87, корп. 2 и 87, корп. 1 '
             'на улице Александры Монаховой в Коммунарке. Перед подачей сверим действующие ограничения.</p>'
+            '<p>Если технике нужен один проезд, <a href="/geo/troitsk/#grafik">сверьте график автокрана и автовышки в Троицке</a>.</p>'
             '<p><a href="#order">Рассчитать подачу по адресу в Новой Москве</a></p>'
             '<h2 id="podacha-avtokrana-v-zelenograde">Аренда автокрана в Зеленограде</h2>'
             '<p><a href="/geo/zelenograd/">Цены на автовышку и автокран в Зеленограде</a> за одну и несколько смен, примеры адресов КПП и корпусов.</p>'
@@ -5608,7 +5611,8 @@ def build():
                      '<h2 id="arenda-avtokrana-v-moskovskoy-oblasti">Выезд автокрана в Московскую область</h2>'
                      '<p>Стоимость подачи рассчитываем по адресу объекта и маршруту машины. '
                      'Для адресов в Москве уточните <a href="/geo/moskva/">условия подачи по столице</a>. '
-                     'Для Троицка, Щербинки и Коммунарки есть отдельные '
+                     'Для <a href="/geo/troitsk/#avtokran">разгрузки автокраном в Троицке</a> проверьте адрес склада. '
+                     'Для Щербинки и Коммунарки есть отдельные '
                      '<a href="/geo/moskva/#podacha-avtokrana-v-novoy-moskve">условия подачи в Новой Москве</a>. '
                      'Для объектов в Зеленограде смотрите <a href="/geo/zelenograd/#avtokran">'
                      'условия аренды и согласования въезда в Алабушево</a>. '
@@ -6704,6 +6708,18 @@ def build():
          [breadcrumb_ld(crumbs), service, faq_ld(klin.FAQ), local_business_ld()])
     pages += 1
 
+    tr = troitsk
+    crumbs = [home, ("Москва", "/geo/moskva/"), ("Троицк", tr.URL)]
+    service = service_ld(tr.H1, tr.LEAD, None, area="Троицк, Москва")
+    service["offers"] = [shifts.offer(path) for path in (shifts.LIFT, shifts.CRANE)]
+    prose = tr.prose() + price_terms(estimate=True, confirmed=True) + "<h2>Частые вопросы</h2>" + faq_html(tr.FAQ)
+    page(tr.FILE, tr.TITLE, tr.DESC, crumbs,
+         hero("Новая Москва", tr.H1, tr.LEAD, None, show_hour=False,
+              cta_label="Рассчитать подачу", comparison_link=("#grafik", "Проверить график")),
+         tr.order(body(prose, "", quote_documents=True)),
+         [breadcrumb_ld(crumbs), service, faq_ld(tr.FAQ), local_business_ld()])
+    pages += 1
+
     z = zelenograd
     crumbs = [home, ("Москва", "/geo/moskva/"), ("Зеленоград", z.URL)]
     service = service_ld(z.H1, z.LEAD, None, area="Зеленоград, Москва")
@@ -7393,6 +7409,7 @@ def build():
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
     urls.append(dolgoprudny.URL)
+    urls.append(troitsk.URL)
     urls.append(zelenograd.URL)
     urls.append(klin.URL)
     urls.append(order_blanks.URL)
@@ -7419,6 +7436,7 @@ def build():
         MO_DELIVERY_PATH: "0.9",
         ruza.URL: "0.8",
         dolgoprudny.URL: "0.8",
+        troitsk.URL: "0.8",
         zelenograd.URL: "0.8",
         klin.URL: "0.8",
         "/avtokrany/25-tonn/": "0.8",
