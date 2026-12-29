@@ -21,6 +21,8 @@ def check(page):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), query
         return found
 
+    assert results("SANY 30 т") == {"SANY STC300T5"}
+    assert results("SANY 55 т") == {"SANY STC550T5"}
     six = results("25 т 6×6")
     assert len(six) == 7
     assert {s.removeprefix("Клинцы ").removeprefix("Галичанин ") for s in six} == OFFROAD_25
@@ -38,7 +40,7 @@ def check(page):
     assert len(results("25 тонн")) == 18
     assert results("4×2") == {"Ивановец КС-35714К-3"}
     galich35 = {"Галичанин КС-55721-1В «Пионер»", "Галичанин КС-55721-1В-1 «Комсомолец»"}
-    assert results("8×4") == {"Ивановец КС-65740-8"} | galich35
+    assert results("8×4") == {"Ивановец КС-65740-8", "SANY STC550T5"} | galich35
     assert results("КС-55721") == results("Галичанин 35 т") == results("35 тонн 8x4") == galich35
     assert results("Пионер") == results("Галичанин Пионер") == {"Галичанин КС-55721-1В «Пионер»"}
     assert results("Комсомолец") == {"Галичанин КС-55721-1В-1 «Комсомолец»"}

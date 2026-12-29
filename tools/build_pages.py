@@ -2731,6 +2731,8 @@ def tonnage_prose(tn, pr, faqs):
             h += "<p>Опубликованный ориентир для автокрана %d т — %s за смену.</p>" % (tn, money(pr))
         h += price_terms(estimate=True, confirmed=tn == 25)
         if tn == 50:
+            h += ('<p>Въезд на склад ограничен по ширине? <a href="/avtokrany/marki/sany/#stc550t5">Сравните габариты '
+                  'SANY STC500T5 и STC550T5 на 55 т</a>. Ставку для 55 т уточняем отдельно.</p>')
             h += ('<p>Для <a href="/avtokrany/#arenda-avtokrana-dlya-organizacii">аренды по договору</a> '
                   'укажите <a href="#f-quote-documents">требования к счёту и документам</a>. '
                   'Если в проекте нужен удлинитель стрелы, сравните '
@@ -2743,6 +2745,8 @@ def tonnage_prose(tn, pr, faqs):
         h += '<p><a href="#avtokran-na-2-ili-4-chasa">Как сравнить заказ на несколько часов и целую смену</a></p>'
         h += video_sitemap.WATCH_LINK
     if tn == 32:
+        h += ('<p>В проекте указан <a href="/avtokrany/marki/sany/#stc300t5">SANY STC300T5 на 30 т</a>? '
+              'Запросите его стоимость отдельно. Для замены на 32 т потребуется согласование и проверка грузовой таблицы.</p>')
         h += ('<p>Нужен полный привод? <a href="#pasportnye-harakteristiki-modeley">Сравните автокраны 32 т на шасси 6×6 и 8×8</a>. '
               'Ставку на вездеход согласуем отдельно для выбранной модели.</p>'
               '<p>Планируете подачу колонн и ферм? <a href="/uslugi/montazh-metallokonstrukciy/#vedomost">Заполните ведомость подъёмов</a> '
@@ -5899,7 +5903,7 @@ def build():
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         description = (seo_desc("Аренда автокранов SANY в Москве и области",
-                                "Сравнение шасси 6×4 и 6×6 на 25 т, модели 50, 60 и 70 т",
+                                "STC300T5 на 30 т и STC550T5 на 55 т по запросу. Цены классов 25, 50, 60 и 70 т",
                                 "Смета по адресу и дате") if sany else
                        seo_desc("Аренда автокранов Terex Demag в Москве и области",
                                 "Модели AC 100-4L и AC 250-5, обозначения Tadano, габариты и расчёт подачи") if slug == "terex" else
@@ -5916,6 +5920,8 @@ def build():
                                 "Расчёт техники и подачи по адресу"))
         title = (seo_title("Аренда автокранов KATO (Като)", "в Москве") if slug == "kato" else
                  seo_title(h1, "в Москве", "модели" if verified_lineup and slug != "xcmg" else "модели и цены"))
+        if sany:
+            title = "Аренда автокрана SANY в Москве — модели и цены за смену | КРАН365"
         if slug == "liebherr":
             title = "Аренда автокрана Liebherr в Москве — цены на 1 и 2 смены | КРАН365"
             description = ("Аренда автокрана Либхер в Москве и области с оператором. Сравните 12 моделей LTM от 50 до 250 т. "

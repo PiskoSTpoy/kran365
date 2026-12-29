@@ -474,7 +474,8 @@
       }
       try { sessionStorage.setItem(handoff, JSON.stringify(data)); } catch {}
     });
-  } else if (!multiClass && model && location.hash === '#autocrane-estimate') {
+  } else if (!multiClass && model && (location.hash === '#autocrane-estimate' ||
+      (location.pathname === '/avtokrany/50-tonn/' && location.hash === '#sany-stc500t5-opory'))) {
     const restore = () => {
       let data;
       try {

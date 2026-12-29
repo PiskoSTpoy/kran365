@@ -151,7 +151,7 @@ def enhance(doc, tn=None):
     <small id="kk-ballast-note">Введите сумму из сметы, если перевозка оплачивается отдельно. Если она включена или не нужна, укажите 0. Оставьте поле пустым, если стоимость неизвестна.</small>
   </div>
   """ + marker)
-    doc = doc.replace('</body>', '<script src="/assets/crane-delivery.js?v=14"></script>\n'
+    doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={16 if tn == 50 else 14}"></script>\n'
                       f'<script src="/assets/shift-sheet.js?v={sheet}"></script>\n</body>')
     doc = doc.replace('Укажите технику, адрес и дату работ.', 'Укажите адрес и дату работ. Наличие машины подтвердит диспетчер.')
     doc = doc.replace('<div class="field"><label for="f-phone">',

@@ -33,34 +33,39 @@
   const result = document.getElementById('model-result');
   const total = document.getElementById('model-total');
   if (location.pathname === '/avtokrany/marki/sany/' && selected?.form && shifts && result && total) {
-    const path = '/avtokrany/60-tonn/';
-    const info = document.createElement('small');
-    const open = document.createElement('a');
-    open.href = path + '#autocrane-estimate';
-    info.append(open, '. В этой вкладке перенесём модель, число смен и город из списка. Массу, вылеты и адрес укажите в карточке.');
-    total.after(info);
-    const cards = [...document.querySelectorAll('a[href="/avtokrany/60-tonn/"]')];
-    function ready() {
-      return ['SANY SAC600T','SANY STC600T5'].includes(selected.value) &&
-        /^(?:[1-9]|[1-5]\d|60)$/.test(shifts.value) &&
-        result.value.includes('₽');
+    for (const [path, models, label] of [
+      ['/avtokrany/50-tonn/', ['SANY STC500T5'], 'Проверить подачу '],
+      ['/avtokrany/60-tonn/', ['SANY SAC600T', 'SANY STC600T5'], 'Проверить длину стрелы и подачу '],
+    ]) {
+      const info = document.createElement('small');
+      const open = document.createElement('a');
+      open.href = path + '#autocrane-estimate';
+      info.append(open, '. В этой вкладке перенесём модель, число смен и город из списка. Массу, вылеты и адрес укажите в карточке.');
+      total.after(info);
+      const cards = [...document.querySelectorAll(`a[href="${path}"]`)];
+      const specs = document.querySelectorAll(`a[href="${path}#sany-stc500t5-opory"]`);
+      function ready() {
+        return models.includes(selected.value) &&
+          /^(?:[1-9]|[1-5]\d|60)$/.test(shifts.value) &&
+          result.value.includes('₽');
+      }
+      function sync() {
+        info.hidden = !ready();
+        open.textContent = label + selected.value;
+        for (const link of cards) link.href = info.hidden ? path : open.href;
+      }
+      for (const link of [open, ...cards, ...specs]) {
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || !ready() || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+          const data = {path, at:Date.now(), model:selected.value, shifts:shifts.value, place:towns.get(key(area.value))};
+          try { sessionStorage.setItem('crane-card-once', JSON.stringify(data)); } catch {}
+        });
+      }
+      for (const event of ['input','change']) selected.form.addEventListener(event, sync);
+      selected.form.addEventListener('reset', () => queueMicrotask(sync));
+      window.addEventListener('pageshow', sync);
+      sync();
     }
-    function sync() {
-      info.hidden = !ready();
-      open.textContent = 'Проверить длину стрелы и подачу ' + selected.value;
-      for (const link of cards) link.href = info.hidden ? path : open.href;
-    }
-    for (const link of [open, ...cards]) {
-      link.addEventListener('click', event => {
-        if (event.defaultPrevented || !ready() || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
-        const data = {path, at:Date.now(), model:selected.value, shifts:shifts.value, place:towns.get(key(area.value))};
-        try { sessionStorage.setItem('crane-card-once', JSON.stringify(data)); } catch {}
-      });
-    }
-    for (const event of ['input','change']) selected.form.addEventListener(event, sync);
-    selected.form.addEventListener('reset', () => queueMicrotask(sync));
-    window.addEventListener('pageshow', sync);
-    sync();
   }
 
   function restore() {
