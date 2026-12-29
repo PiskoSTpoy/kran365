@@ -22,7 +22,10 @@ def published_dates(path):
 
 def run():
     rates = dict(pages.AVTOKRAN)
-    rates[35] = None
+    quote_cards = {35: pages.crane_35, 160: pages.crane_160}
+    for tn in quote_cards:
+        assert rates.get(tn) is None, f"Unexpected standard rate for {tn} t"
+        rates[tn] = None
     targets = {f"avtokrany/{tn}-tonn/index.html": tn for tn in rates}
     assert set(targets) == {p.relative_to(ROOT).as_posix() for p in ROOT.glob("avtokrany/*-tonn/index.html")}
     page = pages.page
@@ -56,9 +59,15 @@ def run():
                 assert "6×6 и 8×8" in comparisons[0]["value"] and "подачей" in comparisons[0]["value"], path
             options = {x.get("value", x.text) for x in soup.select("#f-crane-model option:not([data-compare]):not([data-catalog-only])")
                        if x.get("value", x.text)}
-            expected = pages.crane_35.MODELS if tn == 35 else pages.TONNAGE[tn]["models"]
+            expected = quote_cards[tn].MODELS if tn in quote_cards else pages.TONNAGE[tn]["models"]
             assert models == options and len(models) == len(expected), path
-            assert soup.select_one("#kk-type option")["data-rate"] == str(rates[tn] or ""), path
+            if tn in quote_cards:
+                assert models == {pages.tonnage_model_name(row[0]) for row in expected}, path
+            if tn == 160:
+                assert any("tadano ac 5.160-1" in model.lower() for model in models), path
+            classes = soup.select("#kk-type option")
+            assert len(classes) == 1 and classes[0]["value"] == f"/avtokrany/{tn}-tonn/", path
+            assert classes[0]["data-rate"] == str(rates[tn] or ""), path
             assert ("kk-delivery" in ids) == bool(rates[tn]), path
             if not rates[tn]:
                 assert "Цена по запросу" in soup.select_one(".price-badge").text and "₽" not in soup.main.text, path

@@ -27,6 +27,7 @@ import kato_rental
 import crane_comparisons
 import crane_quote
 import crane_35
+import crane_160
 import crane_ballast
 import manipulator_order
 import moscow_quote
@@ -354,6 +355,8 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <input class="input" id="f-platform-access" maxlength="180" data-lift-detail="Площадка и препятствия" placeholder="Размеры въезда, выступ козырька">
       </div>
     </details>"""
+    if crane_class == 160:
+        fields += crane_160.TASK
     if crane_models:
         options = "".join(
             f'<option value="{esc(model[0])}">{esc(model[1])}</option>'
@@ -1035,6 +1038,7 @@ def pricing_md():
         if tonnes == 25:
             lines[-1] += " Для [вездехода 25 т с приводом 6×6](/avtokrany/25-tonn/#avtokran-vezdehod-25-t-6x6) ставка и подача по запросу."
     lines.append("- [Автокраны-вездеходы 6×6 и 8×8](/avtokrany/vezdehod/) — смена, подача и переезды между точками по запросу.")
+    lines.append(crane_160.SUMMARY)
     lines.append("- [Автокран 35 т](/avtokrany/35-tonn/) — стоимость смены и подачи по заявке. Сравнение стрел 33,2 и 41 м.")
     lines.append(
         "\nДля расчёта ориентиров использовано [коммерческое предложение «Арконы» от 19 марта 2026 года]"
@@ -2178,6 +2182,9 @@ def tonnage_table(active=None, *, classes=None, request_links=False):
         if request_links:
             rate += (f'<br><a href="#order" data-order-crane="Автокран {t} т" '
                      f'aria-label="Запросить расчёт аренды автокрана {t} т">Запросить расчёт</a>')
+        if request_links and t == 200:
+            rows += ('<tr><td><a href="/avtokrany/160-tonn/" style="color:var(--ink)">Автокран 160 т</a></td>'
+                     '<td><b>под запрос</b><br><a href="/avtokrany/160-tonn/#order">Запросить расчёт 160 т</a></td></tr>')
         if request_links and t == 40:
             rows += ('<tr><td><a href="/avtokrany/35-tonn/" style="color:var(--ink)">Автокран 35 т</a></td>'
                      '<td><b>под запрос</b><br><a href="/avtokrany/35-tonn/#order">Запросить расчёт 35 т</a></td></tr>')
@@ -2194,6 +2201,8 @@ def autocrane_shift_calculator(fixed=None, *, regional=False):
         f'<option value="/avtokrany/{tonnage}-tonn/" data-rate="{rate or ""}">Автокран {tonnage} т</option>'
         for tonnage, rate in AVTOKRAN if fixed is None or fixed == tonnage
     )
+    if fixed == 160:
+        options.append(f'<option value="{crane_160.URL}" data-rate="">Автокран 160 т</option>')
     if fixed == 35:
         options.append(f'<option value="{crane_35.URL}" data-rate="">Автокран 35 т</option>')
     compare = '' if fixed else ' · <a id="kk-details" href="#arenda-avtokrana-po-gruzopodyomnosti">Условия аренды</a>'
@@ -2221,6 +2230,7 @@ def autocrane_shift_calculator(fixed=None, *, regional=False):
                    crane_quote.delivery_fields().replace('Перенести в заявку</a>', 'Перенести в заявку</a>' + compare))
         if not regional:
             actions += ('<h3 id="klass-po-tz">Можно ли заказать автокран 160 или 500 тонн?</h3>'
+                        '<p><a href="/avtokrany/160-tonn/#dva-vyezda">Для крана 160 т сравните стоимость двух выездов и стоянки между сменами.</a></p>'
                         '<p>Для этих классов нет открытой ставки. Выберите «ровно», если класс указан в проекте '
                         'и менять его нельзя, или «не менее», если допускается более крупная машина. '
                         'Укажите массу груза с оснасткой, вылеты при заборе и установке, высоту и место для опор. '
@@ -2910,6 +2920,7 @@ def tonnage_prose(tn, pr, faqs):
     if tn == 70:
         h += ('<p>Для въезда через КПП сравните <a href="#gabarity-70-t">габариты четырёх моделей 70 т</a>. '
               'Если в задании указана длина стрелы, смотрите <a href="/avtokrany/strela-70-metrov/">краны со стрелой 70 м</a>.</p>')
+    h += crane_160.RELATED.get(tn, "")
     h += crane_ballast.content(tn, "delivery")
     if d.get("quote_note"):
         h += '<h2>Что сообщить для расчёта</h2><p>%s</p>' % esc(d["quote_note"])
@@ -5984,6 +5995,20 @@ def build():
                           crane_models=tuple(tonnage_model_name(row[0]) for row in d["models"])), ld2)
                 pages += 1
 
+    crumbs = [home, ("Автокраны", "/avtokrany/"), ("160 тонн", crane_160.URL)]
+    prose = (crane_160.TERMS + autocrane_shift_calculator(160)
+             + crane_quote.models(tonnage_model_rows(crane_160.MODELS), 160)
+             + crane_160.DETAILS + "<h2>Частые вопросы</h2>" + faq_html(crane_160.FAQ)
+             + crane_160.LIEBHERR + '<script src="/assets/crane-break.js?v=1" defer></script>')
+    page(crane_160.FILE, crane_160.TITLE, crane_160.DESC, crumbs,
+         crane_quote.intro(160, crane_160.LEAD, None, PHONE_TEL, PHONE_DISP),
+         body(prose, related_tonnages(160) + related_geo(), lift_details=True, accepts_rental_plan=True,
+              access_details=True, two_points=True, crane_class=160, quote_documents=True,
+              crane_models=tuple(tonnage_model_name(row[0]) for row in crane_160.MODELS)),
+         [breadcrumb_ld(crumbs), service_ld("Аренда автокрана 160 тонн", crane_160.LEAD, None),
+          faq_ld(crane_160.FAQ), local_business_ld()])
+    pages += 1
+
     crumbs = [home, ("Автокраны", "/avtokrany/"), ("35 тонн", crane_35.URL)]
     prose = (crane_35.TERMS + autocrane_shift_calculator(35)
              + crane_quote.models(tonnage_model_rows(crane_35.MODELS), 35)
@@ -7451,7 +7476,7 @@ def build():
         urls.append("/%s/" % t["slug"])
     for tn,_ in AVTOKRAN:
         urls.append("/avtokrany/%d-tonn/" % tn)
-    urls.extend((crane_35.URL, crane_offroad.URL))
+    urls.extend((crane_35.URL, crane_160.URL, crane_offroad.URL))
     for m_,_,_ in STRELA:
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:

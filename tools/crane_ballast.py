@@ -98,4 +98,4 @@ def content(tn, section="all"):
 
 def fields(tn):
     """Render additional quote controls for the same crane classes."""
-    return _FIELDS if tn in (60, 70, 90, 100, 150, 200, 250) else ""
+    return _FIELDS if tn in (60, 70, 90, 100, 150, 160, 200, 250) else ""

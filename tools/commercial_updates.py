@@ -25,6 +25,7 @@ COMMERCIAL_PATHS = (
     "/avtokrany/vezdehod/",
     "/avtokrany/50-tonn/",
     "/avtokrany/150-tonn/",
+    "/avtokrany/160-tonn/",
     "/avtokrany/250-tonn/",
     "/avtokrany/16-tonn/",
     "/avtokrany/40-tonn/",
