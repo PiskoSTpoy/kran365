@@ -477,7 +477,13 @@ def _order_fields(doc, slug, cranes, lifts):
           </select>
           <small>Ночную стоянку и стоимость повторной подачи согласуем отдельно.</small>
         </div>""" + lift_details
-        once('</body>', '<script src="/assets/ramenskoe.js?v=1"></script>\n</body>')
+        lift_details += """
+        <div class="field">
+          <a class="local-card" data-ram-lights href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/#order?place=Раменское">Рассчитать вышку для фонарей по участкам</a>
+          <small>Отдельная заявка на вышку. Перейдут место из списка и срок до 60 смен или запрос на часы.
+          Адрес, высоты и отступы укажите заново. Автокран останется в этой форме.</small>
+        </div>"""
+        once('</body>', '<script src="/assets/ramenskoe.js?v=2"></script>\n</body>')
     if slug in arrivals:
         place, time = arrivals[slug]
         crane_details = f"""<div class="field"><label for="arrival-point">{place}</label>

@@ -102,7 +102,7 @@ def check(browser, width):
 
     visit(region + '#okruga?shifts=0&spec=exact-999&compact=0&boom=4&two=2&access=x&place=8319')
     assert q('#mo-lift').get_attribute('href') == '/avtovyshki/'
-    for size in (15, 16, 20, 22, 30, 60, 70):
+    for size in (15, 16, 20, 22, 24, 25, 30, 60, 70):
         for mode, word in [('exact', 'Именно'), ('min', 'От')]:
             visit('/avtovyshki/')
             opt = q(f'#f-platform-class [data-spec="{mode}"][data-metres="{size}"]')
@@ -119,7 +119,7 @@ def check(browser, width):
             assert label in msg and 'Число смен: 2' in msg, msg
 
     assert calls == {'GET'} and not errors, (calls, errors)
-    print(width, '14 specifications, class and term, compact, terrain, boom, two platforms, privacy OK')
+    print(width, '18 specifications, class and term, compact, terrain, boom, two platforms, privacy OK')
     page.close()
 
 

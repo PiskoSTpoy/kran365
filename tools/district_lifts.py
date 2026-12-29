@@ -8,6 +8,32 @@ import district_jobs
 import district_sites
 
 
+def ramenskoe_lights():
+    names = [name for rows in AREAS.values() for _, _, town, _, aliases in rows
+             for name in (town, *aliases) if ' Верея,' in name]
+    if len(names) != 3:
+        raise ValueError('Сверьте одноимённые населённые пункты в справочнике области')
+    options = ''.join(f'<option value="{escape(name)}">{escape(name.removesuffix(" округ"))}</option>' for name in sorted(names))
+    return f"""
+<h3 id="fonari-vereya">Автовышка для обслуживания фонарей в Раменском округе</h3>
+<p>Если в адресе указана Верея, проверьте округ. В Раменском округе это деревня,
+в Наро-Фоминском — город, а в Орехово-Зуевском — посёлок.
+В <a href="https://mosreg.ru/sobytiya/novosti/myn-obrazovaniya/ramenskii-okrug/dorogi-znaki-osveshenie-v-ramenskom-okruge-naveli-poryadok-na-18-uchastkakh">сообщении Минтранса Подмосковья</a>
+о восстановлении линии освещения речь идёт о деревне Верея.</p>
+<p>Например, к четырём фонарям есть подъезд по асфальту, ещё два стоят за оградой.
+Отметьте первую и последнюю опоры и въезд за ограду. Для каждой группы укажите высоту
+светильников и расстояние от возможной стоянки. Попросите сравнить работу с дороги и заезд
+по грунту. Возможность подачи и стоимость нужно уточнить по адресу и схеме.</p>
+<div id="ram-light-choice" class="field" hidden>
+  <label for="ram-light-place">Место только для расчёта освещения</label>
+  <select class="input" id="ram-light-place"><option value="">Место из заявки</option>{options}</select>
+  <small id="ram-light-status" role="status"></small>
+</div>
+<p><a id="ram-light-link" href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Указать группы светильников и сравнить подъезд</a>.
+Заявка на освещение откроется отдельно. Перенесём выбранный срок вышки в сменах или запрос
+на несколько часов. Точный адрес и размеры укажите в новой форме.</p>"""
+
+
 def section(slug, city, prep, lifts, date):
     heading = f'<h2 id="avtovyshka">Аренда автовышки в {prep} с оператором</h2>'
     if slug in district_jobs.PLANS:
@@ -146,7 +172,7 @@ def section(slug, city, prep, lifts, date):
             '<p>Нужна только люлька на несколько часов? '
             '<a id="ram-short-28" href="#order" data-local-mode="lift" data-class="28" data-term="short">'
             'Запросить короткий выезд вышки 28 м в Раменском</a>. Укажите часы доступа к фасаду. '
-            'Минимальную оплату и подачу согласуем до выезда.</p>')
+            'Минимальную оплату и подачу согласуем до выезда.</p>' + ramenskoe_lights())
     else:
         return ""
     return (heading + example +

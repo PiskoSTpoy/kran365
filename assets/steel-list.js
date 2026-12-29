@@ -421,6 +421,15 @@
       lines.push({draft: massIssue});
     }
     const ready = total > 0 && !warnings.length;
+    if (roof) {
+      const swap = mode === 'Замена оборудования';
+      const same = together || stages.every(stage => stage.shifts.value.trim() === '1' &&
+        stage.crane.value === stages[0].crane.value);
+      const crane = same && swap && hasCrane ? items[0].crane.selectedOptions[0] : null;
+      budget.dispatchEvent(new CustomEvent('roof-visits', {detail: {
+        swap, ready, tonnes: crane?.dataset.tonnes, rate: Number(crane?.value) || 0
+      }}));
+    }
     const costLabel = hasLift
       ? (hasCrane ? 'Кран и вышка вместе от ' : 'Только вышка от ')
       : (together ? 'За общую смену от ' : 'За смены от ');

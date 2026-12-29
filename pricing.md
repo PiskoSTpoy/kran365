@@ -45,7 +45,7 @@
 | [Автовышка 45 м](/avtovyshki/45-metrov/) | от 37 420 ₽ | от 74 840 ₽ |
 | [Автовышка 50 м](/avtovyshki/50-metrov/) | По запросу | По запросу |
 
-Цена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.
+Цена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 и 25 м](/avtovyshki/#avtovyshka-24-25-m), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.
 
 Если вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. До заказа согласуйте длительность смены, переработку и [условия по НДС и документам](/avtovyshki/#avtovyshka-dlya-organizacii).
 

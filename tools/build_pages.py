@@ -793,7 +793,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=11"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=12"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
     if (platform or crane or rel_path in ("avtokrany/index.html", lift_20.FILE, lift_22.FILE) or
@@ -863,7 +863,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = order_privacy.protect(doc)
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
                     "blog/montazh-ktp-kranom/index.html"):
-        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', '/assets/steel-list.js?v=9', doc)
+        steel_version = 10 if rel_path == roof_access.FILE else 9
+        doc = re.sub(r'/assets/steel-list\.js\?v=\d+', f'/assets/steel-list.js?v={steel_version}', doc)
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -966,7 +967,7 @@ def pricing_md():
         two = f"от {rub(2 * rate)}" if rate else "По запросу"
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
-        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
+        "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 и 25 м](/avtovyshki/#avtovyshka-24-25-m), [30 м](/avtovyshki/#avtovyshka-30-m), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
         "До заказа согласуйте длительность смены, переработку и [условия по НДС и документам]"
@@ -4318,6 +4319,7 @@ def equipment_budget(roof=False):
         '<a href="/avtokrany/200-tonn/#podacha-komplekta-200-t" target="_blank" rel="noopener">200 т с доставкой комплекта</a> '
         'цену запрашивайте у диспетчера.</p>'
         + stage_calculator([t for t, rate in AVTOKRAN if rate], stages)
+        + (roof_access.compare_visits(dict(AVTOKRAN), PRICE_UPDATED_HUMAN) if roof else "")
         + ('<p><a href="#order">Запросить смету с подачей и оснасткой</a></p>' if roof else "")
     )
 

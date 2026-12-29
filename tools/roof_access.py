@@ -131,7 +131,7 @@ def enhance(doc, lifts):
     replace(first, '<h2 id="spusk-oborudovaniya-s-kryshi">Спуск оборудования с крыши и замена чиллера</h2>'
             '<p>Если старый блок можно опустить прямо на машину, в расчёте достаточно этапа «Спуск с кровли». '
             'Если машина приедет позже, укажите место временной разгрузки и запросите цену повторной погрузки. '
-            'При замене сравните одну общую смену с двумя отдельными выездами.</p>'
+            'При замене <a href="#ozhidanie-ili-vyezd">сравните оплату ожидания и повторного выезда</a>.</p>'
             '<p><a href="#order" data-roof-task="Спуск оборудования">Заказать кран для спуска</a> · '
             '<a href="#order" data-roof-task="Замена оборудования">Указать условия замены чиллера</a> · '
             '<a href="#raschet-smen-na-obekte">Посчитать смены крана и вышки</a></p>' + first)
@@ -145,3 +145,47 @@ def enhance(doc, lifts):
             + '<small>Демонтаж, монтаж и вывоз в ставку крана не входят. Возможность и цену дополнительных работ уточним.</small>'
             '</fieldset>' + marker)
     return doc
+
+
+def compare_visits(cranes, date):
+    """Один и тот же класс для двух вариантов замены. Подача и ожидание только по смете."""
+    rate = cranes[50]
+
+    def money(value):
+        return f"{value:,} ₽".replace(",", " ")
+
+    def line(key, label):
+        return (f'<label class="field">{label}<input id="rv-{key}" class="input ym-disable-keys" '
+                'autocomplete="off" inputmode="decimal" maxlength="18"></label>')
+
+    return f"""
+<h3 id="ozhidanie-ili-vyezd">Когда при замене чиллера второй выезд крана дешевле ожидания?</h3>
+<p>Если старый блок можно забрать только вечером, попросите две сметы. Сравните одну общую смену
+с доплатой за ожидание и два выезда по смене на одном классе крана. Оба графика и возможность работы
+согласуйте с диспетчером. Считайте только те часы, которые по вашей смете оплачиваются сверх смены.</p>
+<p>По <a href="/kran365-avtokrany.csv">прайсу КРАН365 от {escape(date)} года</a> для
+<a href="/avtokrany/50-tonn/">крана 50 т</a> одна смена стоит от {money(rate)}, две — от {money(2*rate)}.
+При одинаковой ставке за смену повторный выезд дешевле, когда доплата за ожидание превышает
+стоимость второй смены плюс разницу в подаче и других расходах. Сравнивайте одинаковый объём работ на одних условиях по НДС.</p>
+<p><strong>Пример расчёта для крана 50 т.</strong> Допустим, подача с возвратом обходится в 3 000 ₽ за выезд,
+а других доплат нет. При ставке {money(rate)} за смену расходы сравняются, когда ожидание обойдётся
+в {money(rate + 3000)}. Если в смете за ожидание указано меньше, выгоднее один выезд. Сумма за подачу в примере условная.</p>
+<div id="roof-visits" class="price-terms ym-hide-content" hidden>
+<p id="rv-pick"><a href="#steel-budget" id="rv-task">Выбрать замену оборудования и класс крана</a>.
+В расчёте выше укажите одну общую смену или по смене одного класса на каждый этап.</p>
+<p id="rv-class"></p>
+<fieldset id="rv-lines" hidden style="min-width:0;margin:0;padding:0;border:0">
+<legend>Условия из вашей сметы</legend>
+<p>Введите суммы в рублях. Если доплаты нет, укажите 0. Если сумма неизвестна, оставьте поле пустым.
+Сравниваем только автокран, без автовышки и стоимости самого оборудования.</p>
+<strong>Один выезд</strong>
+<div class="price-terms__cols">{line('one','Подача и возврат, ₽')}{line('extra','Прочие доплаты без ожидания, ₽')}</div>
+<div class="price-terms__cols">{line('hours','Оплачиваемое ожидание, ч')}{line('rate','Тариф ожидания, ₽/ч')}</div>
+<strong>Два выезда</strong>
+<div class="price-terms__cols">{line('both','Подача и возврат за оба выезда, ₽')}{line('more','Все доплаты за два выезда, ₽')}</div>
+<button type="button" id="rv-clear" class="btn btn--ghost">Очистить условия выездов</button>
+</fieldset>
+<p role="status" id="rv-result" style="white-space:pre-line"></p>
+<button type="button" class="btn btn--ghost" id="rv-save" hidden>Скачать сравнение в CSV</button>
+</div>
+<script defer src="/assets/roof-visits.js?v=1" data-price-date="{escape(date)}"></script>"""

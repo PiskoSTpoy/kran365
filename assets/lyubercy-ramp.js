@@ -7,8 +7,8 @@
   const hours = /^[0-7]$/;
   const height = /^(18|21|28|32|40|45|50)$/;
 
-  const preset = /^(point|floor)-(20|22|28|30|50)$/;
-  const bySpec = /^(exact|min)-(15|16|20|22|30|60|70)$/;
+  const preset = /^(point|floor)-(20|22|24|25|28|30|50)$/;
+  const bySpec = /^(exact|min)-(15|16|20|22|24|25|30|60|70)$/;
 
   if (link) {
     const form = el('orderForm');

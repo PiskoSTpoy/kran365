@@ -23,7 +23,7 @@
   const highPath = '/avtovyshki/50-metrov/';
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"],a[data-ruza-towns]'))
     .map(a => [a, a.getAttribute('href')])
-    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path) || path === gatePath);
+    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path) || path === gatePath);
 
   const key = name => name.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
   const towns = new Map([...byId('platform-towns').options].map(o => [key(o.value), o.value]));
@@ -51,7 +51,7 @@
   const classPage = /^\/avtovyshki\/\d+-metrov\/$/.test(location.pathname);
   // Только готовая кнопка может добавить высоту в ссылку. Самостоятельный ввод остаётся в заявке.
   const presetFields = {point: byId('f-platform-height'), floor: byId('f-platform-floor')};
-  const presetPattern = /^(point|floor)-(20|22|28|30|50)$/;
+  const presetPattern = /^(point|floor)-(20|22|24|25|28|30|50)$/;
   let need = '';
   let presetField = null;
   let previousQuery;
@@ -156,7 +156,7 @@
 
   function fromFragment() {
     const fragment = location.hash.slice(1);
-    const anchor = /^(order|proezd-22|sravnenie-smen|avtovyshka-dlya-organizacii)\?/.exec(fragment);
+    const anchor = /^(order|proezd-22|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?/.exec(fragment);
     const params = new URLSearchParams(anchor ? fragment.slice(anchor[0].length) : fragment);
     if (params.has('place')) {
       const name = locality(params.get('place'));
@@ -255,7 +255,7 @@
   place.addEventListener('input', onPlaceChange);
   place.addEventListener('change', () => {
     onPlaceChange();
-    if (/^#(?:(?:order|proezd-22|sravnenie-smen|avtovyshka-dlya-organizacii)\?)?place=/.test(location.hash)) {
+    if (/^#(?:(?:order|proezd-22|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?)?place=/.test(location.hash)) {
       history.replaceState(null, '', location.pathname + location.search + '#order');
     }
   });

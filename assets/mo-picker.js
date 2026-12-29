@@ -150,8 +150,8 @@
       });
       metres.querySelector('option[data-spec],option[data-need]')?.remove();
       metres.value = active ? match[1] : '';
-      const spec = /^(exact|min)-(15|16|20|22|30|60|70)$/.exec(params.get('spec'));
-      const need = /^(point|floor)-(20|22|28|30|50)$/.exec(params.get('need'));
+      const spec = /^(exact|min)-(15|16|20|22|24|25|30|60|70)$/.exec(params.get('spec'));
+      const need = /^(point|floor)-(20|22|24|25|28|30|50)$/.exec(params.get('need'));
       if (!active && spec) {
         const label = (spec[1] === 'exact' ? 'Именно ' : 'От ') + spec[2] + ' м по ТЗ';
         const option = new Option(label, spec[0]);

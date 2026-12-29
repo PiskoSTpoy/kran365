@@ -79,6 +79,31 @@ def catalog():
 Если нужно мыть два фасада одновременно, отметьте две вышки и укажите смены для каждой.</p>
 <p class="lift-spec-links"><a href="#order" data-lift-need="scope">Указать телескопическую стрелу</a>
 <a href="#order" data-lift-need="two">Запросить две вышки</a></p></section>
+<section class="lift-spec" id="avtovyshka-24-25-m">
+<h2>Аренда автовышки 24 или 25 м в Москве и области</h2>
+<p>Если по заданию нужна машина определённого класса, выберите «Именно». Если можно подать вышку выше, выберите «От».
+Наличие, цену смены и подачу уточним по адресу и дате. Ставка 28 м к этой заявке не применяется.</p>
+<p class="lift-spec-links"><a href="#order" data-lift-need="exact-24">Именно 24 м</a>
+<a href="#order" data-lift-need="min-24">От 24 м</a>
+<a href="#order" data-lift-need="exact-25">Именно 25 м</a>
+<a href="#order" data-lift-need="min-25">От 25 м</a></p>
+<h3>Как проверить высоту и вылет для вывески</h3>
+<p>Укажите высоту верхнего крепления, расстояние от стоянки до стены и вес людей с инструментом.
+Если над входом есть козырёк, добавьте его размеры. Когда проект задаёт высоту пола люльки, выберите её отдельно.</p>
+<ul>
+<li>У <a href="https://socage.it/scheda/24D%20speed.pdf" target="_blank" rel="noopener">SOCAGE 24D SPEED</a>
+рабочая высота до 23,6 м. Для требования «от 24 м» не хватает 40 см. У
+<a href="https://ctelift.com/en/nuovi-prodotti-cte-2021/" target="_blank" rel="noopener">CTE MP 24 C</a>
+рабочая высота 24 м. Для работы в стороне от машины нужно проверить её рабочую диаграмму.</li>
+<li>У <a href="https://multitelgroup.com/en/Piattaforme/mz-250/" target="_blank" rel="noopener">Multitel MZ 250</a>
+рабочая высота до 25,1 м. При вылете 14,35 м допустимая нагрузка 80 кг, при 10,35 м — 250 кг.
+Бригаде с инструментом общим весом 180 кг первый вариант не подходит. Для второго нужно проверить доступ к креплению на нужной высоте.</li>
+</ul>
+<p>Модели приведены для сравнения. Если 24 или 25 м обозначают место работы, выберите нужную отметку вместо класса машины.</p>
+<p class="lift-spec-links"><a href="#order" data-lift-need="point-24">Крепление на 24 м</a>
+<a href="#order" data-lift-need="floor-24">Пол люльки на 24 м</a>
+<a href="#order" data-lift-need="point-25">Крепление на 25 м</a>
+<a href="#order" data-lift-need="floor-25">Пол люльки на 25 м</a></p></section>
 <section class="lift-spec" id="avtovyshka-30-m">
 <h2>Аренда автовышки 30 метров в Москве и области</h2>
 <p>Цена и наличие по запросу. Если в техзадании разрешена машина выше 30 м, выберите «От 30 м».
@@ -178,7 +203,7 @@ def fields(doc, multiple_stops=False):
     options = ''.join(f'''
           <option data-spec="exact" data-metres="{m}" value="Именно {m} м по ТЗ, ставка по запросу">{m} м по ТЗ</option>
           <option data-spec="min" data-metres="{m}" value="От {m} м по ТЗ, ставка по запросу">От {m} м по ТЗ</option>'''
-                      for m in (15, 16, 20, 22, 30, 60, 70))
+                      for m in (15, 16, 20, 22, 24, 25, 30, 60, 70))
     if 'data-pair-request="28-32"' in doc:
         end = doc.index('</select>', doc.index('id="f-platform-class"'))
         doc = (doc[:end] + '<option data-pair="28-32" value="Сравнить 28 и 32 м, нужна одна вышка на выбор">'

@@ -14,7 +14,7 @@ LEAD = ("КРАН365 подберёт автовышку с оператором
         "В одной заявке можно указать несколько зон и время, когда у каждой из них свободен подъезд.")
 
 
-RAMP = '<script defer src="/assets/lyubercy-ramp.js?v=1"></script>'
+RAMP = '<script defer src="/assets/lyubercy-ramp.js?v=2"></script>'
 
 
 def local_link(slug, place):

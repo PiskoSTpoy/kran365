@@ -11,6 +11,31 @@
   const days = id('local-lift-shifts');
   const parking = id('truss-lift-stay');
 
+  // Место для отдельного расчёта не меняет адрес крана и разгрузки ферм.
+  const source = form.querySelector('[data-ram-lights]');
+  const pick = id('ram-light-place');
+  const link = id('ram-light-link');
+  if (source && pick && link) {
+    function lighting() {
+      // Общая форма уже исключила свободный текст и неподходящий класс.
+      const params = new URLSearchParams(source.hash.replace(/^#order\?/, ''));
+      if (pick.value) params.set('place', pick.value);
+      const name = params.get('place');
+      id('ram-light-status').textContent = name ? 'В расчёт перейдёт место подачи — ' + name + '.' :
+        'Название вне списка. Введите его повторно в форме освещения.';
+      link.href = source.pathname + (params.size ? '#order?' + params : '#order');
+    }
+    new MutationObserver(lighting).observe(source, {attributes:true, attributeFilter:['href']});
+    pick.addEventListener('change', lighting);
+    id('f-order-area').addEventListener('input', () => {
+      pick.value = '';
+      lighting();
+    });
+    window.addEventListener('pageshow', lighting);
+    id('ram-light-choice').hidden = false;
+    lighting();
+  }
+
   function sync() {
     last.hidden = !trips.value;
     for (const field of last.querySelectorAll('input,select')) field.disabled = last.hidden;
