@@ -1412,7 +1412,7 @@ BLOG_META_DESCRIPTION = {
         "и условиям на площадке."
     ),
     "skolko-stoit-arenda-krana": (
-        "Цены на аренду автокрана в Москве и области. Сравните две сметы в калькуляторе с учётом подачи за МКАД, минимума часов и переработки."
+        "Дорожный автокран 25 т в Москве и области — 23 880 ₽ за 8 часов с машинистом и топливом. Подача отдельно. Сравните две сметы с учётом пробега и доплат."
     ),
     "propusk-avtokrana-v-moskvu-mkad-ttk": (
         "Когда автокрану нужен пропуск на МКАД и ТТК. "
@@ -2614,15 +2614,18 @@ def compare_quotes_html():
 def autocrane_price_block():
     """Одна таблица цен для статьи и её публикации в RSS."""
     rates = dict(AVTOKRAN)
+    assert rates[25] == shifts.PRICES[shifts.CRANE]
     rows = [
-        ('<a href="/avtokrany/%d-tonn/">Автокран %d т</a>' % (weight, weight), money(rates[weight]))
-        for weight in (25, 32, 40, 50)
+        ('<a href="/avtokrany/25-tonn/">Дорожный автокран 25 т</a>', money(rates[25], estimate=True) + ' за 8 часов'),
+        *[('<a href="/avtokrany/%d-tonn/">Автокран %d т</a>' % (w, w), money(rates[w])) for w in (32, 40, 50)],
     ]
     return (
         "Сколько стоит смена автокрана 25–50 т в Москве",
-        ("КРАН365 опубликовал эти расчётные ориентиры %s года. В стандартную смену входят крановщик и топливо. "
-         "Подачу, длительность смены, переработку и НДС уточняют в смете." % PRICE_UPDATED_HUMAN),
-        spec_table(rows, ["Класс автокрана", "Ориентир за смену"]),
+        (f"Дорожный автокран 25 т стоит {money(rates[25], estimate=True)} за 8 часов с машинистом и топливом. "
+         f"КРАН365 подтвердил ставку {shifts.DATE_RU} года. Подача оплачивается отдельно. "
+         f"Для 32, 40 и 50 т указаны ориентиры от {PRICE_UPDATED_HUMAN} года, продолжительность смены уточните. "
+         "Для вездехода 6×6 или конкретной комплектации запросите отдельный расчёт."),
+        spec_table(rows, ["Класс автокрана", "Цена смены без подачи"]),
     )
 
 
@@ -4862,7 +4865,7 @@ BLOG_COVERS = {
     "skolko-stoit-arenda-krana": (
         "/assets/img/crane-truck-street.jpg", 1400, 933,
         "Автокран на колёсном шасси на строительной площадке",
-        "В смете отдельно согласуют длительность смены и маршрут до рабочего въезда.",
+        "Для расчёта подачи укажите адрес и координаты рабочего въезда.",
     ),
     "avtokran-25-ili-32-tonny": (
         "/assets/img/avtokran-kamaz-galichanin.jpg", 1400, 933,
@@ -6150,7 +6153,7 @@ def build():
 
     task = container_unloading
     crumbs = [home, ("Услуги", "/uslugi/"), ("Разгрузка контейнеров", "/uslugi/razgruzka-konteynerov/")]
-    prose = task.body(dict(AVTOKRAN), PRICE_UPDATED_HUMAN) + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
+    prose = task.body(dict(AVTOKRAN), shifts.DATE_RU) + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
     page(task.FILE, task.TITLE, task.DESC, crumbs,
          hero("Автокраны · Москва и область", task.H1, task.LEAD, None, show_hour=False,
               cta_label="Рассчитать разгрузку", comparison_link=("#cena-ustanovki", "Сравнить сметы")),
@@ -6327,10 +6330,11 @@ def build():
     section_by_slug = {slug: section for section in sections for slug in section[2]}
     for s, t, lead, blocks in BLOG:
         if s == "skolko-stoit-arenda-krana":
+            rate = shifts.PRICES[shifts.CRANE]
             lead = (
-                "В прайсе КРАН365 от %s года аренда автокрана 25 т в Москве начинается %s за смену. "
-                "Подачу, текущую ставку и доплаты рассчитываем по адресу, дате и задаче."
-                % (PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25]))
+                f"В Москве и Московской области аренда дорожного автокрана 25 т стоит {money(rate, estimate=True)} "
+                f"за 8 часов с машинистом и топливом. Две такие смены стоят {money(2*rate, estimate=True)}. "
+                "Подачу считаем отдельно по адресу. В калькуляторе ниже можно сравнить два предложения на одинаковое время работы."
             )
         crumbs = [home, ("Блог","/blog/"), (t, "/blog/%s/" % s)]
         parts = []
@@ -6338,7 +6342,7 @@ def build():
             heading, summary, table = autocrane_price_block()
             parts.append('<h2>%s</h2><p>%s</p>%s' % (esc(heading), esc(summary), table))
             parts.append('<div class="price-terms"><p class="price-terms__note">'
-                         'Источник расчётных ориентиров — <a href="/pricing.md">публикация КРАН365</a>.</p></div>')
+                         '<a href="/pricing.md">Прайс КРАН365</a> · <a href="/avtokrany/25-tonn/#stoimost-arendy-za-smenu">Рассчитать смены и подачу крана 25 т</a>.</p></div>')
         if s == "podyom-vanny-kranom-na-etazh":
             lead = (
                 "Цена подъёма ванны краном в Москве и области зависит от минимального заказа, подачи машины и переноса по этажу. Пример ставки за смену и запрос на расчёт."
