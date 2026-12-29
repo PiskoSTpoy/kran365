@@ -987,6 +987,7 @@ def pricing_md():
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
         "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/#avtovyshka-16-m), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 и 25 м](/avtovyshki/#avtovyshka-24-25-m), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
+        "\n[Сравнение смены 28 м с тарифом 7+1](/avtovyshki/28-metrov/#smena-28). Если из восьми часов один отведён на подачу, отдельно уточните стоимость восьмого часа на объекте.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
         "До заказа согласуйте длительность смены, переработку и [условия по НДС и документам]"
@@ -3471,7 +3472,7 @@ def vyshka_prose(h_, pr, faqs):
                 'Для короткой работы отметьте «Нужно на несколько часов» и укажите время доступа. '
                 'Минимальную оплату и стоимость дополнительных часов согласуем отдельно.</p>')
     if h_ == 28:
-        out += order_blanks.pointer("avtovyshku")
+        out += rental_terms.lift_28_payment(pr) + order_blanks.pointer("avtovyshku")
     out += price_terms(estimate=True, confirmed=h_ == 28)
     if h_ in (40, 45):
         out += ('<p>Для заказа от компании <a href="/avtovyshki/#avtovyshka-dlya-organizacii">сравните две сметы с подачей</a> '
@@ -5737,6 +5738,8 @@ def build():
         h1 = "Аренда автовышки " + height
         lead = d["intro"][0]
         faqs = platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) if h == 45 else d["faqs"]
+        if h == 28:
+            faqs = [rental_terms.lift_28_question(pr), *faqs]
         prose = lift_spec.nearby(h, dict(VYSHKI)) + vyshka_prose(h, pr, faqs)
         prose = mo_locations.with_link(prose, "вышки", h)
         prose = district_jobs.lift_routes(prose, h, dict(AVTOKRAN), dict(VYSHKI))
@@ -5761,14 +5764,15 @@ def build():
         if h == 28:
             lift_title = f"Аренда автовышки 28 м в Москве — {money(pr, estimate=True)} за 8 ч | КРАН365"
             desc = (f"Автовышка 28 м в Москве и области — {money(pr, estimate=True)} за 8 часов с оператором и топливом. "
-                    "Подача отдельно. Проверим вылет до фасада и проезд во двор.")
+                    "Подача отдельно. Как сравнить стоимость смены с тарифом 7+1.")
             ld[1].update(description=desc, offers=shifts.offer(shifts.LIFT))
         page("avtovyshki/%d-metrov/index.html" % h,
              lift_title, desc, crumbs,
              hero("Автовышки · %d м" % h, h1, lead, pr,
                   price_unit="за 8 часов" if h == 28 else "ориентир за смену", show_hour=False, from_price=h != 28,
                   cta_label="Запросить смету" if h == 50 else "Рассчитать стоимость и подачу",
-                  comparison_link=("#dve-smety", "Сравнить 45 и 50 м") if h == 50 else None),
+                  comparison_link={50: ("#dve-smety", "Сравнить 45 и 50 м"),
+                                   28: ("#smena-28", "Сравнить с тарифом 7+1")}.get(h)),
              body(prose, rel, platform=h), ld)
         pages += 1
 
