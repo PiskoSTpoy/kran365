@@ -173,7 +173,7 @@
 
   function fromFragment() {
     const fragment = location.hash.slice(1);
-    const anchor = /^(order|modeli|smeta|proezd-22|smena-28|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?/.exec(fragment);
+    const anchor = /^(order|modeli|smeta|smeta-vezdehod|proezd-22|smena-28|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?/.exec(fragment);
     const params = new URLSearchParams(anchor ? fragment.slice(anchor[0].length) : fragment);
     if (params.has('place')) {
       const name = locality(params.get('place'));

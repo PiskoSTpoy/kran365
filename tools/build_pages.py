@@ -82,6 +82,9 @@ import lift_25
 import lift_30
 import lift_high
 import lift_offroad
+import offroad_quotes
+import trees_access
+import trees_routes
 import crane_offroad
 import lift_telescope
 import lift_basket
@@ -1052,6 +1055,13 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
             raise ValueError("Проверьте поле ограничений во дворе")
         doc = doc.replace(marker, lift_terms.yard_plan() + marker)
         doc = re.sub(r'/assets/app\.js\?v=\d+', '/assets/app.js?v=30', doc)
+    doc = offroad_quotes.apply(rel_path, doc)
+    doc = trees_access.apply(rel_path, doc)
+    doc = trees_routes.apply(rel_path, doc)
+    if rel_path == "geo/solnechnogorsk/index.html":
+        doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=29", doc)
+    if rel_path == lift_offroad.FILE:
+        doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=32", doc)
     doc = order_privacy.protect(doc)
     if rel_path == voskresensk.FILE:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=29')
@@ -1186,7 +1196,7 @@ def pricing_md():
         lines.append(f"| [Автовышка {height} м](/avtovyshki/{height}-metrov/) | {one} | {two} |")
     lines.append(
         "\nЦена и наличие [автовышек 15 и 16 м](/avtovyshki/16-metrov/), [20 м](/avtovyshki/20-metrov/), [22 м](/avtovyshki/22-metra/), [24 м с подбором по вылету](/avtovyshki/24-metra/), [25 м со сравнением смет](/avtovyshki/25-metrov/), [30 м](/avtovyshki/30-metrov/), [60 и 70 м](/avtovyshki/#avtovyshka-vyshe-50-m) уточняются по заявке. Укажите требуемый класс, высоту точки работы и высоту пола люльки.\n"
-        "\n[Автовышка-вездеход 4×4 и 6×6](/avtovyshki/vezdehod/). Цена, наличие и подача по запросу. Сравнение ГАЗ и КАМАЗ, расчёт расстояния в плане.\n"
+        "\n[Автовышка-вездеход 4×4 и 6×6](/avtovyshki/vezdehod/). Цена, наличие и подача по запросу. Сравнение ГАЗ и КАМАЗ, расчёт расстояния в плане. [Сравнение двух смет с подачей и доплатой за часы](/avtovyshki/vezdehod/#smeta-vezdehod).\n"
         "\n[Автовышка 45 м на КАМАЗ-43118 6×6](/avtovyshki/45-metrov/#kamaz-45). Габариты АГП-45Т и ML-45. Для шасси 6×6 цена и наличие по запросу.\n"
         "\n[Автовышка на час](/avtovyshki/na-chas/). Минимальная оплата и подача по запросу. Ставка за смену не определяет цену короткого выезда.\n"
         "\n[Сравнить 18 и 21 м для двух точек](/avtovyshki/18-metrov/#smena-18-21). Для [автовышки 50 м](/avtovyshki/50-metrov/#opory-50) укажите габариты въезда и площадки. Ставка и подача 50 м по запросу.\n"
@@ -1448,7 +1458,7 @@ BLOG_META_DESCRIPTION = {
     "zayavki-na-tehniku-teryayutsya-v-chatah": "Почему согласование подачи затягивается, если адрес, дата и параметры груза остаются в разных чатах. Как собрать сведения об объекте в одной заявке.",
     "uchet-topliva-brigady-spectehniki": "Почему фактический расход дизельного топлива на объекте расходится с нормой. Какие потери трудно заметить в бумажном журнале заправок.",
     "dostavka-bytovki-manipulyatorom-cena": "Сколько стоит доставить и установить бытовку в Москве и области. Как сравнить манипулятор, автокран и эвакуатор и что уточнить до заказа.",
-    "avtovyshka-spil-vysokih-derevev": "Сравните цены аренды автовышек 18, 21, 28 и 32 м для обрезки и спила деревьев в Москве и области. Что входит в смену и как рассчитать подачу на участок.",
+    "avtovyshka-spil-vysokih-derevev": f"Аренда автовышки 28 м для обрезки деревьев в Москве и области — {money(shifts.PRICES[shifts.LIFT], estimate=True)} за 8 часов без подачи. Рассчитайте время на двух стоянках для своей бригады.",
     "evakuaciya-spectehniki-manipulyatorom": "Три способа вывезти сломанную или увязшую машину с площадки. Как масса техники и условия на объекте влияют на сроки и цену эвакуации.",
     "uborka-snega-pogruzchikom-dvor": "Кто отвечает за уборку снега во дворе многоквартирного дома и почему сроки различаются по регионам. Сравнение погрузчиков для тесных дворов.",
     "avtokran-srochno-segodnya-moskva": "От чего зависит возможность подать автокран в Москве сегодня. Как диспетчер проверяет наличие машины и учитывает в расчёте адрес и условия въезда.",
@@ -5227,6 +5237,16 @@ BLOG_COVERS = {
 }
 
 ARTICLE_RELATED = {
+    tree_platform.SLUG: (
+        "vylet-avtovyshki-18-metrov-nagruzka-v-lyulke",
+        "rabochiy-lyulki-avtovyshki-udostoverenie",
+        "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya",
+        "avtovyshka-na-dva-chasa-dlya-vyveski",
+        "dogovor-arendy-spectehniki-s-ekipazhem",
+        "avtovyshka-dlya-remonta-dymohoda",
+        "kran-vyshka-dlya-zameny-vyveski",
+        "podgotovka-ploshchadki",
+    ),
     "kak-vybrat-avtokran": (
         "avtokran-32-ili-50-tonn-chto-vybrat", "kran-ili-manipulyator", "podgotovka-ploshchadki",
         "skolko-stoit-arenda-krana", "dokumenty-na-avtokran-chto-proverit-pered-arendoy",

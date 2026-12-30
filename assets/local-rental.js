@@ -141,6 +141,10 @@
         if (crane && +shifts > 1 && overnight.selectedIndex > 0)
           params.set('night', overnight.selectedIndex === 1 ? 'stay' : 'return');
       } else if (!crane && shifts === 'short') params.set('hours', '0');
+      if (anchor === '#smeta-vezdehod' && path === '/avtovyshki/vezdehod/') {
+        params.set('access', 'compare');
+        return path + anchor + '?' + params;
+      }
       if (gate) return path + '#proezd-22' + (params.size ? '?' + params.toString() : '');
       // Сохраняем исходный раздел карточки даже после смены города или очистки полей.
       if (crane || anchor === '#smena-28') return path + (params.size ? (anchor || '#rent') + '?' + params : anchor);
