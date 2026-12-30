@@ -747,6 +747,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         <option>Сразу с машины на фундамент</option>
         <option>Сначала на площадку, монтаж позже</option>
         <option>Сравнить две сметы с подачей — монтаж с колёс и монтаж с площадки</option>
+        <option>Часть с машины на фундамент, остальные через площадку</option>
       </select>
       </div>
       <div class="field" style="margin-top:12px">
@@ -957,6 +958,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in (roof_access.FILE, "uslugi/razgruzka-fur/index.html", container_unloading.FILE):
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
+    if rel_path == "avtovyshki/18-metrov/index.html":
+        marker = '<h2 id="gabarity-18">'
+        assert marker in doc
+        doc = doc.replace(marker, '<p><a href="/blog/vylet-avtovyshki-18-metrov-nagruzka-v-lyulke/">Как проверить вылет автовышки 18 м при нагрузке 120 кг</a> на примере двух моделей Multitel.</p>' + marker, 1)
     doc = shifts.yandex_order(doc, rel_path)
     doc = shifts.rental_contacts(doc, rel_path)
     doc = moscow_districts.route_quote(doc, rel_path)
@@ -1317,6 +1322,7 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "vylet-avtovyshki-18-metrov-nagruzka-v-lyulke": "Вылет двух автовышек 18 м по данным Multitel. Как проверить по диаграмме точку в 9,5 м при нагрузке 120 кг и запросить смету на замену шести фонарей.",
     "kran-vyshka-dlya-zameny-vyveski": "Что заказать для ремонта подсветки и замены короба. Пример для двух монтажников и вывески длиной 4 м, расчёт аренды вышки и автокрана на смену.",
     "avtovyshka-na-dva-chasa-dlya-vyveski": "Два часа на монтаж и 50 минут на въезд и выезд. Как сравнить минимальную оплату, округление времени и цену смены автовышки с подачей в Москве.",
     "razgruzka-dvuh-fur-za-smenu-avtokrana": "Когда вызвать вторую фуру на склад, чтобы уложиться в 8 часов аренды крана. Пример графика, расчёт задержки на 40 минут и цена второй смены.",
@@ -2546,7 +2552,10 @@ def lot_mass_html(kind):
             f'<label class="field">Штук<input class="input ym-disable-keys" inputmode="numeric" aria-label="Число ФБС {mark}-Т" '
             f'data-block="{mark}-Т" data-kg="{kg}" placeholder="0" style="scroll-margin-block:110px 155px"></label>'
             f'<label class="field">Кг за шт.<input class="input ym-disable-keys" inputmode="decimal" '
-            f'aria-label="Масса одного ФБС {mark}-Т по документу, кг" data-document-kg="{mark}-Т" placeholder="{kg}"></label></div>'
+            f'aria-label="Масса одного ФБС {mark}-Т по документу, кг" data-document-kg="{mark}-Т" placeholder="{kg}"></label>'
+            f'<label class="field" data-reach-label hidden style="grid-column:1/-1">Вылет при укладке, м'
+            f'<input class="input ym-disable-keys" inputmode="decimal" maxlength="8" data-block-reach="{mark}-Т" '
+            f'aria-label="Вылет при укладке ФБС {mark}-Т, м" placeholder="Если известен"></label></div>'
             for mark, _, _, _, _, kg in FBS_HEAVY)
         return f"""
         <section id="raschet-massy" class="price-terms" style="scroll-margin-top:95px" aria-label="Расчёт массы партии ФБС">
@@ -2554,7 +2563,7 @@ def lot_mass_html(kind):
           <p>Три ФБС 24.4.6-Т по 1 300 кг и два ФБС 12.5.6-Т по 790 кг весят вместе 5 480 кг.
           При поштучной разгрузке самый тяжёлый блок весит 1 300 кг без оснастки.</p>
           <div id="mass-panel" class="ym-hide-content" hidden>
-            <p>Заполните только нужные марки. В правом поле можно указать массу <strong>одного блока в килограммах</strong> по документу поставщика. Если оставить поле пустым, в расчёт войдёт справочное значение, показанное серым.</p>
+            <p>Заполните только нужные марки. В правом поле можно указать массу <strong>одного блока в килограммах</strong> по документу поставщика. Если оставить поле пустым, в расчёт войдёт справочное значение, показанное серым. Для выбранных марок можно указать вылет при укладке. Если для одной марки нужны разные вылеты, перечислите точки в комментарии к заявке.</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:14px 18px">{items}</div>
             <div class="field" style="margin-top:16px">
               <label for="mass-staged">Сколько блоков сначала выгрузят на площадку?</label>
@@ -2579,7 +2588,7 @@ def lot_mass_html(kind):
           Самый дальний блок может оказаться легче самого тяжёлого.</p>
           <p><a href="/avtokrany/#autocrane-estimate">Рассчитать стоимость смен и подачи автокрана в Москве и области</a></p>
         </section>
-        <script defer src="/assets/lot-mass.js?v=4"></script>"""
+        <script defer src="/assets/lot-mass.js?v=5"></script>"""
     if kind == "sheet":
         heading = "Масса листа, пачки и всей партии"
         inputs = (quantity("width", "Ширина, мм", 1500)
@@ -5019,6 +5028,7 @@ BLOG_LIFT_GUIDES = ROOF_GUIDES | BLOG_CREW_DOCUMENTS | {
 
 BLOG_COVERS = {
     'razgruzka-dvuh-fur-za-smenu-avtokrana': ('/assets/img/avtokran-kamaz-galichanin.jpg', 1400, 933, 'Автокран «Галичанин» на шасси КАМАЗ', 'Для расчёта нужны два времени прибытия и крайний срок выезда крана.'),
+    'vylet-avtovyshki-18-metrov-nagruzka-v-lyulke': ('/assets/img/avtovyshka-s-pustoy-lyulkoy-moskva.jpg', 1400, 933, 'Автовышка на улице у фонарного столба', 'Пришлите фотографию, где одновременно видно место стоянки, опору и кронштейн светильника.'),
     'kran-vyshka-dlya-zameny-vyveski': ('/assets/img/avtovyshka-s-pustoy-lyulkoy-moskva.jpg', 1400, 933, 'Автовышка с пустой рабочей люлькой', 'Для подбора вышки укажите общий вес бригады, инструмента и материалов в люльке.'),
     'avtovyshka-na-dva-chasa-dlya-vyveski': ('/assets/img/avtovyshka-s-pustoy-lyulkoy-moskva.jpg', 1400, 933, 'Автовышка с люлькой', 'Уточните, с какого момента начинается оплата времени у магазина.'),
     **{slug: ("/assets/img/avtokran-podacha-konstrukciy-na-krovlyu.jpg", 1400, 1050,

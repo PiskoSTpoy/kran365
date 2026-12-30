@@ -93,6 +93,30 @@ def check(page, width):
     q('#mass-clear').click()
     assert not weight.input_value() and q('#f-lift-mass').input_value()=='1,35'
     assert q('#fbs-arrival').input_value().startswith('Фура')
+    page.reload()
+    assert not q('[data-block-reach]:visible').count()
+    for mark, n, reach in [('24.6.6-Т','6','9'), ('24.4.6-Т','8','15')]:
+        q(f'[data-block="{mark}"]').fill(n)
+        radius = q(f'[data-block-reach="{mark}"]')
+        radius.fill('-1')
+        assert q('#mass-apply').is_hidden()
+        radius.fill(reach)
+    q('#mass-staged').fill('8')
+    q('#mass-apply').click()
+    assert q('#fbs-schedule').evaluate('e=>e.selectedIndex') == 4
+    q('#f-phone').fill('70000000000')
+    q('#f-consent').evaluate('e=>e.checked=true')
+    page.evaluate("document.getElementById('orderForm').requestSubmit()")
+    mixed = page.evaluate('window.draft')
+    for flag in ['монтажа — 22.', 'Часть с машины на фундамент', 'вылет при укладке 9 м', 'вылет при укладке 15 м']:
+        assert flag in mixed, mixed
+    radius.fill('14,5')
+    assert q('#mass-summary').input_value()=='' and q('#fbs-schedule').input_value()==''
+    q('#mass-apply').click()
+    assert '14,5 м' in q('#mass-summary').input_value()
+    q('#mass-clear').click()
+    assert not q('[data-block-reach]:visible').count()
+    assert not radius.input_value()
     print(width, "OK", flush=True)
 
 

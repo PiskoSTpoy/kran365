@@ -46,6 +46,10 @@ def yandex_link(path, title):
 def yandex_order(doc, file):
     target = {
         "avtokrany/index.html": (CRANE, "автокрана"),
+        "blog/skolko-vesit-blok-fbs-kakoy-kran-nuzhen/index.html": (CRANE, "автокрана для ФБС"),
+        "blog/vylet-avtovyshki-18-metrov-nagruzka-v-lyulke/index.html": (LIFT, "автовышки для фонарей"),
+        "avtovyshki/18-metrov/index.html": (LIFT, "автовышки 18 м"),
+        "uslugi/avtovyshka-dlya-zameny-svetilnikov/index.html": (LIFT, "автовышки для светильников"),
         "avtovyshki/index.html": (LIFT, "автовышки"),
         CRANE[1:] + "index.html": (CRANE, "автокрана 25 т"),
         LIFT[1:] + "index.html": (LIFT, "автовышки 28 м"),

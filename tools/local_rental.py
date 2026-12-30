@@ -664,6 +664,11 @@ def _order_fields(doc, slug, cranes, lifts):
         once('</body>', '<script src="/assets/moscow-districts.js?v=1"></script>\n</body>')
     else:
         once('/assets/app.js?v=18', '/assets/app.js?v=21')
+    if slug == 'shchelkovo':
+        once('От стоянки до фасада, м</label>', 'От стоянки до опоры или фасада, м</label>')
+        once('data-local-detail="От стоянки до фасада (м)"', 'data-local-detail="От стоянки до опоры или фасада (м)"')
+        once('Люди и инструмент вместе, кг</label>', 'Люди, инструмент и материалы вместе, кг</label>')
+        once('data-local-detail="Помехи у фасада"', 'data-local-detail="Помехи на подъезде"')
     rental_version = 25 if slug in packages.REGIONAL else 23 if slug == "krasnogorsk" else 22 if slug in (packages.WITH_LOCAL | {"moskva"}) else 20
     once('</body>', f'<script src="/assets/local-rental.js?v={rental_version}"></script>\n</body>')
     return doc

@@ -36,7 +36,15 @@
     field.value = text;
     field.dispatchEvent(new Event('input', { bubbles: true }));
   }
+  const schedule = document.getElementById('fbs-schedule');
+  let suggested = false;
+  schedule?.addEventListener('change', () => { suggested = false; });
   function clear() {
+    if (suggested && schedule) {
+      schedule.selectedIndex = 0;
+      suggested = false;
+      schedule.dispatchEvent(new Event('input', {bubbles:true}));
+    }
     preview.hidden = true;
     setSummary('');
   }
@@ -54,6 +62,8 @@
   const blocks = Array.from(panel.querySelectorAll('[data-block]'));
   const documents = new Map(Array.from(panel.querySelectorAll('[data-document-kg]'),
     input => [input.dataset.documentKg, input]));
+  const reaches = new Map(Array.from(panel.querySelectorAll('[data-block-reach]'),
+    input => [input.dataset.blockReach, input]));
   const staged = byId('staged');
   const shifts = byId('shifts');
   const rubles = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
@@ -66,6 +76,15 @@
       (digits === 3 ? ' кг' : ' т');
   }
   function blockList() {
+    // Показываем вылет только для выбранных марок, в том числе при восстановлении формы.
+    for (const f of blocks) {
+      const input = reaches.get(f.dataset.block);
+      if (!input) continue;
+      const label = input.closest('[data-reach-label]');
+      label.hidden = !(Number(f.value) > 0);
+      label.style.display = label.hidden ? 'none' : '';
+      if (!f.value.trim() || Number(f.value) === 0) input.value = '';
+    }
     let count = 0, total = 0, max = 0, heaviest;
     const rows = [];
     for (const f of blocks) {
@@ -84,9 +103,13 @@
         return error('ФБС ' + mark + ' — введите массу одного блока в кг больше нуля, до трёх знаков после запятой или точки.');
       if (!Number.isSafeInteger(unit) || unit > Math.floor((Number.MAX_SAFE_INTEGER - total) / n))
         return error('ФБС ' + mark + ' — слишком большая масса партии. Проверьте массу в кг и количество.');
+      const reach = reaches.get(mark)?.value.trim();
+      if (reach && (!/^\d+(?:[.,]\d{1,2})?$/.test(reach) || Number(reach.replace(',', '.')) <= 0))
+        return error('ФБС ' + mark + ' — укажите вылет при укладке в метрах больше нуля, до двух знаков после запятой, или оставьте поле пустым.');
       const row = unit * n;
       rows.push('ФБС ' + mark + ' — ' + n + ' шт. × ' + formatGrams(unit) + ' = ' + formatGrams(row) +
-        (supplied ? ' (по документу поставщика)' : ' (справочно по ГОСТ 13579-2018)'));
+        (supplied ? ' (по документу поставщика)' : ' (справочно по ГОСТ 13579-2018)') +
+        (reach ? ', вылет при укладке ' + reach.replace('.', ',') + ' м' : ''));
       count += n;
       total += row;
       if (unit > max) { max = unit; heaviest = mark; }
@@ -128,9 +151,9 @@
       if (jump.parentNode !== row) row.append(jump);
     });
     const compare = document.querySelector('a[href="#fbs-schedule"]');
-    const schedule = document.getElementById('fbs-schedule');
     compare?.addEventListener('click', event => {
       if (!schedule || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      suggested = false;
       schedule.selectedIndex = 3;
       schedule.dispatchEvent(new Event('input', {bubbles:true}));
     });
@@ -138,6 +161,7 @@
       jump.remove();
       blocks.forEach(input => { input.value = ''; });
       documents.forEach(input => { input.value = ''; });
+      reaches.forEach(input => { input.value = ''; });
       if (staged) staged.value = '';
       if (shifts) shifts.value = '';
       clear();
@@ -171,6 +195,13 @@
   apply.addEventListener('click', e => {
     const summary = calculate();
     if (!summary) { e.preventDefault(); return; }
+    if (schedule && staged?.value.trim() && (!schedule.selectedIndex || suggested)) {
+      const count = blocks.reduce((sum, f) => sum + Number(f.value), 0);
+      const stored = Number(staged.value);
+      schedule.selectedIndex = stored === 0 ? 1 : stored === count ? 2 : 4;
+      suggested = true;
+      schedule.dispatchEvent(new Event('input', {bubbles:true}));
+    }
     setSummary(summary);
     preview.hidden = false;
   });
