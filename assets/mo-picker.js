@@ -104,14 +104,16 @@
       routeLink.href = '/avtovyshki/moskovskaya-oblast/' + suffix + (size ? (suffix ? '&' : '#') + size : '');
     }
     lift.href = (active ? active[1] : selection) + orderSuffix(spec, liftTerm, need);
-    const local = byId('mo-ruza');
-    if (local) {
-      const show = towns.get(townKey(choice))?.row.id === 'mo-46566000';
-      byId('mo-ruza-row').hidden = !show;
+    for (const [slug, rowId] of [['ruza', 'mo-46566000'], ['taldom', 'mo-46778000']]) {
+      const local = byId('mo-' + slug);
+      if (!local) continue;
+      const show = towns.get(townKey(choice))?.row.id === rowId;
+      byId('mo-' + slug + '-row').hidden = !show;
       const size = active ? '&height=' + active[0].dataset.moHeight : '';
-      local.href = '/geo/ruza/' + (show ? orderSuffix(spec, liftTerm, need) + size : '');
-      const rowLink = document.querySelector('#mo-46566000 a[href^="/geo/ruza/"]');
-      if (rowLink) rowLink.href = local.href;
+      const page = '/geo/' + slug + '/';
+      local.href = page + (show ? orderSuffix(spec, liftTerm, need) + size : '');
+      const rowLink = byId(rowId)?.querySelector('a[href^="' + page + '"]');
+      if (rowLink) rowLink.setAttribute('href', local.getAttribute('href'));
     }
     // Для проверки ворот сохраняем город и срок. Класс из соседней строки прайса сюда не переносим.
     const gate = byId('mo-gate');
