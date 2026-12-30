@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T09:10:45Z</updated>
+  <updated>2026-12-30T09:21:36Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -353,7 +353,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/strela-56-metrov/</id>
     <title>Аренда автокрана со стрелой 56 м в Москве | КРАН365</title>
-    <updated>2026-12-30T08:07:58Z</updated>
+    <updated>2026-12-30T09:21:36Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/strela-56-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -413,7 +413,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/podem-na-kryshu/</id>
     <title>Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365</title>
-    <updated>2026-12-30T09:10:45Z</updated>
+    <updated>2026-12-30T09:21:36Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/podem-na-kryshu/" type="text/html" />
   </entry>
   <entry>
@@ -437,13 +437,13 @@
   <entry>
     <id>https://kran365.ru/uslugi/montazh-metallokonstrukciy/</id>
     <title>Автокран для монтажа металлоконструкций в Москве — 25 т за 23 880 ₽</title>
-    <updated>2026-12-30T08:18:38Z</updated>
+    <updated>2026-12-30T09:21:36Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/montazh-metallokonstrukciy/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/montazh-angara/</id>
     <title>Автокран для монтажа ангара в Москве | КРАН365</title>
-    <updated>2026-12-29T18:16:57Z</updated>
+    <updated>2026-12-30T09:21:36Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/montazh-angara/" type="text/html" />
   </entry>
   <entry>
