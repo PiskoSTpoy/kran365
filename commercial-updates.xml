@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T08:32:16Z</updated>
+  <updated>2026-12-30T08:47:13Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T08:32:16Z</updated>
+    <updated>2026-12-30T08:47:13Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -401,7 +401,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/</id>
     <title>Услуги спецтехники в Москве и области — цены за смену | КРАН365</title>
-    <updated>2026-12-29T13:45:46Z</updated>
+    <updated>2026-12-30T08:47:13Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/" type="text/html" />
   </entry>
   <entry>
@@ -447,9 +447,15 @@
     <link rel="alternate" href="https://kran365.ru/uslugi/razgruzka-konteynerov/" type="text/html" />
   </entry>
   <entry>
+    <id>https://kran365.ru/uslugi/ukladka-dorozhnyh-plit-avtokranom/</id>
+    <title>Автокран для укладки дорожных плит в Москве и МО — цена за смену</title>
+    <updated>2026-12-30T08:47:13Z</updated>
+    <link rel="alternate" href="https://kran365.ru/uslugi/ukladka-dorozhnyh-plit-avtokranom/" type="text/html" />
+  </entry>
+  <entry>
     <id>https://kran365.ru/uslugi/razgruzka-fur/</id>
     <title>Разгрузка фур в Москве — цена под запрос | КРАН365</title>
-    <updated>2026-12-30T06:55:40Z</updated>
+    <updated>2026-12-30T08:47:13Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/razgruzka-fur/" type="text/html" />
   </entry>
   <entry>
@@ -460,14 +466,14 @@
   </entry>
   <entry>
     <id>https://kran365.ru/geo/podolsk/</id>
-    <title>Аренда автовышки и автокрана в Подольске | КРАН365</title>
-    <updated>2026-12-29T20:36:06Z</updated>
+    <title>Аренда автокрана в Подольске — 25 т за 23 880 ₽ на 8 часов</title>
+    <updated>2026-12-30T08:47:13Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/podolsk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/balashiha/</id>
-    <title>Аренда автокрана и автовышки в Балашихе | КРАН365</title>
-    <updated>2026-12-29T14:48:40Z</updated>
+    <title>Аренда автокрана в Балашихе — 25 т за 23 880 ₽ на 8 часов</title>
+    <updated>2026-12-30T08:47:13Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/balashiha/" type="text/html" />
   </entry>
   <entry>
@@ -490,8 +496,8 @@
   </entry>
   <entry>
     <id>https://kran365.ru/geo/mytishchi/</id>
-    <title>Аренда автокрана 25 т и автовышки 28 м в Мытищах — цены за 8 часов</title>
-    <updated>2026-12-29T10:34:08Z</updated>
+    <title>Аренда автокрана в Мытищах — 25 т за 23 880 ₽ на 8 часов</title>
+    <updated>2026-12-30T08:47:13Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/mytishchi/" type="text/html" />
   </entry>
   <entry>
