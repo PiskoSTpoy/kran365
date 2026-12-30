@@ -232,14 +232,15 @@ def nearby(h, rates):
             '<a href="/avtovyshki/22-metra/">Проверить габариты вышки 22 м для проезда во двор</a>.</p>' + extra)
 
 
-def fields(doc, multiple_stops=False):
+def fields(doc, multiple_stops=False, *, include_35=False):
     marker = '<option value="Подобрать по задаче">Нужен подбор</option>'
     start = '<label for="f-platform-shifts">'
     assert doc.count(marker) == 1 and doc.count(start) == 1
+    heights = (15, 16, 20, 22, 24, 25, 30) + ((35,) if include_35 else ()) + (60, 70)
     options = ''.join(f'''
           <option data-spec="exact" data-metres="{m}" value="Именно {m} м по ТЗ, ставка по запросу">{m} м по ТЗ</option>
           <option data-spec="min" data-metres="{m}" value="От {m} м по ТЗ, ставка по запросу">От {m} м по ТЗ</option>'''
-                      for m in (15, 16, 20, 22, 24, 25, 30, 60, 70))
+                      for m in heights)
     if 'data-pair-request="18-21"' in doc:
         end = doc.index('</select>', doc.index('id="f-platform-class"'))
         doc = (doc[:end] + '<option data-pair="18-21" value="Сравнить 18 и 21 м. Нужна одна вышка. '

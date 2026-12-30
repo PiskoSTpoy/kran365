@@ -37,12 +37,35 @@
     field.dispatchEvent(new Event('input', { bubbles: true }));
   }
   const schedule = document.getElementById('fbs-schedule');
+  const stage = byId('stage');
+  const arrival = document.getElementById('fbs-arrival');
+  const arrivalDetail = arrival?.dataset.liftDetail;
+  const singleStage = () => stage && stage.value !== 'both';
+  const bookedStage = () => schedule?.selectedOptions[0]?.dataset.stage || 'both';
+  function show(node, visible) {
+    node.hidden = !visible;
+    node.style.display = visible ? '' : 'none';
+  }
+  function updateArrival() {
+    if (!stage || !arrival) return;
+    const relevant = bookedStage() !== 'install';
+    show(arrival.closest('.field'), relevant);
+    if (relevant) arrival.dataset.liftDetail = arrivalDetail;
+    else delete arrival.dataset.liftDetail;
+  }
   let suggested = false;
-  schedule?.addEventListener('change', () => { suggested = false; });
+  function manualSchedule() {
+    suggested = false;
+    if (stage && field.value && bookedStage() !== stage.value) clear();
+    updateArrival();
+  }
+  schedule?.addEventListener('change', manualSchedule);
+  updateArrival();
   function clear() {
     if (suggested && schedule) {
       schedule.selectedIndex = 0;
       suggested = false;
+      updateArrival();
       schedule.dispatchEvent(new Event('input', {bubbles:true}));
     }
     preview.hidden = true;
@@ -76,13 +99,18 @@
       (digits === 3 ? ' кг' : ' т');
   }
   function blockList() {
+    const unload = stage?.value === 'unload';
+    if (stage) {
+      show(staged.closest('.field'), !singleStage());
+      show(byId('unload-hint'), unload);
+      show(byId('install-hint'), stage.value === 'install');
+    }
     // Показываем вылет только для выбранных марок, в том числе при восстановлении формы.
     for (const f of blocks) {
       const input = reaches.get(f.dataset.block);
       if (!input) continue;
       const label = input.closest('[data-reach-label]');
-      label.hidden = !(Number(f.value) > 0);
-      label.style.display = label.hidden ? 'none' : '';
+      show(label, !unload && Number(f.value) > 0);
       if (!f.value.trim() || Number(f.value) === 0) input.value = '';
     }
     let count = 0, total = 0, max = 0, heaviest;
@@ -103,7 +131,7 @@
         return error('ФБС ' + mark + ' — введите массу одного блока в кг больше нуля, до трёх знаков после запятой или точки.');
       if (!Number.isSafeInteger(unit) || unit > Math.floor((Number.MAX_SAFE_INTEGER - total) / n))
         return error('ФБС ' + mark + ' — слишком большая масса партии. Проверьте массу в кг и количество.');
-      const reach = reaches.get(mark)?.value.trim();
+      const reach = !unload && reaches.get(mark)?.value.trim();
       if (reach && (!/^\d+(?:[.,]\d{1,2})?$/.test(reach) || Number(reach.replace(',', '.')) <= 0))
         return error('ФБС ' + mark + ' — укажите вылет при укладке в метрах больше нуля, до двух знаков после запятой, или оставьте поле пустым.');
       const row = unit * n;
@@ -117,7 +145,11 @@
     if (!count) return error('Укажите количество хотя бы для одной марки.');
     rows.push('Всего ' + number.format(count) + ' шт. — ' + formatGrams(total) + ' (' + formatGrams(total, 6) + ').',
       'Самый тяжёлый блок — ФБС ' + heaviest + ', ' + formatGrams(max) + ' без оснастки.');
-    if (staged && staged.value.trim()) {
+    if (singleStage()) {
+      rows.push((unload ? 'Разгрузка на площадку' : 'Монтаж с площадки') +
+        ' — поштучных подъёмов за этот этап: ' + number.format(count) + '.');
+      if (unload) rows.push('Уточнить минимальную оплату и стоимость подачи.');
+    } else if (staged && staged.value.trim()) {
       const raw = staged.value.trim();
       if (!/^\d+$/.test(raw) || Number(raw) > count)
         return error('Блоков с промежуточной разгрузкой должно быть от 0 до ' + count + '. Укажите целое число.');
@@ -141,7 +173,7 @@
     // В длинном списке переход к итогам появляется под редактируемой маркой.
     const jump = document.createElement('a');
     jump.id = 'mass-jump';
-    jump.href = '#mass-staged';
+    jump.href = stage ? '#mass-stage' : '#mass-staged';
     jump.style.gridColumn = '1 / -1';
     panel.addEventListener('input', event => {
       const row = event.target.closest('[data-fbs-row]');
@@ -153,8 +185,8 @@
     const compare = document.querySelector('a[href="#fbs-schedule"]');
     compare?.addEventListener('click', event => {
       if (!schedule || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      suggested = false;
       schedule.selectedIndex = 3;
+      manualSchedule();
       schedule.dispatchEvent(new Event('input', {bubbles:true}));
     });
     byId('clear').addEventListener('click', () => {
@@ -162,6 +194,7 @@
       blocks.forEach(input => { input.value = ''; });
       documents.forEach(input => { input.value = ''; });
       reaches.forEach(input => { input.value = ''; });
+      if (stage) stage.value = 'both';
       if (staged) staged.value = '';
       if (shifts) shifts.value = '';
       clear();
@@ -195,12 +228,21 @@
   apply.addEventListener('click', e => {
     const summary = calculate();
     if (!summary) { e.preventDefault(); return; }
-    if (schedule && staged?.value.trim() && (!schedule.selectedIndex || suggested)) {
+    if (schedule && singleStage()) {
+      schedule.selectedIndex = schedule.querySelector('[data-stage="' + stage.value + '"]').index;
+      suggested = true;
+      updateArrival();
+      schedule.dispatchEvent(new Event('input', {bubbles:true}));
+    } else if (schedule && staged?.value.trim() && (!schedule.selectedIndex || suggested || bookedStage() !== 'both')) {
       const count = blocks.reduce((sum, f) => sum + Number(f.value), 0);
       const stored = Number(staged.value);
       schedule.selectedIndex = stored === 0 ? 1 : stored === count ? 2 : 4;
       suggested = true;
+      updateArrival();
       schedule.dispatchEvent(new Event('input', {bubbles:true}));
+    } else if (stage && bookedStage() !== 'both') {
+      schedule.selectedIndex = 0;
+      updateArrival();
     }
     setSummary(summary);
     preview.hidden = false;
@@ -209,7 +251,10 @@
     clear();
     form.querySelector('button[type="submit"]').focus();
   });
-  form.addEventListener('reset', clear);
+  form.addEventListener('reset', () => {
+    clear();
+    queueMicrotask(updateArrival);
+  });
   panel.hidden = false;
   calculate();
 })();

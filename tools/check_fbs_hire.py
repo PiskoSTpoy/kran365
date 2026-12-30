@@ -1,6 +1,10 @@
 """Offline browser checks for a mixed FBS order, staging and crane hire."""
+import argparse
+from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
+import check_catalog_order as catalog
 from check_catalog_order import HOST, offline
 from data_blog_daily_20260927 import FBS_HEAVY
 
@@ -117,10 +121,64 @@ def check(page, width):
     q('#mass-clear').click()
     assert not q('[data-block-reach]:visible').count()
     assert not radius.input_value()
+    stage = q('#mass-stage')
+    schedule = q('#fbs-schedule')
+    assert stage.input_value() == 'both'
+    qty.fill('20')
+    radius.fill('12')
+    q('#mass-staged').fill('20')
+    assert 'монтажа — 40.' in result()
+    q('#mass-apply').click()
+    assert schedule.evaluate('e=>e.selectedIndex') == 2
+    q('#fbs-arrival').fill('Фура в 08:30')
+
+    def copy():
+        page.evaluate('window.draft = null; document.getElementById("orderForm").requestSubmit()')
+        page.wait_for_function("typeof window.draft === 'string'")
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        return ' '.join(page.evaluate('window.draft').split())
+
+    stage.select_option('unload')
+    assert q('#mass-staged').is_hidden() and q('#mass-summary').is_hidden()
+    assert radius.is_hidden() and q('#mass-unload-hint').is_visible()
+    assert not schedule.input_value()
+    q('#mass-apply').click()
+    unload = copy()
+    for token in ['Только разгрузка', 'подъёмов за этот этап: 20.', '08:30', 'минимальную оплату']:
+        assert token in unload, unload
+    assert 'при укладке 12 м' not in unload and 'монтажа — 40' not in unload and '₽' not in unload
+    stage.select_option('install')
+    assert not q('#mass-summary').input_value() and not q('#order-copy-text').input_value()
+    assert radius.is_visible() and q('#mass-install-hint').is_visible()
+    q('#mass-shifts').select_option('1')
+    q('#mass-apply').click()
+    assert q('#fbs-arrival').is_hidden()
+    install = copy()
+    for token in ['Только монтаж', 'подъёмов за этот этап: 20.', 'при укладке 12 м', '23 880 ₽']:
+        assert token in install, install
+    assert '08:30' not in install and 'минимальную оплату' not in install
+    q('a[href="#fbs-schedule"]').click()
+    assert not q('#mass-summary').input_value() and not q('#order-copy-text').input_value()
+    assert q('#fbs-arrival').is_visible() and '08:30' in q('#fbs-arrival').input_value()
+    stage.select_option('both')
+    assert q('#mass-staged').is_visible() and 'монтажа — 40.' in result()
+    q('#mass-apply').click()
+    assert 'Сравнить две сметы' in copy()
+    schedule.select_option(index=6)
+    assert q('#mass-summary').is_hidden() and q('#fbs-arrival').is_hidden()
+    stage.select_option('unload')
+    q('#mass-apply').click()
+    assert 'Только разгрузка' in copy()
+    q('#mass-clear').click()
+    assert stage.input_value() == 'both' and q('#mass-staged').is_visible()
+    assert not schedule.input_value() and not q('#mass-summary').input_value()
     print(width, "OK", flush=True)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--root', type=Path, default=catalog.ROOT)
+    catalog.ROOT = parser.parse_args().root.resolve()
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for width in (320, 390, 1280):

@@ -23,6 +23,7 @@
   const twentyFourPath = '/avtovyshki/24-metra/';
   const isTwentyFour = path => path.split('#')[0] === twentyFourPath;
   const quotePath = '/avtovyshki/25-metrov/';
+  const lift35Path = '/avtovyshki/35-metrov/';
   const gatePath = '/avtovyshki/22-metra/';
   const highPath = '/avtovyshki/50-metrov/';
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"],a[data-ruza-towns]'))
@@ -56,7 +57,7 @@
   const classPage = /^\/avtovyshki\/\d+-metrov\/$/.test(location.pathname) || location.pathname === twentyFourPath;
   // Только готовая кнопка может добавить высоту в ссылку. Самостоятельный ввод остаётся в заявке.
   const presetFields = {point: byId('f-platform-height'), floor: byId('f-platform-floor')};
-  const presetPattern = /^(point|floor)-(20|22|24|25|28|30|50)$/;
+  const presetPattern = /^(point|floor)-(20|22|24|25|28|30|35|50)$/;
   let need = '';
   let presetField = null;
   let previousQuery;
@@ -133,6 +134,7 @@
         path === twentyPath ? specParams(path, '20') :
         isTwentyFour(path) ? specParams(path, '24') :
         path === quotePath ? specParams(path, '25') :
+        path === lift35Path ? specParams(path, '35') :
         path === gatePath ? specParams(path, '22') :
         path.includes('-metrov/') ? cardParams(path, cardQuery) :
         acceptsPreset(path) && manual ? cardParams(path, serviceQuery) :
@@ -208,7 +210,7 @@
     const preset = presetPattern.exec(params.get('need') || '');
     const specSize = location.pathname === compactPath ? (/^(exact|min)-15$/.test(params.get('spec')) ? '15' : '16') :
       location.pathname === twentyPath ? '20' : location.pathname === twentyFourPath ? '24' :
-      location.pathname === quotePath ? '25' : '';
+      location.pathname === quotePath ? '25' : location.pathname === lift35Path ? '35' : '';
     const cardPreset = (specSize && preset?.[2] === specSize) ||
       (location.pathname === gatePath && preset?.[2] === '22') ||
       (location.pathname === highPath && preset?.[2] === '50');
