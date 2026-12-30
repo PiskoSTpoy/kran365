@@ -957,6 +957,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/service-route.js?v=1"></script>\n</body>')
     doc = brand_routes.enhance(doc, rel_path)
     doc = shifts.yandex_order(doc, rel_path)
+    doc = shifts.rental_contacts(doc, rel_path)
     doc = moscow_districts.route_quote(doc, rel_path)
 
     doc = order_privacy.protect(doc)
@@ -1315,6 +1316,8 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "avtovyshka-na-dva-chasa-dlya-vyveski": "Два часа на монтаж и 50 минут на въезд и выезд. Как сравнить минимальную оплату, округление времени и цену смены автовышки с подачей в Москве.",
+    "razgruzka-dvuh-fur-za-smenu-avtokrana": "Когда вызвать вторую фуру на склад, чтобы уложиться в 8 часов аренды крана. Пример графика, расчёт задержки на 40 минут и цена второй смены.",
     "kran-ili-manipulyator": "Когда выгоднее доставить груз манипулятором, а когда заказать автокран для подъёма на месте. Как сравнить расходы на перевозку, подачу и разгрузку.",
     "podgotovka-ploshchadki": "Что обсудить с подрядчиком до приезда автокрана. Схема въезда, место для разворота и опор, препятствия над площадкой и документы на объекте.",
     "vyvoz-grunta-kak-schitat": "На примере котлована 160 м³ разбираем, как меняется объём грунта после выемки и сколько рейсов самосвалов потребуется для его вывоза.",
@@ -1740,6 +1743,7 @@ from data_blog_daily_20261022 import BLOG_DAILY_20261022, BLOG_EXTRA_20261022
 from data_blog_daily_20261025 import BLOG_DAILY_20261025, BLOG_EXTRA_20261025
 from data_blog_daily_20261030 import BLOG_DAILY_20261030, BLOG_EXTRA_20261030   # 3 статьи дня: п. 124 ФНП, Fassi F135A/F215A, п. 112 ФНП (контактные провода)
 from data_blog_daily_20261112 import BLOG_DAILY_20261112, BLOG_EXTRA_20261112
+from data_blog_daily_20261230 import BLOG_DAILY_20261230, BLOG_EXTRA_20261230
 from data_blog_daily_20261125 import BLOG_DAILY_20261125, BLOG_EXTRA_20261125
 from data_blog_daily_20261124 import BLOG_DAILY_20261124, BLOG_EXTRA_20261124
 from data_blog_daily_20261123 import BLOG_DAILY_20261123, BLOG_EXTRA_20261123
@@ -1759,14 +1763,14 @@ from data_blog_daily_20261003 import BLOG_DAILY_20261003, BLOG_EXTRA_20261003   
 from data_blog_topics import BLOG_TOPICS
 from data_cat_deepdive import CAT_DEEPDIVE   # доп. контент 24 категорий — Яндекс пометил малоценными 01.09.2026
 from data_task_deepdive import TASK_DEEPDIVE # доп. контент 10 услуг — тот же заход
-BLOG = list(BLOG_BASE) + BLOG_RF + BLOG_NEW + BLOG_SEO_BATCH1 + BLOG_DAILY_20260902 + BLOG_DAILY_20260903 + BLOG_DAILY_20260904 + BLOG_DAILY_20260905 + BLOG_DAILY_20260906 + BLOG_DAILY_20260907 + BLOG_DAILY_20260908 + BLOG_DAILY_20260909 + BLOG_DAILY_20260909B + BLOG_DAILY_20260910 + BLOG_DAILY_20260911 + BLOG_DAILY_20260914 + BLOG_DAILY_20260915 + BLOG_DAILY_20260916 + BLOG_DAILY_20260917 + BLOG_DAILY_20260918 + BLOG_DAILY_20260919 + BLOG_DAILY_20260920 + BLOG_DAILY_20260924 + BLOG_DAILY_20260924B + BLOG_DAILY_20260925 + BLOG_DAILY_20260926 + BLOG_DAILY_20260927 + BLOG_DAILY_20260928 + BLOG_DAILY_20260929 + BLOG_DAILY_20260930 + BLOG_DAILY_20261001 + BLOG_DAILY_20261002 + BLOG_DAILY_20261003 + BLOG_DAILY_20261004 + BLOG_DAILY_20261005 + BLOG_DAILY_20261006 + BLOG_DAILY_20261007 + BLOG_DAILY_20261008 + BLOG_DAILY_20261009 + BLOG_DAILY_20261010 + BLOG_DAILY_20261011 + BLOG_DAILY_20261012 + BLOG_DAILY_20261013 + BLOG_DAILY_20261014 + BLOG_DAILY_20261015 + BLOG_DAILY_20261016 + BLOG_DAILY_20261018 + BLOG_DAILY_20261019 + BLOG_DAILY_20261022 + BLOG_DAILY_20261023 + BLOG_DAILY_20261025 + BLOG_DAILY_20261026 + BLOG_DAILY_20261027 + BLOG_DAILY_20261028 + BLOG_DAILY_20261029 + BLOG_DAILY_20261030 + BLOG_DAILY_20261112 + BLOG_DAILY_20261115 + BLOG_DAILY_20261123 + BLOG_DAILY_20261124 + BLOG_DAILY_20261125
+BLOG = list(BLOG_BASE) + BLOG_RF + BLOG_NEW + BLOG_SEO_BATCH1 + BLOG_DAILY_20260902 + BLOG_DAILY_20260903 + BLOG_DAILY_20260904 + BLOG_DAILY_20260905 + BLOG_DAILY_20260906 + BLOG_DAILY_20260907 + BLOG_DAILY_20260908 + BLOG_DAILY_20260909 + BLOG_DAILY_20260909B + BLOG_DAILY_20260910 + BLOG_DAILY_20260911 + BLOG_DAILY_20260914 + BLOG_DAILY_20260915 + BLOG_DAILY_20260916 + BLOG_DAILY_20260917 + BLOG_DAILY_20260918 + BLOG_DAILY_20260919 + BLOG_DAILY_20260920 + BLOG_DAILY_20260924 + BLOG_DAILY_20260924B + BLOG_DAILY_20260925 + BLOG_DAILY_20260926 + BLOG_DAILY_20260927 + BLOG_DAILY_20260928 + BLOG_DAILY_20260929 + BLOG_DAILY_20260930 + BLOG_DAILY_20261001 + BLOG_DAILY_20261002 + BLOG_DAILY_20261003 + BLOG_DAILY_20261004 + BLOG_DAILY_20261005 + BLOG_DAILY_20261006 + BLOG_DAILY_20261007 + BLOG_DAILY_20261008 + BLOG_DAILY_20261009 + BLOG_DAILY_20261010 + BLOG_DAILY_20261011 + BLOG_DAILY_20261012 + BLOG_DAILY_20261013 + BLOG_DAILY_20261014 + BLOG_DAILY_20261015 + BLOG_DAILY_20261016 + BLOG_DAILY_20261018 + BLOG_DAILY_20261019 + BLOG_DAILY_20261022 + BLOG_DAILY_20261023 + BLOG_DAILY_20261025 + BLOG_DAILY_20261026 + BLOG_DAILY_20261027 + BLOG_DAILY_20261028 + BLOG_DAILY_20261029 + BLOG_DAILY_20261030 + BLOG_DAILY_20261112 + BLOG_DAILY_20261115 + BLOG_DAILY_20261123 + BLOG_DAILY_20261124 + BLOG_DAILY_20261125 + BLOG_DAILY_20261230
 # Поля статьи сверх кортежа BLOG (FAQ, источники, дата проверки фактов) — по
 # скелету статьи seo-2026-playbook. Кортеж не расширяем: его по четыре поля
 # распаковывают feed_gen, rebuild_blog_hub_cards и хаб блога.
 from data_blog_faq_backfill import BLOG_FAQ_BACKFILL   # FAQ-бэкфилл старых статей (только faqs, без sources)
 # Порядок мержа: сначала бэкфилл, потом дневные — если у статьи появится полноценная
 # запись с источниками, она перекроет бэкфилл-заглушку с одним FAQ.
-BLOG_EXTRA = dict(BLOG_FAQ_BACKFILL, **BLOG_EXTRA_20260925, **BLOG_EXTRA_20260926, **BLOG_EXTRA_20260927, **BLOG_EXTRA_20260928, **BLOG_EXTRA_20260929, **BLOG_EXTRA_20260930, **BLOG_EXTRA_20261001, **BLOG_EXTRA_20261002, **BLOG_EXTRA_20261003, **BLOG_EXTRA_20261004, **BLOG_EXTRA_20261005, **BLOG_EXTRA_20261006, **BLOG_EXTRA_20261007, **BLOG_EXTRA_20261008, **BLOG_EXTRA_20261009, **BLOG_EXTRA_20261010, **BLOG_EXTRA_20261011, **BLOG_EXTRA_20261012, **BLOG_EXTRA_20261013, **BLOG_EXTRA_20261014, **BLOG_EXTRA_20261015, **BLOG_EXTRA_20261016, **BLOG_EXTRA_20261018, **BLOG_EXTRA_20261019, **BLOG_EXTRA_20261022, **BLOG_EXTRA_20261023, **BLOG_EXTRA_20261025, **BLOG_EXTRA_20261026, **BLOG_EXTRA_20261027, **BLOG_EXTRA_20261028, **BLOG_EXTRA_20261029, **BLOG_EXTRA_20261030, **BLOG_EXTRA_20261112, **BLOG_EXTRA_20261115, **BLOG_EXTRA_20261123, **BLOG_EXTRA_20261124, **BLOG_EXTRA_20261125)
+BLOG_EXTRA = dict(BLOG_FAQ_BACKFILL, **BLOG_EXTRA_20260925, **BLOG_EXTRA_20260926, **BLOG_EXTRA_20260927, **BLOG_EXTRA_20260928, **BLOG_EXTRA_20260929, **BLOG_EXTRA_20260930, **BLOG_EXTRA_20261001, **BLOG_EXTRA_20261002, **BLOG_EXTRA_20261003, **BLOG_EXTRA_20261004, **BLOG_EXTRA_20261005, **BLOG_EXTRA_20261006, **BLOG_EXTRA_20261007, **BLOG_EXTRA_20261008, **BLOG_EXTRA_20261009, **BLOG_EXTRA_20261010, **BLOG_EXTRA_20261011, **BLOG_EXTRA_20261012, **BLOG_EXTRA_20261013, **BLOG_EXTRA_20261014, **BLOG_EXTRA_20261015, **BLOG_EXTRA_20261016, **BLOG_EXTRA_20261018, **BLOG_EXTRA_20261019, **BLOG_EXTRA_20261022, **BLOG_EXTRA_20261023, **BLOG_EXTRA_20261025, **BLOG_EXTRA_20261026, **BLOG_EXTRA_20261027, **BLOG_EXTRA_20261028, **BLOG_EXTRA_20261029, **BLOG_EXTRA_20261030, **BLOG_EXTRA_20261112, **BLOG_EXTRA_20261115, **BLOG_EXTRA_20261123, **BLOG_EXTRA_20261124, **BLOG_EXTRA_20261125, **BLOG_EXTRA_20261230)
 
 # Источники под статьи, где в тексте уже названа конкретная норма (ГК/ФНП/ГОСТ/ПП).
 # Подмешиваем checked+sources в существующую запись FAQ, не затирая faqs.
@@ -5002,6 +5006,8 @@ BLOG_LIFT_GUIDES = ROOF_GUIDES | BLOG_CREW_DOCUMENTS | {
 }
 
 BLOG_COVERS = {
+    'razgruzka-dvuh-fur-za-smenu-avtokrana': ('/assets/img/avtokran-kamaz-galichanin.jpg', 1400, 933, 'Автокран «Галичанин» на шасси КАМАЗ', 'Для расчёта нужны два времени прибытия и крайний срок выезда крана.'),
+    'avtovyshka-na-dva-chasa-dlya-vyveski': ('/assets/img/avtovyshka-s-pustoy-lyulkoy-moskva.jpg', 1400, 933, 'Автовышка с люлькой', 'Уточните, с какого момента начинается оплата времени у магазина.'),
     **{slug: ("/assets/img/avtokran-podacha-konstrukciy-na-krovlyu.jpg", 1400, 1050,
               "Автокран с поднятой стрелой у многоэтажного здания", caption)
        for slug, caption in {

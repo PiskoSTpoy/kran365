@@ -58,3 +58,26 @@ def yandex_order(doc, file):
     path, machine = target
     link = yandex_link(path, f"Аренда {machine} через Яндекс Исполнителей")
     return doc[:end] + f'\n  <p class="order-fallback">{link}. В профиле Алексея Камнева нажмите «Чат» и отправьте текст заявки.</p>' + doc[end:]
+
+REQUEST_URL = "https://yandex.ru/business/widget/request/company/70687106645"
+
+
+def rental_contacts(doc, path):
+    guides = {
+        'avtovyshki/na-chas/index.html': ('avtovyshka-na-dva-chasa-dlya-vyveski', 'Два часа на вывеску. Как сравнить короткий выезд со сменой'),
+        'uslugi/razgruzka-fur/index.html': ('razgruzka-dvuh-fur-za-smenu-avtokrana', 'Как рассчитать время прибытия второй фуры'),
+    }
+    if path in guides:
+        slug, label = guides[path]
+        marker = '<div class="prose reveal">'
+        assert marker in doc
+        doc = doc.replace(marker, marker + f'<p><a href="/blog/{slug}/">{label}</a></p>', 1)
+    if path in guides or path in (CRANE[1:] + 'index.html', LIFT[1:] + 'index.html') or any(
+            path == f'blog/{slug}/index.html' for slug, _ in guides.values()):
+        marker = '<form class="form" id="orderForm"'
+        assert doc.count(marker) == 1, path
+        line = (f'<p class="order-fallback"><a href="{REQUEST_URL}" '
+                'target="_blank" rel="noopener noreferrer">Оставить заявку через Яндекс</a> без мессенджера. '
+                'В комментарии укажите технику, адрес и дату. Если выбираете этот способ, форму ниже заполнять не нужно.</p>')
+        doc = doc.replace(marker, line + chr(10) + '  ' + marker)
+    return doc

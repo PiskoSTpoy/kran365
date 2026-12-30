@@ -14,6 +14,7 @@ BLOG_TOPICS = [
         "avtokran-srochno-segodnya-moskva",
         "arenda-krana-zimoy",
         "arenda-na-mesyac",
+        "razgruzka-dvuh-fur-za-smenu-avtokrana",
         "prostoy-tehniki-na-obekte-kto-platit",
         "arenda-krana-bez-ekipazha",
         "dogovor-arendy-spectehniki-s-ekipazhem",
@@ -186,6 +187,7 @@ BLOG_TOPICS = [
         "perevozka-negabarita-tralom",
     )),
     ("avtovyshki-i-beton", "Автовышки и техника для бетона", (
+        "avtovyshka-na-dva-chasa-dlya-vyveski",
         "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya",
         "avtovyshka-spil-vysokih-derevev",
         "rabochiy-lyulki-avtovyshki-udostoverenie",
