@@ -124,6 +124,7 @@ COMMERCIAL_PATHS = (
     "/blanki-zayavok/",
     "/geo/dolgoprudny/",
     "/geo/lobnya/",
+    "/geo/voskresensk/",
     "/geo/troitsk/",
     "/geo/zelenograd/",
     "/geo/klin/",
