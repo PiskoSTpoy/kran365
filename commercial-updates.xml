@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T17:10:08Z</updated>
+  <updated>2026-12-30T17:27:50Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -472,14 +472,14 @@
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/</id>
-    <title>Автовышка для очистки крыш от снега в Москве и МО | КРАН365</title>
-    <updated>2026-12-29T16:36:05Z</updated>
+    <title>Автовышка для очистки крыш от снега в Москве и МО — 28 м за 21 300 ₽</title>
+    <updated>2026-12-30T17:27:50Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/montazh-metallokonstrukciy/</id>
     <title>Автокран для монтажа металлоконструкций в Москве — 25 т за 23 880 ₽</title>
-    <updated>2026-12-30T16:03:31Z</updated>
+    <updated>2026-12-30T17:27:50Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/montazh-metallokonstrukciy/" type="text/html" />
   </entry>
   <entry>
