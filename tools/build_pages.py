@@ -69,6 +69,7 @@ import mo_schedule_links
 import mytishchi_drive
 import local_dispatch
 import shchelkovo_lift
+import cabin_move
 import podolsk_lifts
 import podolsk_gates
 import chassis_hire
@@ -991,6 +992,12 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=28", doc)
     if rel_path == "avtovyshki/28-metrov/index.html":
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=30", doc)
+    if rel_path == cabin_move.FILE:
+        doc = cabin_move.order(doc)
+    if rel_path == "avtokrany/25-tonn/index.html":
+        doc = local_dispatch.insert(doc, '<h2 id="chto-soobschit-dlya-raschyota">',
+                                    '<p>Переносите бытовку на участке? <a href="/uslugi/ustanovka-bytovki/#dva-vyleta">'
+                                    'Как указать расстояния до бытовки и нового основания</a>.</p>')
     if rel_path == "geo/korolev/index.html":
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=27", doc)
         doc = city_lifts.korolev_hours(doc)
@@ -1142,6 +1149,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", "geo/lyubercy/index.html",
                     "geo/moskva/index.html", lift_16.FILE, lift_22.FILE, lift_35.FILE,
                     "avtokrany/60-tonn/index.html", "blog/kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita/index.html",
+                    cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
                     container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
@@ -1360,7 +1368,7 @@ def pricing_md():
     lines.append(task_row("montazh-angara", "[Монтаж ангара](/uslugi/montazh-angara/)", "автокран с оператором",
                           "(смены, подача и согласованный состав работ)"))
     lines.append(task_row("ustanovka-bytovki", "[Установка бытовки](/uslugi/ustanovka-bytovki/)",
-                          "манипулятор или автокран", "(перевозка по маршруту или перестановка на участке)"))
+                          "манипулятор или автокран", f"(перевозка по маршруту или [перестановка на участке]({cabin_move.URL}#perestanovka). Дорожный 25 т — {cabin_move.RATE} за 8 ч с машинистом и топливом без подачи и перевозки)"))
     lines.append(task_row("podem-na-kryshu", "[Подъём оборудования на кровлю](/uslugi/podem-na-kryshu/)",
                           "автокран по рабочему вылету", "(смена, подача и согласованный состав работ)"))
     lines.append(f"| [Вышка для монтажа кондиционеров]({facade_ac.URL}) | 28 м для вашей бригады, с оператором и топливом | {facade_ac.LIFT} за 8 часов без подачи и монтажа |")
@@ -4264,6 +4272,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         out += district_lifts.section(slug, place, prep, dict(VYSHKI), PRICE_UPDATED_HUMAN)
     else:
         out += mo_locations.local(slug, place, prep, dict(VYSHKI))
+    out += cabin_move.city(slug)
     out += mo_lift_delivery.city_link(slug, place)
     if slug == "moskva":
         out += moscow_districts.prices(dict(VYSHKI), PRICE_UPDATED_HUMAN)
@@ -6706,6 +6715,8 @@ def build():
                  f"Для партии 20 т на каждую тонну приходится {money(round(2*crane32/20))} аренды крана без подачи. "
                  "Работа монтажников и вышки сюда не входит. Для подбора крана нужны масса каждого элемента с оснасткой, высота и вылет."),
                 *faqs]
+        if slug == "ustanovka-bytovki":
+            faqs = [cabin_move.FAQ, *faqs]
         _t_intro = TASKS_DATA[slug]["intro"]
         _t_promote = bool(_t_intro) and "<a " not in _t_intro[0]
         _hero_lead = _t_intro[0] if _t_promote else TASKS_DATA[slug]["angle"]
@@ -6776,10 +6787,16 @@ def build():
                           "Укажите массу самого тяжёлого места, вылет и время прибытия фуры. "
                           "Подберём автокран или манипулятор с учётом графика склада.")
             service.update({"url": SITE + "/uslugi/razgruzka-fur/", "description": _hero_lead})
+        if cabin:
+            _hero_lead = cabin_move.LEAD
+            description = cabin_move.DESC
+            service.update({"url": SITE + cabin_move.URL, "description": _hero_lead})
+            prose = cabin_move.COST + prose
         lift_details = cabin or roof_lift or project_title is not None or slug == "razgruzka-fur"
         page("uslugi/%s/index.html" % slug,
              f"Автокран для монтажа металлоконструкций в Москве — 25 т за {money(crane25, estimate=True)}" if slug == "montazh-metallokonstrukciy" else
              f"Разгрузка фуры в Москве — автокран 25 т за {price25}/8 ч" if unloading else
+             cabin_move.TITLE if cabin else
              "Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365" if roof_lift else
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", ["ставка за смену"] if single_machine else title_price(pr)),
              description,
@@ -6787,8 +6804,8 @@ def build():
                           price_unit=("ориентир за смену · " + tech) if single_machine else "/ смена",
                           cta_label=cta_label, comparison_link=("#raschet-smen-na-obekte", "Рассчитать смены") if roof_lift else
                           ("#steel-budget", "Смены крана и вышки") if steel else None),
-             body(prose, rel, lift_details=lift_details, access_details=steel or roof_lift, loading=haulage,
-                  equipment_route=roof_lift, roof_order=roof_lift, two_points=steel or roof_lift, steel_schedule=steel) + trust, ld)
+             body(prose, rel, lift_details=lift_details, access_details=cabin or steel or roof_lift, loading=haulage,
+                  equipment_route=roof_lift, roof_order=roof_lift, two_points=cabin or steel or roof_lift, steel_schedule=steel) + trust, ld)
         pages += 1
 
     rates = dict(VYSHKI)
@@ -7268,7 +7285,7 @@ def build():
     crumbs = [home, ("Московская область", MO_DELIVERY_PATH), ("Подольск", "/geo/podolsk/"), ("Автовышки", podolsk_lifts.URL)]
     lead = podolsk_lifts.LEAD
     faqs = podolsk_lifts.FAQ
-    prose = podolsk_lifts.prose(rates, PRICE_UPDATED_HUMAN) + "<h2>Частые вопросы</h2>" + faq_html(faqs)
+    prose = podolsk_lifts.prose(rates, PRICE_UPDATED_HUMAN) + cabin_move.podolsk(rates) + "<h2>Частые вопросы</h2>" + faq_html(faqs)
     page(podolsk_lifts.FILE, podolsk_lifts.TITLE, podolsk_lifts.DESC, crumbs,
          hero("Московская область", podolsk_lifts.H1, lead, None, show_hour=False,
               cta_label="Узнать стоимость подачи", comparison_link=("#okna-ramp", "Рассчитать время работы")),

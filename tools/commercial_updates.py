@@ -95,6 +95,7 @@ COMMERCIAL_PATHS = (
     "/uslugi/razgruzka-konteynerov/",
     "/uslugi/ukladka-dorozhnyh-plit-avtokranom/",
     "/uslugi/avtovyshka-dlya-montazha-kondicionerov/",
+    "/uslugi/ustanovka-bytovki/",
     "/uslugi/razgruzka-fur/",
     "/geo/odincovo/",
     "/geo/podolsk/",
