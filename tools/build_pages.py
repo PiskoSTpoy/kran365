@@ -1034,6 +1034,12 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == voskresensk.FILE:
         doc = voskresensk.enhance(doc)
     doc = voskresensk_routes.apply(rel_path, doc)
+    if guide and guide[1] == "kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita":
+        marker = '<div class="field" style="margin-top:12px"><label for="f-site-detail">'
+        if doc.count(marker) != 1:
+            raise ValueError("Проверьте поле ограничений во дворе")
+        doc = doc.replace(marker, lift_terms.yard_plan() + marker)
+        doc = re.sub(r'/assets/app\.js\?v=\d+', '/assets/app.js?v=30', doc)
     doc = order_privacy.protect(doc)
     if rel_path == voskresensk.FILE:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=29')

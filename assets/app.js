@@ -92,6 +92,8 @@
     return 'Город или область';
   }
 
+  var yandexRequest = 'https://yandex.ru/business/widget/request/company/70687106645';
+
   function rentalAction(action, category) {
     var section = category === undefined ? rentalSection() : category;
     if (!section) return;
@@ -110,6 +112,7 @@
     var a = e.target.closest('a');
     if (!a) return;
     var section = rentalSection(!a.closest('[data-order-next]'));
+    if (a.href === yandexRequest) rentalAction('Переход в форму Яндекса', section);
     if (a.href === 'tel:+79055535869') rentalAction('Нажатие на телефон', section);
     if (a.origin === 'https://t.me' && a.pathname === '/usdctrc2o') rentalAction('Переход в Telegram', section);
     if (a.origin === 'https://wa.me' && a.pathname === '/79055535869') rentalAction('Переход в WhatsApp', section);
@@ -383,6 +386,29 @@
         copy.append(nextStep);
       }
     }
+    // Внешняя форма открывается пустой. Только сам клиент вставляет и отправляет текст.
+    if (nextStep) {
+      var orderHelp = form.querySelector('#order-help');
+      if (orderHelp) orderHelp.textContent = 'Скопируйте текст, затем отправьте его через Telegram или форму Яндекса.';
+      var sendOptions = document.createElement('div');
+      sendOptions.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px';
+      var telegram = nextStep.querySelector('a[href="https://t.me/usdctrc2o"]');
+      var yandexLink = document.createElement('a');
+      yandexLink.href = yandexRequest;
+      yandexLink.target = '_blank';
+      yandexLink.rel = 'noopener noreferrer';
+      yandexLink.className = 'btn btn--ghost';
+      yandexLink.textContent = 'Открыть форму Яндекса';
+      if (telegram) sendOptions.append(telegram);
+      sendOptions.append(yandexLink);
+      for (var option of sendOptions.children) {
+        option.style.cssText = 'flex:1 1 190px;white-space:normal;text-align:center;justify-content:center;padding:12px 10px';
+      }
+      var instruction = document.createElement('p');
+      instruction.style.margin = '10px 0';
+      instruction.textContent = 'Вставьте текст в чат Telegram или в поле «Комментарий» в Яндексе. В Яндексе укажите имя, телефон и почту, затем нажмите «Отправить заявку».';
+      nextStep.prepend(sendOptions, instruction);
+    }
     var copyRevision = 0;
     function resetCopy() {
       copyRevision += 1;
@@ -414,14 +440,14 @@
         await navigator.clipboard.writeText(message);
         if (revision !== copyRevision) return;
         rentalAction('Заявка скопирована');
-        copyStatus.textContent = nextStep ? 'Текст скопирован. Вставьте его в чат и отправьте.' : 'Заявка скопирована.';
+        copyStatus.textContent = nextStep ? 'Текст скопирован. Выберите, куда его вставить.' : 'Заявка скопирована.';
         if (nextStep) {
           if (orderFallback) orderFallback.hidden = true;
           copyText.value = message;
           copyDraft.hidden = false;
           nextStep.hidden = false;
           // После копирования статус и ссылка могут оказаться под мобильной панелью.
-          var chatLink = nextStep.querySelector('a');
+          var chatLink = sendOptions;
           if (chatLink) {
             var statusTop = copyStatus.getBoundingClientRect().top;
             var chatBottom = chatLink.getBoundingClientRect().bottom;

@@ -564,6 +564,7 @@ def render_content(slug, blocks, article_url):
     extra = lift_terms.article(slug, dict(AVTOKRAN), dict(VYSHKI))
     if extra:
         extra = re.sub(r'<h2 id="[^"]+">', '<h2>', extra)
+        extra = extra.replace('href="#', f'href="{article_url}#')
         parts.append(extra.replace('href="/', f'href="{SITE}/'))
     return "".join(parts), cover
 
