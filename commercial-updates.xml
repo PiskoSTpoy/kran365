@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T07:26:25Z</updated>
+  <updated>2026-12-30T07:41:49Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -173,7 +173,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/16-metrov/</id>
     <title>Аренда автовышки 16 метров в Москве и области | КРАН365</title>
-    <updated>2026-12-29T15:36:12Z</updated>
+    <updated>2026-12-30T07:41:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/16-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -436,8 +436,8 @@
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/razgruzka-konteynerov/</id>
-    <title>Разгрузка контейнеров 20 и 40 футов в Москве и МО автокраном | КРАН365</title>
-    <updated>2026-12-29T16:09:39Z</updated>
+    <title>Погрузка и разгрузка контейнеров 20 и 40 футов автокраном в Москве и МО | КРАН365</title>
+    <updated>2026-12-30T07:41:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/razgruzka-konteynerov/" type="text/html" />
   </entry>
   <entry>
@@ -509,7 +509,7 @@
   <entry>
     <id>https://kran365.ru/geo/dmitrov/</id>
     <title>Аренда автокрана и автовышки в Дмитрове | КРАН365</title>
-    <updated>2026-12-29T14:48:40Z</updated>
+    <updated>2026-12-30T07:41:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/dmitrov/" type="text/html" />
   </entry>
   <entry>
@@ -653,7 +653,7 @@
   <entry>
     <id>https://kran365.ru/geo/ramenskoe/</id>
     <title>Аренда автокрана и автовышки в Раменском | КРАН365</title>
-    <updated>2026-12-29T20:49:55Z</updated>
+    <updated>2026-12-30T07:41:49Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/ramenskoe/" type="text/html" />
   </entry>
   <entry>
