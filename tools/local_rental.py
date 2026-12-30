@@ -238,11 +238,29 @@ def details(slug):
             '<p><a href="#order" data-order-area="Игумново">Указать Игумново в заявке</a></p>')
     return ""
 
-def _machine(key, label, rates, unit, extra, timed=False, fixed_class=None):
+INQUIRY_HEIGHTS = (15, 16, 20, 22, 24, 25, 30)
+
+
+def extra_lift_choices(slug):
+    town = {"reutov": "Реутове", "ramenskoe": "Раменском"}[slug]
+    links = " · ".join(
+        f'<a href="#order" data-local-mode="lift" data-class="{n}" style="white-space:nowrap">{n} м</a>'
+        for n in INQUIRY_HEIGHTS
+    )
+    return (f'<h3 id="vysota-pod-zakaz">Другие высоты автовышек в {town}</h3>'
+            f'<p>Выберите высоту для расчёта смены с оператором. Подачу по адресу укажем отдельно.</p><p>{links}</p>'
+            '<p>В заявке можно изменить срок и указать тип стрелы. '
+            'Диспетчер уточнит наличие и стоимость после проверки условий на объекте.</p>')
+
+
+def _machine(key, label, rates, unit, extra, timed=False, fixed_class=None, inquiry=()):
+    sizes = sorted(set(rates).union(inquiry)) if inquiry else rates
     classes = ''.join(
+        f'<option value="{n}" data-inquiry>{n} {unit} · по запросу</option>' if n not in rates else
         f'<option value="{n}" data-price="{rate or ""}"{marker}>{n} {unit} · '
         f'{("" if marker else "от ") + rub(rate) if rate else "по запросу"}</option>'
-        for n, rate in rates.items()
+        for n in sizes
+        for rate in [rates.get(n)]
         for marker in [' data-shift-hours="8"' if n == fixed_class else ""])
     if key == 'crane':
         classes += '<option value="pair">Сравнить 25 и 32 т</option>'
@@ -279,7 +297,9 @@ def enhance(doc, slug, cranes, lifts, town):
             once(marker, example + marker)
         else:
             once(marker, example + marker.replace('href="#order"', 'href="#order" data-local-mode="crane"'))
-        once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts, slug in packages.CITIES or slug in {"odincovo", "lyubercy"} or (slug in packages.REGIONAL and (t, h) == (25, 28))))
+        fixed = (slug in packages.CITIES or slug in {"odincovo", "lyubercy", "reutov"}
+                 or (slug in packages.REGIONAL and (t, h) == (25, 28)))
+        once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', _header(doc, town, t, h, cranes, lifts, fixed))
     else:
         once('<div class="actions"><a class="btn btn--primary btn--lg" href="#order">', moscow_districts.header(cranes, lifts))
     if slug in ('balashiha', 'podolsk'):
@@ -629,10 +649,19 @@ def _order_fields(doc, slug, cranes, lifts):
         </div>''' + crane_details
     if slug == 'odincovo':
         lift_details = west_rental.LIFT + lift_details
+    inquiry = ()
+    if slug in {"ramenskoe", "reutov"}:
+        inquiry = INQUIRY_HEIGHTS
+        lift_details = """<div class="field">
+          <label for="local-lift-boom">Предпочтение по стреле автовышки</label>
+          <select class="input" id="local-lift-boom" data-local-detail="Предпочтение по стреле автовышки">
+            <option value="">Нужен подбор</option>
+            <option>Телескопическая</option><option>Коленчатая</option><option>Комбинированная</option>
+          </select></div>""" + lift_details
     controls = (mode + _machine('crane', 'Автокран', cranes, 'т', crane_details, slug in crane_clock.NOTES,
                                fixed_class=25 if slug in (packages.WITH_LOCAL | {"moskva"}) else None)
                 + _machine('lift', 'Автовышка', lifts, 'м', lift_details,
-                           fixed_class=28 if slug in (packages.WITH_LOCAL | {"moskva"}) else None) + """
+                           fixed_class=28 if slug in (packages.WITH_LOCAL | {"moskva"}) else None, inquiry=inquiry) + """
     <output id="local-total" aria-live="polite"></output>
     <input id="local-quote" type="hidden" data-lift-detail="Запрос по технике">
     <p id="local-note">Подачу по адресу и условия смены уточним отдельно. Выбор класса не подтверждает, что машина подходит для работы.</p>""")

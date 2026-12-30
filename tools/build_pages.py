@@ -1105,7 +1105,12 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == mytishchi_drive.FILE:
         doc = mytishchi_drive.enhance(doc)
     doc = podolsk_lifts.apply(rel_path, doc)
+    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html"):
+        pos = doc.index("</table>", doc.index('id="ceny-avtovyshek"')) + len("</table>")
+        doc = doc[:pos] + local_rental.extra_lift_choices(rel_path.split("/")[1]) + doc[pos:]
     doc = local_dispatch.apply(rel_path, doc)
+    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", f"blog/{slab_order.SLUG}/index.html"):
+        doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -3081,7 +3086,9 @@ def tonnage_prose(tn, pr, faqs):
               'При приёмке станка <a href="/geo/pavlovskiy-posad/#peredacha-stanka">уточните место передачи у цеха в Павловском Посаде</a>. '
               'Если поставку делят на рейсы, <a href="/geo/kashira/#dve-partii">сравните один и два дня аренды в Кашире</a>.</p>')
         h += (f'<p>Если кран нужен на строительство подъездной дороги, <a href="{road_slabs.URL}#raschet">'
-              'рассчитайте аренду на одну дорожную плиту</a>. Укажите, сколько плит сначала нужно снять в штабель.</p>')
+              'рассчитайте аренду на одну дорожную плиту</a>. Укажите, сколько плит сначала нужно снять в штабель. '
+              'Для плит перекрытия <a href="/blog/razgruzka-plit-perekrytiya-kranom/#dolya-arendy">'
+              'сравните расходы на одну плиту при одной и двух сменах</a>.</p>')
         h += ('<p>Для разгрузки ФБС укажите массу самого тяжёлого блока в каждой партии. '
               '<a href="/geo/klin/#fbs">Сравните две поставки почти по 6 т на примере разгрузки автокраном в Клину</a>.</p>')
     if tn == 50:
@@ -7085,6 +7092,9 @@ def build():
             j = hero_html.find("</p>", i) + len("</p>")
             hero_html = hero_html[:j] + '<p class="small muted meta-row">%s</p>' % " · ".join(row) + hero_html[j:]
         desc = seo_desc(BLOG_META_DESCRIPTION.get(s, lead))
+        if s == slab_order.SLUG:
+            desc = ("Разгрузка плит перекрытия в Москве и области. Дорожный автокран 25 т — 23 880 ₽ за 8 часов "
+                    "с машинистом и топливом без подачи. Расчёт на партию плит.")
         page("blog/%s/index.html" % s, seo_title(BLOG_TITLE_SHORT.get(s, t)), desc, crumbs,
              hero_html, body(prose, rel, lift_details=lift_guide, equipment_route=s in ROOF_GUIDES,
                              bath_lift=s == "podyom-vanny-kranom-na-etazh",
@@ -7420,7 +7430,7 @@ def build():
             hero_lead = (f"Автовышка 28 м — {local_rental.rub(shifts.PRICES[shifts.LIFT])}, "
                          f"дорожный автокран 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])} "
                          "за 8 часов с оператором и топливом. Подача отдельно.")
-            desc = hero_lead + " Проверьте график монтажа двух вывесок за смену."
+            desc = hero_lead + " Расчёт для двух вывесок за смену."
         if slug in {"mytishchi", "podolsk", "balashiha"}:
             c25, h28 = (local_rental.rub(shifts.PRICES[path]) for path in (shifts.CRANE, shifts.LIFT))
             title = f"Аренда автокрана в {prep} — 25 т за {c25} на 8 часов"
@@ -7443,6 +7453,17 @@ def build():
             if slug in {"podolsk", "balashiha"}:
                 hero_lead = (f"В КРАН365 смена дорожного автокрана 25 т стоит {c25}, автовышки 28 м — {h28}. "
                              "Включены 8 часов работы с оператором и топливо. Подача отдельно.")
+        if slug == "ramenskoe":
+            title = "Аренда автовышки и автокрана в Раменском — цены за смену"
+            desc = ("Автовышка 28 м в Раменском — 21 300 ₽ за 8 часов с оператором и топливом. Подача отдельно. "
+                    "Выезд на несколько часов и вышка 22 м в Игумново по запросу.")
+        if slug in {"reutov", "ramenskoe"}:
+            faqs.append(("Можно ли заказать автовышку 22 м в " + prep + "?",
+                         "Да, в КРАН365 можно запросить вышку 22 м. Для подбора укажите высоту рабочей точки, "
+                         "расстояние до фасада и массу людей с инструментом. Цену и наличие уточним на дату выезда."
+                         if slug == "reutov" else
+                         "Для заказа в Раменском или Игумнове выберите 22 м и укажите, на сколько часов нужна вышка. "
+                         "Пришлите фото подъезда и размеры козырька, если он есть. Стоимость и доступность подтвердим по адресу и дате."))
         if slug == "himki":
             title = 'Аренда автокрана 25 т и автовышки в Химках | КРАН365'
             desc = 'Заказать технику в Химках можно круглосуточно по телефону +7 (905) 553-58-69. Автокран 25 т — 23 880 ₽, автовышка 28 м — 21 300 ₽ за 8 часов. Подача отдельно.'
