@@ -22,7 +22,7 @@ def published_dates(path):
 
 def run():
     rates = dict(pages.AVTOKRAN)
-    quote_cards = {35: pages.crane_35, 80: pages.crane_80, 160: pages.crane_160}
+    quote_cards = {35: pages.crane_35, 80: pages.crane_80, 120: pages.crane_120, 160: pages.crane_160}
     for tn in quote_cards:
         assert rates.get(tn) is None, f"Unexpected standard rate for {tn} t"
         rates[tn] = None
@@ -63,6 +63,10 @@ def run():
             assert models == options and len(models) == len(expected), path
             if tn in quote_cards:
                 assert models == {pages.tonnage_model_name(row[0]) for row in expected}, path
+            if tn == 120:
+                assert {"stc1200t5", "ltm1120", "smeta-120", "order"} <= set(ids), path
+                assert models == {"SANY STC1200T5", "Liebherr LTM 1120-4.1"}, path
+                assert soup.select_one("#orderForm select#f-120-time[data-lift-detail]"), path
             if tn == 160:
                 assert any("tadano ac 5.160-1" in model.lower() for model in models), path
             classes = soup.select("#kk-type option")

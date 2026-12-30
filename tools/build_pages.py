@@ -29,6 +29,8 @@ import crane_quote
 import crane_35
 import crane_80
 import crane80_routes
+import crane_120
+import crane120_routes
 import crane_160
 import crane_ballast
 import manipulator_order
@@ -385,6 +387,8 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         fields += crane_160.TASK
     if crane_class == 80:
         fields += crane_80.TASK
+    if crane_class == 120:
+        fields += crane_120.TASK
     if crane_models:
         options = "".join(
             f'<option value="{esc(model[0])}">{esc(model[1])}</option>'
@@ -1031,6 +1035,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = reutov_totals.apply(rel_path, doc)
     doc = company_routes.apply(rel_path, doc)
     doc = crane80_routes.apply(rel_path, doc)
+    doc = crane120_routes.apply(rel_path, doc)
     doc = lift24_routes.apply(rel_path, doc)
     if rel_path in (lift_24.FILE, "avtovyshki/index.html") or rel_path in lift24_routes.ROUTES:
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=31", doc)
@@ -1151,6 +1156,7 @@ def pricing_md():
     lines.append("- [Автокраны-вездеходы 6×6 и 8×8](/avtokrany/vezdehod/) — смена, подача и переезды между точками по запросу.")
     lines.append(crane_160.SUMMARY)
     lines.append("- [Автокран 80 т](/avtokrany/80-tonn/) — по запросу. SANY STC800T5 и STC800, Grove GMK4080-3 и GMK4080L. Основные стрелы 48,5–60 м. [Сравнить доставку противовеса](/avtokrany/80-tonn/#ballast-80).")
+    lines.append("- [Автокран 120 т](/avtokrany/120-tonn/) — по запросу. SANY STC1200T5 со стрелой 70 м и Liebherr LTM 1120-4.1 до 66 м. [Сравнить смену 7+1 и 8 рабочих часов](/avtokrany/120-tonn/#smeta-120).")
     lines.append("- [Автокран 35 т](/avtokrany/35-tonn/) — стоимость смены и подачи по заявке. Сравнение стрел 33,2 и 41 м.")
     lines.append(
         "\nДля расчёта ориентиров использовано [коммерческое предложение «Арконы» от 19 марта 2026 года]"
@@ -1387,7 +1393,7 @@ BLOG_TITLE_SHORT = {
     "jcb-3cx-ili-4cx-chto-vybrat": "JCB 3CX или 4CX — сравнение и цены за смену",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen": "Вес плиты перекрытия ПК и выбор крана",
     "skolko-vesit-armatura-12-metrov-kakoy-kran-nuzhen": "Вес арматуры 12 метров и расчёт пачки",
-    "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": "Кран для ФБС — монтаж, вес блоков и цена аренды",
+    "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": "Кран для ФБС — цена аренды за 8 часов и вес блоков",
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": "Вес бортового камня и выбор техники",
     "skolko-vesit-dorozhnaya-plita-2p30-18-30-kakoy-kran-nuzhen": "Вес дорожной плиты 2П30.18-30 и выбор крана",
     "skolko-vesit-dvutavr-12-metrov-kakoy-kran-nuzhen": "Сколько весит двутавр длиной 12 метров",
@@ -2314,6 +2320,9 @@ def tonnage_table(active=None, *, classes=None, request_links=False):
         if request_links and t == 90:
             rows += ('<tr><td><a href="/avtokrany/80-tonn/" style="color:var(--ink)">Автокран 80 т</a></td>'
                      '<td><b>под запрос</b><br><a href="/avtokrany/80-tonn/#order">Запросить расчёт 80 т</a></td></tr>')
+        if request_links and t == 150:
+            rows += ('<tr><td><a href="/avtokrany/120-tonn/" style="color:var(--ink)">Автокран 120 т</a></td>'
+                     '<td><b>под запрос</b><br><a href="/avtokrany/120-tonn/#order">Запросить расчёт 120 т</a></td></tr>')
         if request_links and t == 40:
             rows += ('<tr><td><a href="/avtokrany/35-tonn/" style="color:var(--ink)">Автокран 35 т</a></td>'
                      '<td><b>под запрос</b><br><a href="/avtokrany/35-tonn/#order">Запросить расчёт 35 т</a></td></tr>')
@@ -2334,6 +2343,8 @@ def autocrane_shift_calculator(fixed=None, *, regional=False):
         options.append(f'<option value="{crane_160.URL}" data-rate="">Автокран 160 т</option>')
     if fixed == 80:
         options.append(f'<option value="{crane_80.URL}" data-rate="">Автокран 80 т</option>')
+    if fixed == 120:
+        options.append(f'<option value="{crane_120.URL}" data-rate="">Автокран 120 т</option>')
     if fixed == 35:
         options.append(f'<option value="{crane_35.URL}" data-rate="">Автокран 35 т</option>')
     compare = '' if fixed else ' · <a id="kk-details" href="#arenda-avtokrana-po-gruzopodyomnosti">Условия аренды</a>'
@@ -5709,7 +5720,7 @@ def build():
                      '<a href="#nochnaya-smena">Выезд ночью и в выходные</a>.</p>'
                      '<h2>Аренда автокрана по грузоподъёмности</h2>'
                      '<p>В таблице 15 классов от 16 до 250 т. Для десяти указана ставка или ориентир за смену. '
-                     'Для <a href="/avtokrany/16-tonn/">16 т</a>, <a href="/avtokrany/35-tonn/">35 т</a>, <a href="/avtokrany/80-tonn/">80 т</a>, <a href="/avtokrany/160-tonn/">160 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
+                     'Для <a href="/avtokrany/16-tonn/">16 т</a>, <a href="/avtokrany/35-tonn/">35 т</a>, <a href="/avtokrany/80-tonn/">80 т</a>, <a href="/avtokrany/120-tonn/">120 т</a>, <a href="/avtokrany/160-tonn/">160 т</a> и <a href="/avtokrany/200-tonn/">200 т</a> стоимость рассчитываем по объекту. '
                      'Подходящую модель проверяем по массе с оснасткой, высоте подъёма и горизонтальному вылету.</p>'
                      '<p><a href="/kran365-avtokrany.csv" download>Скачать прайс на 12 классов автокранов (CSV)</a>. '
                      f'{shifts.sheet_link()}.</p>'
@@ -5873,6 +5884,8 @@ def build():
                      '<li>Разгрузка фур и подача материалов на высоту. '
                      '<a href="/geo/zhukovskiy/#dve-stoyanki">Сравнение кранов 25 и 32 т у дока в Жуковском</a></li>'
                      '<li>Установка модульных зданий и бытовок</li>'
+                     '<li><a href="/blog/skolko-vesit-blok-fbs-kakoy-kran-nuzhen/#arenda-krana-dlya-fbs">'
+                     'Монтаж ФБС на фундамент — стоимость аренды автокрана в расчёте на блок</a></li>'
                      '<li>Подъём ЖБИ, плит и ферм. '
                      '<a href="/geo/kolomna/#primer-smety-kran-i-vyshka">Стоимость разгрузки плит краном 25 т в Коломне</a></li>'
                      '<li><a href="/uslugi/podem-na-kryshu/">Подъём чиллеров и вентиляции на кровлю</a></li>'
@@ -6227,6 +6240,19 @@ def build():
               crane_models=tuple(tonnage_model_name(row[0]) for row in crane_80.MODELS)),
          [breadcrumb_ld(crumbs), service_ld("Аренда автокрана 80 тонн", crane_80.LEAD, None),
           faq_ld(crane_80.FAQ), local_business_ld()])
+    pages += 1
+
+    crumbs = [home, ("Автокраны", "/avtokrany/"), ("120 тонн", crane_120.URL)]
+    prose = (crane_120.TERMS + autocrane_shift_calculator(120)
+             + crane_quote.models(tonnage_model_rows(crane_120.MODELS), 120)
+             + crane_120.PLANNING + "<h2>Частые вопросы</h2>" + faq_html(crane_120.FAQ))
+    page(crane_120.FILE, crane_120.TITLE, crane_120.DESC, crumbs,
+         crane_quote.intro(120, crane_120.LEAD, None, PHONE_TEL, PHONE_DISP),
+         body(prose, related_tonnages(120) + related_geo(), lift_details=True, accepts_rental_plan=True,
+              access_details=True, two_points=True, crane_class=120, quote_documents=True,
+              crane_models=tuple(tonnage_model_name(row[0]) for row in crane_120.MODELS)),
+         [breadcrumb_ld(crumbs), service_ld("Аренда автокрана 120 тонн", crane_120.LEAD, None),
+          faq_ld(crane_120.FAQ), local_business_ld()])
     pages += 1
 
     crumbs = [home, ("Автокраны", "/avtokrany/"), ("Вездеходы", crane_offroad.URL)]
@@ -7801,7 +7827,7 @@ def build():
         urls.append("/%s/" % t["slug"])
     for tn,_ in AVTOKRAN:
         urls.append("/avtokrany/%d-tonn/" % tn)
-    urls.extend((crane_35.URL, crane_80.URL, crane_160.URL, crane_offroad.URL))
+    urls.extend((crane_35.URL, crane_80.URL, crane_120.URL, crane_160.URL, crane_offroad.URL))
     for m_,_,_ in STRELA:
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:
