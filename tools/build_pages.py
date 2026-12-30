@@ -64,6 +64,9 @@ import naro_routes
 import bronnitsy
 import taldom
 import mo_schedule_links
+import mytishchi_drive
+import podolsk_lifts
+import podolsk_gates
 import chassis_hire
 import at_routes
 import reutov_totals
@@ -734,7 +737,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path.startswith("avtovyshki/") or rel_path in (ruza.FILE, taldom.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if rel_path.startswith("avtovyshki/") or rel_path in (ruza.FILE, taldom.FILE, podolsk_lifts.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=6"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
@@ -810,7 +813,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         ]:
             heading = f'<h2 id="{new}"'
             doc = doc.replace(heading, f'<span id="{old}"></span>' + heading)
-    if rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES:
+    # Вложенные услуги используют свою форму, городская смета нужна только на /geo/<город>/.
+    city_root = rel_path.startswith('geo/') and rel_path.count('/') == 2
+    if city_root and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES:
         city_slug = rel_path.split("/")[1]
         city_prep, city_name = next(g[1:3] for g in GEO if g[0] == city_slug)
         doc = moscow_quote.add_location_fields(doc, city_name)
@@ -855,7 +860,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if rel_path in (lift_16.FILE, lift_20.FILE, lift_25.FILE, lift_30.FILE):
         platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
-    if platform or rel_path in (ruza.FILE, taldom.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_24.FILE, lift_25.FILE, lift_30.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (ruza.FILE, taldom.FILE, podolsk_lifts.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_24.FILE, lift_25.FILE, lift_30.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -916,6 +921,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = ruza.enhance(doc)
     if rel_path == taldom.FILE:
         doc = taldom.enhance(doc)
+    if rel_path == podolsk_lifts.FILE:
+        doc = podolsk_gates.enhance(doc)
     if rel_path == sign_platform.FILE:
         doc = sign_platform.enhance(doc)
     if rel_path == lighting.FILE:
@@ -930,11 +937,11 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
     if (platform or crane or rel_path in ("avtokrany/index.html", mo_lift_delivery.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_24.FILE, lift_25.FILE, lift_30.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE) or
-            (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
+            (city_root and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     if rel_path == "geo/moskva/index.html":
         doc = local_rental.enhance(doc, "moskva", dict(AVTOKRAN), dict(VYSHKI), "Москва")
-    if rel_path.startswith("geo/") and rel_path.split("/")[1] in local_rental.PLANS:
+    if city_root and rel_path.split("/")[1] in local_rental.PLANS:
         doc = local_rental.enhance(doc, rel_path.split("/")[1], dict(AVTOKRAN), dict(VYSHKI),
                                   next(g[2] for g in GEO if g[0] == rel_path.split("/")[1]))
     if rel_path in {f"geo/{slug}/index.html" for slug in mo_lift_delivery.CITIES}:
@@ -964,7 +971,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if (rel_path.startswith(("avtokrany/", "avtovyshki/", "uslugi/")) or
             rel_path in ("kontakty/index.html", "blog/montazh-metallokonstrukciy-avtokranom/index.html",
                          "geo/moskovskaya-oblast/index.html") or
-            (rel_path.startswith("geo/") and rel_path.split("/")[1] in {r[0] for r in GEO})):
+            (city_root and rel_path.split("/")[1] in {r[0] for r in GEO})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=23', doc)
     if rel_path in {"geo/shchelkovo/index.html", "geo/reutov/index.html"}:
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=28", doc)
@@ -1094,6 +1101,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
             steel_version = 13
         doc = re.sub(r'/assets/steel-list\.js\?v=\d+', f'/assets/steel-list.js?v={steel_version}', doc)
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
+    if rel_path == mytishchi_drive.FILE:
+        doc = mytishchi_drive.enhance(doc)
+    doc = podolsk_lifts.apply(rel_path, doc)
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -1238,6 +1248,8 @@ def pricing_md():
                  "вышек 18, 21 и 28 м. Стоимость подачи зависит от населённого пункта и конкретного въезда.\n")
     lines.append(f"В [Бронницах]({bronnitsy.URL}#ceny) по одной смене дорожного автокрана 25 т и автовышки 28 м стоят вместе {bronnitsy.rub(bronnitsy.CRANE + bronnitsy.LIFT)}. В каждую смену входят 8 часов с оператором и топливом. Подача каждой машины отдельно.\n")
     lines.append(f"В [Талдомском округе]({taldom.URL}#marshrut) одна смена автовышки 28 м стоит {mo_locations.rub(dict(VYSHKI)[28])}, две — {mo_locations.rub(2 * dict(VYSHKI)[28])}. В смене 8 часов с оператором и топливом. Подачу и условия переезда между адресами согласуют отдельно.\n")
+    lines.append(f"[Автовышка в Подольске]({podolsk_lifts.URL}#ceny). Класс 28 м — {mo_locations.rub(podolsk_lifts.RATE)} за 8 часов с оператором и топливом без подачи. [Рассчитать ожидание у вторых ворот]({podolsk_lifts.URL}#okna-ramp).\n")
+    lines.append(f"[Две смены автокрана 25 т в Мытищах](/geo/mytishchi/#podacha-mytishchi) — {mo_locations.rub(2 * shifts.PRICES[shifts.CRANE])} за две смены по 8 часов с машинистом и топливом. Подача, проезд и стоянка по смете.\n")
     lines.append("## Манипуляторы (кран-борт)\n")
     lines.append("- Классы 3–15 т относятся к номиналу стрелы. Борт, платформу и допустимую нагрузку на вылете уточняют по конкретной машине.")
     lines.append("- Опубликованные ориентиры за смену: " + ", ".join("%d т — %s" % (t, rub(p)) for t, p in MANIP))
@@ -7136,6 +7148,19 @@ def build():
           faq_ld(faqs), local_business_ld()])
     pages += 1
 
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), ("Подольск", "/geo/podolsk/"), ("Автовышки", podolsk_lifts.URL)]
+    lead = podolsk_lifts.LEAD
+    faqs = podolsk_lifts.FAQ
+    prose = podolsk_lifts.prose(rates, PRICE_UPDATED_HUMAN) + "<h2>Частые вопросы</h2>" + faq_html(faqs)
+    page(podolsk_lifts.FILE, podolsk_lifts.TITLE, podolsk_lifts.DESC, crumbs,
+         hero("Московская область", podolsk_lifts.H1, lead, None, show_hour=False,
+              cta_label="Узнать стоимость подачи", comparison_link=("#okna-ramp", "Рассчитать время работы")),
+         body(prose, "", platform=True),
+         [breadcrumb_ld(crumbs), {**service_ld(podolsk_lifts.H1, lead, None, area="Городской округ Подольск"),
+                                  "offers": [shifts.offer(shifts.LIFT)]},
+          faq_ld(faqs), local_business_ld()])
+    pages += 1
+
     co = company_hire
     crumbs = [home, ("Для организаций", co.URL)]
     service = service_ld(co.H1, co.LEAD, None)
@@ -7391,6 +7416,16 @@ def build():
                      "balashiha": "Укажите вес поддонов и вылет."}[slug]
             desc = (f"В {prep} дорожный автокран 25 т — {c25}, автовышка 28 м — {h28} "
                     f"за 8 часов с оператором и топливом. Подача отдельно. {cargo}")
+            if slug == "mytishchi":
+                title = f"Аренда автокрана 25 тонн в Мытищах — {c25} за 8 часов"
+                desc = (f"Дорожный автокран 25 т в Мытищах — {c25} за 8 часов с машинистом и топливом без подачи. "
+                        "Сравните ночную стоянку и два выезда с учётом платного проезда.")
+                hero_lead = (f"В КРАН365 аренда дорожного автокрана 25 т в Мытищах стоит {c25} за 8 часов с машинистом и топливом. "
+                             f"Автовышка 28 м на тот же срок — {h28}. Подача отдельно. На два дня сравните один выезд со стоянкой и две подачи.")
+            if slug == "mytishchi":
+                faqs = [("Сколько стоит аренда автокрана 25 т на два дня в Мытищах?",
+                         f"Две смены дорожного автокрана по 8 часов стоят в КРАН365 {local_rental.rub(2 * shifts.PRICES[shifts.CRANE])} с машинистом и топливом. "
+                         "Сравните стоимость подачи и возврата с ночной стоянкой и двух выездов. Платный проезд учитывайте отдельно, только если он не входит в подачу."), *faqs]
             if slug in {"podolsk", "balashiha"}:
                 hero_lead = (f"В КРАН365 смена дорожного автокрана 25 т стоит {c25}, автовышки 28 м — {h28}. "
                              "Включены 8 часов работы с оператором и топливо. Подача отдельно.")
@@ -7930,7 +7965,7 @@ def build():
     urls.append(lobnya.URL)
     urls.append(voskresensk.URL)
     urls.append(naro.URL)
-    urls.extend((bronnitsy.URL, taldom.URL))
+    urls.extend((bronnitsy.URL, taldom.URL, podolsk_lifts.URL))
     urls.append(troitsk.URL)
     urls.append(zelenograd.URL)
     urls.append(klin.URL)
@@ -7965,6 +8000,7 @@ def build():
         naro.URL: "0.8",
         bronnitsy.URL: "0.8",
         taldom.URL: "0.8",
+        podolsk_lifts.URL: "0.8",
         troitsk.URL: "0.8",
         zelenograd.URL: "0.8",
         klin.URL: "0.8",

@@ -97,6 +97,7 @@ COMMERCIAL_PATHS = (
     "/uslugi/razgruzka-fur/",
     "/geo/odincovo/",
     "/geo/podolsk/",
+    "/geo/podolsk/avtovyshki/",
     "/geo/balashiha/",
     "/geo/domodedovo/",
     "/geo/krasnogorsk/",
