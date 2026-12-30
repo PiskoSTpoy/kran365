@@ -94,6 +94,7 @@ import lift_25
 import lift_30
 import lift_35
 import fbs_stage
+import unload_lot
 import lift_high
 import lift_offroad
 import offroad_quotes
@@ -1163,8 +1164,11 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                     cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
-                    container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
+                    *unload_lot.FILES, container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
+    if rel_path in unload_lot.FILES:
+        doc = local_dispatch.insert(doc, '<div class="field"><label for="f-lift-mass">', unload_lot.DETAIL)
+        doc = local_dispatch.insert(doc, '</body>', '<script src="/assets/unload-lot.js?v=1"></script>')
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -1496,10 +1500,10 @@ BLOG_TITLE_SHORT = {
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen": "Вес плиты перекрытия ПК и выбор крана",
     "skolko-vesit-armatura-12-metrov-kakoy-kran-nuzhen": "Вес арматуры 12 метров и расчёт пачки",
     "skolko-vesit-blok-fbs-kakoy-kran-nuzhen": "Кран для ФБС — цена аренды за 8 часов и вес блоков",
-    "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": "Вес бортового камня и выбор техники",
+    "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": "Вес бортового камня БР100.30.15 и поддона из 18 штук",
     "skolko-vesit-dorozhnaya-plita-2p30-18-30-kakoy-kran-nuzhen": "Вес дорожной плиты 2П30.18-30 и выбор крана",
     "skolko-vesit-dvutavr-12-metrov-kakoy-kran-nuzhen": "Сколько весит двутавр длиной 12 метров",
-    "skolko-vesit-kolco-kolodca-ks-kakoy-kran-nuzhen": "Вес кольца КС и выбор манипулятора",
+    "skolko-vesit-kolco-kolodca-ks-kakoy-kran-nuzhen": "Сколько весит колодезное кольцо КС 10-9, 15-9 и 20-9",
     "skolko-vesit-lentochnyy-fundament-fl-kakoy-kran-nuzhen": "Сколько весит плита ФЛ и как выбрать кран",
     "skolko-vesit-lestnichnyy-marsh-lm-kakoy-kran-nuzhen": "Вес лестничного марша ЛМ, ЛМФ и ЛМП",
     "skolko-vesit-morskoy-konteyner-20-40-futov-kakoy-kran-nuzhen": "Вес морского контейнера 20 и 40 футов",
@@ -1667,7 +1671,7 @@ BLOG_META_DESCRIPTION = {
     "skolko-vesit-armatura-12-metrov-kakoy-kran-nuzhen": "Как узнать массу одного стержня по диаметру и длине, посчитать вес пачки и передать параметры груза для заказа крана в Москве и области.",
     "skolko-vesit-dorozhnaya-plita-2p30-18-30-kakoy-kran-nuzhen": "Размеры и масса одной плиты 2П30.18-30. Что уточнить для перевозки партии и подачи плиты с машины на место укладки.",
     "skolko-vesit-dvutavr-12-metrov-kakoy-kran-nuzhen": "Как по номеру балки и массе метра рассчитать вес двутавра длиной 12 м. Примеры для 40Б1 и 50Б1 и данные для разгрузки.",
-    "skolko-vesit-kolco-kolodca-ks-kakoy-kran-nuzhen": "Как узнать массу железобетонного кольца колодца по марке, учесть днище и крышку, проверить условия подъезда и вылет при монтаже.",
+    "skolko-vesit-kolco-kolodca-ks-kakoy-kran-nuzhen": "Вес колец КС 10-9, 15-9 и 20-9 по данным заводов. Рассчитайте массу партии с днищем и крышкой, запросите кран для разгрузки или подачи в котлован.",
     "skolko-vesit-lentochnyy-fundament-fl-kakoy-kran-nuzhen": "Масса плит ленточного фундамента по марке. Как посчитать партию, учесть расстояние до траншеи и запросить кран для укладки.",
     "skolko-vesit-lestnichnyy-marsh-lm-kakoy-kran-nuzhen": "Таблица размеров и массы 11 марок по ГОСТ 9818-2015. Калькулятор массы одного лестничного марша и партии. Что уточнить для монтажа краном.",
     "skolko-vesit-morskoy-konteyner-20-40-futov-kakoy-kran-nuzhen": "Как отличить тару от массы контейнера с грузом. Что проверить на табличке и какие данные нужны для расчёта разгрузки автокраном.",
@@ -1698,8 +1702,8 @@ BLOG_META_DESCRIPTION = {
         "Вес 14 марок, расчёт по накладной и сравнение затрат на ожидание фур."
     ),
     "skolko-vesit-bortovoy-kamen-kakoy-kran-nuzhen": (
-        "Сколько весят камень БР100.30.15 и поддон. "
-        "Пример расчёта веса поддона и проверка манипулятора по рабочему вылету."
+        "БР100.30.15 весит 100 кг по данным МЖБИ-17. Поддон из 18 штук у двух заводов весит 1 790 или 1 800 кг. "
+        "Расчёт партии и заказ крана для разгрузки."
     ),
     "arenda-avtokrana-50-tonn": (
         "Когда нужен автокран 50 тонн. Сравнение Liebherr и Grove по стреле, рабочему вылету "
@@ -7086,6 +7090,8 @@ def build():
             )
         if s == cable_hire.SLUG:
             parts.append(cable_hire.prices(dict(AVTOKRAN), PRICE_UPDATED_HUMAN))
+        if s in unload_lot.DATA:
+            parts.append(unload_lot.panel(s, money(dict(AVTOKRAN)[25], estimate=True)))
         article_cover = BLOG_COVERS.get(s)
         for index, b in enumerate(blocks):
             h_, txt = b[0], b[1]
@@ -7183,6 +7189,8 @@ def build():
             sheet_link = ("#sroki-i-stoimost", "Сравнить цены за смену")
         if s == "montazh-ktp-kranom":
             sheet_link = ("#vedomost", "Заполнить ведомость")
+        if s in unload_lot.DATA:
+            sheet_link = ("#raschet-partii", "Рассчитать массу партии")
         if s in MASS_CALCULATORS:
             sheet_link = ("#raschet-massy", "Рассчитать массу и аренду" if MASS_CALCULATORS[s] == "fbs" else "Рассчитать массу")
         if s in ROOF_GUIDES:
@@ -7228,10 +7236,10 @@ def build():
                              accepts_rental_plan=s == "skolko-stoit-arenda-krana",
                              quote_documents=s in BLOG_CREW_DOCUMENTS,
                              crane_models=pair_models,
-                             two_points=s in (slab_order.SLUG, "montazh-metallokonstrukciy-avtokranom") or bool(pair_models) or local_plan or s in MASS_CALCULATORS
+                             two_points=s in unload_lot.DATA or s in (slab_order.SLUG, "montazh-metallokonstrukciy-avtokranom") or bool(pair_models) or local_plan or s in MASS_CALCULATORS
                              or s in {"montazh-lestnichnyh-marshey-kranom", "montazh-ktp-kranom"},
                              steel_schedule=s == "montazh-ktp-kranom",
-                             access_details=s == slab_order.SLUG or bool(pair_models) or local_plan or MASS_CALCULATORS.get(s) == "fbs" or s in {"montazh-ktp-kranom", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
+                             access_details=s in unload_lot.DATA or s == slab_order.SLUG or bool(pair_models) or local_plan or MASS_CALCULATORS.get(s) == "fbs" or s in {"montazh-ktp-kranom", "skolko-stoit-arenda-krana", "arenda-na-mesyac"}),
              ld, article_cover=article_cover)
         pages += 1
 

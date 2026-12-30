@@ -527,6 +527,9 @@ def _table_list(m):
 
 
 def render_content(slug, blocks, article_url):
+    import unload_lot
+    if slug in unload_lot.DATA:
+        blocks = [unload_lot.DATA[slug][:2], *blocks]
     cover = dzen_cover(IMG_MAP[slug])
     parts = ["<figure><img src=\"%s\"></figure>" % cover]
     if slug == cable_hire.SLUG:
