@@ -46,6 +46,7 @@ import platform_prices
 import lift_terms
 import steel_example
 import slab_order
+import cable_hire
 from build_pages import AVTOKRAN
 from data_blog_base import BLOG_BASE
 from data_rf import BLOG_RF
@@ -527,6 +528,8 @@ def _table_list(m):
 def render_content(slug, blocks, article_url):
     cover = dzen_cover(IMG_MAP[slug])
     parts = ["<figure><img src=\"%s\"></figure>" % cover]
+    if slug == cable_hire.SLUG:
+        parts.append(cable_hire.prices(dict(AVTOKRAN), PRICE_UPDATED_HUMAN, article_url=article_url))
     if slug == "skolko-stoit-arenda-krana":
         blocks = [autocrane_price_block(), *blocks]
     for b in blocks:

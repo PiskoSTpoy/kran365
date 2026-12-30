@@ -121,6 +121,7 @@ import steel_example
 import roof_scope
 import boom56_pair
 import slab_order
+import cable_hire
 import sign_platform
 import lighting
 import winter_platform
@@ -860,6 +861,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     guide = re.fullmatch(r"blog/([^/]+)/index.html", rel_path)
     if guide and guide[1] in BLOG_SITE_ORDERS:
         doc = site_order_fields(doc, *BLOG_SITE_ORDERS[guide[1]][:2])
+    if guide and guide[1] == cable_hire.SLUG:
+        doc = cable_hire.enhance(moscow_quote.add_location_fields(doc, area=False))
     if guide and guide[1] == slab_order.SLUG:
         doc = slab_order.enhance(moscow_quote.add_location_fields(doc, area=False))
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
@@ -1119,7 +1122,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc[:pos] + local_rental.extra_lift_choices(rel_path.split("/")[1]) + doc[pos:]
     doc = local_dispatch.apply(rel_path, doc)
     doc = shchelkovo_lift.apply(rel_path, doc)
-    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", lift_35.FILE, f"blog/{slab_order.SLUG}/index.html"):
+    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", lift_16.FILE, lift_35.FILE,
+                    f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -1608,7 +1612,7 @@ BLOG_META_DESCRIPTION = {
     "razgruzka-peredvizhnogo-kompressora-kranom": "Что указать о шасси, массе и исполнении передвижного компрессора при заказе крана. Чем разгрузка с машины отличается от буксировки.",
     "razgruzka-tokarnogo-stanka-avtokranom": "Что входит в грузовое место токарного станка, где найти заводскую схему перемещения и что уточнить о проезде в цех до заказа автокрана.",
     "razgruzka-suhogo-transformatora-avtokranom": "Какие данные о сухом трансформаторе взять из поставочной ведомости. Как согласовать разгрузку краном и дальнейшее перемещение к месту монтажа.",
-    "razgruzka-kabelnogo-barabana-avtokranom": "Почему длины кабеля недостаточно для выбора крана. Какие размеры барабана, массу и положение машины указать в заявке на разгрузку.",
+    "razgruzka-kabelnogo-barabana-avtokranom": "Разгрузка кабельных барабанов с фуры в Москве и области. Рассчитайте массу партии и запросите цену. Автокран 25 т — 23 880 ₽ за 8 часов без подачи.",
     "razgruzka-promyshlennogo-kotla-avtokranom": "Как описать поставку промышленного котла, согласовать разгрузку у ворот и учесть вынос старого оборудования при замене.",
     "razgruzka-yacheek-ru-kranom": "Как связать разгрузку ячеек распределительного устройства с очередностью монтажа. Какие сведения о секциях и данные из инструкции SM6 пригодятся.",
     "montazh-rasshiritelnogo-baka-kranom": "Какие данные о расширительном баке нужны для заказа крана. Разбираем комплект поставки, путь к основанию и вопросы при замене сосуда.",
@@ -3288,6 +3292,10 @@ def tonnage_prose(tn, pr, faqs):
     h += d.get("site_example_html", "")
     h += "<h2>Типовые задачи</h2><ul>%s</ul>" % (d.get("tasks_html") or "".join("<li>%s</li>" % esc(t) for t in d["tasks"]))
     if tn == 25:
+        h += ('<h3>Разгрузка кабельных барабанов автокраном 25 т</h3>'
+              '<p>Чтобы проверить, подойдёт ли кран, укажите массу самого тяжёлого барабана вместе с кабелем и упаковкой. '
+              'Если в фуре несколько типоразмеров, <a href="/blog/razgruzka-kabelnogo-barabana-avtokranom/#vedomost-barabanov">посчитайте массу по ведомости</a> '
+              'и добавьте в заявку вылеты при снятии и установке.</p>')
         h += ('<h3 id="montazh-fbs">Аренда автокрана 25 т для монтажа ФБС</h3>'
               '<p>Если в накладной указана масса всего рейса, попросите поставщика выделить массу одного блока каждой марки. '
               'Для проверки по грузовой таблице нужны масса с оснасткой и вылет при каждом подъёме. '
@@ -5028,6 +5036,10 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 f'<p>Ориентир опубликован {PRICE_UPDATED_HUMAN} года. '
                 '<a href="/uslugi/#smeta-na-tehniku">Рассчитать смены техники для объекта</a>.</p>')
     elif slug == "razgruzka-fur":
+        out += ('<h3>Разгрузка барабанов с кабелем</h3>'
+                '<p>Укажите, сколько барабанов прибудет в каждой фуре и какие нужно поставить на стойки для размотки. '
+                'В <a href="/blog/razgruzka-kabelnogo-barabana-avtokranom/#vedomost-barabanov">расчёте массы кабельных барабанов</a> '
+                'можно сгруппировать одинаковые грузы и перенести ведомость в заявку на кран.</p>')
         out += ('<h3 id="fbs-s-koles">Разгрузка ФБС с фуры на фундамент</h3>'
                 '<p>Если блоки разных марок приезжают одной машиной, сверьте порядок выгрузки с планом укладки. '
                 'Запишите отдельно, сколько блоков можно сразу поставить на место, а сколько придётся переложить на площадку. '
@@ -6411,11 +6423,11 @@ def build():
         pages += 1
 
     # Класс по техзаданию, без ставки в таблице цен.
-    crumbs = [home, ("Автовышки", "/avtovyshki/"), ("16 метров", lift_16.URL)]
+    crumbs = [home, ("Автовышки", "/avtovyshki/"), ("15 и 16 метров", lift_16.URL)]
     prose = lift_16.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_16.FAQ)
     page(lift_16.FILE, lift_16.TITLE, lift_16.DESC, crumbs,
          hero("Автовышки · 15 и 16 м", lift_16.H1, lift_16.LEAD, None, show_hour=False,
-              cta_label="Запросить смету", comparison_link=("#sravnenie-16", "Сравнить мини-автовышки")),
+              cta_label="Запросить смету", comparison_link=("#avtovyshka-15-m", "Сравнить мини-автовышки")),
          body(prose, related_geo(), platform=True),
          [breadcrumb_ld(crumbs), service_ld(lift_16.H1, lift_16.LEAD, None),
           faq_ld(lift_16.FAQ), local_business_ld()])
@@ -6989,6 +7001,8 @@ def build():
                 'для объекта за МКАД сверьте <a href="/geo/moskovskaya-oblast/#iz-chego-skladyvaetsya-smeta">расчёт подачи по маршруту</a>.</p>'
                 % (PRICE_UPDATED_HUMAN, money(dict(AVTOKRAN)[25]))
             )
+        if s == cable_hire.SLUG:
+            parts.append(cable_hire.prices(dict(AVTOKRAN), PRICE_UPDATED_HUMAN))
         article_cover = BLOG_COVERS.get(s)
         for index, b in enumerate(blocks):
             h_, txt = b[0], b[1]
@@ -7077,6 +7091,8 @@ def build():
         sheet_link = (f"/uslugi/{sheet_target}/#vedomost", "Заполнить ведомость") if sheet_target else None
         if s == "montazh-metallokonstrukciy-avtokranom":
             sheet_link = ("#dva-grafika-montazha", "Сравнить два графика")
+        if s == cable_hire.SLUG:
+            sheet_link = ("#" + cable_hire.PRICE_ID, "Рассчитать массу партии")
         if s == slab_order.SLUG:
             sheet_link = ("#" + slab_order.PRICE_ID, "Сравнить цены за смену")
         if s == tree_platform.SLUG:
@@ -8014,7 +8030,7 @@ def build():
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:
         urls.append("/avtovyshki/%d-metrov/" % h)
-    urls.extend((lift_hour.URL, mo_lift_delivery.URL, lift_basket.URL, lift_telescope.URL, lift_16.URL, lift_20.URL, lift_22.URL, lift_24.URL, lift_25.URL, lift_30.URL, lift_high.URL, lift_offroad.URL))
+    urls.extend((lift_hour.URL, mo_lift_delivery.URL, lift_basket.URL, lift_telescope.URL, lift_16.URL, lift_20.URL, lift_22.URL, lift_24.URL, lift_25.URL, lift_30.URL, lift_35.URL, lift_high.URL, lift_offroad.URL))
     for s,_,_,_ in EKSK:
         urls.append("/ekskavatory/%s/" % s)
     for s,_,_,_ in SAMOSVAL:
