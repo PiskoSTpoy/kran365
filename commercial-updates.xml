@@ -2,12 +2,18 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T15:51:34Z</updated>
+  <updated>2026-12-30T16:03:31Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
     <name>КРАН365</name>
   </author>
+  <entry>
+    <id>https://kran365.ru/uslugi/avtokran-i-avtovyshka/</id>
+    <title>Аренда автокрана 25 т и автовышки 28 м в Москве — 45 180 ₽</title>
+    <updated>2026-12-30T16:03:31Z</updated>
+    <link rel="alternate" href="https://kran365.ru/uslugi/avtokran-i-avtovyshka/" type="text/html" />
+  </entry>
   <entry>
     <id>https://kran365.ru/</id>
     <title>Аренда кранов и спецтехники в Москве и области | КРАН365</title>
@@ -35,7 +41,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T15:19:20Z</updated>
+    <updated>2026-12-30T16:03:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -257,7 +263,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 м в Москве — 21 300 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T14:54:27Z</updated>
+    <updated>2026-12-30T16:03:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -431,7 +437,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/</id>
     <title>Услуги спецтехники в Москве и области — цены за смену | КРАН365</title>
-    <updated>2026-12-30T11:27:31Z</updated>
+    <updated>2026-12-30T16:03:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/" type="text/html" />
   </entry>
   <entry>
@@ -461,7 +467,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/montazh-metallokonstrukciy/</id>
     <title>Автокран для монтажа металлоконструкций в Москве — 25 т за 23 880 ₽</title>
-    <updated>2026-12-30T12:40:56Z</updated>
+    <updated>2026-12-30T16:03:31Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/montazh-metallokonstrukciy/" type="text/html" />
   </entry>
   <entry>
