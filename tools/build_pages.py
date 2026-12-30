@@ -42,6 +42,7 @@ import order_privacy
 import brand_routes
 import roof_access
 import rental_terms
+import window_height
 import mo_city_examples
 import city_crane_pair
 import west_rental
@@ -1136,8 +1137,12 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=29", doc)
     doc = local_dispatch.apply(rel_path, doc)
     doc = shchelkovo_lift.apply(rel_path, doc)
+    if rel_path == "avtovyshki/28-metrov/index.html":
+        doc = doc.replace("</body>", '<script defer src="/assets/window-height.js?v=1"></script></body>')
     if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", "geo/lyubercy/index.html",
                     "geo/moskva/index.html", lift_16.FILE, lift_22.FILE, lift_35.FILE,
+                    "avtokrany/60-tonn/index.html", "blog/kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita/index.html",
+                    "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
                     container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     out = os.path.join(ROOT, rel_path)
@@ -3902,6 +3907,7 @@ def vyshka_prose(h_, pr, faqs):
                 'Для короткой работы отметьте «Нужно на несколько часов» и укажите время доступа. '
                 'Минимальную оплату и стоимость дополнительных часов согласуем отдельно.</p>')
     if h_ == 28:
+        out += window_height.day(pr)
         out += rental_terms.lift_28_payment(pr) + order_blanks.pointer("avtovyshku")
         out += ('<p>Если фасад выходит на улицу, укажите адрес стоянки и время доступа с этой стороны здания. '
                 '<a href="/geo/moskva/#podacha-v-centr">Пример для двух дней в центре Москвы</a>. '
@@ -6065,6 +6071,8 @@ def build():
                           '<a href="/avtovyshki/30-metrov/">Автовышка 30 м</a> · '
                           '<a href="/avtovyshki/35-metrov/">Автовышка 35 м</a> · '
                           '<a href="#avtovyshka-vyshe-50-m">Высоты 60 и 70 м по запросу</a></p>')
+            quick_lift += ('<p><a href="/avtovyshki/28-metrov/#na-kakoy-etazh">На какой этаж достанет автовышка 28 м</a> · '
+                           '<a href="/avtovyshki/28-metrov/#na-sutki">Как рассчитать аренду на сутки</a></p>')
             prose = quick_lift + mo_lift_delivery.LINK + mo_locations.with_link(prose, "вышки", moscow=True)
             prose = prose.replace('<h2>Частые вопросы</h2>', city_lifts.catalog_links(dict(VYSHKI)) + '<h2>Частые вопросы</h2>', 1)
             rel = (related_param(VYSHKI,"/avtovyshki/",("метров","metrov"),-1,"Высота подъёма")
@@ -6378,8 +6386,14 @@ def build():
         faqs = (platform_prices.faq45(d["faqs"], dict(VYSHKI), PRICE_UPDATED_HUMAN) + [lift_45.FAQ]
                 if h == 45 else d["faqs"])
         if h == 28:
-            faqs = [rental_terms.lift_28_question(pr), *faqs]
+            faqs = [rental_terms.lift_28_question(pr), window_height.FAQ, *faqs]
         prose = lift_spec.nearby(h, dict(VYSHKI))
+        if h == 28:
+            prose += window_height.windows()
+        if h == 32:
+            prose += ('<p>Нужно дотянуться до окна девятого этажа? '
+                      '<a href="/avtovyshki/28-metrov/#na-kakoy-etazh">Рассчитайте высоту окна от стоянки</a> '
+                      'и сравните два варианта подъезда к фасаду.</p>')
         if h in (28, 32):
             prose += mo_lift_delivery.LINK
         if h == 18:
@@ -6425,7 +6439,7 @@ def build():
         if h == 28:
             lift_title = f"Аренда автовышки 28 м в Москве — {money(pr, estimate=True)} за 8 ч | КРАН365"
             desc = (f"Автовышка 28 м в Москве и области — {money(pr, estimate=True)} за 8 часов с оператором и топливом. "
-                    "Подача отдельно. Как сравнить стоимость смены с тарифом 7+1.")
+                    "Подача отдельно. Расчёт высоты окна по этажу и выбор вышки.")
             ld[1].update(description=desc, offers=shifts.offer(shifts.LIFT))
         page("avtovyshki/%d-metrov/index.html" % h,
              lift_title, desc, crumbs,
