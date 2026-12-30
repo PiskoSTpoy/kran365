@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-29T20:49:55Z</updated>
+  <updated>2026-12-30T06:55:40Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -209,7 +209,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/na-chas/</id>
     <title>Аренда автовышки на час в Москве и области — цена выезда | КРАН365</title>
-    <updated>2026-12-29T17:10:01Z</updated>
+    <updated>2026-12-30T06:55:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/na-chas/" type="text/html" />
   </entry>
   <entry>
@@ -443,7 +443,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/razgruzka-fur/</id>
     <title>Разгрузка фур в Москве — цена под запрос | КРАН365</title>
-    <updated>2026-12-29T17:39:41Z</updated>
+    <updated>2026-12-30T06:55:40Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/razgruzka-fur/" type="text/html" />
   </entry>
   <entry>
