@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T08:59:21Z</updated>
+  <updated>2026-12-30T09:10:45Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -23,7 +23,7 @@
   <entry>
     <id>https://kran365.ru/geo/moskva/</id>
     <title>Автокраны и автовышки в Москве — аренда по районам | КРАН365</title>
-    <updated>2026-12-29T20:04:09Z</updated>
+    <updated>2026-12-30T09:10:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskva/" type="text/html" />
   </entry>
   <entry>
@@ -173,7 +173,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве — 18 м от 19 110 ₽/смена | КРАН365</title>
-    <updated>2026-12-30T08:07:58Z</updated>
+    <updated>2026-12-30T09:10:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
@@ -185,7 +185,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/18-metrov/</id>
     <title>Аренда автовышки 18 м в Москве — от 19 110 ₽ за смену | КРАН365</title>
-    <updated>2026-12-30T08:59:21Z</updated>
+    <updated>2026-12-30T09:10:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/18-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -239,7 +239,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 м в Москве — 21 300 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T08:32:16Z</updated>
+    <updated>2026-12-30T09:10:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -407,13 +407,13 @@
   <entry>
     <id>https://kran365.ru/uslugi/</id>
     <title>Услуги спецтехники в Москве и области — цены за смену | КРАН365</title>
-    <updated>2026-12-30T08:47:13Z</updated>
+    <updated>2026-12-30T09:10:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/podem-na-kryshu/</id>
     <title>Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365</title>
-    <updated>2026-12-30T07:10:54Z</updated>
+    <updated>2026-12-30T09:10:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/podem-na-kryshu/" type="text/html" />
   </entry>
   <entry>
@@ -457,6 +457,12 @@
     <title>Автокран для укладки дорожных плит в Москве и МО — цена за смену</title>
     <updated>2026-12-30T08:47:13Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/ukladka-dorozhnyh-plit-avtokranom/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/uslugi/avtovyshka-dlya-montazha-kondicionerov/</id>
+    <title>Автовышка для установки кондиционера в Москве и МО — аренда</title>
+    <updated>2026-12-30T09:10:45Z</updated>
+    <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-montazha-kondicionerov/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/uslugi/razgruzka-fur/</id>
