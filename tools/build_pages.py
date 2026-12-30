@@ -48,6 +48,7 @@ import west_rental
 import northeast_rental
 import tree_platform
 import local_rental
+import east_hire
 import crane_clock
 import district_lifts
 import district_jobs
@@ -1127,12 +1128,16 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == mytishchi_drive.FILE:
         doc = mytishchi_drive.enhance(doc)
     doc = podolsk_lifts.apply(rel_path, doc)
-    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html"):
+    if rel_path in east_hire.PAGES or rel_path == "geo/ramenskoe/index.html":
         pos = doc.index("</table>", doc.index('id="ceny-avtovyshek"')) + len("</table>")
         doc = doc[:pos] + local_rental.extra_lift_choices(rel_path.split("/")[1]) + doc[pos:]
+    if rel_path in east_hire.PAGES:
+        doc = east_hire.enhance(doc, rel_path.split("/")[1], dict(AVTOKRAN)[25])
+        doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=29", doc)
     doc = local_dispatch.apply(rel_path, doc)
     doc = shchelkovo_lift.apply(rel_path, doc)
-    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", lift_16.FILE, lift_22.FILE, lift_35.FILE,
+    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", "geo/lyubercy/index.html",
+                    "geo/moskva/index.html", lift_16.FILE, lift_22.FILE, lift_35.FILE,
                     container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     out = os.path.join(ROOT, rel_path)

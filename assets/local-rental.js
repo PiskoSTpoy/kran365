@@ -63,6 +63,7 @@
       /^\/avtokrany\/\d+-tonn\/(?:#[a-z][a-z0-9-]*)?$/.test(a.getAttribute('href')) ||
       a.pathname === '/avtovyshki/moskovskaya-oblast/' || a.pathname === '/avtovyshki/s-lyulkoy/' ||
       a.pathname === '/avtovyshki/vezdehod/' ||
+      a.getAttribute('href') === '/avtovyshki/#kolenchataya' ||
       a.getAttribute('href') === '/avtovyshki/28-metrov/#smena-28' ||
       a.pathname === '/avtovyshki/22-metra/' && (a.hash.startsWith('#proezd-22') || a.hash.startsWith('#place=')) ||
       /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:order\?)?place=.*)?$/.test(a.getAttribute('href')) ||
@@ -75,6 +76,7 @@
     .filter(a => !a.closest('.related, nav') && !a.search && !a.hash.includes('?'))
     .map(a => ({a, path:a.pathname, anchor:a.hash, roof:a.pathname === '/uslugi/podem-na-kryshu/'}));
   const liftHeight = el('f-local-height');
+  const liftBoom = el('local-lift-boom');
   const distance = el('f-local-distance');
   const load = el('f-local-load');
   function exceeds(field, limit) {
@@ -115,7 +117,7 @@
   function routes() {
     if (!area || !places) return;
     const town = selectedPlace();
-    const signature = [town, choice.value, drive?.value, overnight.value, area.value.trim() !== '',
+    const signature = [town, choice.value, drive?.value, overnight.value, liftBoom?.value, area.value.trim() !== '',
       ...machines.flatMap(m => [m.model.value, m.count.value, blockedRoute(m)])].join('|');
     if (lastState === signature) return;
     lastState = signature;
@@ -133,8 +135,9 @@
       const active = selected(m.key) && !blockedRoute(m);
       // В услуге можно оставить срок и запросить подбор без неподходящего класса.
       const gate = path === '/avtovyshki/22-metra/';
+      const articulated = path === '/avtovyshki/' && anchor === '#kolenchataya';
       const service = selected(m.key) && (path === '/avtovyshki/vezdehod/' ||
-        ((gate || path.startsWith('/uslugi/avtovyshka-')) && !special(m.key)));
+        ((gate || articulated || path.startsWith('/uslugi/avtovyshka-')) && !special(m.key)));
       const shifts = sale || (active || service ? m.count.value : '');
       if (term(shifts)) {
         params.set('shifts', shifts);
@@ -145,7 +148,15 @@
         params.set('access', 'compare');
         return path + anchor + '?' + params;
       }
-      if (gate) return path + '#proezd-22' + (params.size ? '?' + params.toString() : '');
+      if (gate || articulated) {
+        if (service && liftBoom?.selectedIndex > 0) params.set('boom', liftBoom.selectedIndex);
+        // В карточке 22 м класс задан самой страницей. В каталог переносим и высоты без ставки.
+        if (articulated && active && m.model.value) {
+          if (m.model.selectedOptions[0].hasAttribute('data-inquiry')) params.set('spec', 'exact-' + m.model.value);
+          else params.set('height', m.model.value);
+        }
+        return path + (gate ? '#proezd-22' : anchor) + (params.size ? '?' + params.toString() : '');
+      }
       // Сохраняем исходный раздел карточки даже после смены города или очистки полей.
       if (crane || anchor === '#smena-28') return path + (params.size ? (anchor || '#rent') + '?' + params : anchor);
       if (active && m.model.value && !m.model.selectedOptions[0].hasAttribute('data-inquiry') && !path.includes('-metrov/') && (!sale || sale === 'short'))
