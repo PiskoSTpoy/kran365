@@ -69,6 +69,7 @@ import mo_schedule_links
 import mytishchi_drive
 import local_dispatch
 import shchelkovo_lift
+import site_hire
 import cabin_move
 import podolsk_lifts
 import podolsk_gates
@@ -483,6 +484,7 @@ def aside_form(lift_details=False, *, accepts_rental_plan=False, quote_documents
         <option>Подъём оборудования</option>
         <option>Спуск оборудования</option>
         <option value="Замена оборудования">Замена оборудования</option>
+        <option>Подача кровельных материалов</option>
       </select>
       <a href="#vedomost">Указать несколько грузов в ведомости</a>
     </div>"""
@@ -992,6 +994,13 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=28", doc)
     if rel_path == "avtovyshki/28-metrov/index.html":
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=30", doc)
+    if rel_path == "avtovyshki/32-metrov/index.html":
+        doc = doc.replace('id="platform-clearance"', 'id="platform-clearance" data-show-clearance')
+        doc = doc.replace('Свободное место под опоры, м', 'Место для опор слева и справа от оси машины, м')
+        doc = doc.replace('placeholder="Размер площадки, препятствия"', 'placeholder="Слева 1,5 до забора, справа 3,5 до бордюра"')
+        doc = re.sub(r"/assets/platform-quote\.js\?v=\d+", "/assets/platform-quote.js?v=20", doc)
+    if rel_path == "avtokrany/60-tonn/index.html":
+        doc = local_dispatch.insert(doc, '<h2 id="strela-42-m">', site_hire.BOOM)
     if rel_path == cabin_move.FILE:
         doc = cabin_move.order(doc)
     if rel_path == "avtokrany/25-tonn/index.html":
@@ -1149,6 +1158,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", "geo/lyubercy/index.html",
                     "geo/moskva/index.html", lift_16.FILE, lift_22.FILE, lift_35.FILE,
                     "avtokrany/60-tonn/index.html", "blog/kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita/index.html",
+                    roof_access.FILE, "uslugi/montazh-metallokonstrukciy/index.html",
+                    "blog/skolko-stoit-arenda-krana/index.html", "blog/montazh-metallokonstrukciy-avtokranom/index.html",
                     cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
@@ -1505,7 +1516,7 @@ BLOG_TITLE_SHORT = {
     "gruzovaya-harakteristika-avtokrana": "Грузовая характеристика автокрана на примерах",
     "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — расчёт на колонну",
     "arenda-manipulyatora-gruzopodemnost-borta-i-strely": "Грузоподъёмность манипулятора: борт, стрела и вылет",
-    "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве",
+    "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве на час и на смену",
     "prostoy-tehniki-na-obekte-kto-platit": "Простой автокрана: кто платит и как считают",
     "razreshenie-na-rabotu-krana-moskva": "Работа крана в Москве: ППР и наряд-допуск",
     "arenda-gusenichnogo-krana": "Аренда гусеничного крана: цена и перебазировка",
@@ -1695,7 +1706,7 @@ BLOG_META_DESCRIPTION = {
         "и условиям на площадке."
     ),
     "skolko-stoit-arenda-krana": (
-        "Дорожный автокран 25 т в Москве и области — 23 880 ₽ за 8 часов с машинистом и топливом. Подача отдельно. Сравните две сметы с учётом пробега и доплат."
+        "Сколько стоит один подъём и когда выгоднее смена. Дорожный автокран 25 т — 23 880 ₽ за 8 часов с машинистом и топливом. Подача отдельно."
     ),
     "propusk-avtokrana-v-moskvu-mkad-ttk": (
         "Когда автокрану нужен пропуск на МКАД и ТТК. "
@@ -6418,6 +6429,7 @@ def build():
         if h == 28:
             prose += window_height.windows()
         if h == 32:
+            prose += site_hire.PLATFORM
             prose += ('<p>Нужно дотянуться до окна девятого этажа? '
                       '<a href="/avtovyshki/28-metrov/#na-kakoy-etazh">Рассчитайте высоту окна от стоянки</a> '
                       'и сравните два варианта подъезда к фасаду.</p>')
@@ -6701,6 +6713,7 @@ def build():
                      "Сложите две паузы без другой работы. Первая длится от готовности крана до допуска на крышу, "
                      "вторая — от готовности снятого блока к погрузке до прибытия машины за ним. "
                      "Две паузы по два часа дают четыре часа ожидания. Какая часть войдёт в смену и сколько придётся доплатить, уточните в смете."),
+                    site_hire.ROOF_FAQ,
                     *roof_access.questions(dict(AVTOKRAN), dict(VYSHKI)), *faqs]
         if slug == "montazh-metallokonstrukciy":
             crane32 = dict(AVTOKRAN)[32]
@@ -6724,11 +6737,13 @@ def build():
         cabin = slug == "ustanovka-bytovki"
         roof_lift = slug == "podem-na-kryshu"
         if roof_lift:
-            prose = ('<p><a href="#pauzy-krana">Посчитать время ожидания крана по графику работ</a>. '
+            prose = ('<p><a href="#materialy-na-krovlyu">Подача кровельных материалов</a> · '
+                     '<a href="#pauzy-krana">Посчитать время ожидания крана по графику работ</a>. '
                      'Если перевозчик заберёт старый блок позже, укажите время его приезда. '
                      'Ставка за простой для этого расчёта не нужна.</p>') + prose
+            prose = prose.replace('<h2>Частые вопросы</h2>', site_hire.ROOF + '<h2>Частые вопросы</h2>', 1)
             crane_price = money(dict(AVTOKRAN)[50])
-            _hero_lead = ("Для подъёма чиллера или вентиляционной установки на крышу подберём автокран по массе с оснасткой, высоте и вылету. "
+            _hero_lead = ("Подберём автокран для подъёма оборудования и материалов на кровлю в Москве и области. Укажите массу с оснасткой, высоту и вылет. "
                           f"Если подходит кран 50 т, ориентир за смену с машинистом и топливом — {crane_price}. "
                           "Подачу и оснастку считаем отдельно. При замене сравним один выезд с ожиданием и две подачи.")
         unloading = slug == "razgruzka-fur"
@@ -6739,8 +6754,8 @@ def build():
         service = service_ld(project_title or name, _hero_lead if roof_lift else lead, None if single_machine else pr)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         description = (
-            f"Подъём чиллера на крышу в Москве и области. Автокран 50 т — {crane_price} за смену без подачи. "
-            "Оцените время ожидания и сравните один выезд с двумя."
+            f"Подъём оборудования и материалов на крышу в Москве. Автокран 50 т — {crane_price} за смену. "
+            "Подача и оснастка отдельно. Расчёт по точкам и графику."
             if roof_lift else seo_desc("%s в Москве и области: %s" % (name, lc_first(TASKS_DATA[slug]["angle"])),
                                       "Как проходит работа и что подготовить",
                                       "Расчёт с учётом адреса и вылета" if estimate else "Оператор в стоимости, подача от 1 дня")
@@ -6797,7 +6812,7 @@ def build():
              f"Автокран для монтажа металлоконструкций в Москве — 25 т за {money(crane25, estimate=True)}" if slug == "montazh-metallokonstrukciy" else
              f"Разгрузка фуры в Москве — автокран 25 т за {price25}/8 ч" if unloading else
              cabin_move.TITLE if cabin else
-             "Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365" if roof_lift else
+             f"Подъём оборудования на кровлю в Москве — кран 50 т {crane_price}" if roof_lift else
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", ["ставка за смену"] if single_machine else title_price(pr)),
              description,
              crumbs, hero("Услуги", h1, _hero_lead, pr, show_hour=not estimate,
@@ -7051,6 +7066,8 @@ def build():
             parts.append('<h2>%s</h2><p>%s</p>%s' % (esc(heading), esc(summary), table))
             parts.append('<div class="price-terms"><p class="price-terms__note">'
                          '<a href="/pricing.md">Прайс КРАН365</a> · <a href="/avtokrany/25-tonn/#stoimost-arendy-za-smenu">Рассчитать смены и подачу крана 25 т</a>.</p></div>')
+            question, answer = site_hire.one_pick()
+            parts.append('<h2 id="odin-podem">%s</h2><p>%s</p>%s' % (esc(question), esc(answer), site_hire.SHORT))
         if s == "podyom-vanny-kranom-na-etazh":
             lead = (
                 "Цена подъёма ванны краном в Москве и области зависит от минимального заказа, подачи машины и переноса по этажу. Пример ставки за смену и запрос на расчёт."

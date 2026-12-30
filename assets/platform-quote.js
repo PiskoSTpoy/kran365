@@ -206,7 +206,7 @@
       }
     }
     if (compact) {
-      const show = yard?.checked || compact.checked || !!spec || !!access?.value;
+      const show = clearance.hasAttribute('data-show-clearance') || yard?.checked || compact.checked || !!spec || !!access?.value;
       clearance.hidden = !show;
       gate.disabled = pads.disabled = !show;
       if (compact.checked) compact.dataset.liftDetail = 'Требование к машине';

@@ -40,6 +40,7 @@ from urllib.parse import urljoin
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
+from site_hire import one_pick
 from build_pages import autocrane_price_block, sign_link, VYSHKI, PRICE_UPDATED_HUMAN
 import tree_platform
 import platform_prices
@@ -531,7 +532,7 @@ def render_content(slug, blocks, article_url):
     if slug == cable_hire.SLUG:
         parts.append(cable_hire.prices(dict(AVTOKRAN), PRICE_UPDATED_HUMAN, article_url=article_url))
     if slug == "skolko-stoit-arenda-krana":
-        blocks = [autocrane_price_block(), *blocks]
+        blocks = [autocrane_price_block(), one_pick(), *blocks]
     for b in blocks:
         h_, txt = b[0], b[1]
         parts.append("<h2>%s</h2>" % esc(h_))
