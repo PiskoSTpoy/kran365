@@ -96,6 +96,7 @@ import lift_35
 import fbs_stage
 import unload_lot
 import city_facade
+import two_machines
 import lift_high
 import lift_offroad
 import offroad_quotes
@@ -1169,8 +1170,11 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                     cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
+                    two_machines.FILE, "uslugi/index.html", "blog/kran-dlya-ustanovki-bilborda/index.html",
+                    "blog/kran-dlya-montazha-opor-osveshheniya/index.html",
                     city_facade.SIGN, *unload_lot.FILES, container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
+    doc = two_machines.enhance(rel_path, doc)
     if rel_path in unload_lot.FILES:
         doc = local_dispatch.insert(doc, '<div class="field"><label for="f-lift-mass">', unload_lot.DETAIL)
         doc = local_dispatch.insert(doc, '</body>', '<script src="/assets/unload-lot.js?v=1"></script>')
@@ -1391,6 +1395,7 @@ def pricing_md():
                           "манипулятор или автокран", f"(перевозка по маршруту или [перестановка на участке]({cabin_move.URL}#perestanovka). Дорожный 25 т — {cabin_move.RATE} за 8 ч с машинистом и топливом без подачи и перевозки)"))
     lines.append(task_row("podem-na-kryshu", "[Подъём оборудования на кровлю](/uslugi/podem-na-kryshu/)",
                           "автокран по рабочему вылету", "(смена, подача и согласованный состав работ)"))
+    lines.append(f"| [Автокран и автовышка на один объект]({two_machines.URL}) | дорожный кран 25 т и вышка 28 м с операторами и топливом | {two_machines.BOTH} за 8 часов каждой машины без подачи |")
     lines.append(f"| [Вышка для монтажа кондиционеров]({facade_ac.URL}) | 28 м для вашей бригады, с оператором и топливом | {facade_ac.LIFT} за 8 часов без подачи и монтажа |")
     lines.append(f"| [Автокран для укладки дорожных плит]({road_slabs.URL}) | дорожный 25 т с машинистом и топливом при подтверждении подбора | {road_slabs.rub(shifts.PRICES[shifts.CRANE])} за 8 часов без подачи и доплат |")
     lines.append("| [Разгрузка контейнеров 20 и 40 футов](/uslugi/razgruzka-konteynerov/) | автокран с оператором | По смете с учётом массы, вылета и подачи |")
@@ -6852,6 +6857,21 @@ def build():
              [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(faqs), local_business_ld()])
         pages += 1
 
+    task = two_machines
+    crumbs = [home, ("Услуги", "/uslugi/"), ("Автокран и автовышка", task.URL)]
+    service = service_ld(task.H1, task.LEAD, None)
+    service["name"] = task.H1
+    service["offers"] = {"@type": "Offer", "name": "По одной смене 8 часов на каждую машину",
+                         "url": SITE + task.URL, "priceCurrency": "RUB", "price": task.CRANE + task.LIFT,
+                         "description": task.LEAD}
+    prose = task.prose() + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
+    page(task.FILE, task.TITLE, task.DESC, crumbs,
+         hero("Аренда двух машин", task.H1, task.LEAD, None, show_hour=False,
+              cta_label="Указать сроки", comparison_link=("#smeny", "Сравнить смены")),
+         body(prose, related_geo(), quote_documents=True),
+         [breadcrumb_ld(crumbs), service, faq_ld(task.FAQ), local_business_ld()])
+    pages += 1
+
     task = facade_ac
     crumbs = [home, ("Услуги", "/uslugi/"), ("Вышка для кондиционера", task.URL)]
     service = service_ld(task.H1, task.LEAD, None)
@@ -6893,6 +6913,8 @@ def build():
     crumbs = [home, ("Услуги","/uslugi/")]
     cards = "".join('<tr><td><a href="/uslugi/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td><b>%s</b></td></tr>' % (
         s, esc(n), esc(t), (money(p, estimate=True) + " за смену машины") if p else "По смете") for s, n, _, _, t, p, _ in TASKS)
+    cards += (f'<tr><td><a href="{two_machines.URL}">Аренда автокрана и автовышки вместе</a></td>'
+              f'<td>Кран 25 т и вышка 28 м с операторами и топливом</td><td><b>{two_machines.BOTH} за 8 часов каждой машины без подачи</b></td></tr>')
     cards += (f'<tr><td><a href="{facade_ac.URL}">Автовышка для монтажа кондиционеров</a></td>'
               f'<td>Вышка 28 м с оператором для вашей бригады</td><td><b>{facade_ac.LIFT} за 8 часов без подачи</b></td></tr>')
     cards += (f'<tr><td><a href="{road_slabs.URL}">Автокран для укладки дорожных плит</a></td>'
@@ -8146,6 +8168,7 @@ def build():
     urls.append(f"/uslugi/{lighting.SLUG}/")
     urls.append("/uslugi/razgruzka-konteynerov/")
     urls.append(road_slabs.URL)
+    urls.append(two_machines.URL)
     urls.append(facade_ac.URL)
     urls.append(winter_platform.URL)
     urls.append(MO_DELIVERY_PATH)
