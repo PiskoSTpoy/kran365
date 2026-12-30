@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T11:27:31Z</updated>
+  <updated>2026-12-30T11:42:38Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -17,7 +17,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/</id>
     <title>Аренда автокрана в Москве — 25 т, 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T10:36:59Z</updated>
+    <updated>2026-12-30T11:42:38Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/" type="text/html" />
   </entry>
   <entry>
@@ -57,6 +57,12 @@
     <link rel="alternate" href="https://kran365.ru/avtokrany/80-tonn/" type="text/html" />
   </entry>
   <entry>
+    <id>https://kran365.ru/avtokrany/120-tonn/</id>
+    <title>Аренда автокрана 120 тонн в Москве — SANY и Liebherr | КРАН365</title>
+    <updated>2026-12-30T11:42:38Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtokrany/120-tonn/" type="text/html" />
+  </entry>
+  <entry>
     <id>https://kran365.ru/avtokrany/vezdehod/</id>
     <title>Аренда автокрана-вездехода 6×6 и 8×8 в Москве и МО | КРАН365</title>
     <updated>2026-12-29T18:43:47Z</updated>
@@ -71,7 +77,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/150-tonn/</id>
     <title>Аренда автокрана 150 тонн в Москве | КРАН365</title>
-    <updated>2026-12-29T20:19:36Z</updated>
+    <updated>2026-12-30T11:42:38Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/150-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -125,13 +131,13 @@
   <entry>
     <id>https://kran365.ru/avtokrany/100-tonn/</id>
     <title>Аренда автокрана 100 тонн в Москве | КРАН365</title>
-    <updated>2026-12-27T16:38:52Z</updated>
+    <updated>2026-12-30T11:42:38Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/100-tonn/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtokrany/200-tonn/</id>
     <title>Аренда автокрана 200 тонн в Москве | КРАН365</title>
-    <updated>2026-12-29T20:19:36Z</updated>
+    <updated>2026-12-30T11:42:38Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/200-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -305,7 +311,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/sany/</id>
     <title>Аренда автокрана SANY в Москве — модели и цены за смену | КРАН365</title>
-    <updated>2026-12-30T09:46:54Z</updated>
+    <updated>2026-12-30T11:42:38Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/sany/" type="text/html" />
   </entry>
   <entry>
@@ -377,7 +383,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/strela-70-metrov/</id>
     <title>Аренда автокрана со стрелой 70 м в Москве | КРАН365</title>
-    <updated>2026-12-29T18:05:22Z</updated>
+    <updated>2026-12-30T11:42:38Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/strela-70-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -413,7 +419,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/marki/liebherr/</id>
     <title>Аренда автокрана Liebherr в Москве — цены на 1 и 2 смены | КРАН365</title>
-    <updated>2026-12-29T20:19:36Z</updated>
+    <updated>2026-12-30T11:42:38Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/marki/liebherr/" type="text/html" />
   </entry>
   <entry>
