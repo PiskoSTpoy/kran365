@@ -650,7 +650,7 @@ def _order_fields(doc, slug, cranes, lifts):
         </div>''' + crane_details
     if slug == 'odincovo':
         lift_details = west_rental.LIFT + lift_details
-    inquiry = ()
+    inquiry = (22,) if slug == 'korolev' else ()
     if slug in {"ramenskoe", "reutov", "shchelkovo", "balashiha", "lyubercy"}:
         inquiry = INQUIRY_HEIGHTS
         lift_details = """<div class="field">

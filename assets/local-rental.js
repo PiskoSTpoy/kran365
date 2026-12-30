@@ -161,6 +161,8 @@
       if (crane || anchor === '#smena-28') return path + (params.size ? (anchor || '#rent') + '?' + params : anchor);
       if (active && m.model.value && !m.model.selectedOptions[0].hasAttribute('data-inquiry') && !path.includes('-metrov/') && (!sale || sale === 'short'))
         params.set('height', m.model.value);
+      if (active && path === '/uslugi/avtovyshka-dlya-montazha-kondicionerov/' &&
+          ['15', '16'].includes(m.model.value)) params.set('spec', 'exact-' + m.model.value);
       if (!params.size) return path;
       return path + (order ? '#order?' : '#') + params.toString();
     }

@@ -95,6 +95,7 @@ import lift_30
 import lift_35
 import fbs_stage
 import unload_lot
+import city_facade
 import lift_high
 import lift_offroad
 import offroad_quotes
@@ -1154,6 +1155,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=29", doc)
     doc = local_dispatch.apply(rel_path, doc)
     doc = shchelkovo_lift.apply(rel_path, doc)
+    lift_price = dict(VYSHKI)[28]
+    doc = city_facade.apply(rel_path, doc, money(lift_price, estimate=True), money(2 * lift_price, estimate=True))
+    if rel_path == city_facade.REU:
+        doc = doc.replace('/assets/local-rental.js?v=29', '/assets/local-rental.js?v=30')
     if rel_path == "avtovyshki/28-metrov/index.html":
         doc = doc.replace("</body>", '<script defer src="/assets/window-height.js?v=1"></script></body>')
     if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", "geo/lyubercy/index.html",
@@ -1164,7 +1169,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                     cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
-                    *unload_lot.FILES, container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
+                    city_facade.SIGN, *unload_lot.FILES, container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     if rel_path in unload_lot.FILES:
         doc = local_dispatch.insert(doc, '<div class="field"><label for="f-lift-mass">', unload_lot.DETAIL)

@@ -7,6 +7,36 @@
   var time = document.getElementById('ac-time');
   if (!list || !add || !points || !extra || !time) return;
 
+  // Используем только города из списка выездов. Адрес, который ввёл клиент, сохраняем.
+  var address = document.getElementById('ac-address');
+  var machine = document.getElementById('ac-equipment');
+  var mini = document.getElementById('ac-mini');
+  var billing = document.getElementById('ac-billing');
+  if (mini && machine) {
+    function updateClass() {
+      var craneOnly = machine.selectedIndex === 1;
+      mini.closest('.field').hidden = craneOnly;
+      if (craneOnly) mini.removeAttribute('data-lift-detail');
+      else mini.dataset.liftDetail = 'Мини-автовышка';
+    }
+    machine.addEventListener('change', updateClass);
+    updateClass();
+  }
+  if (address && location.hash.startsWith('#order?')) {
+    var params = new URLSearchParams(location.hash.slice(7));
+    var town = params.get('place');
+    var served = Array.from(document.querySelectorAll('a[href^="/geo/"]')).some(function (link) {
+      return /^\/geo\/[a-z-]+\/$/.test(link.getAttribute('href')) && link.textContent.trim() === town;
+    });
+    if (!address.value && town && served) address.value = town;
+    if (mini && !mini.value && /^exact-1[56]$/.test(params.get('spec'))) {
+      mini.value = params.get('spec').slice(-2) + ' м по заданию';
+    }
+    if (billing && !billing.value && params.has('hours')) billing.selectedIndex = 1;
+    if (billing && !billing.value && params.get('shifts') === '1') billing.selectedIndex = 2;
+    document.getElementById('order').scrollIntoView();
+  }
+
   function showPlan() {
     var durations = list.querySelectorAll('[id$="-duration"]');
     var total = 0;
