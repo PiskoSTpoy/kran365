@@ -69,7 +69,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <section class="page-hero"><div class="wrap">
   <span class="eyebrow">Автокраны · Москва и область</span><h1>Погрузка и разгрузка контейнеров 20 и 40 футов автокраном</h1><p class="lead">В Москве и Подмосковье КРАН365 подберёт автокран, чтобы погрузить контейнер на машину, снять его с платформы или переставить на участке. Для расчёта нужны масса с содержимым, место стоянки транспорта и время его прибытия.</p><p class="small muted meta-row">Редакция КРАН365 · опубликовано <time datetime="2026-12-29">29.12.2026</time> · обновлено <time datetime="2026-12-30">30.12.2026</time></p>
 
-  <div class="actions"><a class="btn btn--primary btn--lg" href="#order">Рассчитать разгрузку <span class="arr">→</span></a>
+  <div class="actions"><a class="btn btn--primary btn--lg" href="#order">Запросить стоимость <span class="arr">→</span></a>
   <a class="btn btn--ghost btn--lg" href="#cena-ustanovki">Сравнить сметы</a>
   <a class="btn btn--ghost btn--lg" href="tel:+79055535869">+7 (905) 553-58-69</a></div>
 </div></section>
@@ -98,6 +98,22 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <h3>Пример заявки</h3><p>«Раменское, нужно погрузить один пустой 20-футовый контейнер с площадки на машину перевозчика. Фото маркировки и план въезда приложу. Своих стропальщиков и оснастки нет. Сможете предоставить их вместе с краном? Прошу сравнить короткий выезд и смену с подачей. Сколько заплачу, если освободим кран к 11:00, и сколько, если только к 14:00?»</p>
 <p><a href="#order">Запросить расчёт погрузки и уточнить наличие бригады</a> · <a href="/blog/stropalshik-i-takelazh/">Как согласовать стропальщиков и оснастку</a></p>
 
+<h2 id="pogruzka-na-dva-dnya">Погрузка морских контейнеров автокраном на два дня</h2>
+<p>Например, на складе в Раменском в первый день нужно погрузить один контейнер, а на следующий кран нужен на всю смену.
+Для каждого дня сообщите время въезда, число контейнеров и массу самого тяжёлого с содержимым.
+Если нужны стропальщики и траверса, уточните, кто их предоставляет и входит ли доставка оснастки в смету.</p>
+<p>Если для обоих дней подходит <a href="/avtokrany/25-tonn/">дорожный автокран 25 т</a>,
+две смены по 8 часов с машинистом и топливом стоят <strong>47 760 ₽</strong>
+без подачи и дополнительных работ. Короткий выезд в первый день возможен по согласованию.
+К согласованной сумме за первый день прибавьте 23 880 ₽ за смену во второй день. Минимальный заказ и оплату ожидания уточните до выезда.</p>
+<div id="cd-calculator" hidden data-rate="23880" style="max-width:32rem">
+<h3>Сравните два графика по своей смете</h3>
+<p>Введите суммы в целых рублях. Сравнение предполагает одинаковые доплаты для обоих графиков.
+Пустую строку оставим на уточнение. Введите 0, если доплата точно не нужна.</p>
+<div class="field" style="margin:8px 0"><label for="cd-short">Короткий выезд в первый день без подачи, ₽</label><input class="input ym-disable-keys" id="cd-short" inputmode="numeric" autocomplete="off" placeholder="Уточнить" maxlength="14"></div><div class="field" style="margin:8px 0"><label for="cd-delivery">Подача за оба дня, ₽</label><input class="input ym-disable-keys" id="cd-delivery" inputmode="numeric" autocomplete="off" placeholder="Уточнить" maxlength="14"></div><div class="field" style="margin:8px 0"><label for="cd-crew">Стропальщики и оснастка за оба дня, ₽</label><input class="input ym-disable-keys" id="cd-crew" inputmode="numeric" autocomplete="off" placeholder="Уточнить" maxlength="14"></div><div class="field" style="margin:8px 0"><label for="cd-other">Ожидание и прочие доплаты за оба дня, ₽</label><input class="input ym-disable-keys" id="cd-other" inputmode="numeric" autocomplete="off" placeholder="Уточнить" maxlength="14"></div>
+<div id="cd-result" role="status" class="ym-hide-content"></div>
+<p><a href="#order" id="cd-attach">Перенести сравнение в заявку и заменить срок на два дня</a></p>
+</div>
 <h2 id="massa-konteynera">Что меняется при разгрузке пустого и гружёного контейнера</h2>
 <p>Для пустого контейнера без переделок пришлите фото маркировки с массой тары (TARE).
 Если внутри уже смонтированы станки, утепление или перегородки, понадобится масса с этими изменениями.
@@ -139,6 +155,7 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 <h2 id="chastye-voprosy">Частые вопросы</h2><div class="faq"><details><summary>Можно заказать только перестановку контейнера на участке?</summary><div>Да. Укажите, где контейнер стоит сейчас, куда его перенести и с какой стороны должны открываться двери. Нужны фактическая масса и фото обеих площадок с подъездом. Срок подачи на ваш адрес КРАН365 называет при заявке — по телефону или через форму на сайте.</div></details><details><summary>Хватит ли автокрана 25 тонн для гружёного 20-футового контейнера?</summary><div>По длине этого определить нельзя. Нужна полная масса контейнера с грузом. Специалист проверит конкретную машину по грузовой характеристике с учётом оснастки, места снятия с платформы и конечной точки установки.</div></details><details><summary>Если снять контейнер и сразу поставить на основание, оплачиваются две смены?</summary><div>Две точки сами по себе не означают две смены. Если согласованные работы укладываются в одну оплаченную смену, в расчёте будет одна смена. Условия продления уточните до выезда.</div></details><details><summary>Входят ли в цену траверса и работа стропальщиков?</summary><div>Ставка из прайса учитывает оператора и топливо. До заказа уточните, кто предоставляет необходимую оснастку и стропальщиков, а также как их работа и доставка учтены в смете. Сумму на конкретную дату и адрес КРАН365 считает в ответ на заявку или звонок.</div></details><details><summary>Как заказать кран, если время прибытия контейнеровоза ещё меняется?</summary><div>Сообщите плановое окно доставки и время, когда перевозчик сможет подтвердить прибытие. Согласуйте с диспетчером момент подачи крана, условия переноса и стоимость ожидания. Оставьте адрес, дату и задачу в заявке, чтобы уточнить срок подачи в КРАН365.</div></details></div> <nav class="related" aria-label="География подачи"><h3>Подача техники в Москве и области</h3><div class="related-grid"><a href="/geo/moskva/">Москва</a><a href="/geo/moskovskaya-oblast/">Московская область</a><a href="/geo/odincovo/">Одинцово</a><a href="/geo/himki/">Химки</a><a href="/geo/balashiha/">Балашиха</a><a href="/geo/podolsk/">Подольск</a><a href="/geo/mytishchi/">Мытищи</a><a href="/geo/krasnogorsk/">Красногорск</a><a href="/geo/lyubercy/">Люберцы</a><a href="/geo/domodedovo/">Домодедово</a><a href="/geo/korolev/">Королёв</a><a href="/geo/reutov/">Реутов</a><a href="/geo/shchelkovo/">Щёлково</a><a href="/geo/ramenskoe/">Раменское</a><a href="/geo/pushkino/">Пушкино</a></div></nav></div>
   <aside class="aside reveal" id="order">
   <h3>Расчёт стоимости</h3><p>Укажите технику, адрес и дату работ.</p>
+  <p class="order-fallback"><a href="https://yandex.ru/business/widget/request/company/70687106645" target="_blank" rel="noopener noreferrer">Оставить заявку через Яндекс</a> без мессенджера. В комментарии укажите технику, адрес и дату. Если выбираете этот способ, форму ниже заполнять не нужно.</p>
   <form class="form" id="orderForm" method="post" hidden novalidate style="background:none;border:0;padding:0">
     <div class="field"><label for="f-phone">Ваш телефон</label><input class="input ym-disable-keys" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
     <div class="field ym-hide-content" style="margin-top:10px">
@@ -150,7 +167,14 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
       <label for="f-lift-window">Продолжительность работы крана</label>
       <input class="input ym-disable-keys" id="f-lift-window" maxlength="140" data-lift-detail="Продолжительность работы крана"
              placeholder="Например, две смены" autocomplete="off">
-    </div><div class="field" style="margin-top:12px"><label for="f-comment">Тип контейнера, задача, адрес и дата</label><input class="input ym-disable-keys" id="f-comment" name="comment" type="text" placeholder="Например, снять контейнер 40 футов с фуры"></div>
+    </div><div id="cd-attached" class="ym-hide-content" hidden>
+      <input class="ym-disable-keys" type="hidden" id="cd-quote" autocomplete="off" data-lift-detail="Погрузка морских контейнеров">
+      <p id="cd-preview"></p>
+      <a href="#pogruzka-na-dva-dnya">Изменить расчёт</a>
+      <small>При изменении или удалении расчёта вернётся прежний срок.</small>
+      <button type="button" id="cd-remove" class="btn btn--ghost">Убрать расчёт</button>
+    </div>
+    <div class="field" style="margin-top:12px"><label for="f-comment">Тип контейнера, задача, адрес и дата</label><input class="input ym-disable-keys" id="f-comment" name="comment" type="text" placeholder="Например, снять контейнер 40 футов с фуры"></div>
     <fieldset style="border:0;padding:0;margin:14px 0 0;min-width:0">
       <legend style="font-size:.82rem;color:var(--muted-2);margin-bottom:6px">Параметры подъёма, если известны</legend>
       <div class="field"><label for="f-lift-mass">Масса с оснасткой, т</label><input class="input ym-disable-keys" id="f-lift-mass" name="lift-mass" inputmode="decimal" maxlength="20" data-lift-detail="Масса с оснасткой (т)"></div>
@@ -211,5 +235,6 @@ if (document.readyState === 'complete') { __ymBoot(); } else { window.addEventLi
 </div>
 <script src="/assets/app.js?v=24"></script>
 <script src="/assets/service-route.js?v=1"></script>
+<script src="/assets/container-days.js?v=1"></script>
 </body>
 </html>

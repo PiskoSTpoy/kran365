@@ -148,8 +148,8 @@
         compact.checked = true;
         compact.dispatchEvent(new Event('input', {bubbles:true}));
         focus = gate;
-      } else if (need === 'scope') {
-        boom.selectedIndex = 1;
+      } else if (need === 'scope' || need === 'articulated') {
+        boom.value = need === 'scope' ? 'Телескопическая' : 'Коленчатая';
         focus = boom;
       } else if (need === 'two') {
         two.checked = true;

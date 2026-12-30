@@ -106,6 +106,7 @@ import lift_footprint
 import lift_hour
 import lift_45
 import container_unloading
+import container_days
 import regional_loads
 import road_slabs
 import facade_ac
@@ -1040,7 +1041,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == "geo/ramenskoe/index.html":
         marker = '<h2 id="podacha-tehniki-v-ramenskom">'
         assert doc.count(marker) == 1
-        doc = doc.replace(marker, '<h3>Как согласовать погрузку контейнера в Раменском</h3><p>Если склад пропускает машины по одной, узнайте у диспетчера КПП, смогут ли кран и контейнеровоз находиться на площадке одновременно. Отметьте на фото, где остановится прицеп и какой стороной к воротам стоят двери контейнера. Для вывоза со склада укажите два времени — когда откроют въезд и когда перевозчик подаст машину.</p><p><a href="/uslugi/razgruzka-konteynerov/#pogruzka-na-konteynerovoz">Как сравнить стоимость погрузки автокраном при подаче контейнеровоза вовремя и с задержкой</a>.</p>' + marker, 1)
+        doc = doc.replace(marker, '<h3>Как согласовать погрузку контейнера в Раменском</h3><p>Если склад пропускает машины по одной, узнайте у диспетчера КПП, смогут ли кран и контейнеровоз находиться на площадке одновременно. Отметьте на фото, где остановится прицеп и какой стороной к воротам стоят двери контейнера. Для вывоза со склада укажите два времени — когда откроют въезд и когда перевозчик подаст машину.</p><p><a href="/uslugi/razgruzka-konteynerov/#pogruzka-na-konteynerovoz">Как сравнить стоимость погрузки автокраном при подаче контейнеровоза вовремя и с задержкой</a>.</p>'
+                          '<p>Если в первый день нужно забрать один контейнер, а остальные грузить на следующий, '
+                          '<a href="/uslugi/razgruzka-konteynerov/#pogruzka-na-dva-dnya">рассчитайте аренду крана в Раменском на два дня</a>. '
+                          'Укажите отдельно подачу в каждый день и уточните, нужны ли стропальщики на оба выезда.</p>' + marker, 1)
     if rel_path == "geo/dmitrov/index.html":
         marker = '<h2 id="podacha-tehniki-v-dmitrove">'
         assert doc.count(marker) == 1
@@ -1094,6 +1098,12 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=32", doc)
     if rel_path in lift_35.PAGES:
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=33", doc)
+    if rel_path in ("avtovyshki/index.html", lift_22.FILE):
+        doc = re.sub(r"/assets/platform-quote\.js\?v=\d+", "/assets/platform-quote.js?v=19", doc)
+    if rel_path in ("avtovyshki/index.html", lift_22.FILE, lift_telescope.FILE, "avtovyshki/21-metrov/index.html"):
+        doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=34", doc)
+    if rel_path == container_unloading.FILE:
+        doc = container_days.enhance(doc, dict(AVTOKRAN)[25])
     doc = access_routes.apply(rel_path, doc)
     doc = ballast_70.apply(rel_path, doc)
     doc = basket_40.apply(rel_path, doc)
@@ -1122,8 +1132,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc[:pos] + local_rental.extra_lift_choices(rel_path.split("/")[1]) + doc[pos:]
     doc = local_dispatch.apply(rel_path, doc)
     doc = shchelkovo_lift.apply(rel_path, doc)
-    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", lift_16.FILE, lift_35.FILE,
-                    f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
+    if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", lift_16.FILE, lift_22.FILE, lift_35.FILE,
+                    container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -3848,7 +3858,8 @@ def vyshka_prose(h_, pr, faqs):
                 'только если она задана отдельно. Укажите глубину козырька и отступ стоянки от фасада. '
                 'По одной отметке крепежа нельзя подтвердить, что MX 210 подойдёт.</p>'
                 '<p><a href="/blog/avtovyshka-arenda-vysota-teleskop-ili-kolenchataya/#kolenchataya-kogda-nuzhno-oboyti-prepyatstvie">'
-                'Как учитывают препятствия при выборе стрелы</a></p>')
+                'Как учитывают препятствия при выборе стрелы</a> · '
+                '<a href="/avtovyshki/#kolenchataya">Заказать коленчатую автовышку для работы над козырьком</a></p>')
     elif h_ == 32:
         out += ('<h3>Как посчитать нагрузку для ремонта фасада</h3>'
                 '<p>Допустим, два работника в экипировке весят 85 и 90 кг. С инструментом массой 15 кг '
@@ -6044,6 +6055,7 @@ def build():
                                   + platform_prices.compare_40_45(lift_rates) + marker)
             quick_lift = ('<p><a href="/geo/moskovskaya-oblast/#okruga">Выбрать город в Подмосковье</a> · '
                           '<a href="#avtovyshka-16-m">Вышки 15 и 16 м</a> · <a href="#avtovyshka-20-m">Вышка 20 м</a> · '
+                          '<a href="#kolenchataya">Коленчатая автовышка</a> · '
                           '<a href="#avtovyshka-24-25-m">Вышки 24 и 25 м</a> · '
                           '<a href="/avtovyshki/30-metrov/">Автовышка 30 м</a> · '
                           '<a href="/avtovyshki/35-metrov/">Автовышка 35 м</a> · '
@@ -6794,7 +6806,7 @@ def build():
     prose = task.body(dict(AVTOKRAN), shifts.DATE_RU) + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
     page(task.FILE, task.TITLE, task.DESC, crumbs,
          hero("Автокраны · Москва и область", task.H1, task.LEAD, None, show_hour=False,
-              cta_label="Рассчитать разгрузку", comparison_link=("#cena-ustanovki", "Сравнить сметы")),
+              cta_label="Запросить стоимость", comparison_link=("#cena-ustanovki", "Сравнить сметы")),
          body(prose, related_geo(), lift_details=True),
          [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(task.FAQ), local_business_ld()])
     pages += 1
@@ -7060,6 +7072,7 @@ def build():
             prose = steel_example.link_request(prose)
             prose += steel_example.example(dict(AVTOKRAN))
         if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
+            prose += '<p><a href="/avtovyshki/#kolenchataya">Аренда коленчатой автовышки с оператором</a> · <a href="/avtovyshki/22-metra/#kolenchataya-22">Как описать доступ к окну за пристройкой для заказа вышки 22 м</a></p>'
             prose += '<p><a href="/video/kak-vybrat-avtovyshku-dlya-fasada/">Как выбрать автовышку для работы у фасада</a> · видео, 42 секунды. Показываем, как перепад между дворами меняет нужную высоту для одной вывески.</p>'
         if s == "kak-vybrat-avtokran":
             prose += '<p><a href="/video/kak-opredelit-vylet-avtokrana/">Как определить вылет автокрана при захвате и установке груза</a> · видео, 42 секунды. На плане разбираем, почему стрелы 31,2 м может не хватить для вылета 30 м.</p>'
