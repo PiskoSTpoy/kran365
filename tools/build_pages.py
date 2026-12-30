@@ -57,6 +57,8 @@ import lobnya
 import lobnya_routes
 import voskresensk
 import voskresensk_routes
+import naro
+import naro_routes
 import chassis_hire
 import at_routes
 import reutov_totals
@@ -1035,6 +1037,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == voskresensk.FILE:
         doc = voskresensk.enhance(doc)
     doc = voskresensk_routes.apply(rel_path, doc)
+    if rel_path == naro.FILE:
+        doc = naro.enhance(doc)
+        doc = re.sub(r'/assets/app\.js\?v=\d+', '/assets/app.js?v=31', doc)
+    doc = naro_routes.apply(rel_path, doc)
     if guide and guide[1] == "kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita":
         marker = '<div class="field" style="margin-top:12px"><label for="f-site-detail">'
         if doc.count(marker) != 1:
@@ -1193,6 +1199,7 @@ def pricing_md():
     lines.append("В [Троицке, Новая Москва](/geo/troitsk/#grafik) можно рассчитать график крана и вышки у общих ворот. Одна смена дорожного автокрана 25 т и одна смена вышки 28 м вместе стоят 45 180 ₽ без подачи. В каждую смену входят 8 часов работы с оператором и топливо.\n")
     lines.append("В [Зеленограде](/geo/zelenograd/#ceny) одна смена дорожного автокрана 25 т и две смены автовышки 28 м стоят 66 480 ₽ без подачи. Каждая смена длится 8 часов, оператор и топливо включены.\n")
     lines.append(company_hire.PRICE_LINE + "\n")
+    lines.append(f"В [Наро-Фоминске]({naro.URL}#ceny) по одной смене автокрана 25 т и автовышки 28 м стоит {naro.rub(naro.CRANE + naro.LIFT)}. Каждая машина работает 8 часов с оператором и топливом. Подача и доплаты отдельно. [Сравнить время приезда]({naro.URL}#grafik).")
     lines.append(f"В [Воскресенске]({voskresensk.URL}#ceny) автовышка 28 м стоит {voskresensk.rub(voskresensk.LIFT)}, дорожный автокран 25 т — {voskresensk.rub(voskresensk.CRANE)} за 8 часов с оператором и топливом без подачи. [Сравнить 7+1 и 8 часов для двух адресов]({voskresensk.URL}#grafik).")
     lines.append(f"В [Лобне]({lobnya.URL}#ceny) дорожный автокран 25 т стоит {lobnya.rub(lobnya.CRANE)}, вышка 28 м — {lobnya.rub(lobnya.LIFT)} за 8 часов с оператором и топливом без подачи. [План работы на двух фасадах]({lobnya.URL}#dva-fasada).\n")
     lines.append("В [Долгопрудном](/geo/dolgoprudny/#ceny) можно рассчитать две подачи для разгрузки и монтажа в разные дни. Ставку полноприводной автовышки 32 м уточняйте отдельно.\n")
@@ -3966,9 +3973,10 @@ def mo_delivery_prose():
         ("Север и северо-восток", ("klin", "solnechnogorsk", "dmitrov", "lobnya", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
         ("Восток", ("balashiha", "reutov", "noginsk", "elektrostal", "pavlovskiy-posad")),
         ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe", "zhukovskiy", "voskresensk", "kolomna")),
+        ("Юго-запад", ("naro-fominsk",)),
         ("Юг", ("vidnoe", "podolsk", "domodedovo", "chekhov", "stupino", "serpuhov", "kashira")),
     ]
-    city_names = {slug: name for slug, _, name, *_ in GEO} | {"klin": klin.TOWN, "lobnya": lobnya.TOWN, "voskresensk": voskresensk.TOWN}
+    city_names = {slug: name for slug, _, name, *_ in GEO} | {"klin": klin.TOWN, "lobnya": lobnya.TOWN, "voskresensk": voskresensk.TOWN, "naro-fominsk": naro.TOWN}
     city_rows = ''.join(
         f'<li><strong>{direction}</strong> — ' + ', '.join(
             '<a href="/geo/dolgoprudny/">Долгопрудный</a>' if slug == "dolgoprudny"
@@ -3976,7 +3984,7 @@ def mo_delivery_prose():
         ) + '</li>' for direction, slugs in directions
     )
     return (
-        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny", klin.TOWN: "klin", lobnya.TOWN: "lobnya", voskresensk.TOWN: "voskresensk"}).replace(
+        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny", klin.TOWN: "klin", lobnya.TOWN: "lobnya", voskresensk.TOWN: "voskresensk", naro.TOWN: "naro-fominsk"}).replace(
             '<h3 id="ceny-vyshek-mo">', brand_routes.menu() + '<h3 id="ceny-vyshek-mo">') +
         mo_lift_delivery.LINK.replace('<a href=', '<a id="mo-route-lift" href=') +
         '<h2>Из чего складывается смета</h2>'
@@ -7120,6 +7128,16 @@ def build():
           faq_ld(voskresensk.FAQ), local_business_ld()])
     pages += 1
 
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (naro.TOWN, naro.URL)]
+    page(naro.FILE, naro.TITLE, naro.DESC, crumbs,
+         hero("Московская область", naro.H1, naro.LEAD, None, show_hour=False,
+              cta_label="Запросить подачу", comparison_link=("#grafik", "Сравнить графики подачи")),
+         body(naro.prose(price_terms(estimate=True, confirmed=True)) + "<h2>Частые вопросы</h2>" + faq_html(naro.FAQ), ""),
+         [breadcrumb_ld(crumbs), {**service_ld(naro.H1, naro.LEAD, None, area=naro.TOWN),
+                                  "offers": [shifts.offer(path) for path in (shifts.CRANE, shifts.LIFT)]},
+          faq_ld(naro.FAQ), local_business_ld()])
+    pages += 1
+
     dp = dolgoprudny
     crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (dp.TOWN, dp.URL)]
     prices_dp = (dict(AVTOKRAN)[25], rates[28])
@@ -7814,6 +7832,7 @@ def build():
     urls.append(dolgoprudny.URL)
     urls.append(lobnya.URL)
     urls.append(voskresensk.URL)
+    urls.append(naro.URL)
     urls.append(troitsk.URL)
     urls.append(zelenograd.URL)
     urls.append(klin.URL)
@@ -7845,6 +7864,7 @@ def build():
         company_hire.URL: "0.8",
         lobnya.URL: "0.8",
         voskresensk.URL: "0.8",
+        naro.URL: "0.8",
         troitsk.URL: "0.8",
         zelenograd.URL: "0.8",
         klin.URL: "0.8",
