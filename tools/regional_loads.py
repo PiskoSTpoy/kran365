@@ -55,8 +55,29 @@ def section(slug, cranes):
 <p>Запросите массу брутто с поддоном и упаковкой. Уточните, будет ли
 <a href="/blog/skolko-vesit-poddon-kirpicha-kakoy-manipulyator-nuzhen/">манипулятор у поставщика</a>
 и сможет ли он поставить поддоны в дальний ряд. Если груз приедет обычной фурой или манипулятору не хватит вылета, запросите отдельный автокран.</p>
-<p>Укажите адрес разгрузки, число поддонов, массу оснастки и вылет до каждого ряда.
-Если специалист подтвердит подбор дорожного автокрана 25 т и одну смену, 8 часов с машинистом и топливом стоят {_rub(cranes[25])}.
-Подача и доплаты отдельно. <a href="#order" data-local-mode="crane" data-class="25">Рассчитать выезд крана 25 т</a>.</p>
+<p>В Балашихе аренда дорожного автокрана 25 т на 8 часов стоит <strong>{_rub(cranes[25])}</strong> с машинистом и топливом. Подача и доплаты отдельно. Запросить подбор крана для разгрузки можно по телефону <a href="tel:+79055535869">+7 (905) 553-58-69</a> или <a href="#order" data-local-mode="crane" data-class="25">в заявке</a>.</p>
+<div id="brick-rows" hidden>
+<h3>Разгрузка поддонов в два ряда</h3>
+<p>Для каждого ряда возьмите из накладной массу одного поддона брутто. Укажите вылет от оси вращения крана до груза на машине и до места разгрузки. Если все поддоны идут в один ряд, оставьте второй ряд пустым.</p>
+<div class="brick-grid">
+<fieldset><legend>Ряд 1</legend>
+<div class="field"><label for="brick-1-qty">Количество поддонов, шт.</label><input class="input ym-disable-keys" id="brick-1-qty" inputmode="numeric" maxlength="12" autocomplete="off"></div>
+<div class="field"><label for="brick-1-gross">Один поддон с упаковкой, кг</label><input class="input ym-disable-keys" id="brick-1-gross" inputmode="decimal" maxlength="12" autocomplete="off"></div>
+<div class="field"><label for="brick-1-gear">Оснастка для одного подъёма, кг</label><input class="input ym-disable-keys" id="brick-1-gear" inputmode="decimal" maxlength="12" autocomplete="off"></div>
+<div class="field"><label for="brick-1-truck">Вылет до поддона на машине, м</label><input class="input ym-disable-keys" id="brick-1-truck" inputmode="decimal" maxlength="12" autocomplete="off"></div>
+<div class="field"><label for="brick-1-reach">Вылет до места разгрузки, м</label><input class="input ym-disable-keys" id="brick-1-reach" inputmode="decimal" maxlength="12" autocomplete="off"></div>
+</fieldset>
+<fieldset><legend>Ряд 2</legend>
+<div class="field"><label for="brick-2-qty">Количество поддонов, шт.</label><input class="input ym-disable-keys" id="brick-2-qty" inputmode="numeric" maxlength="12" autocomplete="off"></div>
+<div class="field"><label for="brick-2-gross">Один поддон с упаковкой, кг</label><input class="input ym-disable-keys" id="brick-2-gross" inputmode="decimal" maxlength="12" autocomplete="off"></div>
+<div class="field"><label for="brick-2-gear">Оснастка для одного подъёма, кг</label><input class="input ym-disable-keys" id="brick-2-gear" inputmode="decimal" maxlength="12" autocomplete="off"></div>
+<div class="field"><label for="brick-2-truck">Вылет до поддона на машине, м</label><input class="input ym-disable-keys" id="brick-2-truck" inputmode="decimal" maxlength="12" autocomplete="off"></div>
+<div class="field"><label for="brick-2-reach">Вылет до места разгрузки, м</label><input class="input ym-disable-keys" id="brick-2-reach" inputmode="decimal" maxlength="12" autocomplete="off"></div>
+</fieldset></div>
+<p>Сумма учитывает один поддон и оснастку за один подъём. Возможность работы на каждом вылете проверит специалист. Если часть данных неизвестна, <a href="#order" data-local-mode="crane">запросите подбор без расчёта</a>.</p>
+<div id="brick-result" role="status"></div>
+<div class="brick-actions"><button type="button" class="btn btn--primary" id="brick-apply">Перенести ряды в заявку</button>
+<button type="button" class="btn btn--ghost" id="brick-clear">Очистить ряды</button></div>
+</div>
 """
     return ""

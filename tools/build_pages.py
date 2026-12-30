@@ -65,6 +65,7 @@ import bronnitsy
 import taldom
 import mo_schedule_links
 import mytishchi_drive
+import local_dispatch
 import podolsk_lifts
 import podolsk_gates
 import chassis_hire
@@ -1104,6 +1105,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == mytishchi_drive.FILE:
         doc = mytishchi_drive.enhance(doc)
     doc = podolsk_lifts.apply(rel_path, doc)
+    doc = local_dispatch.apply(rel_path, doc)
     out = os.path.join(ROOT, rel_path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -1250,6 +1252,7 @@ def pricing_md():
     lines.append(f"В [Талдомском округе]({taldom.URL}#marshrut) одна смена автовышки 28 м стоит {mo_locations.rub(dict(VYSHKI)[28])}, две — {mo_locations.rub(2 * dict(VYSHKI)[28])}. В смене 8 часов с оператором и топливом. Подачу и условия переезда между адресами согласуют отдельно.\n")
     lines.append(f"[Автовышка в Подольске]({podolsk_lifts.URL}#ceny). Класс 28 м — {mo_locations.rub(podolsk_lifts.RATE)} за 8 часов с оператором и топливом без подачи. [Рассчитать ожидание у вторых ворот]({podolsk_lifts.URL}#okna-ramp).\n")
     lines.append(f"[Две смены автокрана 25 т в Мытищах](/geo/mytishchi/#podacha-mytishchi) — {mo_locations.rub(2 * shifts.PRICES[shifts.CRANE])} за две смены по 8 часов с машинистом и топливом. Подача, проезд и стоянка по смете.\n")
+    lines.append('В [Химках](/geo/himki/#razgruzka-vashutinskoe) и [Балашихе](/geo/balashiha/#kirpich-balashiha) дорожный автокран 25 т стоит 23 880 ₽, автовышка 28 м — 21 300 ₽. В каждую ставку входят 8 часов с оператором и топливо. Подачу рассчитываем отдельно по адресу и времени въезда.\n')
     lines.append("## Манипуляторы (кран-борт)\n")
     lines.append("- Классы 3–15 т относятся к номиналу стрелы. Борт, платформу и допустимую нагрузку на вылете уточняют по конкретной машине.")
     lines.append("- Опубликованные ориентиры за смену: " + ", ".join("%d т — %s" % (t, rub(p)) for t, p in MANIP))
@@ -4227,9 +4230,10 @@ def geo_mo_prose(slug, prep, neigh, faqs):
         if slug == "moskva":
             out += (f'<p>Заказы КРАН365 оформляет {CRANE_RENTAL_OPERATOR}. Перед заказом можно сверить реквизиты исполнителя '
                     f'и <a href="{fix_schema.YANDEX_MAPS_URL}reviews/">почитать отзывы о КРАН365 на Яндекс Картах</a>.</p>')
-        if d.get("entrance_example"):
-            out += "<p>%s</p>" % d["entrance_example"]
-        out += '<p><a href="#order">Перейти к заявке</a></p>'
+        if slug != "himki":  # The warehouse section includes its own call to action.
+            if d.get("entrance_example"):
+                out += "<p>%s</p>" % d["entrance_example"]
+            out += '<p><a href="#order">Перейти к заявке</a></p>'
     if d.get("guides"):
         out += "<h2>Техника для этих задач</h2><ul>%s</ul>" % "".join(
             '<li><a href="%s">%s</a></li>' % (esc(url), esc(label)) for url, label in d["guides"])
@@ -6668,9 +6672,19 @@ def build():
             "takelazhnye-raboty": "Рассчитать такелаж",
             "ustanovka-septika": "Рассчитать перевозку и подачу",
         }.get(slug, "Заказать")
+        if unloading:
+            price25 = money(dict(AVTOKRAN)[25], estimate=True)
+            description = (f"Разгрузка фуры в Москве и области. Дорожный автокран 25 т — {price25} за 8 часов "
+                           "с машинистом и топливом. Подача отдельно. Расчёт для двух фур.")
+            _hero_lead = (f"Если для разгрузки фуры подходит дорожный автокран 25 т, в КРАН365 смена 8 часов "
+                          f"стоит {price25} с машинистом и топливом. Подачу считаем отдельно. "
+                          "Укажите массу самого тяжёлого места, вылет и время прибытия фуры. "
+                          "Подберём автокран или манипулятор с учётом графика склада.")
+            service.update({"url": SITE + "/uslugi/razgruzka-fur/", "description": _hero_lead})
         lift_details = cabin or roof_lift or project_title is not None or slug == "razgruzka-fur"
         page("uslugi/%s/index.html" % slug,
              f"Автокран для монтажа металлоконструкций в Москве — 25 т за {money(crane25, estimate=True)}" if slug == "montazh-metallokonstrukciy" else
+             f"Разгрузка фуры в Москве — автокран 25 т за {price25}/8 ч" if unloading else
              "Подъём оборудования на кровлю в Москве — цены на автокран | КРАН365" if roof_lift else
              seo_title(project_title or TASK_TITLE_CORE.get(slug, name), "в Москве", ["ставка за смену"] if single_machine else title_price(pr)),
              description,
@@ -7429,6 +7443,11 @@ def build():
             if slug in {"podolsk", "balashiha"}:
                 hero_lead = (f"В КРАН365 смена дорожного автокрана 25 т стоит {c25}, автовышки 28 м — {h28}. "
                              "Включены 8 часов работы с оператором и топливо. Подача отдельно.")
+        if slug == "himki":
+            title = 'Аренда автокрана 25 т и автовышки в Химках | КРАН365'
+            desc = 'Заказать технику в Химках можно круглосуточно по телефону +7 (905) 553-58-69. Автокран 25 т — 23 880 ₽, автовышка 28 м — 21 300 ₽ за 8 часов. Подача отдельно.'
+            hero_lead = 'Позвоните в КРАН365 по номеру +7 (905) 553-58-69. Принимаем заявки круглосуточно. В Химках дорожный автокран 25 т стоит 23 880 ₽ за 8 часов, автовышка 28 м — 21 300 ₽ за 8 часов. Оператор и топливо входят в цену, подача оплачивается отдельно.'
+            faqs = [('По какому телефону заказать автокран в Химках?', 'Телефон КРАН365 — +7 (905) 553-58-69. Для расчёта подачи назовите дату, адрес и место въезда. Для подбора крана укажите массу груза, высоту подъёма и вылет.'), *faqs]
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, <a href="/geo/lobnya/">Лобня</a>')
@@ -7437,6 +7456,8 @@ def build():
         if slug in shifts.WITH_LOCAL or slug == "moskva":
             assert dict(AVTOKRAN)[25] == shifts.PRICES[shifts.CRANE] and dict(VYSHKI)[28] == shifts.PRICES[shifts.LIFT]
             service["offers"] = [shifts.offer(path) for path in (shifts.CRANE, shifts.LIFT)]
+        if slug == "himki":
+            service["url"] = SITE + "/geo/himki/"
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld(include_registration=slug == "moskva")]
         page("geo/%s/index.html" % slug, title, desc, crumbs,
              hero("Зона работы", h1, hero_lead, None,
