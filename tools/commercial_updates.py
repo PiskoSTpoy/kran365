@@ -88,6 +88,7 @@ COMMERCIAL_PATHS = (
     "/uslugi/montazh-metallokonstrukciy/",
     "/uslugi/montazh-angara/",
     "/uslugi/razgruzka-konteynerov/",
+    "/uslugi/ukladka-dorozhnyh-plit-avtokranom/",
     "/uslugi/razgruzka-fur/",
     "/geo/odincovo/",
     "/geo/podolsk/",

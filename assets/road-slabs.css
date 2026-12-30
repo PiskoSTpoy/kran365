@@ -1,0 +1,19 @@
+#raschet {scroll-margin-top:90px}
+#road-estimate,#road-selection {margin:16px 0;padding:18px;border:1px solid #e6ceba;background:#fff9f2;color:#372717;border-radius:14px;line-height:1.5}
+#road-estimate[hidden],#road-selection[hidden] {display:none}
+.road-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.road-grid label {color:#513b28;font-size:.94rem}
+.road-grid .input {min-width:0;box-sizing:border-box}
+#road-estimate p {font-size:.96rem;color:inherit;margin:12px 0}
+.road-check {display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:600}
+.road-check input {width:20px;height:20px;flex:none;margin-top:2px;accent-color:#8f3904}
+#road-result {border-top:1px solid #e6ceba;padding-top:12px}
+#road-apply {color:#211504;white-space:normal;line-height:1.3}
+#road-apply:disabled {background:#e8e1da;color:#665c52;box-shadow:none;transform:none;cursor:not-allowed}
+#road-selection span {display:block}
+#road-remove {min-height:44px;background:none;font:inherit;border:none;text-decoration:underline;cursor:pointer;color:#853806;padding:0}
+@media(max-width:600px){
+  .road-grid {grid-template-columns:1fr}
+  #road-estimate,#road-selection {padding:12px}
+  #road-apply {padding:12px 14px;font-size:.93rem}
+}

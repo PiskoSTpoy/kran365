@@ -73,6 +73,8 @@ import lift_footprint
 import lift_hour
 import lift_45
 import container_unloading
+import regional_loads
+import road_slabs
 import lift_terms
 import lift_fast
 import boom_shift
@@ -957,6 +959,14 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                           + f'<datalist id="unloading-towns">{options}</datalist>'
                           + roof_access.field("f-lift-window", "Продолжительность работы крана", "Например, две смены")
                           + marker)
+    if rel_path == road_slabs.FILE:
+        marker = '<div class="field" style="margin-top:12px"><label for="f-comment">'
+        towns = sorted(mo_locations.route_places())
+        options = "".join(f'<option value="{esc(t)}"></option>' for t in towns)
+        doc = doc.replace(marker, roof_access.field("f-order-area", "Город или посёлок", "Например, Подольск",
+                                                   ' list="road-towns"').lstrip()
+                          + f'<datalist id="road-towns">{options}</datalist>' + marker)
+        doc = road_slabs.enhance(doc)
     if rel_path == container_unloading.FILE:
         doc = doc.replace("Что нужно и на какой объект", "Тип контейнера, задача, адрес и дата")
         doc = doc.replace("Техника или задача, адрес и дата", "Например, снять контейнер 40 футов с фуры")
@@ -1192,6 +1202,7 @@ def pricing_md():
                           "манипулятор или автокран", "(перевозка по маршруту или перестановка на участке)"))
     lines.append(task_row("podem-na-kryshu", "[Подъём оборудования на кровлю](/uslugi/podem-na-kryshu/)",
                           "автокран по рабочему вылету", "(смена, подача и согласованный состав работ)"))
+    lines.append(f"| [Автокран для укладки дорожных плит]({road_slabs.URL}) | дорожный 25 т с машинистом и топливом при подтверждении подбора | {road_slabs.rub(shifts.PRICES[shifts.CRANE])} за 8 часов без подачи и доплат |")
     lines.append("| [Разгрузка контейнеров 20 и 40 футов](/uslugi/razgruzka-konteynerov/) | автокран с оператором | По смете с учётом массы, вылета и подачи |")
     lines.append(task_row("razgruzka-fur", "[Разгрузка фур](/uslugi/razgruzka-fur/)", "манипулятор или автокран",
                           "(смена, подача, ожидание и согласованный состав работ)"))
@@ -2938,6 +2949,8 @@ def tonnage_prose(tn, pr, faqs):
         h += ('<p>Для короткой разгрузки у дока <a href="/geo/zhukovskiy/#korotkaya-podacha">укажите время доступа в Жуковском</a>. '
               'При приёмке станка <a href="/geo/pavlovskiy-posad/#peredacha-stanka">уточните место передачи у цеха в Павловском Посаде</a>. '
               'Если поставку делят на рейсы, <a href="/geo/kashira/#dve-partii">сравните один и два дня аренды в Кашире</a>.</p>')
+        h += (f'<p>Если кран нужен на строительство подъездной дороги, <a href="{road_slabs.URL}#raschet">'
+              'рассчитайте аренду на одну дорожную плиту</a>. Укажите, сколько плит сначала нужно снять в штабель.</p>')
         h += ('<p>Для разгрузки ФБС укажите массу самого тяжёлого блока в каждой партии. '
               '<a href="/geo/klin/#fbs">Сравните две поставки почти по 6 т на примере разгрузки автокраном в Клину</a>.</p>')
     if tn == 50:
@@ -4056,6 +4069,7 @@ def geo_mo_prose(slug, prep, neigh, faqs):
     if slug == 'podolsk':
         out += district_lifts.section(slug, place, prep, dict(VYSHKI), PRICE_UPDATED_HUMAN)
     out += city_crane_pair.city(slug, dict(AVTOKRAN))
+    out += regional_loads.section(slug, dict(AVTOKRAN))
     out += mo_city_examples.render(slug, dict(AVTOKRAN), dict(VYSHKI))
     out += brand_routes.project(slug)
     out += local_rental.details(slug)
@@ -4918,6 +4932,9 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
                 'Это пример стороннего запроса с договорной ценой. Для проверки класса крана и расчёта подачи '
                 'нужны ещё ведомость элементов, схема стоянок и график поставок.</p>')
 
+    if slug == "razgruzka-fur":
+        out += (f'<p>Для временной дороги <a href="{road_slabs.URL}#s-koles">сравните укладку дорожных плит с колёс '
+                'и через штабель</a>. Посчитайте, сколько раз придётся поднять каждую плиту до установки на основание.</p>')
     out += mo_city_examples.related_estimate(slug)
     out += winter_platform.context(slug)
     # Заголовок FAQ оставлен без названия услуги: для «Частые вопросы о …» нужен
@@ -6497,6 +6514,21 @@ def build():
              [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(faqs), local_business_ld()])
         pages += 1
 
+    task = road_slabs
+    rate = dict(AVTOKRAN)[25]
+    assert rate == shifts.PRICES[shifts.CRANE]
+    lead = task.lead(rate)
+    crumbs = [home, ("Услуги", "/uslugi/"), ("Автокран для дорожных плит", task.URL)]
+    service = service_ld(task.H1, lead, None)
+    service["offers"] = shifts.offer(shifts.CRANE)
+    prose = task.prose(rate) + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
+    page(task.FILE, task.TITLE, task.description(rate), crumbs,
+         hero("Москва и Московская область", task.H1, lead, None, show_hour=False,
+              cta_label="Запросить кран", comparison_link=("#raschet", "Рассчитать стоимость на плиту")),
+         body(prose, related_geo(), lift_details=True, two_points=True, access_details=True),
+         [breadcrumb_ld(crumbs), service, faq_ld(task.FAQ), local_business_ld()])
+    pages += 1
+
     task = container_unloading
     crumbs = [home, ("Услуги", "/uslugi/"), ("Разгрузка контейнеров", "/uslugi/razgruzka-konteynerov/")]
     prose = task.body(dict(AVTOKRAN), shifts.DATE_RU) + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
@@ -6511,6 +6543,8 @@ def build():
     crumbs = [home, ("Услуги","/uslugi/")]
     cards = "".join('<tr><td><a href="/uslugi/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td><b>%s</b></td></tr>' % (
         s, esc(n), esc(t), (money(p, estimate=True) + " за смену машины") if p else "По смете") for s, n, _, _, t, p, _ in TASKS)
+    cards += (f'<tr><td><a href="{road_slabs.URL}">Автокран для укладки дорожных плит</a></td>'
+              f'<td>25 т при подтверждении подбора</td><td><b>{road_slabs.rub(rate)} за 8 часов без подачи</b></td></tr>')
     cards += ('<tr><td><a href="/uslugi/razgruzka-konteynerov/">Разгрузка и установка контейнеров 20 и 40 футов</a></td>'
               '<td>Автокран с оператором</td><td><b>По массе и вылету</b></td></tr>')
     cards += (f'<tr><td><a href="/uslugi/{sign_platform.SLUG}/">Монтаж и замена вывесок</a></td>'
@@ -6756,6 +6790,7 @@ def build():
         if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":
             prose += '<p>Нужна прямая стрела? <a href="/avtovyshki/teleskopicheskaya/">Рассчитайте аренду телескопической автовышки</a> с одной или двумя стоянками вдоль фасада.</p>'
             prose += platform_prices.guide(dict(VYSHKI)) + sign_link()
+        prose += road_slabs.from_blog(s)
         if s == "montazh-metallokonstrukciy-avtokranom":
             prose = steel_example.link_request(prose)
             prose += steel_example.example(dict(AVTOKRAN))
@@ -7037,20 +7072,6 @@ def build():
                 ))
         if slug in ("balashiha", "podolsk"):
             faqs = [city_crane_pair.faq(slug, dict(AVTOKRAN)), *faqs]
-            example = ("Для разгрузки плит укажите КПП и оснастку." if slug == "balashiha" else
-                       "Для двух площадок укажите оба адреса и время переезда.")
-            hero_lead = ("КРАН365 подберёт технику для разгрузки плит и работы у фасада." if slug == "balashiha" else
-                         "КРАН365 рассчитает смены и переезд между двумя объектами.")
-            desc = (f"Аренда автокрана в {prep} с оператором. Дорожный 25 т — {local_rental.rub(dict(AVTOKRAN)[25])} за 8 часов, "
-                    f"32 т {money(dict(AVTOKRAN)[32])} за смену. Подача отдельно. " + example)
-        if slug == 'podolsk':
-            h1 = service_name = 'Аренда автовышки и автокрана в Подольске'
-            title = seo_title(h1, None, 'цены за смену')
-            hero_lead = ('КРАН365 подберёт вышку для работы над воротами и кран для разгрузки. '
-                         'Укажите адрес склада и время, когда освободится рампа.')
-            desc = (f"В Подольске автовышка 28 м стоит {local_rental.rub(dict(VYSHKI)[28])}, "
-                    f"дорожный автокран 25 т — {local_rental.rub(dict(AVTOKRAN)[25])} за 8 часов. "
-                    "Оператор и топливо включены. Подача отдельно. Укажите время доступа к рампе.")
         if slug == 'odincovo':
             faqs = [west_rental.faq(dict(AVTOKRAN)), *faqs]
             hero_lead = "КРАН365 сравнит краны 50 и 60 т и подберёт вышку для фасада."
@@ -7106,6 +7127,18 @@ def build():
                          f"дорожный автокран 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])} "
                          "за 8 часов с оператором и топливом. Подача отдельно.")
             desc = hero_lead + " Проверьте график монтажа двух вывесок за смену."
+        if slug in {"mytishchi", "podolsk", "balashiha"}:
+            c25, h28 = (local_rental.rub(shifts.PRICES[path]) for path in (shifts.CRANE, shifts.LIFT))
+            title = f"Аренда автокрана в {prep} — 25 т за {c25} на 8 часов"
+            h1 = service_name = f"Аренда автокрана и автовышки в {prep}"
+            cargo = {"mytishchi": "Сравните две партии дорожных плит.",
+                     "podolsk": "Рассчитайте укладку плит с фуры.",
+                     "balashiha": "Укажите вес поддонов и вылет."}[slug]
+            desc = (f"В {prep} дорожный автокран 25 т — {c25}, автовышка 28 м — {h28} "
+                    f"за 8 часов с оператором и топливом. Подача отдельно. {cargo}")
+            if slug in {"podolsk", "balashiha"}:
+                hero_lead = (f"В КРАН365 смена дорожного автокрана 25 т стоит {c25}, автовышки 28 м — {h28}. "
+                             "Включены 8 часов работы с оператором и топливо. Подача отдельно.")
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, Лобня')
@@ -7621,6 +7654,7 @@ def build():
     urls.append(f"/uslugi/{sign_platform.SLUG}/")
     urls.append(f"/uslugi/{lighting.SLUG}/")
     urls.append("/uslugi/razgruzka-konteynerov/")
+    urls.append(road_slabs.URL)
     urls.append(winter_platform.URL)
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
