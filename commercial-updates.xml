@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T13:19:17Z</updated>
+  <updated>2026-12-30T13:35:17Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T12:56:07Z</updated>
+    <updated>2026-12-30T13:35:17Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -736,14 +736,14 @@
   </entry>
   <entry>
     <id>https://kran365.ru/geo/ramenskoe/</id>
-    <title>Аренда автокрана и автовышки в Раменском | КРАН365</title>
-    <updated>2026-12-30T12:40:56Z</updated>
+    <title>Аренда автовышки и автокрана в Раменском — цены за смену</title>
+    <updated>2026-12-30T13:35:17Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/ramenskoe/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/reutov/</id>
     <title>Аренда автовышки и автокрана в Реутове — цены за 8 часов</title>
-    <updated>2026-12-30T09:46:54Z</updated>
+    <updated>2026-12-30T13:35:17Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/reutov/" type="text/html" />
   </entry>
   <entry>
