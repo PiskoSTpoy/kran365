@@ -22,7 +22,7 @@ def published_dates(path):
 
 def run():
     rates = dict(pages.AVTOKRAN)
-    quote_cards = {35: pages.crane_35, 160: pages.crane_160}
+    quote_cards = {35: pages.crane_35, 80: pages.crane_80, 160: pages.crane_160}
     for tn in quote_cards:
         assert rates.get(tn) is None, f"Unexpected standard rate for {tn} t"
         rates[tn] = None

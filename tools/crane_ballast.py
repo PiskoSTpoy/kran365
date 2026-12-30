@@ -98,4 +98,6 @@ def content(tn, section="all"):
 
 def fields(tn):
     """Render additional quote controls for the same crane classes."""
+    if tn == 80:
+        return _FIELDS.replace('</select>', '<option>Сравнить полную стоимость выезда двух моделей</option></select>', 1)
     return _FIELDS if tn in (60, 70, 90, 100, 150, 160, 200, 250) else ""
