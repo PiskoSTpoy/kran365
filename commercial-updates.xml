@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T17:38:41Z</updated>
+  <updated>2026-12-30T17:49:56Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -47,7 +47,7 @@
   <entry>
     <id>https://kran365.ru/geo/moskovskaya-oblast/</id>
     <title>Аренда автокрана и автовышки в Московской области | КРАН365</title>
-    <updated>2026-12-30T12:40:56Z</updated>
+    <updated>2026-12-30T17:49:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -263,7 +263,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/moskovskaya-oblast/</id>
     <title>Аренда автовышки в Московской области — цены с подачей | КРАН365</title>
-    <updated>2026-12-30T16:28:10Z</updated>
+    <updated>2026-12-30T17:49:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -739,6 +739,12 @@
     <title>Аренда автовышки в Талдоме, Вербилках и Запрудне | КРАН365</title>
     <updated>2026-12-30T12:40:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/taldom/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/egoryevsk/</id>
+    <title>Аренда автовышки в Егорьевске — 28 м за 21 300 ₽ на 8 часов | КРАН365</title>
+    <updated>2026-12-30T17:49:56Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/egoryevsk/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/troitsk/</id>
