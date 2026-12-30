@@ -53,6 +53,9 @@ import ruza
 import dolgoprudny
 import lobnya
 import lobnya_routes
+import chassis_hire
+import at_routes
+import reutov_totals
 import zelenograd
 import troitsk
 import klin
@@ -1009,6 +1012,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == lobnya.FILE:
         doc = lobnya.enhance(doc)
     doc = lobnya_routes.enhance(doc, rel_path)
+    doc = at_routes.apply(rel_path, doc)
+    doc = reutov_totals.apply(rel_path, doc)
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
@@ -7289,7 +7294,7 @@ def build():
         "korotkobaznye-gorodskie-krany": ("Аренда короткобазного автокрана в Москве и области. Сравните габариты кранов 16 и 25 т для въезда во двор. Запросите стоимость смены и доставки по адресу."),
         "gusenichnye-ekskavatory": ("Гусеничные экскаваторы 20–36 т с оператором в Москве и области. Сравните паспортные примеры и условия доставки тралом. Смета по объекту."),
         "pnevmokolesnye-krany": ("Аренда пневмоколёсного крана в Москве и области по смете. Сравните стоимость смен с доставкой и возвратом. Укажите модель по проекту и условия въезда."),
-        "krany-na-spetsshassi-all-terrain": ("Аренда крана All Terrain на спецшасси в Москве и области. Паспортные модели, расчёт маршрута, противовеса и стоимости подъёма."),
+        "krany-na-spetsshassi-all-terrain": ("Аренда автокрана на спецшасси в Москве и области. Сравните модели до 45 т и подачу All Terrain 90 т. Запросите цену смены и доставки по адресу."),
         "mini-krany-paukoobraznye": ("Аренда паукообразных мини-кранов в Москве и области. Заводские параметры Maeda и UNIC, проверка проезда, складского пола и условий подъёма."),
     }
     CAT_MODEL_TABLES = {
@@ -7389,6 +7394,8 @@ def build():
         wheel_models = ()
         if wheeled_project:
             wheel_models = tuple(it["name"] for it in c["items"]) + tuple(row[0] for row in c["model_examples"])
+            if c["slug"] == chassis_hire.SLUG:
+                wheel_models = tuple(row[0] for row in chassis_hire.LIGHT) + wheel_models
         model_table = CAT_MODEL_TABLES.get(c["slug"])
         stationary_check = stationary_crane_checks.get(c["slug"])
         by_project = tower or bool(model_table) or stationary_check is not None
@@ -7403,6 +7410,8 @@ def build():
             if wheeled_project:
                 table = ('<p><a href="#smena-i-dostavka">Сравнить стоимость смен и доставки</a></p>' + table
                          + wheel_cost(pneumatic))
+                if c["slug"] == chassis_hire.SLUG:
+                    table += chassis_hire.ballast_section(spec_table)
         else:
             for it in c["items"]:
                 specs = " · ".join(esc(s) for s in it["specs"])
@@ -7430,6 +7439,9 @@ def build():
             _mp = "Класс подбирают по рабочему вылету, геометрии въезда и месту под опоры. Модель и стоимость согласуем по адресу и дате."
         elif tracked_excavator:
             _mp = "Класс выбираем по глубине выемки, рабочей зоне и условиям доставки. Смену с оператором и подачу рассчитываем по объекту."
+        elif c["slug"] == chassis_hire.SLUG:
+            _mp = ('Для заявки выберите модель в таблице. Если в проекте разрешена замена, '
+                   'отметьте это в форме. Для сравнения полной цены нужны адрес, дата и число смен.')
         elif wheeled_project:
             _mp = "Для расчёта нужны адрес, дата, масса груза с оснасткой, рабочий вылет и высота. Модель и способ доставки подтверждаем по заявке."
         elif spider_crane:
@@ -7500,6 +7512,8 @@ def build():
             _deep = examples + _deep
         if _first:
             _top = '<h2>%s</h2><p>%s</p>%s' % (esc(_first), _mp, table)
+            if c["slug"] == chassis_hire.SLUG:
+                _top = chassis_hire.light_section(spec_table, tonnage_model_rows) + _top
             _head, _tail_deep = _top, _deep
             _models_h2 = ""
         elif model_table and not table:
@@ -7576,7 +7590,7 @@ def build():
         if model_table:
             trust = trust.replace("Подбираем технику под задачу", "Подбираем модель под площадку")
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
-        title_core = "Аренда крана All Terrain на спецшасси" if c["slug"] == "krany-na-spetsshassi-all-terrain" else c["h1"]
+        title_core = "Аренда автокрана на спецшасси" if c["slug"] == "krany-na-spetsshassi-all-terrain" else c["h1"]
         title = seo_title(title_core, "в Москве", shift_title_options(_price))
         if c["slug"] == "avtobetononasosy":
             title = seo_title("Аренда автобетононасоса 24–52 м", "в Москве")
@@ -7589,6 +7603,7 @@ def build():
                              "Рассчитать поставку" if portal or stationary_check else
                              "Рассчитать работу на пути" if railway else "Запросить смету" if gantry else "Заказать"),
                   comparison_link=("#sravnit-16-25", "Сравнить 16 и 25 т") if compact else
+                                  ("#do-45", "Сравнить модели до 45 т") if c["slug"] == chassis_hire.SLUG else
                                   ("#mobilnye-kozlovye-krany-bez-relsov", "Мини-краны с талью 1 и 2 т") if gantry else None),
              body(prose, rel, lift_details=portal or railway or tower or access_details, gantry_details=gantry,
                   crane_models=wheel_models, two_points=wheeled_project,
