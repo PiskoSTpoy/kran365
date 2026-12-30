@@ -164,6 +164,7 @@ PUB_DATE = {
 # ничего не сгенерировано и не взято со стороны.
 IMG_MAP = {
     'razgruzka-dvuh-fur-za-smenu-avtokrana': 'avtokran-kamaz-galichanin.jpg',
+    'kran-vyshka-dlya-zameny-vyveski': 'avtovyshka-s-pustoy-lyulkoy-moskva.jpg',
     'avtovyshka-na-dva-chasa-dlya-vyveski': 'avtovyshka-s-pustoy-lyulkoy-moskva.jpg',
     'razgruzka-kabelnogo-barabana-avtokranom': "crane-tank-lift.jpg",
     'montazh-kryshnogo-ventilyatora-avtokranom': "avtokran-podacha-konstrukciy-na-krovlyu.jpg",

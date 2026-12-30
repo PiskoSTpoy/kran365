@@ -160,6 +160,14 @@
       a.href = path + anchor + (params.size ? (anchor ? '?' : '#') + params : '');
     }
     for (const {a,path,crane,order,sale,anchor} of links) {
+      // У вариантов из примера меняется только город. Время и число машин заданы самой ссылкой.
+      if (a.hasAttribute('data-lift-plan') && order && !crane) {
+        const plan = new URLSearchParams(anchor.slice('#order?'.length));
+        if (town) plan.set('place', town);
+        else plan.delete('place');
+        a.setAttribute('href', path + '#order?' + plan);
+        continue;
+      }
       a.setAttribute('href', target(path,crane,order,sale,anchor));
       if (sale && a.dataset.localPick) {
         const length = sale === '1' ? 'одна смена' : 'две смены';

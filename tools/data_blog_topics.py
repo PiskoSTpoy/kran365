@@ -187,6 +187,7 @@ BLOG_TOPICS = [
         "perevozka-negabarita-tralom",
     )),
     ("avtovyshki-i-beton", "Автовышки и техника для бетона", (
+        "kran-vyshka-dlya-zameny-vyveski",
         "avtovyshka-na-dva-chasa-dlya-vyveski",
         "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya",
         "avtovyshka-spil-vysokih-derevev",
