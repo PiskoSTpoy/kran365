@@ -4847,10 +4847,20 @@ def steel_budget_html(slug, terms):
         "Когда для дальнего пролёта согласован другой кран, запросите подачу каждой машины отдельно."
     )
     stages = ("Разгрузка комплекта", "Сборка рам") if hangar else ("Колонны и балки", "Фермы и связи")
+    intro = (
+        f'<p>В Москве и области смена автокрана 32 т с оператором и топливом стоит {money(rates[32])}. '
+        f'Две смены по той же ставке — {money(rates[32] * 2)} без подачи. '
+        'Это стоимость работы крана. Сборку и крепление конструкций в неё не включаем.</p>'
+        if hangar else
+        f'<p>Если для подачи колонн и ферм подходит дорожный автокран 25 т, восемь часов работы с машинистом и топливом стоят {money(rates[25], estimate=True)}. '
+        f'За два дня по восемь часов аренда составит {money(rates[25] * 2, estimate=True)}. Подача, сборка и крепление оплачиваются отдельно.</p>'
+        f'<p>При сравнении смет на два дня уточните, остаётся ли кран на площадке. '
+        'К стоимости смен прибавьте одну подачу и стоянку либо две подачи. '
+        'Если по тарифу «7+1» на работу отведено семь часов, а восьмой уходит на дорогу, добавьте в смету стоимость двух дополнительных часов — по одному на каждый день. Сверьте условия по НДС.</p>'
+        f'<p>{shifts.sheet_link()}. {shifts.yandex_link(shifts.CRANE, "Согласовать выезд крана в Яндексе")}.</p>'
+    )
     return (f'<h2 id="ot-chego-zavisit-stoimost-montazha-{suffix}">Сколько стоит аренда автокрана для монтажа {task}</h2>'
-            f'<p>В Москве и области смена автокрана 32 т с оператором и топливом стоит {money(rates[32])}. '
-            f'Две смены по той же ставке — {money(rates[32] * 2)} без подачи. '
-            'Это стоимость работы крана. Сборку и крепление конструкций в неё не включаем.</p>'
+            + intro
             + spec_table(rows, ["Класс", "1 смена", "2 смены"]).replace('<th>', '<th scope="col">') +
             f'<p><strong>Дорожный автокран 25 т</strong> — {money(rates[25], estimate=True)} за 8 часов, '
             f'<a href="/avtovyshki/28-metrov/">автовышка 28 м</a> — {money(dict(VYSHKI)[28], estimate=True)} за 8 часов. '
@@ -6803,6 +6813,8 @@ def build():
                           f"Автокран 32 т — {price32} за смену. Крановщик и топливо включены. Подачу, сборку и крепление считают отдельно.")
             description = (f"Дорожный автокран 25 т для монтажа металлоконструкций в Москве и области — {price25} за 8 часов без подачи. "
                            "Составьте ведомость колонн и ферм и рассчитайте смены.")
+            service.update({"url": SITE + f"/uslugi/{slug}/", "description": _hero_lead,
+                            "offers": [shifts.task_offer(shifts.CRANE, "Аренда с машинистом и топливом для подъёма колонн, балок и ферм. Без подачи, сборки и крепления.")]})
         if haulage:
             description = lead
         if slug == "demontazh-zdaniy":
@@ -6868,11 +6880,15 @@ def build():
                  + city_lifts.service_links(task.SLUG) + mo_city_examples.related_estimate(task.SLUG)
                  + "<h2>Частые вопросы</h2>" + faq_html(faqs))
         rel = related_param(VYSHKI, "/avtovyshki/", ("метров", "metrov"), -1, "Высота подъёма") + related_geo()
+        service = service_ld(task.H1, task.LEAD, None)
+        if task is winter_platform:
+            service.update({"url": SITE + task.URL,
+                            "offers": [shifts.task_offer(shifts.LIFT, "Аренда с оператором и топливом для бригады заказчика. Без подачи и очистки кровли.")]})
         page(task.FILE, task.TITLE, task.DESC, crumbs,
              hero("Услуги", task.H1, task.LEAD, None, show_hour=False,
                   cta_label=cta, comparison_link=(anchor, "Сравнить смены")),
              body(prose, rel, platform=True),
-             [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(faqs), local_business_ld()])
+             [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()])
         pages += 1
 
     task = hire_request

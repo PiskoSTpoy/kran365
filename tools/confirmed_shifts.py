@@ -36,6 +36,23 @@ def offer(path):
     }
 
 
+def task_offer(path, scope):
+    """Price only the specified rental, excluding the customer's separate work."""
+    package = offer(path)
+    return {
+        **package,
+        "url": "https://kran365.ru" + path,
+        "businessFunction": "https://schema.org/LeaseOut",
+        "itemOffered": {
+            "@type": "Service",
+            "name": package["name"],
+            "provider": {"@id": "https://kran365.ru/#business"},
+            "areaServed": "Москва и Московская область",
+            "description": scope,
+        },
+    }
+
+
 # Ссылка без якоря оставляет кнопку чата над раскрытой специализацией.
 def yandex_link(path, title):
     service_id = {CRANE: 4521, LIFT: 4522}[path]
@@ -83,7 +100,7 @@ def rental_contacts(doc, path):
         marker = '<div class="prose reveal">'
         assert marker in doc
         doc = doc.replace(marker, marker + f'<p><a href="/blog/{slug}/">{label}</a></p>', 1)
-    if path in guides or path in ("avtovyshki/24-metra/index.html", "avtokrany/80-tonn/index.html", "avtokrany/120-tonn/index.html", "avtokrany/70-tonn/index.html", "avtovyshki/40-metrov/index.html", "geo/lobnya/index.html", "geo/voskresensk/index.html", "geo/naro-fominsk/index.html", "geo/bronnitsy/index.html", "geo/taldom/index.html", "geo/podolsk/avtovyshki/index.html", "geo/podolsk/index.html", "geo/mytishchi/index.html", "uslugi/avtovyshka-dlya-montazha-kondicionerov/index.html") or path in (CRANE[1:] + 'index.html', LIFT[1:] + 'index.html') or any(
+    if path in guides or path in ("uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/index.html", "avtovyshki/24-metra/index.html", "avtokrany/80-tonn/index.html", "avtokrany/120-tonn/index.html", "avtokrany/70-tonn/index.html", "avtovyshki/40-metrov/index.html", "geo/lobnya/index.html", "geo/voskresensk/index.html", "geo/naro-fominsk/index.html", "geo/bronnitsy/index.html", "geo/taldom/index.html", "geo/podolsk/avtovyshki/index.html", "geo/podolsk/index.html", "geo/mytishchi/index.html", "uslugi/avtovyshka-dlya-montazha-kondicionerov/index.html") or path in (CRANE[1:] + 'index.html', LIFT[1:] + 'index.html') or any(
             path == f'blog/{slug}/index.html' for slug, _ in guides.values()):
         marker = '<form class="form" id="orderForm"'
         assert doc.count(marker) == 1, path
