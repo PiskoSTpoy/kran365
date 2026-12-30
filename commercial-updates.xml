@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T12:27:34Z</updated>
+  <updated>2026-12-30T12:40:56Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -29,7 +29,7 @@
   <entry>
     <id>https://kran365.ru/geo/moskovskaya-oblast/</id>
     <title>Аренда автокрана и автовышки в Московской области | КРАН365</title>
-    <updated>2026-12-30T11:27:31Z</updated>
+    <updated>2026-12-30T12:40:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -245,7 +245,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/moskovskaya-oblast/</id>
     <title>Аренда автовышки в Московской области — цены с подачей | КРАН365</title>
-    <updated>2026-12-30T11:59:41Z</updated>
+    <updated>2026-12-30T12:40:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -443,7 +443,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/avtovyshka-dlya-zameny-svetilnikov/</id>
     <title>Автовышка для замены светильников в Москве и МО | КРАН365</title>
-    <updated>2026-12-30T11:18:26Z</updated>
+    <updated>2026-12-30T12:40:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-zameny-svetilnikov/" type="text/html" />
   </entry>
   <entry>
@@ -455,7 +455,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/montazh-metallokonstrukciy/</id>
     <title>Автокран для монтажа металлоконструкций в Москве — 25 т за 23 880 ₽</title>
-    <updated>2026-12-30T12:14:31Z</updated>
+    <updated>2026-12-30T12:40:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/montazh-metallokonstrukciy/" type="text/html" />
   </entry>
   <entry>
@@ -551,7 +551,7 @@
   <entry>
     <id>https://kran365.ru/geo/dmitrov/</id>
     <title>Аренда автокрана и автовышки в Дмитрове | КРАН365</title>
-    <updated>2026-12-30T07:41:49Z</updated>
+    <updated>2026-12-30T12:40:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/dmitrov/" type="text/html" />
   </entry>
   <entry>
@@ -693,6 +693,18 @@
     <link rel="alternate" href="https://kran365.ru/geo/naro-fominsk/" type="text/html" />
   </entry>
   <entry>
+    <id>https://kran365.ru/geo/bronnitsy/</id>
+    <title>Аренда автокрана и автовышки в Бронницах — цены за смену</title>
+    <updated>2026-12-30T12:40:56Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/bronnitsy/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/taldom/</id>
+    <title>Аренда автовышки в Талдоме, Вербилках и Запрудне | КРАН365</title>
+    <updated>2026-12-30T12:40:56Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/taldom/" type="text/html" />
+  </entry>
+  <entry>
     <id>https://kran365.ru/geo/troitsk/</id>
     <title>Аренда автовышки и автокрана в Троицке, Москва | КРАН365</title>
     <updated>2026-12-29T19:05:10Z</updated>
@@ -719,7 +731,7 @@
   <entry>
     <id>https://kran365.ru/geo/ramenskoe/</id>
     <title>Аренда автокрана и автовышки в Раменском | КРАН365</title>
-    <updated>2026-12-30T10:23:59Z</updated>
+    <updated>2026-12-30T12:40:56Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/ramenskoe/" type="text/html" />
   </entry>
   <entry>
