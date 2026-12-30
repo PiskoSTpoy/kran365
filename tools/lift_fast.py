@@ -20,7 +20,7 @@ def enhance(doc, height):
     title = hero[:lead].replace('class="page-hero"', 'class="page-hero lift-head"')
     title = title.replace('<div class="wrap">', '<div class="wrap"><div class="lift-title">')
     if not height:
-        intro = re.sub(r'<p class="lead">.*?</p>', '<p class="lead">Семь классов от 18 до 50 м. Для подбора укажите высоту работы, расстояние от машины до фасада и вес людей с инструментом.</p>', intro)
+        intro = re.sub(r'<p class="lead">.*?</p>', '<p class="lead">Выезжаем круглосуточно, без выходных. Для подбора укажите высоту работы, расстояние до фасада и вес людей с инструментом.</p>', intro)
     replacement = f'''{title}</div>
 <div class="lift-panel">
 <div class="lift-panel-top"><strong>С оператором и топливом</strong>
