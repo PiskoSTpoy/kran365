@@ -80,10 +80,19 @@
   }
   // Сверка только с примерами из каталогов заводов. Разрешение на работу она не даёт.
   function modelWarning(classes) {
-    if (!classes.some(n => [21, 28, 32, 45].includes(n))) return '';
+    if (!classes.some(n => [21, 28, 30, 32, 45].includes(n))) return '';
     const raw = load?.value.trim();
     const weight = raw ? /^(\d+(?:[.,]\d+)?)\s*(?:кг)?$/i.exec(raw) : null;
     const kg = weight ? Number(weight[1].replace(',', '.')) : 0;
+    if (classes.includes(30)) {
+      const reach30 = kg === 280 ? 11.8 : 15.8;
+      const stop = stopOver('[data-part="offset"], [data-part="отступ, м"]', reach30);
+      if (stop || exceeds(reach, reach30, false) || kg > 280) {
+        return (stop ? stop + '. ' : '') +
+          'Задание выходит за пределы примера Multitel MZ 300. Нужна другая стоянка или машина. ' +
+          'Проверим высоту, вылет и нагрузку по рабочей диаграмме. Цена по запросу.';
+      }
+    }
     if (classes.includes(45)) {
       // Для SKY450SQ указана рабочая высота, отдельного предела для пола нет.
       const stop = stopOver('[data-part="height"], [data-part="высота, м"]', 45) ||
@@ -297,7 +306,9 @@
         result.textContent = pricedPair
           ? term + '. ' + price(a) + ', ' + price(b) + '. Разница — ' +
             amount(Math.abs(rates.get(a) - rates.get(b))) + '. Без подачи и доплат.'
-          : 'Запросим две отдельные сметы на одну задачу. Цена 50 м по запросу.';
+          : pair === '30-32'
+            ? 'Запросим две отдельные сметы на одну машину. Для 30 и 32 м уточним стоимость смены и подачи по адресу.'
+            : 'Запросим две отдельные сметы на одну задачу. Цена 50 м по запросу.';
       } else if (!height.selectedOptions[0]?.hasAttribute("data-rate")) {
         result.textContent = 'Выберите высоту для расчёта или запросите подбор.';
       } else if (!rate) {

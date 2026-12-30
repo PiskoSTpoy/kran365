@@ -99,6 +99,7 @@ import city_facade
 import two_machines
 import brand_quotes
 import hire_request
+import lift_options
 import lift_compare28
 import lift_high
 import lift_offroad
@@ -1173,6 +1174,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                     cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
+                    "avtovyshki/21-metrov/index.html", "avtovyshki/30-metrov/index.html",
                     hire_request.FILE, "blanki-zayavok/index.html", "blog/dogovor-arendy-spectehniki-s-ekipazhem/index.html",
                     "avtovyshki/moskovskaya-oblast/index.html", brand_quotes.FILE, "avtokrany/index.html", "avtokrany/50-tonn/index.html", "avtovyshki/50-metrov/index.html",
                     "avtokrany/marki/sany/index.html", "avtokrany/marki/xcmg/index.html", "avtokrany/marki/zoomlion/index.html",
@@ -1182,6 +1184,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     doc = lift_compare28.enhance(rel_path, doc)
     doc = hire_request.enhance(rel_path, doc)
+    doc = lift_options.enhance(rel_path, doc, dict(VYSHKI))
     doc = brand_quotes.enhance(rel_path, doc)
     doc = two_machines.enhance(rel_path, doc)
     if rel_path in unload_lot.FILES:
