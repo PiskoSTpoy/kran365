@@ -104,7 +104,7 @@
       routeLink.href = '/avtovyshki/moskovskaya-oblast/' + suffix + (size ? (suffix ? '&' : '#') + size : '');
     }
     lift.href = (active ? active[1] : selection) + orderSuffix(spec, liftTerm, need);
-    for (const [slug, rowId] of [['ruza', 'mo-46566000'], ['taldom', 'mo-46778000']]) {
+    for (const [slug, rowId] of [['ruza', 'mo-46566000'], ['taldom', 'mo-46778000'], ['egoryevsk', 'mo-46522000']]) {
       const local = byId('mo-' + slug);
       if (!local) continue;
       const show = towns.get(townKey(choice))?.row.id === rowId;

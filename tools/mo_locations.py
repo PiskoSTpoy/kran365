@@ -170,6 +170,7 @@ def picker(cranes, lifts, cities):
       <a href="/avtovyshki/" id="mo-lift"><b>Автовышка</b><span id="mo-height">Пример для 18 м — от {rub(lifts[18])} за смену без подачи и доплат</span><span id="mo-lift-action">Выбрать высоту →</span></a>
     </div>
     <p id="mo-ruza-row" hidden><a id="mo-ruza" href="/geo/ruza/">Расчёт вышки для Рузского округа</a></p>
+    <p id="mo-egoryevsk-row" hidden><a id="mo-egoryevsk" href="/geo/egoryevsk/">Заказать автовышку в Егорьевске с учётом времени въезда на склад</a></p>
     <p id="mo-taldom-row" hidden><a id="mo-taldom" href="/geo/taldom/">Рассчитать выезд автовышки по двум адресам в Талдомском округе</a></p>
     <a id="mo-both" href="#order" hidden>Рассчитать кран и вышку на один объект ↓</a>
 {lift_prices(lifts)}

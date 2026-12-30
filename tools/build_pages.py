@@ -65,6 +65,7 @@ import naro
 import naro_routes
 import bronnitsy
 import taldom
+import egoryevsk
 import mo_schedule_links
 import mytishchi_drive
 import local_dispatch
@@ -755,7 +756,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path.startswith("avtovyshki/") or rel_path in (ruza.FILE, taldom.FILE, podolsk_lifts.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if rel_path.startswith("avtovyshki/") or rel_path in (ruza.FILE, taldom.FILE, egoryevsk.FILE, podolsk_lifts.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=6"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
@@ -881,7 +882,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if rel_path in (lift_16.FILE, lift_20.FILE, lift_25.FILE, lift_30.FILE, lift_35.FILE):
         platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
-    if platform or rel_path in (ruza.FILE, taldom.FILE, podolsk_lifts.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_24.FILE, lift_25.FILE, lift_30.FILE, lift_35.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (ruza.FILE, taldom.FILE, egoryevsk.FILE, podolsk_lifts.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_24.FILE, lift_25.FILE, lift_30.FILE, lift_35.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -943,6 +944,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = lift_35.enhance(doc)
     if rel_path == ruza.FILE:
         doc = ruza.enhance(doc)
+    if rel_path == egoryevsk.FILE:
+        doc = egoryevsk.enhance(doc)
     if rel_path == taldom.FILE:
         doc = taldom.enhance(doc)
     if rel_path == podolsk_lifts.FILE:
@@ -957,7 +960,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=19', doc)
     if rel_path == "geo/moskovskaya-oblast/index.html":
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/mo-picker.css?v=3">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=15"></script>\n</body>')
+        doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=16"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
     if (platform or crane or rel_path in ("avtokrany/index.html", mo_lift_delivery.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_24.FILE, lift_25.FILE, lift_30.FILE, lift_35.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE) or
@@ -1334,6 +1337,7 @@ def pricing_md():
     lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
                  "вышек 18, 21 и 28 м. Стоимость подачи зависит от населённого пункта и конкретного въезда.\n")
     lines.append(f"В [Бронницах]({bronnitsy.URL}#ceny) по одной смене дорожного автокрана 25 т и автовышки 28 м стоят вместе {bronnitsy.rub(bronnitsy.CRANE + bronnitsy.LIFT)}. В каждую смену входят 8 часов с оператором и топливом. Подача каждой машины отдельно.\n")
+    lines.append(f"В [Егорьевске]({egoryevsk.URL}) автовышка 28 м за 8 часов с оператором и топливом стоит {mo_locations.rub(dict(VYSHKI)[28])}. Подача отдельно. [График работы у склада]({egoryevsk.URL}#okna).")
     lines.append(f"В [Талдомском округе]({taldom.URL}#marshrut) одна смена автовышки 28 м стоит {mo_locations.rub(dict(VYSHKI)[28])}, две — {mo_locations.rub(2 * dict(VYSHKI)[28])}. В смене 8 часов с оператором и топливом. Подачу и условия переезда между адресами согласуют отдельно.\n")
     lines.append(f"[Автовышка в Подольске]({podolsk_lifts.URL}#ceny). Класс 28 м — {mo_locations.rub(podolsk_lifts.RATE)} за 8 часов с оператором и топливом без подачи. [Рассчитать ожидание у вторых ворот]({podolsk_lifts.URL}#okna-ramp).\n")
     lines.append(f"[Две смены автокрана 25 т в Мытищах](/geo/mytishchi/#podacha-mytishchi) — {mo_locations.rub(2 * shifts.PRICES[shifts.CRANE])} за две смены по 8 часов с машинистом и топливом. Подача, проезд и стоянка по смете.\n")
@@ -4122,11 +4126,11 @@ def mo_delivery_prose():
         ("Запад", ("odincovo", "krasnogorsk", "istra", "volokolamsk", "mozhaysk")),
         ("Север и северо-восток", ("klin", "solnechnogorsk", "dmitrov", "taldom", "lobnya", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
         ("Восток", ("balashiha", "reutov", "noginsk", "elektrostal", "pavlovskiy-posad")),
-        ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe", "zhukovskiy", "bronnitsy", "voskresensk", "kolomna")),
+        ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe", "zhukovskiy", "bronnitsy", "voskresensk", "egoryevsk", "kolomna")),
         ("Юго-запад", ("naro-fominsk",)),
         ("Юг", ("vidnoe", "podolsk", "domodedovo", "chekhov", "stupino", "serpuhov", "kashira")),
     ]
-    city_names = {slug: name for slug, _, name, *_ in GEO} | {"klin": klin.TOWN, "lobnya": lobnya.TOWN, "voskresensk": voskresensk.TOWN, "naro-fominsk": naro.TOWN, "bronnitsy": bronnitsy.TOWN, "taldom": "Талдом"}
+    city_names = {slug: name for slug, _, name, *_ in GEO} | {"klin": klin.TOWN, "lobnya": lobnya.TOWN, "voskresensk": voskresensk.TOWN, "naro-fominsk": naro.TOWN, "bronnitsy": bronnitsy.TOWN, "taldom": "Талдом", "egoryevsk": "Егорьевск"}
     city_rows = ''.join(
         f'<li><strong>{direction}</strong> — ' + ', '.join(
             '<a href="/geo/dolgoprudny/">Долгопрудный</a>' if slug == "dolgoprudny"
@@ -4134,7 +4138,7 @@ def mo_delivery_prose():
         ) + '</li>' for direction, slugs in directions
     )
     return (
-        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny", klin.TOWN: "klin", lobnya.TOWN: "lobnya", voskresensk.TOWN: "voskresensk", naro.TOWN: "naro-fominsk", bronnitsy.TOWN: "bronnitsy", "Талдом": "taldom"}).replace(
+        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny", klin.TOWN: "klin", lobnya.TOWN: "lobnya", voskresensk.TOWN: "voskresensk", naro.TOWN: "naro-fominsk", bronnitsy.TOWN: "bronnitsy", "Талдом": "taldom", "Егорьевск": "egoryevsk"}).replace(
             '<h3 id="ceny-vyshek-mo">', brand_routes.menu() + '<h3 id="ceny-vyshek-mo">') +
         mo_lift_delivery.LINK.replace('<a href=', '<a id="mo-route-lift" href=') +
         '<h2>Из чего складывается смета</h2>'
@@ -7380,6 +7384,17 @@ def build():
           faq_ld(faqs), local_business_ld()])
     pages += 1
 
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), ("Егорьевск", egoryevsk.URL)]
+    prose = egoryevsk.prose(rates) + "<h2>Частые вопросы</h2>" + faq_html(egoryevsk.FAQ)
+    page(egoryevsk.FILE, egoryevsk.TITLE, egoryevsk.DESC, crumbs,
+         hero("Московская область", egoryevsk.H1, egoryevsk.LEAD, None, show_hour=False,
+              cta_label="Рассчитать подачу", comparison_link=("#smena", "Цены за смену")),
+         body(prose, "", platform=True),
+         [breadcrumb_ld(crumbs), {**service_ld(egoryevsk.H1, egoryevsk.LEAD, None, area="Муниципальный округ Егорьевск"),
+                                  "url": SITE + egoryevsk.URL, "offers": [shifts.offer(shifts.LIFT)]},
+          faq_ld(egoryevsk.FAQ), local_business_ld()])
+    pages += 1
+
     crumbs = [home, ("Московская область", MO_DELIVERY_PATH), ("Талдом", taldom.URL)]
     lead = taldom.lead(rates)
     faqs = taldom.faqs()
@@ -8238,7 +8253,7 @@ def build():
     urls.append(lobnya.URL)
     urls.append(voskresensk.URL)
     urls.append(naro.URL)
-    urls.extend((bronnitsy.URL, taldom.URL, podolsk_lifts.URL))
+    urls.extend((bronnitsy.URL, taldom.URL, egoryevsk.URL, podolsk_lifts.URL))
     urls.append(troitsk.URL)
     urls.append(zelenograd.URL)
     urls.append(klin.URL)
@@ -8273,6 +8288,7 @@ def build():
         naro.URL: "0.8",
         bronnitsy.URL: "0.8",
         taldom.URL: "0.8",
+        egoryevsk.URL: "0.8",
         podolsk_lifts.URL: "0.8",
         troitsk.URL: "0.8",
         zelenograd.URL: "0.8",
