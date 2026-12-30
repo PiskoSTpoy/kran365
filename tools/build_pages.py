@@ -63,6 +63,7 @@ import lift_20
 import lift_22
 import lift_25
 import lift_30
+import lift_high
 import lift_offroad
 import crane_offroad
 import lift_telescope
@@ -815,7 +816,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if rel_path in (lift_16.FILE, lift_20.FILE, lift_25.FILE, lift_30.FILE):
         platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
-    if platform or rel_path in (ruza.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (ruza.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -885,7 +886,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = doc.replace('</body>', '<script src="/assets/mo-picker.js?v=14"></script>\n</body>')
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/oz-handoff.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/oz-handoff.js?v=1"></script>\n</body>')
-    if (platform or crane or rel_path in ("avtokrany/index.html", mo_lift_delivery.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE) or
+    if (platform or crane or rel_path in ("avtokrany/index.html", mo_lift_delivery.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_25.FILE, lift_30.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE) or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in LOCAL_AUTOCRANE_PAGES | {"moskva", "moskovskaya-oblast"})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=18', doc)
     if rel_path == "geo/moskva/index.html":
@@ -1101,6 +1102,7 @@ def pricing_md():
         "\n[Автовышка 45 м на КАМАЗ-43118 6×6](/avtovyshki/45-metrov/#kamaz-45). Габариты АГП-45Т и ML-45. Для шасси 6×6 цена и наличие по запросу.\n"
         "\n[Автовышка на час](/avtovyshki/na-chas/). Минимальная оплата и подача по запросу. Ставка за смену не определяет цену короткого выезда.\n"
         "\n[Сравнить 18 и 21 м для двух точек](/avtovyshki/18-metrov/#smena-18-21). Для [автовышки 50 м](/avtovyshki/50-metrov/#opory-50) укажите габариты въезда и площадки. Ставка и подача 50 м по запросу.\n"
+        "\n" + lift_high.SUMMARY + "\n" +
         "\n" + mo_lift_delivery.SUMMARY + "\n" +
         "\n[Автовышка с большой или поворотной люлькой](/avtovyshki/s-lyulkoy/). Смену и подачу рассчитываем по заданию. Укажите размер, поворот, нагрузку и вылет.\n"
         "\n[Телескопическая автовышка](/avtovyshki/teleskopicheskaya/). Тип стрелы обязателен — цена и наличие по запросу. Подача отдельно.\n"
@@ -3459,6 +3461,21 @@ def strela_prose(m_, pr, tn, faqs):
               '<a href="/krany-na-spetsshassi-all-terrain/">краны All Terrain</a>.</p>')
     h += ('<p><a href="/avtokrany/#arenda-avtokrana-po-dline-strely">'
           'Сравнить классы и цены для других длин стрелы от 21 до 70 м</a>.</p>')
+    if m_ == 56:
+        prices = dict(AVTOKRAN)
+        h += ('<h2 id="kran-60-t">Когда стоит запросить смету на автокран 60 т с гуськом</h2>'
+              '<p>Проверьте, что означает «56 м» в двух предложениях. Запись «40 + 16 м» может обозначать '
+              '40 м основной стрелы и 16 м удлинителя. Если проект требует основную стрелу не короче 56 м, '
+              'такой вариант не отвечает условию. У <a href="https://www.liebherr.com/en-int/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1060-3-1-5387256">'
+              'Liebherr LTM 1060-3.1</a> класса 60 т основная стрела до 48 м, '
+              'у <a href="https://www.sanyglobal.com/product/crane/truck_crane/80/497">SANY STC1000S</a> до 56 м.</p>'
+              '<p>Если заказчику нужна высота крюка 56 м и проект допускает гусёк, попросите специалиста проверить '
+              '<a href="/avtokrany/60-tonn/#liebherr-1060-3-1-vysota-kryuka-60-m">вариант 60 т на нужном вылете</a>. '
+              'Сравнивайте сметы только после подтверждения обеих схем подъёма.</p>'
+              f'<p>Ориентиры КРАН365 за смену для класса 60 т — {money(prices[60])}, для 90 т — {money(prices[90])}. '
+              f'Разница между базовыми суммами — {money(prices[90] - prices[60], estimate=True)}. '
+              'Если на эту же величину дороже окажутся подача, перевозка оснастки, сборка и остальные доплаты '
+              'для 60 т, итоговые цены сравняются. Запросите обе сметы на одну дату, адрес и продолжительность работы.</p>')
     if d.get("sources"):
         h += crane_sources_html(d["sources"])
 
@@ -6212,6 +6229,15 @@ def build():
           faq_ld(lift_25.FAQ), local_business_ld()])
     pages += 1
 
+    crumbs = [home, ("Автовышки", "/avtovyshki/"), ("60 и 70 метров", lift_high.URL)]
+    prose = lift_high.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_high.FAQ)
+    page(lift_high.FILE, lift_high.TITLE, lift_high.DESC, crumbs,
+         hero("Автовышки · по запросу", lift_high.H1, lift_high.LEAD, None, show_hour=False,
+              cta_label="Запросить стоимость", comparison_link=("#vylet", "Сравнить вылет")),
+         body(prose, related_geo(), platform=True),
+         [breadcrumb_ld(crumbs), service_ld(lift_high.H1, lift_high.LEAD, None),
+          faq_ld(lift_high.FAQ), local_business_ld()])
+
     crumbs = [home, ("Автовышки", "/avtovyshki/"), ("30 метров", lift_30.URL)]
     prose = lift_30.prose() + "<h2>Частые вопросы</h2>" + faq_html(lift_30.FAQ)
     page(lift_30.FILE, lift_30.TITLE, lift_30.DESC, crumbs,
@@ -7569,7 +7595,7 @@ def build():
         urls.append("/avtokrany/strela-%d-metrov/" % m_)
     for h,_ in VYSHKI:
         urls.append("/avtovyshki/%d-metrov/" % h)
-    urls.extend((lift_hour.URL, mo_lift_delivery.URL, lift_basket.URL, lift_telescope.URL, lift_16.URL, lift_20.URL, lift_22.URL, lift_25.URL, lift_30.URL, lift_offroad.URL))
+    urls.extend((lift_hour.URL, mo_lift_delivery.URL, lift_basket.URL, lift_telescope.URL, lift_16.URL, lift_20.URL, lift_22.URL, lift_25.URL, lift_30.URL, lift_high.URL, lift_offroad.URL))
     for s,_,_,_ in EKSK:
         urls.append("/ekskavatory/%s/" % s)
     for s,_,_,_ in SAMOSVAL:

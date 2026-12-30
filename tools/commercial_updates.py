@@ -59,6 +59,7 @@ COMMERCIAL_PATHS = (
     "/avtovyshki/40-metrov/",
     "/avtovyshki/45-metrov/",
     "/avtovyshki/50-metrov/",
+    "/avtovyshki/60-70-metrov/",
     "/kozlovye-krany/",
     "/avtokrany/marki/sany/",
     "/pnevmokolesnye-krany/",

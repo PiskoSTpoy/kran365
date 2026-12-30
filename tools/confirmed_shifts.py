@@ -54,6 +54,7 @@ def yandex_order(doc, file):
         "avtovyshki/18-metrov/index.html": (LIFT, "автовышки 18 м"),
         "uslugi/avtovyshka-dlya-zameny-svetilnikov/index.html": (LIFT, "автовышки для светильников"),
         "avtovyshki/index.html": (LIFT, "автовышки"),
+        "avtovyshki/60-70-metrov/index.html": (LIFT, "автовышки 60 или 70 м"),
         CRANE[1:] + "index.html": (CRANE, "автокрана 25 т"),
         LIFT[1:] + "index.html": (LIFT, "автовышки 28 м"),
     }.get(file)
