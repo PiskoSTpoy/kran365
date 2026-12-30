@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T18:21:18Z</updated>
+  <updated>2026-12-30T18:32:53Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -251,7 +251,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/na-chas/</id>
     <title>Аренда автовышки на час в Москве и области — цена выезда | КРАН365</title>
-    <updated>2026-12-30T14:54:27Z</updated>
+    <updated>2026-12-30T18:32:53Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/na-chas/" type="text/html" />
   </entry>
   <entry>
@@ -706,9 +706,15 @@
   </entry>
   <entry>
     <id>https://kran365.ru/geo/dolgoprudny/</id>
-    <title>Аренда автовышки и автокрана в Долгопрудном — цены | КРАН365</title>
-    <updated>2026-12-30T09:33:05Z</updated>
+    <title>Аренда автокрана в Долгопрудном — 25 т за 23 880 ₽ на 8 часов</title>
+    <updated>2026-12-30T18:32:53Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/dolgoprudny/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/dolgoprudny/avtovyshki/</id>
+    <title>Аренда автовышки в Долгопрудном — 28 м за 21 300 ₽ на 8 часов</title>
+    <updated>2026-12-30T18:32:53Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/dolgoprudny/avtovyshki/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/lobnya/</id>
