@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T08:18:38Z</updated>
+  <updated>2026-12-30T08:32:16Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T20:04:09Z</updated>
+    <updated>2026-12-30T08:32:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -233,7 +233,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 м в Москве — 21 300 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-29T20:36:06Z</updated>
+    <updated>2026-12-30T08:32:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -604,14 +604,14 @@
   </entry>
   <entry>
     <id>https://kran365.ru/geo/shchelkovo/</id>
-    <title>Аренда автокрана и автовышки в Щёлково — цены за смену</title>
-    <updated>2026-12-30T07:26:25Z</updated>
+    <title>Аренда автовышки и автокрана в Щёлково — цены за 8 часов</title>
+    <updated>2026-12-30T08:32:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/shchelkovo/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/korolev/</id>
-    <title>Аренда автокрана и автовышки в Королёве — цены за 8 часов</title>
-    <updated>2026-12-30T07:10:54Z</updated>
+    <title>Аренда автовышки и автокрана в Королёве — цены за 8 часов</title>
+    <updated>2026-12-30T08:32:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/korolev/" type="text/html" />
   </entry>
   <entry>
@@ -665,7 +665,7 @@
   <entry>
     <id>https://kran365.ru/geo/reutov/</id>
     <title>Аренда автовышки и автокрана в Реутове — цены за 8 часов</title>
-    <updated>2026-12-29T20:49:55Z</updated>
+    <updated>2026-12-30T08:32:16Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/reutov/" type="text/html" />
   </entry>
   <entry>
