@@ -47,6 +47,9 @@ def yandex_order(doc, file):
     target = {
         "avtokrany/index.html": (CRANE, "автокрана"),
         "blog/skolko-vesit-blok-fbs-kakoy-kran-nuzhen/index.html": (CRANE, "автокрана для ФБС"),
+        "blog/avtovyshka-dlya-remonta-dymohoda/index.html": (LIFT, "автовышки для доступа к дымоходу"),
+        "avtovyshki/16-metrov/index.html": (LIFT, "автовышки 16 м"),
+        "uslugi/razgruzka-konteynerov/index.html": (CRANE, "автокрана для контейнера"),
         "blog/vylet-avtovyshki-18-metrov-nagruzka-v-lyulke/index.html": (LIFT, "автовышки для фонарей"),
         "avtovyshki/18-metrov/index.html": (LIFT, "автовышки 18 м"),
         "uslugi/avtovyshka-dlya-zameny-svetilnikov/index.html": (LIFT, "автовышки для светильников"),

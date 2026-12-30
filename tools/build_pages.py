@@ -962,6 +962,14 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         marker = '<h2 id="gabarity-18">'
         assert marker in doc
         doc = doc.replace(marker, '<p><a href="/blog/vylet-avtovyshki-18-metrov-nagruzka-v-lyulke/">Как проверить вылет автовышки 18 м при нагрузке 120 кг</a> на примере двух моделей Multitel.</p>' + marker, 1)
+    if rel_path == "geo/ramenskoe/index.html":
+        marker = '<h2 id="podacha-tehniki-v-ramenskom">'
+        assert doc.count(marker) == 1
+        doc = doc.replace(marker, '<h3>Как согласовать погрузку контейнера в Раменском</h3><p>Если склад пропускает машины по одной, узнайте у диспетчера КПП, смогут ли кран и контейнеровоз находиться на площадке одновременно. Отметьте на фото, где остановится прицеп и какой стороной к воротам стоят двери контейнера. Для вывоза со склада укажите два времени — когда откроют въезд и когда перевозчик подаст машину.</p><p><a href="/uslugi/razgruzka-konteynerov/#pogruzka-na-konteynerovoz">Как сравнить стоимость погрузки автокраном при подаче контейнеровоза вовремя и с задержкой</a>.</p>' + marker, 1)
+    if rel_path == "geo/dmitrov/index.html":
+        marker = '<h2 id="podacha-tehniki-v-dmitrove">'
+        assert doc.count(marker) == 1
+        doc = doc.replace(marker, '<h3>Автовышка для доступа к дымоходу под Дмитровом</h3><p>Для выезда в СНТ пришлите точку въезда в посёлок и отдельно отметьте калитку или ворота нужного участка. Если дом на склоне, покажите, насколько двор выше проезда. При заказе с улицы этот перепад меняет высоту подъёма. Со стороны двора помехой может оказаться навес сразу за воротами.</p><p><a href="/blog/avtovyshka-dlya-remonta-dymohoda/">Сравните два подъезда к трубе на крыше и подготовьте фото для подбора мини-автовышки</a>.</p>' + marker, 1)
     doc = shifts.yandex_order(doc, rel_path)
     doc = shifts.rental_contacts(doc, rel_path)
     doc = moscow_districts.route_quote(doc, rel_path)
@@ -1322,6 +1330,7 @@ BLOG_TITLE_SHORT = {
 }
 
 BLOG_META_DESCRIPTION = {
+    "avtovyshka-dlya-remonta-dymohoda": "Как заказать мини-автовышку для доступа к трубе на крыше. Расчёт расстояния с улицы и со двора, пример нагрузки 105 кг и список фото для сметы.",
     "vylet-avtovyshki-18-metrov-nagruzka-v-lyulke": "Вылет двух автовышек 18 м по данным Multitel. Как проверить по диаграмме точку в 9,5 м при нагрузке 120 кг и запросить смету на замену шести фонарей.",
     "kran-vyshka-dlya-zameny-vyveski": "Что заказать для ремонта подсветки и замены короба. Пример для двух монтажников и вывески длиной 4 м, расчёт аренды вышки и автокрана на смену.",
     "avtovyshka-na-dva-chasa-dlya-vyveski": "Два часа на монтаж и 50 минут на въезд и выезд. Как сравнить минимальную оплату, округление времени и цену смены автовышки с подачей в Москве.",
@@ -5028,6 +5037,7 @@ BLOG_LIFT_GUIDES = ROOF_GUIDES | BLOG_CREW_DOCUMENTS | {
 
 BLOG_COVERS = {
     'razgruzka-dvuh-fur-za-smenu-avtokrana': ('/assets/img/avtokran-kamaz-galichanin.jpg', 1400, 933, 'Автокран «Галичанин» на шасси КАМАЗ', 'Для расчёта нужны два времени прибытия и крайний срок выезда крана.'),
+    'avtovyshka-dlya-remonta-dymohoda': ('/assets/img/avtovyshka-s-pustoy-lyulkoy-moskva.jpg', 1400, 933, 'Автовышка на улице у фонарного столба', 'Если вышка останется на улице, укажите расстояние от места стоянки до забора и от забора до дома.'),
     'vylet-avtovyshki-18-metrov-nagruzka-v-lyulke': ('/assets/img/avtovyshka-s-pustoy-lyulkoy-moskva.jpg', 1400, 933, 'Автовышка на улице у фонарного столба', 'Пришлите фотографию, где одновременно видно место стоянки, опору и кронштейн светильника.'),
     'kran-vyshka-dlya-zameny-vyveski': ('/assets/img/avtovyshka-s-pustoy-lyulkoy-moskva.jpg', 1400, 933, 'Автовышка с пустой рабочей люлькой', 'Для подбора вышки укажите общий вес бригады, инструмента и материалов в люльке.'),
     'avtovyshka-na-dva-chasa-dlya-vyveski': ('/assets/img/avtovyshka-s-pustoy-lyulkoy-moskva.jpg', 1400, 933, 'Автовышка с люлькой', 'Уточните, с какого момента начинается оплата времени у магазина.'),
