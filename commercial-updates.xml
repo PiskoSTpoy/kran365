@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T16:54:38Z</updated>
+  <updated>2026-12-30T17:10:08Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -220,8 +220,8 @@
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/21-metrov/</id>
-    <title>Аренда автовышки 21 м в Москве — стоимость смены | КРАН365</title>
-    <updated>2026-12-30T14:31:28Z</updated>
+    <title>Аренда автовышки 21 метр в Москве от 19 900 ₽ за смену | КРАН365</title>
+    <updated>2026-12-30T17:10:08Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/21-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -281,7 +281,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/30-metrov/</id>
     <title>Аренда автовышки 30 метров в Москве и МО с оператором | КРАН365</title>
-    <updated>2026-12-29T09:39:20Z</updated>
+    <updated>2026-12-30T17:10:08Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/30-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -299,7 +299,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/32-metrov/</id>
     <title>Аренда автовышки 32 м в Москве — от 23 880 ₽/смена | КРАН365</title>
-    <updated>2026-12-30T15:31:37Z</updated>
+    <updated>2026-12-30T17:10:08Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/32-metrov/" type="text/html" />
   </entry>
   <entry>
