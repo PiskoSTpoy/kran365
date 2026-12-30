@@ -52,7 +52,8 @@
     }
     if (path === '/kontakty/') return 'Контакты';
     if (path.startsWith('/avtovyshki/') || document.getElementById('f-platform-class')) return 'Автовышка';
-    if (path.startsWith('/avtokrany/') || path === '/blog/montazh-metallokonstrukciy-avtokranom/') return 'Автокран';
+    if (path.startsWith('/avtokrany/') || path === '/krany-na-spetsshassi-all-terrain/' ||
+        path === '/blog/montazh-metallokonstrukciy-avtokranom/') return 'Автокран';
     if ([
       '/uslugi/podem-na-kryshu/', '/uslugi/montazh-angara/', '/uslugi/montazh-metallokonstrukciy/'
     ].includes(path)) {
@@ -66,6 +67,9 @@
     // Для разгрузки фур и других задач заказчик может выбрать несколько видов техники.
     if (path.startsWith('/uslugi/')) return 'Услуги';
     if (!path.startsWith('/geo/') || !document.getElementById('f-order-area')) return '';
+    var kind = document.getElementById('f-lobnya-kind');
+    if (kind && kind.value === 'Обе машины') return 'Автокран и автовышка';
+    if (kind && machineSection(kind.value)) return machineSection(kind.value);
     var local = document.getElementById('local-mode');
     if (local) {
       if (local.value === 'crane') return 'Автокран';

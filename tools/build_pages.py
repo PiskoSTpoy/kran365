@@ -1015,6 +1015,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = at_routes.apply(rel_path, doc)
     doc = reutov_totals.apply(rel_path, doc)
     doc = order_privacy.protect(doc)
+    if rel_path in (lobnya.FILE, chassis_hire.SLUG + '/index.html'):
+        doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=27')
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
