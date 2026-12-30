@@ -242,7 +242,7 @@ INQUIRY_HEIGHTS = (15, 16, 20, 22, 24, 25, 30)
 
 
 def extra_lift_choices(slug):
-    town = {"reutov": "Реутове", "ramenskoe": "Раменском"}[slug]
+    town = {"shchelkovo": "Щёлково", "reutov": "Реутове", "ramenskoe": "Раменском"}[slug]
     links = " · ".join(
         f'<a href="#order" data-local-mode="lift" data-class="{n}" style="white-space:nowrap">{n} м</a>'
         for n in INQUIRY_HEIGHTS
@@ -650,7 +650,7 @@ def _order_fields(doc, slug, cranes, lifts):
     if slug == 'odincovo':
         lift_details = west_rental.LIFT + lift_details
     inquiry = ()
-    if slug in {"ramenskoe", "reutov"}:
+    if slug in {"ramenskoe", "reutov", "shchelkovo"}:
         inquiry = INQUIRY_HEIGHTS
         lift_details = """<div class="field">
           <label for="local-lift-boom">Предпочтение по стреле автовышки</label>

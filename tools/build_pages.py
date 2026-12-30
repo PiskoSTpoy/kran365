@@ -66,6 +66,7 @@ import taldom
 import mo_schedule_links
 import mytishchi_drive
 import local_dispatch
+import shchelkovo_lift
 import podolsk_lifts
 import podolsk_gates
 import chassis_hire
@@ -1109,6 +1110,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         pos = doc.index("</table>", doc.index('id="ceny-avtovyshek"')) + len("</table>")
         doc = doc[:pos] + local_rental.extra_lift_choices(rel_path.split("/")[1]) + doc[pos:]
     doc = local_dispatch.apply(rel_path, doc)
+    doc = shchelkovo_lift.apply(rel_path, doc)
     if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", f"blog/{slab_order.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     out = os.path.join(ROOT, rel_path)
@@ -3349,7 +3351,7 @@ def boom_class_prices(length):
 # Classes in the same order as the factory examples on each boom page.
 BOOM_MODEL_CLASSES = {
     30: (32, 25, 25),
-    50: (70, 80),
+    50: (70, 80, 80),
     60: (100, 100, 90, 80, 150, 250),
     70: (120, 250, 230, 200),
 }
@@ -6554,7 +6556,7 @@ def build():
         service = service_ld(h1, lead, None)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(d["faqs"]), local_business_ld()]
         description = (seo_desc("Аренда автокранов SANY в Москве и области",
-                                "STC300T5 на 30 т, STC550T5 на 55 т и STC1200T5 на 120 т по запросу. Цены классов 25, 50, 60 и 70 т",
+                                "Сравните модели от 25 до 120 т. Для крана 80 т выберите STC800 или STC800T5",
                                 "Смета по адресу и дате") if sany else
                        seo_desc("Аренда автокранов Terex Demag в Москве и области",
                                 "Модели AC 100-4L и AC 250-5, обозначения Tadano, габариты и расчёт подачи") if slug == "terex" else
@@ -6886,7 +6888,7 @@ def build():
             models += (boom_quote_option(m_),)
             details = {
                 30: "Галичанин 25 и 32 т, цены за одну и две смены, расчёт высоты и вылета",
-                50: "Ставка за смену для 70 т, расчёт по запросу для 80 т, вылет и подача",
+                50: "Сравните условия аренды кранов 70 и 80 т, включая SANY STC800. Запросите расчёт подачи",
                 60: f"Смена 90 т {money(rates[90])}, 100 т {money(rates[100])} без подачи. Сравните шесть моделей",
                 70: f"SANY STC1200T5 на 120 т по запросу. Смена 250 т {money(rates[250])} без подачи. Расчёт перевозки противовеса",
             }
@@ -7469,6 +7471,13 @@ def build():
             desc = 'Заказать технику в Химках можно круглосуточно по телефону +7 (905) 553-58-69. Автокран 25 т — 23 880 ₽, автовышка 28 м — 21 300 ₽ за 8 часов. Подача отдельно.'
             hero_lead = 'Позвоните в КРАН365 по номеру +7 (905) 553-58-69. Принимаем заявки круглосуточно. В Химках дорожный автокран 25 т стоит 23 880 ₽ за 8 часов, автовышка 28 м — 21 300 ₽ за 8 часов. Оператор и топливо входят в цену, подача оплачивается отдельно.'
             faqs = [('По какому телефону заказать автокран в Химках?', 'Телефон КРАН365 — +7 (905) 553-58-69. Для расчёта подачи назовите дату, адрес и место въезда. Для подбора крана укажите массу груза, высоту подъёма и вылет.'), *faqs]
+        if slug == "shchelkovo":
+            faqs.insert(0, (
+                "Как рассчитать аренду автовышки 22 м на несколько часов в Щёлково?",
+                "Выберите вышку 22 м и срок «Несколько часов». Если светильники в разных частях двора доступны в разное время, "
+                "укажите оба интервала в поле «Доступ к опорам». Попросите сравнить короткий выезд с полной сменой. "
+                "КРАН365 уточнит минимальную оплату, подачу и наличие машины по адресу и дате."
+            ))
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
             prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, <a href="/geo/lobnya/">Лобня</a>')

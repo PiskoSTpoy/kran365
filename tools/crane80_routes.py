@@ -15,7 +15,7 @@ ROUTES = {
     ),
     "avtokrany/strela-50-metrov/index.html": (
         "Для Grove GMK4080-3 класса 80 т стоимость рассчитываем отдельно.",
-        f'Для <a href="{PRICE}">Grove GMK4080-3 класса 80 т</a> стоимость рассчитываем отдельно.',
+        f'Для <a href="{PRICE}">Grove GMK4080-3 и SANY STC800 класса 80 т</a> стоимость рассчитываем отдельно.',
     ),
     "avtokrany/strela-60-metrov/index.html": (
         '<span>Класс 80 т. У <a href="/avtokrany/strela-50-metrov/',
