@@ -1185,6 +1185,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = lift_compare28.enhance(rel_path, doc)
     doc = hire_request.enhance(rel_path, doc)
     doc = lift_options.enhance(rel_path, doc, dict(VYSHKI))
+    doc = basket_40.enable_selector(rel_path, doc)
     doc = brand_quotes.enhance(rel_path, doc)
     doc = two_machines.enhance(rel_path, doc)
     if rel_path in unload_lot.FILES:

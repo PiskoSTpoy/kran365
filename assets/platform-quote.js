@@ -48,6 +48,60 @@
   const load = document.getElementById('f-platform-load');
   const boom = document.getElementById('f-platform-boom');
   const basket = document.getElementById('f-basket-turn');
+  // Сравнение только каталожных габаритов. Доступ к точке проверяет диспетчер.
+  const side = document.getElementById('basket-side');
+  const size = side && document.getElementById('f-basket-size');
+  if (size) {
+    const block = document.getElementById('basket-width');
+    const check = block.querySelector('output');
+    const use = block.querySelector('button');
+    const models = Array.from(block.querySelectorAll('[data-side-mm]'));
+    const metres = mm => (mm / 1000).toLocaleString('ru-RU', {maximumFractionDigits: 3});
+    let previous = '';
+    function compare() {
+      const raw = side.value.trim();
+      const mm = /^\d{1,2}(?:[.,]\d{1,3})?$/.test(raw) ? Math.round(Number(raw.replace(',', '.')) * 1000) : 0;
+      use.disabled = !mm;
+      side.setAttribute('aria-invalid', String(!mm));
+      for (const model of models) {
+        const diff = Number(model.dataset.sideMm) - mm;
+        model.querySelector('span').textContent = !mm ? '' : !diff ? ' — ровно по размеру' :
+          diff > 0 ? ' — больше на ' + metres(diff) + ' м' : ' — не хватает ' + metres(-diff) + ' м';
+      }
+      check.textContent = !mm ? 'Введите размер в метрах, например 3,2.' :
+        models.some(row => row.dataset.sideMm >= mm)
+          ? 'Уточним внутренний размер, вылет и нагрузку для вашей точки.'
+          : 'У всех примеров сторона короче. Запросите подбор другой платформы.';
+      return mm;
+    }
+    use.addEventListener('click', () => {
+      const mm = compare();
+      if (!mm) return;
+      const request = 'Сторона люльки вдоль фасада от ' + metres(mm) + ' м';
+      const custom = size.value.trim() && size.value !== previous;
+      if (!custom) {
+        size.value = previous = request;
+        size.dispatchEvent(new Event('input', {bubbles: true}));
+      }
+      const note = document.getElementById('basket-requirement');
+      note.textContent = custom && size.value !== request
+        ? 'Сохранили ваш текст. Для добавления требования укажите вручную «' + request + '».'
+        : 'Проверьте размер и укажите высоту точки, вылет и вес людей с инструментом.';
+      for (let el = size.parentElement; el; el = el.parentElement) {
+        if (el.tagName === 'DETAILS') el.open = true;
+      }
+      size.focus({preventScroll:true});
+      size.scrollIntoView({block:'center'});
+    });
+    size.addEventListener('input', () => { document.getElementById('basket-requirement').textContent = ''; });
+    side.addEventListener('input', compare);
+    side.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); use.click(); }
+    });
+    block.hidden = false;
+    compare();
+  }
+
   const two = document.getElementById('f-platform-two');
   const compact = document.getElementById('f-platform-compact');
   const access = document.getElementById('f-platform-terrain');
@@ -204,7 +258,7 @@
     else if (basket) basket.removeAttribute('data-lift-detail');
     if (yard?.checked) yard.dataset.liftDetail = 'Проверка';
     else if (yard) yard.removeAttribute('data-lift-detail');
-    const review = !!basket || yard?.checked || conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
+    const review = !!basket || size?.value.trim() || yard?.checked || conflict || spec || boom?.value || two?.checked || compact?.checked || access?.value;
     if (access) {
       const needed = !!access.value;
       document.getElementById('platform-approach').hidden = !needed;
@@ -294,6 +348,7 @@
         result.textContent = conflict ? warning : two?.checked
           ? 'Запросим смету на две машины одновременно. Срок укажите для каждой. Цена по запросу.'
           : yard?.checked ? 'Для проверки въезда и опор нужны размеры площадки и проезда. Цена по запросу.'
+          : size?.value.trim() ? 'Размеры, нагрузку и наличие проверим для конкретной машины. Цена по запросу.'
           : basket ? 'Размеры, нагрузку, наличие и стоимость уточним для выбранной люльки.'
           : 'Комплектацию, наличие и цену уточним по заданию. Ставка из таблицы не применяется.';
       } else if (comparing) {
@@ -327,7 +382,7 @@
     }
   }
   // Удаление точки вызывает input на скрытом списке внутри route.
-  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, basket, yard, two, compact, access, route].filter(Boolean)) {
+  for (const field of [height, count, hourly, compareTime, point, floorHeight, reach, load, boom, basket, size, yard, two, compact, access, route].filter(Boolean)) {
     field.addEventListener('input', update);
     field.addEventListener('change', update);
   }
