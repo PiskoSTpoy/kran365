@@ -34,6 +34,76 @@
   let selection = {};
   let rows;
 
+  // Время на площадке не заполняет оплачиваемые часы в полученной смете.
+  const timeBox = byId('rv-time');
+  const operation = byId('f-roof-operation');
+  const schedule = byId('f-rv-time');
+  const addTime = byId('rv-apply-time');
+  const clocks = ['ready', 'start', 'finish', 'truck'].map(key => byId('rv-' + key));
+  const replacement = 'Замена оборудования';
+
+  function transfer(text) {
+    byId('rv-transferred').hidden = !text;
+    if (schedule.value === text) return;
+    schedule.value = text;
+    schedule.dispatchEvent(new Event('input', {bubbles:true}));
+    byId('rv-time-status').textContent = text ? 'График добавлен. Проверьте заявку перед копированием.' :
+      'График убран из заявки. Чтобы передать новые часы, добавьте график повторно.';
+  }
+
+  function pauses() {
+    let result, request = '';
+    const [ready, start, finish, truck] = clocks.map(c => c.valueAsNumber / 60000);
+    if (clocks.some(c => !c.value || !c.validity.valid)) {
+      result = 'Заполните все четыре поля, чтобы оценить время ожидания.';
+    } else if (finish <= Math.max(ready, start)) {
+      result = 'Проверьте время. Готовность к погрузке должна быть позже начала работ и готовности крана в тот же день.';
+    } else {
+      const first = Math.max(0, start - ready);
+      const last = Math.max(0, truck - finish);
+      result = 'До начала работ — ' + first + ' мин, до погрузки — ' + last +
+        ' мин. Возможное ожидание крана за день — ' + (first + last) + ' мин.';
+      const [a, b, c, d] = clocks.map(clock => clock.value);
+      request = 'Один день, МСК. Кран готов в ' + a + ', доступ на крышу с ' + b +
+        ', к ' + c + ' остаётся погрузить старый блок, машина для вывоза готова с ' + d +
+        '. ' + result + (last > 0 ?
+          ' Прошу сравнить один выезд с ожиданием и повторную подачу для погрузки. Укажите оплачиваемые часы и доплаты отдельно.' :
+          ' Прошу рассчитать выезд с подачей и уточнить, какое время оплачивается сверх смены.');
+    }
+    byId('rv-pauses').textContent = result;
+    addTime.disabled = !request;
+    if (schedule.value && (operation.value !== replacement || request !== schedule.value)) transfer('');
+    return request;
+  }
+
+  for (const event of ['input', 'change']) {
+    timeBox.addEventListener(event, pauses);
+    operation.addEventListener(event, pauses);
+  }
+  addTime.addEventListener('click', () => {
+    const text = pauses();
+    if (!text) return;
+    operation.value = replacement;
+    operation.dispatchEvent(new Event('input', {bubbles:true}));
+    transfer(text);
+    schedule.focus({preventScroll:true});
+    schedule.scrollIntoView({block:'center'});
+  });
+  byId('rv-remove-time').addEventListener('click', () => {
+    transfer('');
+    operation.focus();
+  });
+  function resetTime() {
+    for (const c of clocks) c.value = '';
+    pauses();
+  }
+  budget.querySelector('[data-reset-budget]').addEventListener('click', resetTime);
+  order.addEventListener('reset', resetTime);
+  order.addEventListener('submit', pauses, true);
+  window.addEventListener('pageshow', pauses);
+  timeBox.hidden = false;
+  pauses();
+
   function display(text, data) {
     rows = data;
     result.textContent = text;

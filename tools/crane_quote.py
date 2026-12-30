@@ -24,7 +24,7 @@ def catalog_order(doc):
     # Порядок важен. Сначала калькулятор записывает текущую сумму, затем её читает печатный лист.
     doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/crane-delivery.css?v=1">\n</head>')
     doc = doc.replace('<script src="/assets/shift-sheet.js?v=2"></script>',
-                      '<script src="/assets/crane-delivery.js?v=17"></script>\n'
+                      '<script src="/assets/crane-delivery.js?v=18"></script>\n'
                       '<script src="/assets/shift-sheet.js?v=6"></script>')
     doc = doc.replace('Что нужно и на какой объект</label>', 'Задача и требования к крану</label>')
     doc = doc.replace('Техника или задача, адрес и дата', 'Например, монтаж фермы, нужен гусёк')
@@ -151,7 +151,7 @@ def enhance(doc, tn=None):
     <small id="kk-ballast-note">Введите сумму из сметы, если перевозка оплачивается отдельно. Если она включена или не нужна, укажите 0. Оставьте поле пустым, если стоимость неизвестна.</small>
   </div>
   """ + marker)
-    doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={16 if tn == 50 else 14}"></script>\n'
+    doc = doc.replace('</body>', f'<script src="/assets/crane-delivery.js?v={18 if tn == 25 else 16 if tn == 50 else 14}"></script>\n'
                       f'<script src="/assets/shift-sheet.js?v={sheet}"></script>\n</body>')
     doc = doc.replace('Укажите технику, адрес и дату работ.', 'Укажите адрес и дату работ. Наличие машины подтвердит диспетчер.')
     doc = doc.replace('<div class="field"><label for="f-phone">',

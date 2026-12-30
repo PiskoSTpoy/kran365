@@ -393,6 +393,15 @@
   }
   get('autocrane-estimate').addEventListener('input', recalculate);
   get('autocrane-estimate').addEventListener('change', recalculate);
+  if (location.pathname === '/avtokrany/25-tonn/') {
+    // В оглавлении тот же якорь открывает расчёт без изменения срока.
+    const pair = document.querySelector('.crane-terms a[href="#podacha-i-smeny"]');
+    pair?.addEventListener('click', event => {
+      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.button) return;
+      shifts.value = '2';
+      changed(shifts);
+    });
+  }
   const transfer = get('kk-request');
   transfer.addEventListener('click', event => {
     usingCalculator = true;
@@ -477,7 +486,19 @@
           if (/^\d{1,8}(?:[.,]\d{1,2})?$/.test(value)) data[key] = value;
         }
       }
-      try { sessionStorage.setItem(handoff, JSON.stringify(data)); } catch {}
+      try { sessionStorage.setItem(handoff, JSON.stringify(data)); }
+      catch {
+        // Если хранилище закрыто, передаём только срок и выбор между сменами.
+        if (type.value !== '/avtokrany/25-tonn/' || !shifts.validity.valid ||
+            !Number.isInteger(shifts.valueAsNumber)) return;
+        const params = new URLSearchParams({shifts: String(shifts.valueAsNumber)});
+        if (shifts.valueAsNumber > 1 && ['stay', 'return'].includes(overnight.value)) {
+          params.set('night', overnight.value);
+        }
+        const link = event.currentTarget;
+        link.href = type.value + '#podacha-i-smeny?' + params;
+        setTimeout(refresh, 0);
+      }
     });
   } else if (!multiClass && model && (location.hash === '#autocrane-estimate' ||
       (location.pathname === '/avtokrany/50-tonn/' && location.hash === '#sany-stc500t5-opory'))) {

@@ -9,9 +9,66 @@ import check_catalog_order as cat
 from roof_access import FILE
 
 
+def check_pauses(q, draft):
+    """Два перерыва без сметы. Часы ожидания не становятся платными автоматически."""
+    clocks = [q('#rv-' + key) for key in ('ready', 'start', 'finish', 'truck')]
+    ready, start, finish, truck = clocks
+    apply = q('#rv-apply-time')
+    result = q('#rv-pauses')
+    saved = q('#f-rv-time')
+
+    def transferred(total):
+        assert f'за день — {total} мин' in result.inner_text()
+        apply.click()
+        text = draft()
+        value = saved.input_value()
+        assert value and saved.is_visible() and text.count(value) == 1, text
+        assert all(clock.input_value() in value for clock in clocks)
+        assert result.inner_text() in value
+        assert q('#roof-work').input_value() == q('#f-roof-operation').input_value() == 'Замена оборудования'
+        assert 'КПП 889' in text and '₽' not in text and not q('#rv-hours').input_value()
+        return value
+
+    def cleared():
+        assert saved.is_hidden() and not saved.input_value() and not q('#order-copy-text').input_value()
+        text = draft()
+        assert 'График замены:' not in text and 'КПП 889' in text
+
+    assert apply.is_disabled()
+    for clock, value in zip(clocks, ('08:00', '10:00', '14:00', '16:00')):
+        clock.fill(value)
+    first = transferred(240)
+    assert first.count('120 мин') == 2 and 'повторную подачу' in first
+    truck.fill('15:15')
+    cleared()
+    assert '75 мин' in transferred(195)
+    finish.fill('')
+    assert apply.is_disabled()
+    cleared()
+    finish.fill('09:59')
+    assert apply.is_disabled()
+    finish.fill('14:00')
+    ready.fill('10:00')
+    truck.fill('13:30')
+    transferred(0)
+    q('#rv-remove-time').click()
+    cleared()
+    start.fill('10:15')
+    transferred(15)
+    start.evaluate("el=>el.value='10:30'")
+    assert 'График замены:' not in draft() and not saved.input_value()
+    transferred(30)
+    q('#roof-work').select_option(label='Спуск оборудования')
+    cleared()
+    transferred(30)
+    q('[data-reset-budget]').click()
+    cleared()
+    assert apply.is_disabled() and all(not clock.input_value() for clock in clocks)
+
+
 def check(browser, width, shots):
     page = browser.new_page(viewport={'width':width,'height':870}, reduced_motion='reduce',
-                            accept_downloads=True, service_workers='block')
+                            accept_downloads=True, service_workers='block', offline=True)
     page.set_default_timeout(4500)
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
@@ -22,6 +79,15 @@ def check(browser, width, shots):
     q('#f-phone').fill('70000000000')
     q('#f-consent').evaluate('x=>x.checked=true')
     q('#f-order-address').fill('КПП 889')
+
+    def draft():
+        q('#orderForm').evaluate("f=>{window.draft=null;f.requestSubmit()}")
+        txt = page.evaluate('window.draft')
+        assert txt and txt == q('#order-copy-text').input_value()
+        return txt.replace(chr(160),' ')
+
+    check_pauses(q, draft)
+    q('#f-roof-operation').select_option(label='Подъём оборудования')
     q('#rv-task').click()
     assert q('#roof-work').input_value() == q('#f-roof-operation').input_value() == 'Замена оборудования'
     joint = q('[data-joint-shift]')
@@ -31,12 +97,6 @@ def check(browser, width, shots):
     fields = q('#rv-lines input')
     status = q('#rv-result')
     save = q('#rv-save')
-
-    def draft():
-        q('#orderForm').evaluate("f=>{window.draft=null;f.requestSubmit()}")
-        txt = page.evaluate('window.draft')
-        assert txt and txt == q('#order-copy-text').input_value()
-        return txt.replace(chr(160),' ')
 
     def fill(hours='1,5', hourly='2 000'):
         for k,v in zip(('one', 'extra', 'hours', 'rate', 'both', 'more'), ('3000','0',hours,hourly,'6000','0')):
@@ -105,7 +165,7 @@ def check(browser, width, shots):
     assert '₽' not in draft() and not errors, errors
     assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
     page.close()
-    print(width,'OK replacement, threshold, CSV, mass, duration, task, reset', flush=True)
+    print(width,'OK pauses, draft, replacement, threshold, CSV, mass, duration, task, reset', flush=True)
 
 
 if __name__=='__main__':

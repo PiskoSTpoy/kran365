@@ -1428,7 +1428,7 @@ BLOG_TITLE_SHORT = {
     "skolko-vesit-zhelezobetonnaya-svaya-kakoy-kran-nuzhen": "Вес железобетонной сваи и подбор крана",
     "montazh-lestnichnyh-marshey-kranom": "Монтаж лестничных маршей и площадок краном",
     "gruzovaya-harakteristika-avtokrana": "Грузовая характеристика автокрана на примерах",
-    "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — расчёт на колонну и тонну",
+    "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — расчёт на колонну",
     "arenda-manipulyatora-gruzopodemnost-borta-i-strely": "Грузоподъёмность манипулятора: борт, стрела и вылет",
     "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве",
     "prostoy-tehniki-na-obekte-kto-platit": "Простой автокрана: кто платит и как считают",
@@ -1602,7 +1602,7 @@ BLOG_META_DESCRIPTION = {
     "montazh-kryshnogo-ventilyatora-avtokranom": "Масса двух исполнений ВКР-8, схема кровли и место приёмки. Что указать при заказе автокрана для замены крышного вентилятора.",
     "podem-ventilyacionnoy-ustanovki-avtokranom": "Как подготовить секции вентиляционной установки к подаче на кровлю. Ведомость грузовых мест, очерёдность подъёма и расчёт смены автокрана.",
     "razgruzka-chillera-avtokranom": "Что запросить у поставщика чиллера для разгрузки автокраном. Как разделить в смете снятие с машины, подачу на кровлю и перемещение до рамы.",
-    "montazh-metallokonstrukciy-avtokranom": "Монтаж колонн автокраном в Москве и области. Сколько стоит смена в пересчёте на одну колонну и тонну стали. Как сравнить аренду со сметой монтажников.",
+    "montazh-metallokonstrukciy-avtokranom": "Монтаж колонн автокраном в Москве и области. Пример для четырёх колонн по 1,8 т. Как сравнить аренду крана со сметой монтажников.",
     "kran-dlya-montazha-angara": "Как подобрать автокран для ангара по ведомости колонн, ферм и прогонов. Что включить в заявку и от чего зависит число смен.",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen":
         "Масса плит ПК по заводским таблицам. Как проверить автокран на вылетах 10 и 18 м "
@@ -2366,7 +2366,7 @@ def autocrane_shift_calculator(fixed=None, *, regional=False):
     compare = '' if fixed else ' · <a id="kk-details" href="#arenda-avtokrana-po-gruzopodyomnosti">Условия аренды</a>'
     if regional:
         compare = compare.replace('href="#', 'href="/avtokrany/#')
-    if fixed is None:
+    if fixed in (None, 25):
         options = [o.replace(' data-rate=', ' data-shift-hours="8" data-rate=') if shifts.CRANE in o else o for o in options]
     label = f'Количество смен автокрана {fixed} т' if fixed else 'Количество смен'
     type_field = 'hidden' if fixed else 'class="field"'
@@ -6566,7 +6566,11 @@ def build():
         # intro[0] — развёрнутый ответ с фактом; выносим его в hero-lead (это intro-ответ страницы),
         # кроме случая с доверенной ссылкой в первом абзаце (hero экранирует). Тогда — angle.
         if slug == "podem-na-kryshu":
-            faqs = [*roof_access.questions(dict(AVTOKRAN), dict(VYSHKI)), *faqs]
+            faqs = [("Как оценить время ожидания автокрана при замене оборудования на кровле?",
+                     "Сложите две паузы без другой работы. Первая длится от готовности крана до допуска на крышу, "
+                     "вторая — от готовности снятого блока к погрузке до прибытия машины за ним. "
+                     "Две паузы по два часа дают четыре часа ожидания. Какая часть войдёт в смену и сколько придётся доплатить, уточните в смете."),
+                    *roof_access.questions(dict(AVTOKRAN), dict(VYSHKI)), *faqs]
         if slug == "montazh-metallokonstrukciy":
             crane32 = dict(AVTOKRAN)[32]
             lift28 = dict(VYSHKI)[28]
@@ -6587,20 +6591,23 @@ def build():
         cabin = slug == "ustanovka-bytovki"
         roof_lift = slug == "podem-na-kryshu"
         if roof_lift:
+            prose = ('<p><a href="#pauzy-krana">Посчитать время ожидания крана по графику работ</a>. '
+                     'Если перевозчик заберёт старый блок позже, укажите время его приезда. '
+                     'Ставка за простой для этого расчёта не нужна.</p>') + prose
             crane_price = money(dict(AVTOKRAN)[50])
-            _hero_lead = (f"Например, смена автокрана 50 т стоит {crane_price} с крановщиком и топливом. "
-                          "Подачу и оснастку считаем отдельно. Для подъёма чиллера или вентиляционной установки "
-                          "подберём кран по массе груза, вылету и высоте. При замене учтём спуск старого блока.")
+            _hero_lead = ("Для подъёма чиллера или вентиляционной установки на крышу подберём автокран по массе с оснасткой, высоте и вылету. "
+                          f"Если подходит кран 50 т, ориентир за смену с машинистом и топливом — {crane_price}. "
+                          "Подачу и оснастку считаем отдельно. При замене сравним один выезд с ожиданием и две подачи.")
         unloading = slug == "razgruzka-fur"
         haulage = slug in {"vyvoz-grunta", "vyvoz-snega"}
         single_machine = slug in {"ustanovka-stolbov", "uborka-snega-mtz"}
         estimate = cabin or roof_lift or unloading or project_title is not None or haulage or slug == "demontazh-zdaniy" or single_machine
         rel = related_tasks(slug) + related_types() + related_geo()
-        service = service_ld(project_title or name, lead, None if single_machine else pr)
+        service = service_ld(project_title or name, _hero_lead if roof_lift else lead, None if single_machine else pr)
         ld = [breadcrumb_ld(crumbs), service, faq_ld(faqs), local_business_ld()]
         description = (
-            f"Подъём чиллеров и вентиляции на крышу в Москве и области. Смена автокрана 50 т — {crane_price} без подачи. "
-            "Запросите смету на спуск старого блока и подъём нового."
+            f"Подъём чиллера на крышу в Москве и области. Автокран 50 т — {crane_price} за смену без подачи. "
+            "Оцените время ожидания и сравните один выезд с двумя."
             if roof_lift else seo_desc("%s в Москве и области: %s" % (name, lc_first(TASKS_DATA[slug]["angle"])),
                                       "Как проходит работа и что подготовить",
                                       "Расчёт с учётом адреса и вылета" if estimate else "Оператор в стоимости, подача от 1 дня")
@@ -6964,6 +6971,7 @@ def build():
             prose += platform_prices.guide(dict(VYSHKI)) + sign_link()
         prose += road_slabs.from_blog(s)
         if s == "montazh-metallokonstrukciy-avtokranom":
+            lead = steel_example.opening(dict(AVTOKRAN))
             prose = steel_example.link_request(prose)
             prose += steel_example.example(dict(AVTOKRAN))
         if s == "avtovyshka-arenda-vysota-teleskop-ili-kolenchataya":

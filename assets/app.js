@@ -641,7 +641,15 @@
     var rate = selectedPath ? Number(selected.dataset.rate) : 0;
     var shifts = shiftsInput.valueAsNumber;
     var validShifts = validShiftCount();
-    if (details) details.href = selectedPath || defaultDetails;
+    if (details) {
+      var target = selectedPath || defaultDetails;
+      // Карточки уже читают число смен из фрагмента. Свободные поля туда не попадают.
+      if (validShifts && (location.pathname === '/' || location.pathname === '/index.html')) {
+        if (selectedPath === '/avtokrany/25-tonn/') target += '#rent?shifts=' + shifts;
+        if (selectedPath === '/avtovyshki/28-metrov/') target += '#shifts=' + shifts;
+      }
+      details.href = target;
+    }
     if (overnightField) overnightField.hidden = !validShifts || shifts <= 1;
 
     if (calculatorPlan && (!selectedPath || !validShifts || calculatorPlan !== estimatePlan(selected, shifts))) {

@@ -27,7 +27,8 @@ EXAMPLE = (
     'а машину за старым блоком пропустят только в 16. Укажите в <a href="#order">заявке на автокран</a> '
     'все три интервала и место, где можно временно оставить оборудование. '
     'Если прямой перегруз невозможен, попросите отдельно оценить ожидание крана '
-    'и повторную подачу. Стоимость вывоза старого блока уточните отдельно от аренды крана.</p>'
+    'и повторную подачу. Стоимость вывоза старого блока уточните отдельно от аренды крана. '
+    '<a href="#pauzy-krana">Посчитать возможное ожидание крана по времени доступа и вывоза</a>.</p>'
 )
 
 
@@ -183,12 +184,19 @@ def enhance(doc, lifts):
     replace(first, '<h2 id="spusk-oborudovaniya-s-kryshi">Спуск оборудования с крыши и замена чиллера</h2>'
             '<p>Если старый блок можно опустить прямо на машину, в расчёте достаточно этапа «Спуск с кровли». '
             'Если машина приедет позже, укажите место временной разгрузки и запросите цену повторной погрузки. '
-            'При замене <a href="#ozhidanie-ili-vyezd">сравните оплату ожидания и повторного выезда</a>.</p>'
+            'При замене <a href="#pauzy-krana">оцените паузы в работе крана</a>, а после получения сметы '
+            '<a href="#ozhidanie-ili-vyezd">сравните оплату ожидания и повторного выезда</a>.</p>'
             '<p><a href="#order" data-roof-task="Спуск оборудования">Заказать кран для спуска</a> · '
             '<a href="#order" data-roof-task="Замена оборудования">Указать условия замены чиллера</a> · '
             '<a href="#raschet-smen-na-obekte">Посчитать смены крана и вышки</a></p>' + first)
     marker = '<details class="ym-hide-content" style="margin-top:12px">\n      <summary>Доставка, доступ на кровлю и вывоз</summary>'
-    replace(marker, '<fieldset id="roof-down" class="ym-hide-content" hidden style="margin:16px 0;padding:0;border:0;min-width:0">'
+    replace(marker, '''<div id="rv-transferred" class="ym-hide-content" hidden style="margin:12px 0">
+      <label for="f-rv-time">График замены для запроса сметы</label>
+      <textarea id="f-rv-time" class="input ym-disable-keys" data-lift-detail="График замены" readonly rows="6" style="height:auto"></textarea>
+      <a href="#pauzy-krana">Изменить время</a>
+      <button type="button" class="btn btn--ghost" id="rv-remove-time">Убрать график</button>
+    </div>'''
+            '<fieldset id="roof-down" class="ym-hide-content" hidden style="margin:16px 0;padding:0;border:0;min-width:0">'
             '<legend>Спуск старого оборудования</legend>'
             + field("f-down-from", "Откуда забрать блок на крыше", "У венткамеры, в 6 м от края")
             + field("f-down-to", "Куда опустить блок", "На машину или на площадку у ворот")
@@ -197,6 +205,29 @@ def enhance(doc, lifts):
             + '<small>Демонтаж, монтаж и вывоз в ставку крана не входят. Возможность и цену дополнительных работ уточним.</small>'
             '</fieldset>' + marker)
     return doc
+
+
+def _waiting():
+    def clock(key, label):
+        return (f'<label class="field" style="min-width:0">{label}'
+                f'<input id="rv-{key}" type="time" class="input ym-disable-keys" '
+                'autocomplete="off" style="min-width:0;max-width:100%" step="60"></label>')
+
+    return f"""
+<h3 id="pauzy-krana">Сколько автокран может ждать при замене чиллера?</h3>
+<p>Допустим, кран готов к 08:00, а начать работу на крыше можно с 10:00.
+В 14:00 все подъёмы закончены и старый блок готов к погрузке внизу. Машину за ним пропустят в 16:00.
+Если кран остаётся на объекте и других работ нет, получится две паузы по 2 часа.</p>
+<p>Укажите время одного дня по Москве. Отсчёт идёт с момента готовности крана после установки.
+Возможная пауза до начала работ или перед погрузкой может входить в смену.
+Какие часы оплачиваются дополнительно, уточните в смете. Для разных дат укажите график в <a href="#order">заявке</a>.</p>
+<div class="price-terms ym-hide-content" id="rv-time" hidden>
+<div class="price-terms__cols">{clock('ready', 'Кран готов к работе')}{clock('start', 'Можно начать работы на крыше')}</div>
+<div class="price-terms__cols">{clock('finish', 'Осталось только погрузить старый блок')}{clock('truck', 'Машина готова принять блок')}</div>
+<p><output id="rv-pauses" for="rv-ready rv-start rv-finish rv-truck" aria-live="polite"></output></p>
+<button class="btn btn--primary" type="button" style="white-space:normal;height:auto;max-width:100%" id="rv-apply-time" disabled>Добавить график замены в заявку</button>
+<p id="rv-time-status" role="status"></p>
+</div>"""
 
 
 def compare_visits(cranes, date):
@@ -210,7 +241,7 @@ def compare_visits(cranes, date):
         return (f'<label class="field">{label}<input id="rv-{key}" class="input ym-disable-keys" '
                 'autocomplete="off" inputmode="decimal" maxlength="18"></label>')
 
-    return f"""
+    return _waiting() + f"""
 <h3 id="ozhidanie-ili-vyezd">Когда при замене чиллера второй выезд крана дешевле ожидания?</h3>
 <p>Если старый блок можно забрать только вечером, попросите две сметы. Сравните одну общую смену
 с доплатой за ожидание и два выезда по смене на одном классе крана. Оба графика и возможность работы
@@ -240,4 +271,4 @@ def compare_visits(cranes, date):
 <p role="status" id="rv-result" style="white-space:pre-line"></p>
 <button type="button" class="btn btn--ghost" id="rv-save" hidden>Скачать сравнение в CSV</button>
 </div>
-<script defer src="/assets/roof-visits.js?v=1" data-price-date="{escape(date)}"></script>"""
+<script defer src="/assets/roof-visits.js?v=2" data-price-date="{escape(date)}"></script>"""
