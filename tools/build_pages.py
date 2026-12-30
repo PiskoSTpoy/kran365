@@ -923,6 +923,10 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                          "geo/moskovskaya-oblast/index.html") or
             (rel_path.startswith("geo/") and rel_path.split("/")[1] in {r[0] for r in GEO})):
         doc = re.sub(r'/assets/app\.js\?v=\d+(?:&(?:amp;)?calc=\d+)?', '/assets/app.js?v=23', doc)
+    if rel_path in {"geo/shchelkovo/index.html", "geo/reutov/index.html"}:
+        doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=28", doc)
+    if rel_path == "avtovyshki/28-metrov/index.html":
+        doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=30", doc)
     if rel_path == "geo/korolev/index.html":
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=27", doc)
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/korolev-lift.css?v=1">\n</head>')
@@ -2934,6 +2938,8 @@ def tonnage_prose(tn, pr, faqs):
         h += ('<p>Для короткой разгрузки у дока <a href="/geo/zhukovskiy/#korotkaya-podacha">укажите время доступа в Жуковском</a>. '
               'При приёмке станка <a href="/geo/pavlovskiy-posad/#peredacha-stanka">уточните место передачи у цеха в Павловском Посаде</a>. '
               'Если поставку делят на рейсы, <a href="/geo/kashira/#dve-partii">сравните один и два дня аренды в Кашире</a>.</p>')
+        h += ('<p>Для разгрузки ФБС укажите массу самого тяжёлого блока в каждой партии. '
+              '<a href="/geo/klin/#fbs">Сравните две поставки почти по 6 т на примере разгрузки автокраном в Клину</a>.</p>')
     if tn == 50:
         h += crane_quote.comparison(dict(AVTOKRAN), PRICE_UPDATED_HUMAN)
     if tn in {25, 32, 50, 100}:
@@ -7012,8 +7018,10 @@ def build():
             hero_lead, desc = local_rental.lead(slug, prep, dict(AVTOKRAN), dict(VYSHKI))
             if slug in {"zhukovskiy", "pavlovskiy-posad", "kashira", "mozhaysk"}:
                 title = seo_title(f"Аренда автокрана 25 т и автовышки в {prep}")
-            if slug in {"pushkino", "shchelkovo"}:
+            if slug == "pushkino":
                 title = seo_title(f"Аренда автокрана и автовышки в {prep} — цены за смену")
+            elif slug == "shchelkovo":
+                title = "Аренда автовышки и автокрана в Щёлково — цены за 8 часов"
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
             if slug == "ramenskoe":
                 rates = dict(VYSHKI)
@@ -7056,7 +7064,7 @@ def build():
             desc = (f"В {prep} дорожный автокран 25 т стоит {rate}, автовышка 28 м — {platform} "
                     "за 8 часов с оператором и топливом. Подача отдельно.")
             if slug == "korolev":
-                title = "Аренда автокрана и автовышки в Королёве — цены за 8 часов"
+                title = "Аренда автовышки и автокрана в Королёве — цены за 8 часов"
                 desc = (f"В Королёве дорожный автокран 25 т стоит {rate}, автовышка 28 м — {platform} за 8 часов "
                         "с оператором и топливом. Подача отдельно. Расчёт разгрузки у цеха и двух смен вышки.")
                 hero_lead = (f"Автовышка 28 м с оператором и топливом стоит {platform} за 8 часов. "

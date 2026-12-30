@@ -208,13 +208,18 @@ def move_location(doc):
     city = re.search(r'id="f-order-area"[^>]*value="([^"]+)"', block)[1]
     towns = {name: aliases for group in AREAS.values() for _, _, name, _, aliases in group}
     nearby = [city, *towns[city]]
+    summary = 'Выбрать место в округе'
+    if city == 'Щёлково':
+        # Отдельные городские округа, не населённые пункты Щёлковского округа.
+        nearby.extend(('Фрязино', 'Лосино-Петровский'))
+        summary = 'Выбрать место в округе или рядом'
     names = sorted(set(towns).union(*towns.values()))
     options = ''.join(f'<option value="{escape(t)}"></option>' for t in names)
     block = block.replace('id="f-order-area"', 'id="f-order-area" list="local-towns"')
     block += f'<datalist id="local-towns">{options}</datalist>'
     if len(nearby) > 1:
         buttons = ''.join(f'<button type="button" data-local-town="{escape(t)}">{escape(t)}</button>' for t in nearby)
-        block += ('<details class="local-near" hidden><summary>Выбрать место в округе</summary>'
+        block += (f'<details class="local-near" hidden><summary>{summary}</summary>'
                   f'<div>{buttons}</div></details>')
     block += '<small id="local-transfer" role="status"></small>'
     doc = doc[:start].rstrip() + doc[stop:]

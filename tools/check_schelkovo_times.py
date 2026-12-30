@@ -85,6 +85,21 @@ def check(browser, width, shots):
     q('#f-order-area').fill('Монино')
     assert selected.is_hidden() and apply.is_disabled() and not fields[0].input_value()
     assert 'Общие ворота' not in draft()
+    q('#local-mode').select_option('crane')
+    q('[data-order-town="Фрязино"]').click()
+    assert q('#f-order-area').input_value() == 'Фрязино'
+    assert q('#local-crane-class').input_value() == '25'
+    assert q('#local-crane-shifts').input_value() == '1'
+    estimate = draft().replace(chr(160), ' ')
+    assert all(term in estimate for term in ['Фрязино', 'Автокран 25 т', '23 880']), estimate
+    for town in ('Фряново', 'Лосино-Петровский', 'Щёлково'):
+        q('.local-near summary').click()
+        q(f'[data-local-town="{town}"]').click()
+        assert q('#f-order-area').input_value() == town
+    q('#smena-u-vorot ~ p a[data-class="28"]').first.click()
+    assert q('#local-lift-class').input_value() == '28'
+    estimate = draft().replace(chr(160), ' ')
+    assert '21 300' in estimate and 'Щёлково' in estimate and 'Фрязино' not in estimate
     assert not errors and methods == {'GET'}, (errors, methods)
     print(width, 'Shchelkovo, intervals, transfer, reset and privacy OK')
     page.close()

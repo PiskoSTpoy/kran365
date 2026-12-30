@@ -169,7 +169,7 @@
 
   function fromFragment() {
     const fragment = location.hash.slice(1);
-    const anchor = /^(order|proezd-22|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?/.exec(fragment);
+    const anchor = /^(order|proezd-22|smena-28|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?/.exec(fragment);
     const params = new URLSearchParams(anchor ? fragment.slice(anchor[0].length) : fragment);
     if (params.has('place')) {
       const name = locality(params.get('place'));
@@ -275,7 +275,7 @@
   place.addEventListener('input', onPlaceChange);
   place.addEventListener('change', () => {
     onPlaceChange();
-    if (/^#(?:(?:order|proezd-22|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?)?place=/.test(location.hash)) {
+    if (/^#(?:(?:order|proezd-22|smena-28|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?)?place=/.test(location.hash)) {
       history.replaceState(null, '', location.pathname + location.search + '#order');
     }
   });

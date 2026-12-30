@@ -63,6 +63,7 @@
       /^\/avtokrany\/\d+-tonn\/(?:#[a-z][a-z0-9-]*)?$/.test(a.getAttribute('href')) ||
       a.pathname === '/avtovyshki/moskovskaya-oblast/' || a.pathname === '/avtovyshki/s-lyulkoy/' ||
       a.pathname === '/avtovyshki/vezdehod/' ||
+      a.getAttribute('href') === '/avtovyshki/28-metrov/#smena-28' ||
       a.pathname === '/avtovyshki/22-metra/' && (a.hash.startsWith('#proezd-22') || a.hash.startsWith('#place=')) ||
       /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:order\?)?place=.*)?$/.test(a.getAttribute('href')) ||
       /^\/uslugi\/avtovyshka-[a-z-]+\/(?:#order\?place=.*)?$/.test(a.getAttribute('href'))))
@@ -142,7 +143,7 @@
       } else if (!crane && shifts === 'short') params.set('hours', '0');
       if (gate) return path + '#proezd-22' + (params.size ? '?' + params.toString() : '');
       // Сохраняем исходный раздел карточки даже после смены города или очистки полей.
-      if (crane) return path + (params.size ? (anchor || '#rent') + '?' + params : anchor);
+      if (crane || anchor === '#smena-28') return path + (params.size ? (anchor || '#rent') + '?' + params : anchor);
       if (active && m.model.value && !m.model.selectedOptions[0].hasAttribute('data-inquiry') && !path.includes('-metrov/') && (!sale || sale === 'short'))
         params.set('height', m.model.value);
       if (!params.size) return path;
@@ -588,6 +589,12 @@
     link.addEventListener('click', () => {
       const match = /^Автокран (\d+) т, смен: (\d+)$/.exec(link.dataset.orderCrane);
       if (!match) return;
+      const town = link.dataset.orderTown;
+      if (town && towns.has(normalize(town))) {
+        area.value = towns.get(normalize(town));
+        area.dispatchEvent(new Event('input', {bubbles:true}));
+        area.dispatchEvent(new Event('change', {bubbles:true}));
+      }
       machines[0].model.value = match[1];
       machines[0].count.value = match[2];
       selectMode(choice.value === 'both' ? 'both' : 'crane');

@@ -1,6 +1,7 @@
 """Реутов. Сравнение двух классов одной вышки. Только локальная копия."""
 import argparse
 from pathlib import Path
+from urllib.parse import unquote
 
 from playwright.sync_api import sync_playwright
 
@@ -111,6 +112,35 @@ def check(browser, width, shots):
     assert '13:00–15:00' in draft()
     q('#f-order-area').fill('Реутов')
     assert '13:00–15:00' not in draft()
+    mode.select_option('lift')
+    size.select_option('28')
+    shifts.select_option('2')
+    comparison = q('a[href^="/avtovyshki/28-metrov/#smena-28"]').first
+    suffix = '?place=Реутов&shifts=2'
+    assert unquote(q('#local-lift-card').get_attribute('href')).endswith('#order' + suffix)
+    assert unquote(comparison.get_attribute('href')) == '/avtovyshki/28-metrov/#smena-28' + suffix
+    q('#f-order-area').fill('Витрина 1717')
+    assert comparison.get_attribute('href').endswith('#smena-28?shifts=2')
+    q('#f-order-area').fill('Реутов')
+    comparison.click()
+    page.wait_for_load_state('load')
+    assert q('#f-platform-place').input_value() == 'Реутов'
+    assert q('#f-platform-shifts').input_value() == '2'
+    assert '42600₽' in compact(q('#platform-total').inner_text())
+    assert q('#smena-28').evaluate('e=>Math.abs(e.getBoundingClientRect().top)<innerHeight/2')
+    page.goto(cat.HOST + '/geo/reutov/#dopusk-v-reutove')
+    q('#local-mode').select_option('lift')
+    q('#local-lift-shifts').select_option('2')
+    plan = q('a[data-lift-plan]')
+    q('#f-order-area').fill('Королёв')
+    assert unquote(plan.get_attribute('href')).endswith('#order?place=Королёв&hours=2&two=1')
+    q('#f-order-area').fill('Реутов')
+    plan.click()
+    page.wait_for_load_state('load')
+    assert q('#f-platform-place').input_value() == 'Реутов'
+    assert q('#f-platform-two').is_checked() and q('#f-platform-short').is_checked()
+    assert q('#f-platform-duration').evaluate('e=>e.selectedIndex') == 2
+    assert '₽' not in q('#platform-total').inner_text()
     assert not errors and methods == {'GET'}, (errors, methods)
     print(width, 'Reutov, comparison, terms, height, reset and privacy OK')
     page.close()
