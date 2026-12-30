@@ -22,7 +22,16 @@
   const base = field('base');
   const diff = field('diff');
   let quote = '';
+  let lastDays = days.value;
   function calculate() {
+    if (lastDays !== days.value.trim()) {
+      lastDays = days.value.trim();
+      if (field('trip').value || field('extra').value) {
+        field('trip').value = '';
+        field('extra').value = '';
+        note.textContent = 'Срок изменился. Уточните расходы на дорогу и доплаты за весь новый срок.';
+      }
+    }
     const n = Number(days.value);
     const trip = amount('trip');
     const price = amount('price');

@@ -49,7 +49,21 @@ def run(browser, width, rates):
         tile = q('.local-start [data-local-mode="lift"]')
         assert tile.is_visible() and tile.bounding_box()["y"] < 610, slug
         assert "автовышки" in q("h1").inner_text().lower()
-        assert q(".local-rates tbody tr").count() == len(rates)
+        rows = q(".local-rates tbody tr")
+        expected = set(rates) | ({22} if slug == "korolev" else set())
+        assert rows.count() == len(expected), slug
+        assert {int(s.split()[0]) for s in rows.locator("th").all_inner_texts()} == expected, slug
+        if slug == "korolev":
+            row = rows.filter(has_text="22 м")
+            assert "/avtovyshki/22-metra/#proezd-22" in row.locator("th a").get_attribute("href")
+            for term in ("1", "2"):
+                pick = row.locator(f'a[data-class="22"][data-term="{term}"]')
+                assert compact(pick.inner_text()).lower() == "позапросу"
+                pick.click()
+                assert q("#local-lift-class").input_value() == "22"
+                assert q("#local-lift-shifts").input_value() == term
+                assert "₽" not in q("#local-total").inner_text()
+            page.goto(url)
         quick = q(".local-hourly")
         assert quick.is_visible() and quick.bounding_box()["y"] < 610, slug
         quick.click()
