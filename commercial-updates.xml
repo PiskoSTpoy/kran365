@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T10:36:59Z</updated>
+  <updated>2026-12-30T10:52:45Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -179,7 +179,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/</id>
     <title>Аренда автовышки в Москве — 18 м от 19 110 ₽/смена | КРАН365</title>
-    <updated>2026-12-30T10:11:56Z</updated>
+    <updated>2026-12-30T10:52:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/" type="text/html" />
   </entry>
   <entry>
@@ -209,13 +209,19 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/22-metra/</id>
     <title>Аренда автовышки 22 метра в Москве и области | КРАН365</title>
-    <updated>2026-12-29T15:59:03Z</updated>
+    <updated>2026-12-30T10:52:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/22-metra/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/avtovyshki/24-metra/</id>
+    <title>Аренда автовышки 24 метра в Москве и области | КРАН365</title>
+    <updated>2026-12-30T10:52:45Z</updated>
+    <link rel="alternate" href="https://kran365.ru/avtovyshki/24-metra/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/25-metrov/</id>
     <title>Аренда автовышки 25 метров в Москве с оператором | КРАН365</title>
-    <updated>2026-12-29T13:57:57Z</updated>
+    <updated>2026-12-30T10:52:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/25-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -239,13 +245,13 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/teleskopicheskaya/</id>
     <title>Аренда телескопической автовышки в Москве и области | КРАН365</title>
-    <updated>2026-12-29T15:59:03Z</updated>
+    <updated>2026-12-30T10:52:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/teleskopicheskaya/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 м в Москве — 21 300 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T09:10:45Z</updated>
+    <updated>2026-12-30T10:52:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -425,7 +431,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/avtovyshka-dlya-montazha-vyvesok/</id>
     <title>Автовышка для монтажа вывесок в Москве и МО — аренда | КРАН365</title>
-    <updated>2026-12-30T07:10:54Z</updated>
+    <updated>2026-12-30T10:52:45Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-montazha-vyvesok/" type="text/html" />
   </entry>
   <entry>
