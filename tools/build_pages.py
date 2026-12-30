@@ -97,6 +97,7 @@ import fbs_stage
 import unload_lot
 import city_facade
 import two_machines
+import brand_quotes
 import lift_high
 import lift_offroad
 import offroad_quotes
@@ -1170,10 +1171,13 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                     cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
+                    brand_quotes.FILE, "avtokrany/index.html", "avtokrany/50-tonn/index.html", "avtovyshki/50-metrov/index.html",
+                    "avtokrany/marki/sany/index.html", "avtokrany/marki/xcmg/index.html", "avtokrany/marki/zoomlion/index.html",
                     two_machines.FILE, "uslugi/index.html", "blog/kran-dlya-ustanovki-bilborda/index.html",
                     "blog/kran-dlya-montazha-opor-osveshheniya/index.html",
                     city_facade.SIGN, *unload_lot.FILES, container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
+    doc = brand_quotes.enhance(rel_path, doc)
     doc = two_machines.enhance(rel_path, doc)
     if rel_path in unload_lot.FILES:
         doc = local_dispatch.insert(doc, '<div class="field"><label for="f-lift-mass">', unload_lot.DETAIL)
@@ -1395,6 +1399,7 @@ def pricing_md():
                           "манипулятор или автокран", f"(перевозка по маршруту или [перестановка на участке]({cabin_move.URL}#perestanovka). Дорожный 25 т — {cabin_move.RATE} за 8 ч с машинистом и топливом без подачи и перевозки)"))
     lines.append(task_row("podem-na-kryshu", "[Подъём оборудования на кровлю](/uslugi/podem-na-kryshu/)",
                           "автокран по рабочему вылету", "(смена, подача и согласованный состав работ)"))
+    lines.append(f"| [Сравнение SANY, XCMG и Zoomlion]({brand_quotes.URL}) | автокраны 25 и 50 т | цена каждой модели и подача по запросу |")
     lines.append(f"| [Автокран и автовышка на один объект]({two_machines.URL}) | дорожный кран 25 т и вышка 28 м с операторами и топливом | {two_machines.BOTH} за 8 часов каждой машины без подачи |")
     lines.append(f"| [Вышка для монтажа кондиционеров]({facade_ac.URL}) | 28 м для вашей бригады, с оператором и топливом | {facade_ac.LIFT} за 8 часов без подачи и монтажа |")
     lines.append(f"| [Автокран для укладки дорожных плит]({road_slabs.URL}) | дорожный 25 т с машинистом и топливом при подтверждении подбора | {road_slabs.rub(shifts.PRICES[shifts.CRANE])} за 8 часов без подачи и доплат |")
@@ -6708,6 +6713,10 @@ def build():
             title = "Аренда автокрана Grove GMK в Москве — модели и цены | КРАН365"
         if slug in ("kato", "grove"):
             description = rental_terms.brand_snippet(slug, dict(AVTOKRAN))
+        if slug in ("sany", "xcmg", "zoomlion"):
+            small, large = brand_quotes.MODELS[name]
+            description = (f"Аренда автокрана {name} в Москве и области. {small} на 25 т и {large} на 50 т. "
+                           "Запросите наличие, цену смены с машинистом и стоимость подачи.")
         page("avtokrany/marki/%s/index.html" % slug,
              title, description,
              crumbs, hero("Автокраны · %s" % name, h1, lead, None,
@@ -6856,6 +6865,18 @@ def build():
              body(prose, rel, platform=True),
              [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(faqs), local_business_ld()])
         pages += 1
+
+    task = brand_quotes
+    crumbs = [home, ("Автокраны", "/avtokrany/"), ("SANY, XCMG и Zoomlion", task.URL)]
+    service = service_ld(task.H1, task.LEAD, None)
+    service.update({"name": task.H1, "url": SITE + task.URL})
+    prose = task.prose() + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
+    page(task.FILE, task.TITLE, task.DESC, crumbs,
+         hero("Аренда с машинистом", task.H1, task.LEAD, None, show_hour=False,
+              cta_label="Запросить расчёт", comparison_link=("#sravnenie", "Сравнить модели")),
+         body(prose, related_geo(), quote_documents=True, lift_details=True, access_details=True, two_points=True),
+         [breadcrumb_ld(crumbs), service, faq_ld(task.FAQ), local_business_ld()])
+    pages += 1
 
     task = two_machines
     crumbs = [home, ("Услуги", "/uslugi/"), ("Автокран и автовышка", task.URL)]
@@ -8168,6 +8189,7 @@ def build():
     urls.append(f"/uslugi/{lighting.SLUG}/")
     urls.append("/uslugi/razgruzka-konteynerov/")
     urls.append(road_slabs.URL)
+    urls.append(brand_quotes.URL)
     urls.append(two_machines.URL)
     urls.append(facade_ac.URL)
     urls.append(winter_platform.URL)
