@@ -132,6 +132,7 @@ COMMERCIAL_PATHS = (
     "/dlya-organizaciy/",
     "/blanki-zayavok/",
     "/geo/dolgoprudny/",
+    "/geo/dolgoprudny/avtovyshki/",
     "/geo/lobnya/",
     "/geo/voskresensk/",
     "/geo/naro-fominsk/",

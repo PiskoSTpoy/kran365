@@ -41,7 +41,7 @@
 <url><loc>https://kran365.ru/avtovyshki/moskovskaya-oblast/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://kran365.ru/avtovyshki/s-lyulkoy/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://kran365.ru/avtovyshki/teleskopicheskaya/</loc><lastmod>2026-12-30</lastmod></url>
-<url><loc>https://kran365.ru/avtovyshki/na-chas/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://kran365.ru/avtovyshki/na-chas/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://kran365.ru/avtovyshki/18-metrov/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://kran365.ru/avtovyshki/21-metrov/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://kran365.ru/avtovyshki/20-metrov/</loc><lastmod>2026-12-30</lastmod></url>
@@ -283,7 +283,8 @@
 <url><loc>https://kran365.ru/geo/ruza/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
 <url><loc>https://kran365.ru/dlya-organizaciy/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
 <url><loc>https://kran365.ru/blanki-zayavok/</loc><lastmod>2026-12-31</lastmod></url>
-<url><loc>https://kran365.ru/geo/dolgoprudny/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+<url><loc>https://kran365.ru/geo/dolgoprudny/avtovyshki/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
+<url><loc>https://kran365.ru/geo/dolgoprudny/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
 <url><loc>https://kran365.ru/geo/lobnya/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
 <url><loc>https://kran365.ru/geo/voskresensk/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
 <url><loc>https://kran365.ru/geo/naro-fominsk/</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>

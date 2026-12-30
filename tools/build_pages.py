@@ -57,6 +57,7 @@ import city_lifts
 import platform_order
 import ruza
 import dolgoprudny
+import dolgoprudny_lifts
 import lobnya
 import lobnya_routes
 import voskresensk
@@ -770,7 +771,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     # странице или услуга: это решение живёт одним списком в fix_schema, иначе
     # правило пришлось бы держать в двух местах и они бы разошлись.
     doc = fix_schema.patch_html(doc, rel_path.rsplit("/index.html", 1)[0])[0]
-    if rel_path.startswith("avtovyshki/") or rel_path in (ruza.FILE, taldom.FILE, egoryevsk.FILE, podolsk_lifts.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if rel_path.startswith("avtovyshki/") or rel_path in (ruza.FILE, taldom.FILE, egoryevsk.FILE, dolgoprudny_lifts.FILE, podolsk_lifts.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/platform-quote.css?v=1">\n</head>')
         doc = doc.replace('</body>', '<script src="/assets/platform-quote.js?v=6"></script>\n</body>')
         doc = doc.replace('Техника или задача, адрес и дата', 'Задача и адрес объекта')
@@ -896,7 +897,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     platform = re.fullmatch(r"avtovyshki/(?:(\d+)-metrov/)?index.html", rel_path)
     if rel_path in (lift_16.FILE, lift_20.FILE, lift_25.FILE, lift_30.FILE, lift_35.FILE):
         platform = None  # Нет ставки в прайсе. Для страницы по ТЗ нужна обычная форма подбора.
-    if platform or rel_path in (ruza.FILE, taldom.FILE, egoryevsk.FILE, podolsk_lifts.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_24.FILE, lift_25.FILE, lift_30.FILE, lift_35.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
+    if platform or rel_path in (ruza.FILE, taldom.FILE, egoryevsk.FILE, dolgoprudny_lifts.FILE, podolsk_lifts.FILE, lift_16.FILE, lift_20.FILE, lift_22.FILE, lift_24.FILE, lift_25.FILE, lift_30.FILE, lift_35.FILE, lift_high.FILE, lift_telescope.FILE, lift_basket.FILE, lift_hour.FILE, lift_offroad.FILE, sign_platform.FILE, lighting.FILE, winter_platform.FILE):
         doc = platform_order.enhance(doc, int(platform[1]) if platform and platform[1] else None, dict(VYSHKI))
         if platform:
             doc = platform_prices.offer_options(doc, int(platform[1]) if platform[1] else None)
@@ -962,6 +963,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = egoryevsk.enhance(doc)
     if rel_path == taldom.FILE:
         doc = taldom.enhance(doc)
+    if rel_path == dolgoprudny_lifts.FILE:
+        doc = dolgoprudny_lifts.enhance(doc)
     if rel_path == podolsk_lifts.FILE:
         doc = podolsk_gates.enhance(doc)
     if rel_path == sign_platform.FILE:
@@ -1374,6 +1377,7 @@ def pricing_md():
     lines.append(f"В [Наро-Фоминске]({naro.URL}#ceny) по одной смене автокрана 25 т и автовышки 28 м стоит {naro.rub(naro.CRANE + naro.LIFT)}. Каждая машина работает 8 часов с оператором и топливом. Подача и доплаты отдельно. [Сравнить время приезда]({naro.URL}#grafik).")
     lines.append(f"В [Воскресенске]({voskresensk.URL}#ceny) автовышка 28 м стоит {voskresensk.rub(voskresensk.LIFT)}, дорожный автокран 25 т — {voskresensk.rub(voskresensk.CRANE)} за 8 часов с оператором и топливом без подачи. [Сравнить 7+1 и 8 часов для двух адресов]({voskresensk.URL}#grafik).")
     lines.append(f"В [Лобне]({lobnya.URL}#ceny) дорожный автокран 25 т стоит {lobnya.rub(lobnya.CRANE)}, вышка 28 м — {lobnya.rub(lobnya.LIFT)} за 8 часов с оператором и топливом без подачи. [План работы на двух фасадах]({lobnya.URL}#dva-fasada).\n")
+    lines.append(f"[Аренда вышки в Долгопрудном]({dolgoprudny_lifts.URL}). Вышка 28 м — {mo_locations.rub(dolgoprudny_lifts.RATE)} за 8 часов с оператором и топливом без подачи. [Расчёт времени на светильники]({dolgoprudny_lifts.URL}#dva-chasa). Короткий выезд по запросу.\n")
     lines.append("В [Долгопрудном](/geo/dolgoprudny/#ceny) можно рассчитать две подачи для разгрузки и монтажа в разные дни. Ставку полноприводной автовышки 32 м уточняйте отдельно.\n")
     lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
                  "вышек 18, 21 и 28 м. Стоимость подачи зависит от населённого пункта и конкретного въезда.\n")
@@ -7586,6 +7590,18 @@ def build():
           faq_ld(bronnitsy.FAQ), local_business_ld()])
     pages += 1
 
+    dl = dolgoprudny_lifts
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (dolgoprudny.TOWN, dolgoprudny.URL), ("Автовышки", dl.URL)]
+    prose = dl.prose(rates, PRICE_UPDATED_HUMAN) + "<h2>Частые вопросы</h2>" + faq_html(dl.FAQ)
+    page(dl.FILE, dl.TITLE, dl.DESC, crumbs,
+         hero("Московская область", dl.H1, dl.LEAD, None, show_hour=False,
+              cta_label="Запросить подачу", comparison_link=("#dva-chasa", "Рассчитать время")),
+         body(prose, "", platform=True),
+         [breadcrumb_ld(crumbs), {**service_ld(dl.H1, dl.LEAD, None, area=dolgoprudny.TOWN),
+                                  "offers": [shifts.offer(shifts.LIFT)]},
+          faq_ld(dl.FAQ), local_business_ld()])
+    pages += 1
+
     dp = dolgoprudny
     crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (dp.TOWN, dp.URL)]
     prices_dp = (dict(AVTOKRAN)[25], rates[28])
@@ -8316,7 +8332,7 @@ def build():
     urls.append(winter_platform.URL)
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
-    urls.append(dolgoprudny.URL)
+    urls.extend((dolgoprudny.URL, dolgoprudny_lifts.URL))
     urls.append(lobnya.URL)
     urls.append(voskresensk.URL)
     urls.append(naro.URL)
@@ -8349,6 +8365,7 @@ def build():
         MO_DELIVERY_PATH: "0.9",
         ruza.URL: "0.8",
         dolgoprudny.URL: "0.8",
+        dolgoprudny_lifts.URL: "0.8",
         company_hire.URL: "0.8",
         lobnya.URL: "0.8",
         voskresensk.URL: "0.8",
