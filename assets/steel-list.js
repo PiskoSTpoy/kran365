@@ -230,6 +230,10 @@
   const roof = !!(operation && work && liftFields);
   const batch = budget.querySelector('#steel-batch');
   const share = budget.querySelector('[data-batch-result]');
+  const pieces = budget.querySelector('#steel-pieces');
+  const unitShare = budget.querySelector('[data-pieces-result]');
+  const deduction = budget.querySelector('#steel-deduction');
+  const threshold = budget.querySelector('[data-deduction-result]');
   const saved = new Map();
   let mode;
 
@@ -477,6 +481,40 @@
       }
       share.hidden = !note;
       share.textContent = note;
+      if (pieces && unitShare) {
+        const amount = pieces.value.trim();
+        const ok = /^[1-9]\d{0,6}$/.test(amount);
+        pieces.setAttribute('aria-invalid', String(!!amount && !ok));
+        let info = '';
+        if (amount && !ok) info = 'Введите целое число деталей от 1.';
+        else if (amount && (!ready || !hasCrane)) info = 'Для расчёта на деталь проверьте класс крана и число смен.';
+        else if (amount) {
+          const cost = (craneCost / Number(amount)).toLocaleString('ru-RU', {maximumFractionDigits: 2});
+          info = 'Деталей в партии — ' + amount + '. Доля аренды крана на деталь ' +
+            (fixedCrane ? '≈ ' : 'ориентировочно от ') + cost + ' ₽ без вышки, подачи и монтажа.';
+          message += '\n' + info;
+        }
+        unitShare.textContent = info;
+        unitShare.hidden = !info;
+      }
+      if (deduction && threshold) {
+        const value = deduction.value.trim();
+        const cut = Number(value.replace(',', '.'));
+        const ok = /^\d{1,8}([,.]\d{1,2})?$/.test(value) && cut > 0;
+        deduction.setAttribute('aria-invalid', String(!!value && !ok));
+        let info = 'Введите разницу в цене за тонну.';
+        if (value && !ok) info = 'Укажите положительную сумму в рублях с точностью до копеек.';
+        else if (ok && (!valid || !ready || !hasCrane)) info = 'Укажите массу партии и проверьте смены автокрана.';
+        else if (ok) {
+          const margin = Math.round(tonnes * cut * 100) / 100 - craneCost;
+          const prefix = fixedCrane ? '' : 'По ориентиру стоимости смен. ';
+          info = prefix + (margin > 0
+            ? 'Если подача и все доплаты вместе меньше ' + rub(margin) + ', отдельная аренда дешевле. При равенстве расходы одинаковы.'
+            : margin === 0 ? 'Стоимость смен равна снижению сметы. Любая доплата сделает отдельную аренду дороже.'
+            : 'Отдельная аренда уже дороже на ' + rub(-margin) + ' без подачи и доплат.');
+        }
+        threshold.textContent = info;
+      }
     }
     sheet.hidden = !message;
     quote.setAttribute('data-lift-detail', ready ? (fixedOnly ? 'Смены по 8 часов без подачи' : 'Ориентир по сменам без подачи') : 'Этапы для уточнения');
@@ -497,6 +535,8 @@
   });
   budget.querySelector('[data-reset-budget]').addEventListener('click', () => {
     if (batch) batch.value = '';
+    if (pieces) pieces.value = '';
+    if (deduction) deduction.value = '';
     if (liftFields) {
       saved.clear();
       lift.value = term.value = point.value = '';

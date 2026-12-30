@@ -73,6 +73,19 @@ def budget(lifts, metal=False):
              placeholder="Необязательно, например 20" aria-describedby="steel-batch-hint">
       <small id="steel-batch-hint">Для расчёта доли аренды крана на тонну. Укажите суммарную массу деталей без оснастки. Для подбора крана заполните ведомость по отдельным подъёмам.</small>
       <p data-batch-result role="status" hidden></p>
+      <label for="steel-pieces" style="display:block;margin-top:12px">Количество деталей в партии, шт.</label>
+      <input id="steel-pieces" class="input ym-disable-keys" inputmode="numeric" autocomplete="off"
+             maxlength="7" placeholder="Например, 4" aria-describedby="steel-pieces-hint" style="scroll-margin-top:100px">
+      <small id="steel-pieces-hint">Считайте все детали, в том числе одинаковые. Повторный подъём одной детали число деталей не меняет.</small>
+      <p data-pieces-result role="status" hidden></p>
+      <details style="margin:14px 0">
+        <summary>Выгодно ли заказать кран отдельно от монтажа?</summary>
+        <p>Сопоставьте сметы на один объём работ при одинаковых условиях по НДС. Введите массу партии выше и разницу между двумя предложениями подрядчика. Используйте этот расчёт, если все остальные расходы совпадают.</p>
+        <label for="steel-deduction">На сколько дешевле монтаж без крана подрядчика, ₽/т</label>
+        <input id="steel-deduction" class="input ym-disable-keys" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="Например, 4000">
+        <p data-deduction-result role="status"></p>
+        <small>Условия подрядчика и результат сравнения не попадут в заявку.</small>
+      </details>
     </div>""" if metal else ""
     options = ''.join(f'<option value="{h}" data-rate="{rate or ""}">{h} м</option>'
                       for h, rate in lifts.items())

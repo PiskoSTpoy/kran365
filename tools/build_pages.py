@@ -85,6 +85,8 @@ import lift_fast
 import boom_shift
 import mo_access_examples
 import steel_example
+import roof_scope
+import boom56_pair
 import slab_order
 import sign_platform
 import lighting
@@ -1000,12 +1002,16 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path == facade_ac.FILE:
         doc = facade_ac.enhance(doc)
     doc = ac_entry.enhance(doc, rel_path)
+    doc = roof_scope.enhance(doc, rel_path)
+    doc = boom56_pair.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
     if rel_path in (roof_access.FILE, "uslugi/montazh-angara/index.html", "uslugi/montazh-metallokonstrukciy/index.html",
                     "blog/montazh-ktp-kranom/index.html"):
         steel_version = 9 if rel_path == "blog/montazh-ktp-kranom/index.html" else 12
+        if rel_path in ("uslugi/montazh-metallokonstrukciy/index.html", "uslugi/montazh-angara/index.html"):
+            steel_version = 13
         doc = re.sub(r'/assets/steel-list\.js\?v=\d+', f'/assets/steel-list.js?v={steel_version}', doc)
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=25')
     out = os.path.join(ROOT, rel_path)
@@ -1345,7 +1351,7 @@ BLOG_TITLE_SHORT = {
     "skolko-vesit-zhelezobetonnaya-svaya-kakoy-kran-nuzhen": "Вес железобетонной сваи и подбор крана",
     "montazh-lestnichnyh-marshey-kranom": "Монтаж лестничных маршей и площадок краном",
     "gruzovaya-harakteristika-avtokrana": "Грузовая характеристика автокрана на примерах",
-    "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — колонны и фермы",
+    "montazh-metallokonstrukciy-avtokranom": "Монтаж металлоконструкций автокраном — расчёт на колонну и тонну",
     "arenda-manipulyatora-gruzopodemnost-borta-i-strely": "Грузоподъёмность манипулятора: борт, стрела и вылет",
     "skolko-stoit-arenda-krana": "Сколько стоит аренда автокрана в Москве",
     "prostoy-tehniki-na-obekte-kto-platit": "Простой автокрана: кто платит и как считают",
@@ -1519,7 +1525,7 @@ BLOG_META_DESCRIPTION = {
     "montazh-kryshnogo-ventilyatora-avtokranom": "Масса двух исполнений ВКР-8, схема кровли и место приёмки. Что указать при заказе автокрана для замены крышного вентилятора.",
     "podem-ventilyacionnoy-ustanovki-avtokranom": "Как подготовить секции вентиляционной установки к подаче на кровлю. Ведомость грузовых мест, очерёдность подъёма и расчёт смены автокрана.",
     "razgruzka-chillera-avtokranom": "Что запросить у поставщика чиллера для разгрузки автокраном. Как разделить в смете снятие с машины, подачу на кровлю и перемещение до рамы.",
-    "montazh-metallokonstrukciy-avtokranom": "Монтаж колонн автокраном в Москве и области. Как сопоставить цену за тонну с арендой крана на 8 часов. Пример сметы для четырёх колонн и ведомость для ферм.",
+    "montazh-metallokonstrukciy-avtokranom": "Монтаж колонн автокраном в Москве и области. Сколько стоит смена в пересчёте на одну колонну и тонну стали. Как сравнить аренду со сметой монтажников.",
     "kran-dlya-montazha-angara": "Как подобрать автокран для ангара по ведомости колонн, ферм и прогонов. Что включить в заявку и от чего зависит число смен.",
     "skolko-vesit-plita-perekrytiya-pk-kakoy-kran-nuzhen":
         "Масса плит ПК по заводским таблицам. Как проверить автокран на вылетах 10 и 18 м "
@@ -4928,6 +4934,7 @@ def task_prose(slug, tech, faqs, rod=None, skip_intro0=False):
         out += equipment_budget(roof=True)
 
     if slug == "montazh-metallokonstrukciy":
+        out += steel_example.unit_price(dict(AVTOKRAN))
         out += ('<h3 id="smeta-po-etapam">Как сравнить две сметы на монтаж колонн и ферм</h3>'
                 '<p>Даже при одинаковой массе каркаса цена может отличаться. Например, в одном предложении '
                 'колонны уже лежат на площадке, а в другом кран сначала разгружает машины. '
