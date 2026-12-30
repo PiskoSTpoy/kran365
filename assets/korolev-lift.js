@@ -1,4 +1,4 @@
-// Две смены одной вышки. Внешние суммы не подставляем и не отправляем в адресную строку.
+// Короткий выезд и две смены вышки. Время и суммы остаются в заявке.
 (() => {
   const el = id => document.getElementById(id);
   const panel = el('kl-compare');
@@ -12,6 +12,53 @@
   const town = el('f-order-area');
   const height = el('local-lift-class');
   const count = el('local-lift-shifts');
+  const short = el('kl-short');
+  if (short) {
+    const start = el('kl-start');
+    const end = el('kl-end');
+    const hours = el('kl-hours');
+    const timeNote = el('kl-time-note');
+    const compare = el('local-time-compare');
+
+    function updateTime() {
+      const active = (mode.value === 'lift' || mode.value === 'both') && count.value === 'short';
+      short.hidden = !active;
+      start.disabled = end.disabled = !active;
+      if (!active) start.value = end.value = '';
+      const a = start.value;
+      const b = end.value;
+      let interval = '';
+      if (a && b && a !== b) {
+        const minutes = (1440 + (end.valueAsNumber - start.valueAsNumber) / 60000) % 1440;
+        interval = 'Доступ с ' + a + ' до ' + b + (b < a ? ' следующего дня' : '') +
+          ' МСК. На площадке ' + Math.floor(minutes / 60) + ' ч ' + minutes % 60 + ' мин.';
+      } else if (a && b) {
+        interval = 'Начало и конец совпадают (' + a + ' МСК). Уточните время выезда.';
+      } else if (a || b) {
+        interval = a ? 'Въезд с ' + a + ' МСК. Уточните время выезда.'
+          : 'Освободить площадку к ' + b + ' МСК. Уточните время въезда.';
+      }
+      hours.textContent = interval || (active ? 'Укажите время въезда и выезда, чтобы узнать длительность доступа.' : '');
+      // Общая форма уже просит две сметы при отмеченном сравнении.
+      const request = compare?.checked
+        ? 'Для сравнения возьмите смену 8 ч. В обоих расчётах учтите ожидание и переезды.'
+        : 'Прошу сравнить короткий выезд с учётом минимальной оплаты и смену 8 ч. ' +
+          'В обоих расчётах учтите подачу, ожидание и переезды.';
+      timeNote.value = interval ? interval + ' ' + request : '';
+    }
+
+    // Ссылки каталога меняют срок программно и отправляют change на выбор техники.
+    for (const event of ['input', 'change', 'submit']) form.addEventListener(event, updateTime, true);
+    form.addEventListener('reset', () => queueMicrotask(updateTime));
+    window.addEventListener('pageshow', updateTime);
+    el('kl-hours-pick')?.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      requestAnimationFrame(() => {
+        if (!short.hidden) short.scrollIntoView({block:'center', behavior:'instant'});
+      });
+    });
+    updateTime();
+  }
   const base = Number(panel.dataset.rate) * 2;
   const amount = n => n.toLocaleString('ru-RU') + ' ₽';
   const box = document.createElement('div');

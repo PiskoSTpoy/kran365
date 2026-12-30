@@ -58,9 +58,46 @@ def _table(city, lifts, fixed=False):
         + ''.join(rows) + '</tbody></table>'
         '<p>В ставку входят оператор и топливо. Стоимость подачи, число выездов и доплаты '
         'согласуем отдельно. Две смены посчитаны по одинаковой ставке.</p>'
-        f'<p><a href="/avtovyshki/#order?place={quote(city)}&amp;hours=0" data-local-pick="" '
-        'data-shifts="short">Запросить вышку на несколько часов</a>. Сообщите время начала и окончания работ. '
-        'Минимальную оплату уточним по адресу и дате.</p>')
+        + ('' if city == "Королёв" else
+           f'<p><a href="/avtovyshki/#order?place={quote(city)}&amp;hours=0" data-local-pick="" '
+           'data-shifts="short">Запросить вышку на несколько часов</a>. Сообщите время начала и окончания работ. '
+           'Минимальную оплату уточним по адресу и дате.</p>'))
+
+
+def korolev_hours(doc):
+    marker = '<label class="local-time-compare" hidden>'
+    if doc.count(marker) != 1:
+        raise ValueError("Проверьте выбор короткого выезда вышки в Королёве")
+    fields = """<div id="kl-short" hidden>
+      <div class="field"><label for="kl-start">Въезд вышки, МСК</label>
+        <input class="input ym-disable-keys" type="time" id="kl-start" disabled></div>
+      <div class="field"><label for="kl-end">Освободить площадку к, МСК</label>
+        <input class="input ym-disable-keys" type="time" id="kl-end" aria-describedby="kl-day" disabled></div>
+      <small id="kl-day">Если время выезда раньше времени въезда, считаем выезд на следующий день.</small>
+      <output id="kl-hours" for="kl-start kl-end" aria-live="polite"></output>
+      <input id="kl-time-note" type="hidden" data-lift-detail="Время для вышки">
+      </div>
+      """
+    return doc.replace(marker, fields + marker)
+
+
+def _korolev_route(rate):
+    return f"""
+<h3 id="vyshka-na-chas">Автовышка на несколько часов в Королёве для замены светильников</h3>
+<p>Сколько дворов можно объехать за три часа? Это зависит от времени на каждую точку и от переезда.
+Возьмём для примера два адреса в Текстильщике. Дворы на Молодёжной и Советской есть в
+<a href="https://korolev.ru/svetlyj-gorod-v-ramkah-proekta-v-korolyove-zamenyat-1150-svetilnikov/">перечне городской программы освещения</a>.
+</p>
+<p>Допустим, с 09:00 до 12:00 нужно обслужить четыре фонаря, по два в каждом дворе.
+Если на один уходит 30 минут, работа займёт 2 часа. На въезд, установку вышки на обеих улицах,
+переезд и выезд останется <strong>60 минут</strong>. Если доступ во второй двор откроют только в 11:30,
+на два фонаря останется 30 минут вместо нужных 60. Согласуйте более ранний въезд или запросите второй выезд.</p>
+<p>Для сравнения цен попросите указать минимальную оплату, подачу, ожидание и переезд между дворами.
+Если по высоте и вылету подходит вышка 28 м, смена КРАН365 стоит <strong>{rub(rate)} за 8 часов</strong>
+с оператором и топливом. Подача и дополнительные расходы отдельно. Короткий выезд рассчитываем по запросу.
+Светильники меняет ваша бригада.</p>
+<p><a id="kl-hours-pick" href="/avtovyshki/#order?place={quote('Королёв')}&amp;hours=0" data-local-pick="" data-shifts="short">Указать часы и сравнить короткий выезд со сменой</a> или
+<a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/#order?place={quote('Королёв')}">описать точки освещения по дворам</a>.</p>"""
 
 
 def _parking(rate):
@@ -158,6 +195,7 @@ def section(slug, city, prep, cranes, lifts, price_date):
         return ""
     if slug == "korolev":
         case = (
+            '<p>Нужна вышка на часть дня? <a href="#vyshka-na-chas">Сравните три часа со сменой на примере двух дворов в Текстильщике</a>.</p>'
             '<h3 id="cena-28">Сколько стоят две смены автовышки 28 м в Королёве</h3>'
             f'<p>В КРАН365 смена автовышки 28 м на 8 часов с оператором и топливом стоит {rub(lifts[28])}, '
             f'две — <strong>{rub(lifts[28] * 2)}</strong> без подачи и доплат. Если работы идут два дня подряд, '
@@ -202,7 +240,7 @@ def section(slug, city, prep, cranes, lifts, price_date):
             'Пришлите расстояние от стоянки до стены и фото пристройки, если она мешает подъехать. '
             'Для нескольких подъездов укажите время доступа к каждому.</p>'
         )
-        after = _parking(lifts[28]) + (
+        after = _korolev_route(lifts[28]) + _parking(lifts[28]) + (
             '<h3>К какому входу подать вышку для монтажа вывески</h3>'
             '<p>В <a href="https://minzhil.mosreg.ru/sobytiya/novosti-ministerstva/gotovnost-pervogo-korpusa-zhk-kosmicheskii-kvartal-v-koroleve-prevysila">проекте первого корпуса ЖК «Космический Квартал»</a> '
             'шесть секций со сквозными подъездами, а магазины запланированы с внешней стороны дома. '

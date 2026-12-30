@@ -955,8 +955,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=30", doc)
     if rel_path == "geo/korolev/index.html":
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=27", doc)
-        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/korolev-lift.css?v=1">\n</head>')
-        doc = doc.replace('</body>', '<script src="/assets/korolev-lift.js?v=1"></script>\n</body>')
+        doc = city_lifts.korolev_hours(doc)
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/korolev-lift.css?v=2">\n</head>')
+        doc = doc.replace('</body>', '<script src="/assets/korolev-lift.js?v=2"></script>\n</body>')
     access_widget = {
         "geo/shchelkovo/index.html": "schelkovo-times",
         "geo/reutov/index.html": "reutov-compare",
