@@ -15,6 +15,7 @@ FEED_TITLE = "Обновления коммерческих страниц КР�
 HUB = "https://pubsubhubbub.appspot.com/"
 SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 COMMERCIAL_PATHS = (
+    "/dlya-organizaciy/zayavka-k-dogovoru/",
     "/avtokrany/kitayskie/",
     "/uslugi/avtokran-i-avtovyshka/",
     "/",

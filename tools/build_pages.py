@@ -98,6 +98,7 @@ import unload_lot
 import city_facade
 import two_machines
 import brand_quotes
+import hire_request
 import lift_compare28
 import lift_high
 import lift_offroad
@@ -1172,6 +1173,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                     cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
+                    hire_request.FILE, "blanki-zayavok/index.html", "blog/dogovor-arendy-spectehniki-s-ekipazhem/index.html",
                     "avtovyshki/moskovskaya-oblast/index.html", brand_quotes.FILE, "avtokrany/index.html", "avtokrany/50-tonn/index.html", "avtovyshki/50-metrov/index.html",
                     "avtokrany/marki/sany/index.html", "avtokrany/marki/xcmg/index.html", "avtokrany/marki/zoomlion/index.html",
                     two_machines.FILE, "uslugi/index.html", "blog/kran-dlya-ustanovki-bilborda/index.html",
@@ -1179,6 +1181,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                     city_facade.SIGN, *unload_lot.FILES, container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
     doc = lift_compare28.enhance(rel_path, doc)
+    doc = hire_request.enhance(rel_path, doc)
     doc = brand_quotes.enhance(rel_path, doc)
     doc = two_machines.enhance(rel_path, doc)
     if rel_path in unload_lot.FILES:
@@ -1401,6 +1404,7 @@ def pricing_md():
                           "манипулятор или автокран", f"(перевозка по маршруту или [перестановка на участке]({cabin_move.URL}#perestanovka). Дорожный 25 т — {cabin_move.RATE} за 8 ч с машинистом и топливом без подачи и перевозки)"))
     lines.append(task_row("podem-na-kryshu", "[Подъём оборудования на кровлю](/uslugi/podem-na-kryshu/)",
                           "автокран по рабочему вылету", "(смена, подача и согласованный состав работ)"))
+    lines.append(f"| [Заявка к договору аренды]({hire_request.URL}) | автовышка 28 м или дорожный автокран 25 т | 21 300 ₽ или 23 880 ₽ за 8 часов соответственно, подача отдельно |")
     lines.append(f"| [Сравнение SANY, XCMG и Zoomlion]({brand_quotes.URL}) | автокраны 25 и 50 т | цена каждой модели и подача по запросу |")
     lines.append(f"| [Автокран и автовышка на один объект]({two_machines.URL}) | дорожный кран 25 т и вышка 28 м с операторами и топливом | {two_machines.BOTH} за 8 часов каждой машины без подачи |")
     lines.append(f"| [Вышка для монтажа кондиционеров]({facade_ac.URL}) | 28 м для вашей бригады, с оператором и топливом | {facade_ac.LIFT} за 8 часов без подачи и монтажа |")
@@ -6868,6 +6872,18 @@ def build():
              [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(faqs), local_business_ld()])
         pages += 1
 
+    task = hire_request
+    crumbs = [home, ("Для организаций", "/dlya-organizaciy/"), ("Заявка к договору", task.URL)]
+    service = service_ld(task.H1, task.LEAD, None)
+    service.update({"name": task.H1, "url": SITE + task.URL})
+    prose = task.prose() + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
+    page(task.FILE, task.TITLE, task.DESC, crumbs,
+         hero("Москва и Московская область", task.H1, task.LEAD, None, show_hour=False,
+              cta_label="Составить график", cta_href="#grafik", comparison_link=("#blanki", "Скачать бланки")),
+         body(prose, related_geo(), quote_documents=True),
+         [breadcrumb_ld(crumbs), service, faq_ld(task.FAQ), local_business_ld()])
+    pages += 1
+
     task = brand_quotes
     crumbs = [home, ("Автокраны", "/avtokrany/"), ("SANY, XCMG и Zoomlion", task.URL)]
     service = service_ld(task.H1, task.LEAD, None)
@@ -8191,6 +8207,7 @@ def build():
     urls.append(f"/uslugi/{lighting.SLUG}/")
     urls.append("/uslugi/razgruzka-konteynerov/")
     urls.append(road_slabs.URL)
+    urls.append(hire_request.URL)
     urls.append(brand_quotes.URL)
     urls.append(two_machines.URL)
     urls.append(facade_ac.URL)
