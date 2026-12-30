@@ -3,12 +3,14 @@
 FILE = "avtovyshki/40-metrov/index.html"
 TITLE = "Как заказать автовышку 40 м с люлькой шириной от 3 м"
 
-def side_selector(single=False):
+def side_selector(single=False, *, pss22=False):
     examples = [
         (1880, "Horyong SKY400VK, обычная"),
         (3200, "Horyong SKY400VK, расширенная"),
     ]
-    if not single:
+    if pss22:
+        examples = [(1400, "ПСС-131.22Э")]
+    elif not single:
         examples.insert(0, (1400, "PALFINGER P 280 CK"))
         examples.insert(2, (2500, "Multitel MJ 320, вариант 2,50 м"))
         examples.extend([(3800, "Multitel MJ 320, вариант 3,80 м"),
@@ -16,7 +18,7 @@ def side_selector(single=False):
     rows = ''.join(f'<li data-side-mm="{mm}">{label}<span></span></li>' for mm, label in examples)
     return f"""<div id="basket-width" hidden>
 <label for="basket-side"><strong>Какая сторона люльки нужна вдоль фасада, м?</strong></label>
-<input id="basket-side" class="input" inputmode="decimal" maxlength="6" value="3" autocomplete="off"
+<input id="basket-side" class="input" inputmode="decimal" maxlength="6" value="{2 if pss22 else 3}" autocomplete="off"
        aria-describedby="basket-catalogue" style="max-width:8rem;display:block;margin:.6rem 0">
 <p id="basket-catalogue">Сравниваем размер по каталогу. Свободное место внутри ограждения может быть меньше.</p>
 <div aria-live="polite"><ul>{rows}</ul><output for="basket-side"></output></div>
@@ -25,7 +27,7 @@ def side_selector(single=False):
 
 
 def enable_selector(path, doc):
-    if path not in (FILE, "avtovyshki/s-lyulkoy/index.html"):
+    if path not in (FILE, "avtovyshki/s-lyulkoy/index.html", "avtovyshki/22-metra/index.html"):
         return doc
     import re
     assert doc.count('id="basket-side"') == 1
