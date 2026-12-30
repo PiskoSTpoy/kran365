@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import json
+import company_routes
 import re
 import sys
 
@@ -713,7 +714,8 @@ def main() -> int:
     for spec in PAGES:
         out = ROOT / spec["url"].strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(build_page(**spec), encoding="utf-8")
+        doc = company_routes.apply(spec["url"].strip("/") + "/index.html", build_page(**spec))
+        out.write_text(doc, encoding="utf-8")
         print(f"создано: {spec['url']}  ({out.stat().st_size} байт)")
     return 0
 

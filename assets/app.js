@@ -50,6 +50,14 @@
       }
       return machineSection(machine.value);
     }
+    if (path === '/dlya-organizaciy/') {
+      var plan = document.getElementById('f-company-plan');
+      if (!plan || !plan.value) return 'Для организаций';
+      var hasCrane = plan.value.includes('Автокран');
+      var hasLift = plan.value.includes('Автовышка');
+      if (hasCrane && hasLift) return 'Автокран и автовышка';
+      return hasCrane ? 'Автокран' : hasLift ? 'Автовышка' : 'Для организаций';
+    }
     if (path === '/kontakty/') return 'Контакты';
     if (path.startsWith('/avtovyshki/') || document.getElementById('f-platform-class')) return 'Автовышка';
     if (path.startsWith('/avtokrany/') || path === '/krany-na-spetsshassi-all-terrain/' ||

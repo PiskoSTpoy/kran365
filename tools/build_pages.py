@@ -56,6 +56,8 @@ import lobnya_routes
 import chassis_hire
 import at_routes
 import reutov_totals
+import company_hire
+import company_routes
 import zelenograd
 import troitsk
 import klin
@@ -1014,7 +1016,11 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = lobnya_routes.enhance(doc, rel_path)
     doc = at_routes.apply(rel_path, doc)
     doc = reutov_totals.apply(rel_path, doc)
+    doc = company_routes.apply(rel_path, doc)
     doc = order_privacy.protect(doc)
+    if rel_path == company_hire.FILE:
+        doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=28')
+        doc = doc.replace('</body>', '<script src="/assets/company-calc.js?v=1"></script>\n</body>')
     if rel_path in (lobnya.FILE, chassis_hire.SLUG + '/index.html'):
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=27')
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
@@ -1159,6 +1165,7 @@ def pricing_md():
     lines.append(f"В [Клину](/geo/klin/) вышка 28 м стоит {local_rental.rub(shifts.PRICES[shifts.LIFT])} за 8 часов с оператором и топливом. Подача отдельно. [Сравнение графиков на 7 и 8 часов](/geo/klin/#grafik).")
     lines.append("В [Троицке, Новая Москва](/geo/troitsk/#grafik) можно рассчитать график крана и вышки у общих ворот. Одна смена дорожного автокрана 25 т и одна смена вышки 28 м вместе стоят 45 180 ₽ без подачи. В каждую смену входят 8 часов работы с оператором и топливо.\n")
     lines.append("В [Зеленограде](/geo/zelenograd/#ceny) одна смена дорожного автокрана 25 т и две смены автовышки 28 м стоят 66 480 ₽ без подачи. Каждая смена длится 8 часов, оператор и топливо включены.\n")
+    lines.append(company_hire.PRICE_LINE + "\n")
     lines.append(f"В [Лобне]({lobnya.URL}#ceny) дорожный автокран 25 т стоит {lobnya.rub(lobnya.CRANE)}, вышка 28 м — {lobnya.rub(lobnya.LIFT)} за 8 часов с оператором и топливом без подачи. [План работы на двух фасадах]({lobnya.URL}#dva-fasada).\n")
     lines.append("В [Долгопрудном](/geo/dolgoprudny/#ceny) можно рассчитать две подачи для разгрузки и монтажа в разные дни. Ставку полноприводной автовышки 32 м уточняйте отдельно.\n")
     lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
@@ -6978,6 +6985,17 @@ def build():
           faq_ld(faqs), local_business_ld()])
     pages += 1
 
+    co = company_hire
+    crumbs = [home, ("Для организаций", co.URL)]
+    service = service_ld(co.H1, co.LEAD, None)
+    service["offers"] = [shifts.offer(shifts.LIFT), shifts.offer(shifts.CRANE)]
+    page(co.FILE, co.TITLE, co.DESC, crumbs,
+         hero("Москва и Московская область", co.H1, co.LEAD, None, show_hour=False,
+              cta_label="Рассчитать смены", cta_href="#smeta", comparison_link=("#order", "Запросить КП")),
+         co.order(body(co.prose(spec_table) + "<h2>Частые вопросы</h2>" + faq_html(co.FAQ), "", quote_documents=True)),
+         [breadcrumb_ld(crumbs), service, faq_ld(co.FAQ), local_business_ld()])
+    pages += 1
+
     blanks = order_blanks
     crumbs = [home, ("Бланки заявок", blanks.URL)]
     page(blanks.FILE, blanks.TITLE, blanks.DESC, crumbs,
@@ -7732,6 +7750,7 @@ def build():
     urls.append(troitsk.URL)
     urls.append(zelenograd.URL)
     urls.append(klin.URL)
+    urls.append(company_hire.URL)
     urls.append(order_blanks.URL)
     for g in GEO:
         urls.append("/geo/%s/" % g[0])
@@ -7756,6 +7775,7 @@ def build():
         MO_DELIVERY_PATH: "0.9",
         ruza.URL: "0.8",
         dolgoprudny.URL: "0.8",
+        company_hire.URL: "0.8",
         lobnya.URL: "0.8",
         troitsk.URL: "0.8",
         zelenograd.URL: "0.8",
