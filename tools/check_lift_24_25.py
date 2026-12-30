@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from playwright.sync_api import sync_playwright
 
 import check_catalog_order as catalog
-from check_lift_links import SERVICES
+from check_lift_links import SERVICES, service_links
 
 
 def check(browser, width):
@@ -72,7 +72,7 @@ def check(browser, width):
             choose(need)
             expected = {'place': ['Химки'], 'hours' if hours else 'shifts': ['3' if hours else '2'],
                         'spec' if mode in ('exact', 'min') else 'need': [need]}
-            urls = q('a[href^="/uslugi/avtovyshka-"]').evaluate_all('links => links.map(a=>a.href)')
+            urls = service_links(page)
             assert {urlsplit(url).path for url in urls} == SERVICES
             for url in urls:
                 assert parse_qs(urlsplit(url).fragment.removeprefix('order?')) == expected, unquote(url)

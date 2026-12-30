@@ -12,6 +12,28 @@ CITIES = ('balashiha', 'pushkino', 'chekhov', 'elektrostal', 'istra', 'kotelniki
           'odincovo', 'reutov', 'shchelkovo')
 SERVICES = {'/uslugi/avtovyshka-dlya-' + task + '/' for task in
             ('montazha-vyvesok', 'zameny-svetilnikov', 'ochistki-krysh-ot-snega')}
+AC_SERVICE = '/uslugi/avtovyshka-dlya-montazha-kondicionerov/'
+AC_SOURCES = {'/avtovyshki/', '/avtovyshki/18-metrov/', '/avtovyshki/28-metrov/', '/geo/moskva/'}
+FIXED_PLANS = {
+    'korolev': [{'height': 28, 'shifts': 1}, {'height': 28, 'hours': 3, 'two': 1},
+                {'height': 28, 'shifts': 1, 'two': 1}],
+    'reutov': [{'hours': 2, 'two': 1}],
+}
+
+
+def service_links(page):
+    """Форма для кондиционеров принимает собственные данные по точкам на фасаде."""
+    urls = page.locator('a[href^="/uslugi/avtovyshka-"]').evaluate_all('links => links.map(a => a.href)')
+    paths = [urlsplit(url).path for url in urls]
+    if urlsplit(page.url).path in AC_SOURCES:
+        assert paths.count(AC_SERVICE) == 1, (page.url, urls)
+    for path, url in zip(paths, urls):
+        if path == AC_SERVICE:
+            # Ни параметры заказа, ни адрес, ни фрагмент в эту ссылку не передаются.
+            assert url == catalog.HOST + AC_SERVICE, unquote(url)
+        else:
+            assert path in SERVICES, unquote(url)
+    return [url for url in urls if url != catalog.HOST + AC_SERVICE]
 
 
 def run(browser, width):
@@ -27,29 +49,51 @@ def run(browser, width):
     def visit(path):
         page.goto(catalog.HOST + path)
 
-    def links(selector='a[href^="/uslugi/avtovyshka-"]'):
+    def links(selector=None):
+        if selector is None:
+            return service_links(page)
         return q(selector).evaluate_all('links => links.map(a => a.href)')
 
     def check_url(url, **params):
-        fragment = urlsplit(url).fragment.removeprefix('order?')
-        assert parse_qs(fragment) == {k: [str(v)] for k, v in params.items()}, unquote(url)
+        parts = urlsplit(url)
+        assert not parts.query, unquote(url)
+        fragment = parts.fragment.removeprefix('order?')
+        assert parse_qs(fragment, keep_blank_values=True) == {k: [str(v)] for k, v in params.items()}, unquote(url)
 
-    def follow(url, city, model, shifts=''):
+    def follow(url, city, model, shifts='', *, two=False):
+        # Ссылки на один и тот же путь различаются фрагментом. Каждый переход
+        # из исходной страницы должен начинаться с новой формы услуги.
+        if urlsplit(page.url).path == urlsplit(url).path:
+            page.goto('about:blank')
         page.goto(url)
         assert q('#f-platform-place').input_value() == city, unquote(url)
         assert not q('#f-platform-address').input_value()
         assert cls.input_value() == (f'{model} м' if model else 'Подобрать по задаче'), unquote(url)
         short = shifts == 'short'
+        if q('#f-platform-two').count():
+            assert q('#f-platform-two').is_checked() == two, unquote(url)
         assert q('#f-platform-short').is_checked() == short
         if not short:
             assert q('#f-platform-shifts').input_value() == shifts
         total = ' '.join(q('#platform-total').inner_text().split())
-        if short or model in (50, None):
+        if short or two or model in (50, None):
             assert '₽' not in total, (url, total)
         elif model == 21 and shifts == '2':
             assert '39 800' in total, total
         else:
             assert '₽' in total, (url, total)
+
+    def city_links(slug, city):
+        # В готовом примере сохраняют срок и количество машин, меняется только город.
+        urls = links()
+        fixed = links('a[data-lift-plan][href^="/uslugi/avtovyshka-"]')
+        plans = FIXED_PLANS.get(slug, [])
+        assert len(fixed) == len(plans), (slug, fixed)
+        for url, plan in zip(fixed, plans):
+            assert urlsplit(url).path == '/uslugi/avtovyshka-dlya-montazha-vyvesok/', url
+            check_url(url, place=city, **plan)
+            urls.remove(url)
+        return urls, fixed
 
     routes = 0
     for slug in CITIES:
@@ -59,12 +103,18 @@ def run(browser, width):
         q('#f-order-address').fill('Въезд 715')
         q('#local-lift-class').select_option('21')
         q('#local-lift-shifts').select_option('2')
-        regular = links()
+        regular, fixed = city_links(slug, city)
         assert regular, slug
         q('#local-lift-class').select_option('50')
         q('#local-lift-shifts').select_option('short')
-        hourly = links()
+        hourly, short_fixed = city_links(slug, city)
+        assert fixed == short_fixed
         assert len(hourly) == len(regular)
+        for url, plan in zip(fixed, FIXED_PLANS.get(slug, [])):
+            follow(url, city, plan.get('height'), str(plan.get('shifts', 'short')), two=bool(plan.get('two')))
+            assert q('#f-platform-two').is_checked() == bool(plan.get('two'))
+            if 'hours' in plan:
+                assert q('#f-platform-duration').evaluate('e => e.selectedIndex') == plan['hours']
         for url in regular:
             assert urlsplit(url).path in SERVICES, url
             check_url(url, place=city, shifts=2, height=21)
@@ -108,7 +158,7 @@ def run(browser, width):
             check_url(url, height=n)
             follow(url, '', n)
     assert not errors, errors
-    print(width, len(CITIES), 'cities,', routes, 'links x 2 terms, 3 services and 7 height cards OK')
+    print(width, len(CITIES), 'cities,', routes, 'links x 2 terms, 3 services, isolated AC form and 7 height cards OK')
     page.close()
 
 

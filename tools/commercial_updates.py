@@ -49,6 +49,7 @@ COMMERCIAL_PATHS = (
     "/avtovyshki/21-metrov/",
     "/avtovyshki/20-metrov/",
     "/avtovyshki/22-metra/",
+    "/avtovyshki/24-metra/",
     "/avtovyshki/25-metrov/",
     "/avtovyshki/na-chas/",
     "/avtovyshki/s-lyulkoy/",

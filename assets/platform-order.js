@@ -20,12 +20,15 @@
   const acceptsPreset = path => tasks.includes(path) || path.split('#')[0] === '/avtovyshki/';
   const compactPath = '/avtovyshki/16-metrov/';
   const twentyPath = '/avtovyshki/20-metrov/';
+  const twentyFourPath = '/avtovyshki/24-metra/';
+  const isTwentyFour = path => path.split('#')[0] === twentyFourPath;
   const quotePath = '/avtovyshki/25-metrov/';
   const gatePath = '/avtovyshki/22-metra/';
   const highPath = '/avtovyshki/50-metrov/';
   const links = Array.from(document.querySelectorAll('a[href^="/avtovyshki/"],a[href^="/uslugi/"],a[data-ruza-towns]'))
     .map(a => [a, a.getAttribute('href')])
-    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii))?$/.test(path) || tasks.includes(path) || path === gatePath);
+    .filter(([, path]) => /^\/avtovyshki\/(?:\d+-metrov\/)?(?:#(?:sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii))?$/.test(path) ||
+      tasks.includes(path) || path === gatePath || isTwentyFour(path));
 
   const key = name => name.trim().toLowerCase().replace(/ё/g, 'е').replace(/ +/g, ' ');
   const towns = new Map([...byId('platform-towns').options].map(o => [key(o.value), o.value]));
@@ -50,7 +53,7 @@
   const duration = byId('f-platform-duration');
   const validShifts = /^[1-9]\d{0,3}$/;
   const validHours = /^[0-7]$/;
-  const classPage = /^\/avtovyshki\/\d+-metrov\/$/.test(location.pathname);
+  const classPage = /^\/avtovyshki\/\d+-metrov\/$/.test(location.pathname) || location.pathname === twentyFourPath;
   // Только готовая кнопка может добавить высоту в ссылку. Самостоятельный ввод остаётся в заявке.
   const presetFields = {point: byId('f-platform-height'), floor: byId('f-platform-floor')};
   const presetPattern = /^(point|floor)-(20|22|24|25|28|30|50)$/;
@@ -128,6 +131,7 @@
       // Компактная вышка 15 м и 16 м — разные требования на одной странице.
       const params = path === compactPath ? specParams(path, selected?.dataset.metres === '15' ? '15' : '16') :
         path === twentyPath ? specParams(path, '20') :
+        isTwentyFour(path) ? specParams(path, '24') :
         path === quotePath ? specParams(path, '25') :
         path === gatePath ? specParams(path, '22') :
         path.includes('-metrov/') ? cardParams(path, cardQuery) :
@@ -169,7 +173,7 @@
 
   function fromFragment() {
     const fragment = location.hash.slice(1);
-    const anchor = /^(order|proezd-22|smena-28|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?/.exec(fragment);
+    const anchor = /^(order|modeli|smeta|proezd-22|smena-28|sravnenie-smen|avtovyshka-24-25-m|avtovyshka-dlya-organizacii)\?/.exec(fragment);
     const params = new URLSearchParams(anchor ? fragment.slice(anchor[0].length) : fragment);
     if (params.has('place')) {
       const name = locality(params.get('place'));
@@ -203,7 +207,8 @@
     }
     const preset = presetPattern.exec(params.get('need') || '');
     const specSize = location.pathname === compactPath ? (/^(exact|min)-15$/.test(params.get('spec')) ? '15' : '16') :
-      location.pathname === twentyPath ? '20' : location.pathname === quotePath ? '25' : '';
+      location.pathname === twentyPath ? '20' : location.pathname === twentyFourPath ? '24' :
+      location.pathname === quotePath ? '25' : '';
     const cardPreset = (specSize && preset?.[2] === specSize) ||
       (location.pathname === gatePath && preset?.[2] === '22') ||
       (location.pathname === highPath && preset?.[2] === '50');
