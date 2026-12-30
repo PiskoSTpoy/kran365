@@ -45,6 +45,7 @@ def yandex_link(path, title):
 
 def yandex_order(doc, file):
     target = {
+        "uslugi/avtovyshka-dlya-montazha-kondicionerov/index.html": (LIFT, "вышки для монтажа кондиционера"),
         "korotkobaznye-gorodskie-krany/index.html": (CRANE, "короткобазного автокрана"),
         "blog/paukoobraznyy-mini-kran-ili-avtokran-dlya-uzkogo-dvora/index.html": (CRANE, "крана для узкого двора"),
         "avtokrany/index.html": (CRANE, "автокрана"),
@@ -82,7 +83,7 @@ def rental_contacts(doc, path):
         marker = '<div class="prose reveal">'
         assert marker in doc
         doc = doc.replace(marker, marker + f'<p><a href="/blog/{slug}/">{label}</a></p>', 1)
-    if path in guides or path in (CRANE[1:] + 'index.html', LIFT[1:] + 'index.html') or any(
+    if path in guides or path == "uslugi/avtovyshka-dlya-montazha-kondicionerov/index.html" or path in (CRANE[1:] + 'index.html', LIFT[1:] + 'index.html') or any(
             path == f'blog/{slug}/index.html' for slug, _ in guides.values()):
         marker = '<form class="form" id="orderForm"'
         assert doc.count(marker) == 1, path

@@ -75,6 +75,8 @@ import lift_45
 import container_unloading
 import regional_loads
 import road_slabs
+import facade_ac
+import ac_entry
 import yard_cranes
 import yard_lift
 import yard_pair
@@ -995,6 +997,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = yard_cranes.enhance(doc, rel_path)
     doc = yard_pair.enhance(doc, rel_path)
     doc = yard_lift.enhance(doc, rel_path)
+    if rel_path == facade_ac.FILE:
+        doc = facade_ac.enhance(doc)
+    doc = ac_entry.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
@@ -1208,6 +1213,7 @@ def pricing_md():
                           "манипулятор или автокран", "(перевозка по маршруту или перестановка на участке)"))
     lines.append(task_row("podem-na-kryshu", "[Подъём оборудования на кровлю](/uslugi/podem-na-kryshu/)",
                           "автокран по рабочему вылету", "(смена, подача и согласованный состав работ)"))
+    lines.append(f"| [Вышка для монтажа кондиционеров]({facade_ac.URL}) | 28 м для вашей бригады, с оператором и топливом | {facade_ac.LIFT} за 8 часов без подачи и монтажа |")
     lines.append(f"| [Автокран для укладки дорожных плит]({road_slabs.URL}) | дорожный 25 т с машинистом и топливом при подтверждении подбора | {road_slabs.rub(shifts.PRICES[shifts.CRANE])} за 8 часов без подачи и доплат |")
     lines.append("| [Разгрузка контейнеров 20 и 40 футов](/uslugi/razgruzka-konteynerov/) | автокран с оператором | По смете с учётом массы, вылета и подачи |")
     lines.append(task_row("razgruzka-fur", "[Разгрузка фур](/uslugi/razgruzka-fur/)", "манипулятор или автокран",
@@ -5861,7 +5867,7 @@ def build():
                      'на заводском примере отдельно указаны рабочая высота и высота пола люльки.</p>'
                      '<p>Если в задании указан <a href="/avtovyshki/45-metrov/#kamaz-45">КАМАЗ с автовышкой 45 м</a>, сравните габариты двух машин для въезда во двор. Стоимость выезда на шасси 6×6 уточняем отдельно.</p>'
                      f'{access_compare.prose("lift")}'
-                     '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li><a href="/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/">Очистка крыш от снега и наледи силами вашей бригады</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li><a href="/blog/avtovyshka-spil-vysokih-derevev/">Обрезка и спил деревьев</a></li><li>Клининг высотных объектов</li></ul>'
+                     '<h2>Для каких работ</h2><ul><li><a href="/uslugi/avtovyshka-dlya-zameny-svetilnikov/">Замена светильников и обслуживание уличного освещения</a></li><li><a href="/uslugi/avtovyshka-dlya-ochistki-krysh-ot-snega/">Очистка крыш от снега и наледи силами вашей бригады</a></li><li><a href="/uslugi/avtovyshka-dlya-montazha-kondicionerov/">Монтаж и обслуживание кондиционеров на фасаде вашей бригадой</a></li><li>Работы на фасадах и остеклении</li><li>Установка вывесок и рекламных конструкций</li><li><a href="/blog/avtovyshka-spil-vysokih-derevev/">Обрезка и спил деревьев</a></li><li>Клининг высотных объектов</li></ul>'
                      '<h2>Частые вопросы</h2>%s') % (lift_terms.grid(dict(VYSHKI)),
                                                      price_terms(estimate=True, package="Автовышка 28 м"), faq_html(faqs))
             short = platform_prices.short_rental(dict(VYSHKI)) + lift_terms.short()
@@ -6520,6 +6526,18 @@ def build():
              [breadcrumb_ld(crumbs), service_ld(task.H1, task.LEAD, None), faq_ld(faqs), local_business_ld()])
         pages += 1
 
+    task = facade_ac
+    crumbs = [home, ("Услуги", "/uslugi/"), ("Вышка для кондиционера", task.URL)]
+    service = service_ld(task.H1, task.LEAD, None)
+    service["offers"] = shifts.offer(shifts.LIFT)
+    prose = task.prose(dict(VYSHKI)) + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
+    page(task.FILE, task.TITLE, task.DESC, crumbs,
+         hero("Москва и Московская область", task.H1, task.LEAD, None, show_hour=False,
+              cta_label="Запросить технику", comparison_link=("#dve-steny", "Рассчитать время бригады")),
+         body(prose, related_geo(), quote_documents=True),
+         [breadcrumb_ld(crumbs), service, faq_ld(task.FAQ), local_business_ld()])
+    pages += 1
+
     task = road_slabs
     rate = dict(AVTOKRAN)[25]
     assert rate == shifts.PRICES[shifts.CRANE]
@@ -6549,6 +6567,8 @@ def build():
     crumbs = [home, ("Услуги","/uslugi/")]
     cards = "".join('<tr><td><a href="/uslugi/%s/" style="color:var(--ink)">%s</a></td><td>%s</td><td><b>%s</b></td></tr>' % (
         s, esc(n), esc(t), (money(p, estimate=True) + " за смену машины") if p else "По смете") for s, n, _, _, t, p, _ in TASKS)
+    cards += (f'<tr><td><a href="{facade_ac.URL}">Автовышка для монтажа кондиционеров</a></td>'
+              f'<td>Вышка 28 м с оператором для вашей бригады</td><td><b>{facade_ac.LIFT} за 8 часов без подачи</b></td></tr>')
     cards += (f'<tr><td><a href="{road_slabs.URL}">Автокран для укладки дорожных плит</a></td>'
               f'<td>25 т при подтверждении подбора</td><td><b>{road_slabs.rub(rate)} за 8 часов без подачи</b></td></tr>')
     cards += ('<tr><td><a href="/uslugi/razgruzka-konteynerov/">Разгрузка и установка контейнеров 20 и 40 футов</a></td>'
@@ -7663,6 +7683,7 @@ def build():
     urls.append(f"/uslugi/{lighting.SLUG}/")
     urls.append("/uslugi/razgruzka-konteynerov/")
     urls.append(road_slabs.URL)
+    urls.append(facade_ac.URL)
     urls.append(winter_platform.URL)
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
