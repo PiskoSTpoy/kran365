@@ -85,6 +85,9 @@ import lift_offroad
 import offroad_quotes
 import trees_access
 import trees_routes
+import access_routes
+import ballast_70
+import basket_40
 import crane_offroad
 import lift_telescope
 import lift_basket
@@ -1062,6 +1065,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
         doc = re.sub(r"/assets/local-rental\.js\?v=\d+", "/assets/local-rental.js?v=29", doc)
     if rel_path == lift_offroad.FILE:
         doc = re.sub(r"/assets/platform-order\.js\?v=\d+", "/assets/platform-order.js?v=32", doc)
+    doc = access_routes.apply(rel_path, doc)
+    doc = ballast_70.apply(rel_path, doc)
+    doc = basket_40.apply(rel_path, doc)
     doc = order_privacy.protect(doc)
     if rel_path == voskresensk.FILE:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=29')
@@ -6173,7 +6179,7 @@ def build():
                 crumbs2 = [home, ("Автокраны","/avtokrany/"), (weight, "/avtokrany/%d-tonn/" % tn)]
                 h1b = "Аренда автокрана " + weight
                 title2 = seo_title(h1b, "в Москве", title_price(pr, estimate=True))
-                if tn == 60 and pr:
+                if tn in (60, 70) and pr:
                     title2 = f"Аренда автокрана {tn} тонн в Москве {money(pr)} за смену | КРАН365"
                 if tn == 50:
                     title2 = f"Аренда автокрана {tn} тонн в Москве — цена за смену | КРАН365"
@@ -6319,11 +6325,13 @@ def build():
         if h in (40, 45):
             desc = rental_terms.lift_snippet(h, dict(VYSHKI))
         lift_title = seo_title(h1, "в Москве", shift_title_options(pr))
+        if h == 40:
+            lift_title = f"Аренда автовышки 40 м в Москве — {money(pr)} за смену | КРАН365"
         if h == 18:
             lift_title = f"Аренда автовышки 18 м в Москве — {money(pr)} за смену | КРАН365"
             desc = (f"Автовышка 18 м в Москве и области {money(pr)} за смену с оператором и топливом. "
                     "Подача отдельно. Сравните место под опоры и стоимость вышек 18 и 21 м.")
-        if h in (18, 50):
+        if h in (18, 40, 50):
             ld[1].update(description=desc)
         if h == 45:
             desc = (f"Автовышка 45 м с оператором в Москве и области от {money(pr, estimate=True)} за смену без подачи. "
@@ -6345,6 +6353,7 @@ def build():
                   price_unit="за 8 часов" if h == 28 else "ориентир за смену", show_hour=False, from_price=h != 28,
                   cta_label="Запросить смету" if h == 50 else "Рассчитать стоимость и подачу",
                   comparison_link={18: ("#smena-18-21", "Сравнить 18 и 21 м"),
+                                   40: ("#lyulka-40", "Размеры люльки"),
                                    50: ("#dve-smety", "Сравнить 45 и 50 м"),
                                    28: ("#smena-28", "Сравнить с тарифом 7+1")}.get(h)),
              body(prose, rel, platform=h), ld)
