@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T14:31:28Z</updated>
+  <updated>2026-12-30T14:43:27Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -23,7 +23,7 @@
   <entry>
     <id>https://kran365.ru/geo/moskva/</id>
     <title>Автокраны и автовышки в Москве — аренда по районам | КРАН365</title>
-    <updated>2026-12-30T09:10:45Z</updated>
+    <updated>2026-12-30T14:43:27Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/moskva/" type="text/html" />
   </entry>
   <entry>
@@ -515,7 +515,7 @@
   <entry>
     <id>https://kran365.ru/geo/balashiha/</id>
     <title>Аренда автокрана в Балашихе — 25 т за 23 880 ₽ на 8 часов</title>
-    <updated>2026-12-30T13:19:17Z</updated>
+    <updated>2026-12-30T14:43:27Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/balashiha/" type="text/html" />
   </entry>
   <entry>
@@ -665,7 +665,7 @@
   <entry>
     <id>https://kran365.ru/geo/lyubercy/</id>
     <title>Аренда автокрана и автовышки в Люберцах | КРАН365</title>
-    <updated>2026-12-29T20:49:55Z</updated>
+    <updated>2026-12-30T14:43:27Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/lyubercy/" type="text/html" />
   </entry>
   <entry>
@@ -749,7 +749,7 @@
   <entry>
     <id>https://kran365.ru/geo/reutov/</id>
     <title>Аренда автовышки и автокрана в Реутове — цены за 8 часов</title>
-    <updated>2026-12-30T13:35:17Z</updated>
+    <updated>2026-12-30T14:43:27Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/reutov/" type="text/html" />
   </entry>
   <entry>
