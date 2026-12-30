@@ -75,6 +75,7 @@
     // Для разгрузки фур и других задач заказчик может выбрать несколько видов техники.
     if (path.startsWith('/uslugi/')) return 'Услуги';
     if (!path.startsWith('/geo/') || !document.getElementById('f-order-area')) return '';
+    if (document.getElementById('rc-class')) return 'Автокран';
     var kind = document.getElementById('f-lobnya-kind') || document.getElementById('f-vosk-kind') || document.getElementById('f-nf-kind') || document.getElementById('f-br-kind');
     if (kind && kind.value === 'Обе машины') return 'Автокран и автовышка';
     if (kind && machineSection(kind.value)) return machineSection(kind.value);

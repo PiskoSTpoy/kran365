@@ -144,6 +144,7 @@ COMMERCIAL_PATHS = (
     "/geo/ruza/",
     "/geo/ramenskoe/",
     "/geo/reutov/",
+    "/geo/reutov/avtokrany/",
     "/manipulyatory/",
     "/manipulyatory/3-tonn/",
     "/manipulyatory/5-tonn/",

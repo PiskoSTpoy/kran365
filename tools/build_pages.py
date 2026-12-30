@@ -77,6 +77,7 @@ import podolsk_gates
 import chassis_hire
 import at_routes
 import reutov_totals
+import reutov_cranes
 import company_hire
 import company_routes
 import zelenograd
@@ -1094,6 +1095,31 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = lobnya_routes.enhance(doc, rel_path)
     doc = at_routes.apply(rel_path, doc)
     doc = reutov_totals.apply(rel_path, doc)
+    if rel_path == reutov_cranes.FILE:
+        doc = moscow_quote.add_location_fields(doc, "Реутов")
+        doc = reutov_cranes.enhance(doc)
+    if rel_path == "geo/reutov/index.html":
+        doc = doc.replace("Люди и инструмент вместе, кг", "Люди, инструмент и материалы вместе, кг")
+        model = "нагрузка в люльке до 300 кг.</p>"
+        assert doc.count(model) == 1
+        doc = doc.replace(model, model + (
+            '<p>Для вывески в Реутове может понадобиться вышка 28 м с люлькой на 350 кг. Например, '
+            'двое монтажников в экипировке весят вместе 180 кг, инструмент — 40 кг, материалы — 100 кг. '
+            'Получается 320 кг. Это на 20 кг больше предела P 280 CK. '
+            'Для другой модели укажите фактическую нагрузку, высоту и расстояние от стоянки до вывески. '
+            'Возможность работы, наличие и цену проверим отдельно. '
+            '<a href="#order" data-local-mode="lift" data-class="28">Указать нагрузку для подбора вышки</a>.</p>'))
+        marker = '<h2 id="korotkaya-podacha">'
+        assert doc.count(marker) == 1
+        pos = doc.index('</h2>', doc.index(marker)) + 5
+        doc = (doc[:pos] + '<p><a href="/geo/reutov/avtokrany/">Сравнить цены автокранов 25, 32 и 50 т в Реутове</a> '
+               'и запросить расчёт на одну или две смены с подачей к воротам.</p>' + doc[pos:])
+    if rel_path == "avtokrany/25-tonn/index.html":
+        marker = '<h2 id="chto-vhodit-v-smetu-po-adresu">'
+        assert doc.count(marker) == 1
+        pos = doc.index('</h2>', doc.index(marker)) + 5
+        doc = (doc[:pos] + '<p>Для разгрузки на востоке от Москвы <a href="/geo/reutov/avtokrany/#smeta">'
+               'сравните аренду автокрана в Реутове на 8 часов с тарифом 7+1</a> и уточните условия въезда на склад.</p>' + doc[pos:])
     doc = company_routes.apply(rel_path, doc)
     doc = crane80_routes.apply(rel_path, doc)
     doc = crane120_routes.apply(rel_path, doc)
@@ -1191,6 +1217,8 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = basket_40.enable_selector(rel_path, doc)
     doc = brand_quotes.enhance(rel_path, doc)
     doc = two_machines.enhance(rel_path, doc)
+    if rel_path == reutov_cranes.FILE:
+        doc = doc.replace("/assets/app.js?v=24", "/assets/app.js?v=193")
     if rel_path in unload_lot.FILES:
         doc = local_dispatch.insert(doc, '<div class="field"><label for="f-lift-mass">', unload_lot.DETAIL)
         doc = local_dispatch.insert(doc, '</body>', '<script src="/assets/unload-lot.js?v=1"></script>')
@@ -1337,6 +1365,7 @@ def pricing_md():
     lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
                  "вышек 18, 21 и 28 м. Стоимость подачи зависит от населённого пункта и конкретного въезда.\n")
     lines.append(f"В [Бронницах]({bronnitsy.URL}#ceny) по одной смене дорожного автокрана 25 т и автовышки 28 м стоят вместе {bronnitsy.rub(bronnitsy.CRANE + bronnitsy.LIFT)}. В каждую смену входят 8 часов с оператором и топливом. Подача каждой машины отдельно.\n")
+    lines.append(f"В [Реутове]({reutov_cranes.URL}) дорожный автокран 25 т стоит {mo_locations.rub(shifts.PRICES[shifts.CRANE])} за 8 часов работы с машинистом и топливом без подачи. [Как сравнить сметы на 8 часов и 7+1]({reutov_cranes.URL}#smeta).")
     lines.append(f"В [Егорьевске]({egoryevsk.URL}) автовышка 28 м за 8 часов с оператором и топливом стоит {mo_locations.rub(dict(VYSHKI)[28])}. Подача отдельно. [График работы у склада]({egoryevsk.URL}#okna).")
     lines.append(f"В [Талдомском округе]({taldom.URL}#marshrut) одна смена автовышки 28 м стоит {mo_locations.rub(dict(VYSHKI)[28])}, две — {mo_locations.rub(2 * dict(VYSHKI)[28])}. В смене 8 часов с оператором и топливом. Подачу и условия переезда между адресами согласуют отдельно.\n")
     lines.append(f"[Автовышка в Подольске]({podolsk_lifts.URL}#ceny). Класс 28 м — {mo_locations.rub(podolsk_lifts.RATE)} за 8 часов с оператором и топливом без подачи. [Рассчитать ожидание у вторых ворот]({podolsk_lifts.URL}#okna-ramp).\n")
@@ -6908,6 +6937,18 @@ def build():
          [breadcrumb_ld(crumbs), service, faq_ld(task.FAQ), local_business_ld()])
     pages += 1
 
+    task = reutov_cranes
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), ("Реутов", "/geo/reutov/"), ("Автокраны", task.URL)]
+    service = service_ld(task.H1, task.LEAD, None, area="Реутов")
+    service.update({"name": task.H1, "url": SITE + task.URL, "offers": [shifts.offer(shifts.CRANE)]})
+    prose = task.prose(dict(AVTOKRAN)) + "<h2>Частые вопросы</h2>" + faq_html(task.FAQ)
+    page(task.FILE, task.TITLE, task.DESC, crumbs,
+         hero("Реутов · Московская область", task.H1, task.LEAD, None, show_hour=False,
+              cta_label="Рассчитать подачу", comparison_link=("#ceny", "Сравнить цены")),
+         body(prose, "", quote_documents=True, lift_details=True, access_details=True, two_points=True),
+         [breadcrumb_ld(crumbs), service, faq_ld(task.FAQ), local_business_ld()])
+    pages += 1
+
     task = brand_quotes
     crumbs = [home, ("Автокраны", "/avtokrany/"), ("SANY, XCMG и Zoomlion", task.URL)]
     service = service_ld(task.H1, task.LEAD, None)
@@ -7662,7 +7703,8 @@ def build():
         if slug in city_jobs.TOWNS:
             desc = city_jobs.description(slug)
         if slug == "reutov":
-            title = "Аренда автовышки и автокрана в Реутове — цены за 8 часов"
+            h1 = "Аренда автовышки в Реутове"
+            title = f"Аренда автовышки в Реутове — 28 м за {local_rental.rub(shifts.PRICES[shifts.LIFT])} на 8 часов | КРАН365"
             hero_lead = (f"Автовышка 28 м — {local_rental.rub(shifts.PRICES[shifts.LIFT])}, "
                          f"дорожный автокран 25 т — {local_rental.rub(shifts.PRICES[shifts.CRANE])} "
                          "за 8 часов с оператором и топливом. Подача отдельно.")
@@ -8253,7 +8295,7 @@ def build():
     urls.append(lobnya.URL)
     urls.append(voskresensk.URL)
     urls.append(naro.URL)
-    urls.extend((bronnitsy.URL, taldom.URL, egoryevsk.URL, podolsk_lifts.URL))
+    urls.extend((bronnitsy.URL, taldom.URL, egoryevsk.URL, podolsk_lifts.URL, reutov_cranes.URL))
     urls.append(troitsk.URL)
     urls.append(zelenograd.URL)
     urls.append(klin.URL)
@@ -8290,6 +8332,7 @@ def build():
         taldom.URL: "0.8",
         egoryevsk.URL: "0.8",
         podolsk_lifts.URL: "0.8",
+        reutov_cranes.URL: "0.8",
         troitsk.URL: "0.8",
         zelenograd.URL: "0.8",
         klin.URL: "0.8",
