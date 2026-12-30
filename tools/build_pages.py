@@ -98,6 +98,7 @@ import unload_lot
 import city_facade
 import two_machines
 import brand_quotes
+import lift_compare28
 import lift_high
 import lift_offroad
 import offroad_quotes
@@ -1171,12 +1172,13 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
                     cabin_move.FILE, "geo/pushkino/index.html",
                     "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
-                    brand_quotes.FILE, "avtokrany/index.html", "avtokrany/50-tonn/index.html", "avtovyshki/50-metrov/index.html",
+                    "avtovyshki/moskovskaya-oblast/index.html", brand_quotes.FILE, "avtokrany/index.html", "avtokrany/50-tonn/index.html", "avtovyshki/50-metrov/index.html",
                     "avtokrany/marki/sany/index.html", "avtokrany/marki/xcmg/index.html", "avtokrany/marki/zoomlion/index.html",
                     two_machines.FILE, "uslugi/index.html", "blog/kran-dlya-ustanovki-bilborda/index.html",
                     "blog/kran-dlya-montazha-opor-osveshheniya/index.html",
                     city_facade.SIGN, *unload_lot.FILES, container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
+    doc = lift_compare28.enhance(rel_path, doc)
     doc = brand_quotes.enhance(rel_path, doc)
     doc = two_machines.enhance(rel_path, doc)
     if rel_path in unload_lot.FILES:
@@ -1307,7 +1309,7 @@ def pricing_md():
         "\n" + mo_lift_delivery.SUMMARY + "\n" +
         "\n[Автовышка с большой или поворотной люлькой](/avtovyshki/s-lyulkoy/). Смену и подачу рассчитываем по заданию. Укажите размер, поворот, нагрузку и вылет.\n"
         "\n[Телескопическая автовышка](/avtovyshki/teleskopicheskaya/). Тип стрелы обязателен — цена и наличие по запросу. Подача отдельно.\n"
-        "\n[Сравнение смены 28 м с тарифом 7+1](/avtovyshki/28-metrov/#smena-28). Если из восьми часов один отведён на подачу, отдельно уточните стоимость восьмого часа на объекте.\n"
+        "\n[Сравнение смены 28 м с тарифом 7+1](/avtovyshki/28-metrov/#smena-28). Калькулятор учитывает подачу за весь заказ и доплату за восьмой час работы в каждую смену 7+1.\n"
         "\nЕсли вышка нужна на несколько часов, [укажите время работы](/avtovyshki/#order) "
         "и запросите минимальную оплату. Для нескольких выездов уточните стоимость каждого. "
         "До заказа согласуйте длительность смены, переработку и [условия по НДС и документам]"
@@ -6497,7 +6499,7 @@ def build():
         if h == 28:
             lift_title = f"Аренда автовышки 28 м в Москве — {money(pr, estimate=True)} за 8 ч | КРАН365"
             desc = (f"Автовышка 28 м в Москве и области — {money(pr, estimate=True)} за 8 часов с оператором и топливом. "
-                    "Подача отдельно. Расчёт высоты окна по этажу и выбор вышки.")
+                    "Подача отдельно. Рассчитайте итог с подачей и сравните с тарифом 7+1.")
             ld[1].update(description=desc, offers=shifts.offer(shifts.LIFT))
         page("avtovyshki/%d-metrov/index.html" % h,
              lift_title, desc, crumbs,
@@ -7543,7 +7545,7 @@ def build():
             if slug == "pushkino":
                 title = seo_title(f"Аренда автокрана и автовышки в {prep} — цены за смену")
             elif slug == "shchelkovo":
-                title = "Аренда автовышки и автокрана в Щёлково — цены за 8 часов"
+                title = "Аренда автовышки 28 м и автокрана 25 т в Щёлково — цены за 8 ч"
             faqs = [local_rental.question(slug, dict(VYSHKI)), *faqs]
             if slug == "ramenskoe":
                 rates = dict(VYSHKI)
@@ -7572,7 +7574,7 @@ def build():
             desc = (f"В {prep} дорожный автокран 25 т стоит {rate}, автовышка 28 м — {platform} "
                     "за 8 часов с оператором и топливом. Подача отдельно.")
             if slug == "korolev":
-                title = "Аренда автовышки и автокрана в Королёве — цены за 8 часов"
+                title = "Аренда автовышки 28 м и автокрана 25 т в Королёве — цены за 8 ч"
                 desc = (f"В Королёве дорожный автокран 25 т стоит {rate}, автовышка 28 м — {platform} за 8 часов "
                         "с оператором и топливом. Подача отдельно. Расчёт разгрузки у цеха и двух смен вышки.")
                 hero_lead = (f"Автовышка 28 м с оператором и топливом стоит {platform} за 8 часов. "
