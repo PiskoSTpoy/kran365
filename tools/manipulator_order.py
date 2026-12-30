@@ -221,6 +221,21 @@ def enhance_catalog_or_three(doc, three, rates):
         form = form.replace('<option>Масса одного места</option>', '<option>Масса одного места</option>'
                             '<option>Масса всей партии</option><option>Грузовой момент КМУ</option>')
         field = '<div class="field" style="margin-top:8px"><label for="f-cargo-total">'
+        montage = (
+            '<div class="field" style="margin-top:8px"><label for="f-install-plan">Монтаж на высоте</label>'
+            '<select class="input" id="f-install-plan" data-lift-detail="Работа у фасада">'
+            '<option value="">Не требуется или уточню позже</option>'
+            '<option>Удерживать груз и подать отдельную автовышку для людей</option>'
+            '<option>Сначала выгрузка, затем подъём людей</option>'
+            '<option>Проверить возможность работы по очереди со штатной люлькой</option>'
+            '</select></div>'
+            '<div class="field" style="margin-top:8px"><label for="f-install-basket">Для люльки, если нужна</label>'
+            '<input class="input ym-disable-keys" id="f-install-basket" maxlength="180" data-lift-detail="Люлька" '
+            'placeholder="Высота, вылет, люди, вес с инструментом"></div>'
+        )
+        if form.count(field) != 1:
+            raise ValueError("Проверьте поля заявки на доставку и монтаж")
+        form = form.replace(field, montage + field)
         form = form.replace(field, '<div class="field" style="margin-top:8px">'
                             '<label for="f-machine-need">Требования к технике, если известны</label>'
                             '<input class="input" id="f-machine-need" maxlength="160" placeholder="Например, КМУ 35 т·м" '

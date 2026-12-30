@@ -1142,6 +1142,7 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     if rel_path in ("geo/reutov/index.html", "geo/ramenskoe/index.html", "geo/lyubercy/index.html",
                     "geo/moskva/index.html", lift_16.FILE, lift_22.FILE, lift_35.FILE,
                     "avtokrany/60-tonn/index.html", "blog/kran-v-stesnennyh-usloviyah-ppr-koordinatnaya-zashchita/index.html",
+                    "manipulyatory/index.html", "geo/korolev/index.html", klin.FILE,
                     "avtovyshki/index.html", "avtovyshki/32-metrov/index.html",
                     container_unloading.FILE, f"blog/{slab_order.SLUG}/index.html", f"blog/{cable_hire.SLUG}/index.html"):
         doc = local_dispatch.insert(doc, '  <form class="form" id="orderForm"', '  ' + local_dispatch.FORM + "\n")
@@ -1298,6 +1299,7 @@ def pricing_md():
     lines.append("- Для класса 7 т основой расчёта стала ставка %s из архивного прайса «Арконы» от %s." %
                  (rub(MANIP_REFERENCE_PRICE), MANIP_REFERENCE_DATE))
     lines.append("- Суммы для 3, 5, 8 и 10 т — расчётные ориентиры сайта. Действующую ставку, подачу, доплаты и продолжительность смены уточняйте по заявке.")
+    lines.append(f"- [Доставка и монтаж с автовышкой]({SITE}/manipulyatory/#s-lyulkoy). Для удержания груза и работы монтажников одновременно нужны разные машины. Расчёт на объекте в [Королёве]({SITE}/geo/korolev/#montazh-u-ceha).")
     lines.append("- Подробнее: %s/manipulyatory/ · класс 5 т и состав сметы: %s/manipulyatory/5-tonn/#stoimost-smeny-i-perevozki · класс 7 т: %s/manipulyatory/7-tonn/\n" % (SITE, SITE, SITE))
 
     lines.append("## Экскаваторы и погрузчики\n")
@@ -6093,6 +6095,22 @@ def build():
                      '<li><b>Стрела</b> — крановая установка для погрузки и выгрузки. Грузоподъёмность меняется с рабочим вылетом.</li>'
                      '<li><b>Рабочий вылет</b> — расстояние по горизонтали от оси вращения до груза. Для заказа нужны точки забора и установки.</li></ul>'
                      '<p>Как проверить эту связку, показывает <a href="/blog/arenda-manipulyatora-gruzopodemnost-borta-i-strely/">разбор грузоподъёмности борта и стрелы</a>.</p>'
+                     '<h2 id="s-lyulkoy">Манипулятор с люлькой или отдельная автовышка для монтажа?</h2>'
+                     '<p>Если вам нужна аренда манипулятора с люлькой в Москве или Подмосковье, укажите, '
+                     'должна ли стрела держать груз во время крепления. Пока стрела держит вывеску, '
+                     'использовать её же как подъёмник для монтажников нельзя. Для такой работы запросите '
+                     'расчёт грузовой машины и отдельной <a href="/avtovyshki/#kran-ili-vyshka">автовышки для бригады</a>.</p>'
+                     '<p>Если короб можно выгрузить заранее, укажите время доставки и отдельно время доступа к фасаду. '
+                     'Уточним, можно ли выполнить этапы по очереди. Машину со штатной люлькой нужно согласовать '
+                     'отдельно. Цены в таблице относятся к грузовым работам.</p>'
+                     '<h3>Сколько заложить на доставку и работу у фасада</h3>'
+                     '<p>Например, короб весит 180 кг, а два монтажника с инструментом — 205 кг. '
+                     'К 180 кг прибавьте массу оснастки и укажите вылет до крепления. '
+                     'Для люльки проверим 205 кг, число работников и вылет до фасада. '
+                     'Если подойдёт <a href="/avtovyshki/28-metrov/">вышка 28 м</a>, её смена стоит '
+                     '<strong>%s за 8 часов</strong> с оператором и топливом. Подачу, доставку и подъём короба считаем отдельно.</p>'
+                     '<p><a href="#f-install-plan">Указать порядок работ и параметры люльки в заявке</a> · '
+                     '<a href="/geo/korolev/#montazh-u-ceha">Сравнить расходы на кран и вышку в Королёве</a></p>'
                      '<h2>Как заказать манипулятор в Москве и области</h2>'
                      '<p>Укажите адреса погрузки и выгрузки, дату, массу и размеры груза. Если нужен только подъём на объекте, '
                      'достаточно адреса объекта. Для места с ограниченным въездом добавьте фотографии проезда и площадки.</p>'
@@ -6105,7 +6123,7 @@ def build():
                      'Для груза, который не помещается на платформу или требует большего вылета, сравним отдельную перевозку и подъём автокраном.</p>'
                      '<h2>Частые вопросы</h2>%s'
             ) % (param_table(MANIP, "/manipulyatory/", ("тонн по стреле", "tonn"), show_hour=False, estimate=True),
-                 price_terms(estimate=True), TG, faq_html(faqs))
+                 price_terms(estimate=True), money(shifts.PRICES[shifts.LIFT], estimate=True), TG, faq_html(faqs))
             rel = (related_blog(*BLOG_FOR_TYPE["manipulyatory"]) + related_tasks()
                    + related_types(t["slug"]) + related_geo())
         elif t["slug"] in ("ekskavatory", "samosvaly"):
@@ -7287,7 +7305,7 @@ def build():
     assert dict(AVTOKRAN)[25] == shifts.PRICES[shifts.CRANE] and rates[28] == shifts.PRICES[shifts.LIFT]
     service = service_ld(klin.H1, klin.LEAD, None, area=klin.TOWN)
     service["offers"] = [shifts.offer(path) for path in (shifts.LIFT, shifts.CRANE)]
-    prose = klin.prose() + price_terms(estimate=True, confirmed=True) + "<h2>Частые вопросы</h2>" + faq_html(klin.FAQ)
+    prose = klin.prose(dict(VYSHKI)) + price_terms(estimate=True, confirmed=True) + "<h2>Частые вопросы</h2>" + faq_html(klin.FAQ)
     page(klin.FILE, klin.TITLE, klin.DESC, crumbs,
          hero("Московская область", klin.H1, klin.LEAD, None, show_hour=False,
               cta_label="Рассчитать подачу", comparison_link=("#grafik", "Проверить график вышки")),
