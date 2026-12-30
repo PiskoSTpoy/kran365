@@ -75,6 +75,9 @@ import lift_45
 import container_unloading
 import regional_loads
 import road_slabs
+import yard_cranes
+import yard_lift
+import yard_pair
 import lift_terms
 import lift_fast
 import boom_shift
@@ -989,6 +992,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = shifts.rental_contacts(doc, rel_path)
     doc = moscow_districts.route_quote(doc, rel_path)
 
+    doc = yard_cranes.enhance(doc, rel_path)
+    doc = yard_pair.enhance(doc, rel_path)
+    doc = yard_lift.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
@@ -7237,8 +7243,7 @@ def build():
                                                    "уточните требования к площадке и смету."),
         "vezdehodnye-krany": ("Аренда вездеходного крана RT в Москве и области. Паспортные примеры Tadano и Grove. "
                               "Подбор по вылету, основанию и маршруту. Доставка и аренда по смете."),
-        "korotkobaznye-gorodskie-krany": ("Короткобазный кран в Москве и области. Сравните заводские габариты и опорный контур. "
-                                          "Подачу рассчитываем по адресу и схеме площадки."),
+        "korotkobaznye-gorodskie-krany": ("Аренда короткобазного автокрана в Москве и области. Сравните габариты кранов 16 и 25 т для въезда во двор. Запросите стоимость смены и доставки по адресу."),
         "gusenichnye-ekskavatory": ("Гусеничные экскаваторы 20–36 т с оператором в Москве и области. Сравните паспортные примеры и условия доставки тралом. Смета по объекту."),
         "pnevmokolesnye-krany": ("Аренда пневмоколёсного крана в Москве и области по смете. Сравните стоимость смен с доставкой и возвратом. Укажите модель по проекту и условия въезда."),
         "krany-na-spetsshassi-all-terrain": ("Аренда крана All Terrain на спецшасси в Москве и области. Паспортные модели, расчёт маршрута, противовеса и стоимости подъёма."),
@@ -7416,6 +7421,8 @@ def build():
                 examples += '<p>Это примеры из каталогов производителей. Наличие и ставку проверим по адресу и дате.</p>'
                 models = tonnage_model_rows(models)
             examples += spec_table(models, model_columns)
+            if compact:
+                examples = yard_cranes.COMPARISON + examples
             if gantry:
                 examples = (gantry_template("mobile") + gantry_single_lift(dict(AVTOKRAN))
                             + gantry_template("rail") + examples + gantry_wheel_load_html())
@@ -7538,7 +7545,8 @@ def build():
                              "Рассчитать аренду и доставку" if loader or rough_terrain or compact or tracked_excavator or wheeled_project or spider_crane else
                              "Рассчитать поставку" if portal or stationary_check else
                              "Рассчитать работу на пути" if railway else "Запросить смету" if gantry else "Заказать"),
-                  comparison_link=("#mobilnye-kozlovye-krany-bez-relsov", "Мини-краны с талью 1 и 2 т") if gantry else None),
+                  comparison_link=("#sravnit-16-25", "Сравнить 16 и 25 т") if compact else
+                                  ("#mobilnye-kozlovye-krany-bez-relsov", "Мини-краны с талью 1 и 2 т") if gantry else None),
              body(prose, rel, lift_details=portal or railway or tower or access_details, gantry_details=gantry,
                   crane_models=wheel_models, two_points=wheeled_project,
                   access_details=access_details, loading=loader, freight=c["slug"] == "bortovye-dlinnomery") + trust, ld)

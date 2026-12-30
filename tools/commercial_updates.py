@@ -28,6 +28,7 @@ COMMERCIAL_PATHS = (
     "/avtokrany/160-tonn/",
     "/avtokrany/250-tonn/",
     "/avtokrany/16-tonn/",
+    "/korotkobaznye-gorodskie-krany/",
     "/avtokrany/40-tonn/",
     "/avtokrany/60-tonn/",
     "/avtokrany/70-tonn/",
