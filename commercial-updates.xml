@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T12:40:56Z</updated>
+  <updated>2026-12-30T12:56:07Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -35,7 +35,7 @@
   <entry>
     <id>https://kran365.ru/avtokrany/25-tonn/</id>
     <title>Аренда автокрана 25 тонн в Москве — 23 880 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T11:27:31Z</updated>
+    <updated>2026-12-30T12:56:07Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtokrany/25-tonn/" type="text/html" />
   </entry>
   <entry>
@@ -245,7 +245,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/moskovskaya-oblast/</id>
     <title>Аренда автовышки в Московской области — цены с подачей | КРАН365</title>
-    <updated>2026-12-30T12:40:56Z</updated>
+    <updated>2026-12-30T12:56:07Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/moskovskaya-oblast/" type="text/html" />
   </entry>
   <entry>
@@ -257,7 +257,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/28-metrov/</id>
     <title>Аренда автовышки 28 м в Москве — 21 300 ₽ за 8 ч | КРАН365</title>
-    <updated>2026-12-30T10:52:45Z</updated>
+    <updated>2026-12-30T12:56:07Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/28-metrov/" type="text/html" />
   </entry>
   <entry>
@@ -443,7 +443,7 @@
   <entry>
     <id>https://kran365.ru/uslugi/avtovyshka-dlya-zameny-svetilnikov/</id>
     <title>Автовышка для замены светильников в Москве и МО | КРАН365</title>
-    <updated>2026-12-30T12:40:56Z</updated>
+    <updated>2026-12-30T12:56:07Z</updated>
     <link rel="alternate" href="https://kran365.ru/uslugi/avtovyshka-dlya-zameny-svetilnikov/" type="text/html" />
   </entry>
   <entry>
@@ -497,8 +497,14 @@
   <entry>
     <id>https://kran365.ru/geo/podolsk/</id>
     <title>Аренда автокрана в Подольске — 25 т за 23 880 ₽ на 8 часов</title>
-    <updated>2026-12-30T08:47:13Z</updated>
+    <updated>2026-12-30T12:56:07Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/podolsk/" type="text/html" />
+  </entry>
+  <entry>
+    <id>https://kran365.ru/geo/podolsk/avtovyshki/</id>
+    <title>Аренда автовышки в Подольске — 28 м за 21 300 ₽ на 8 часов</title>
+    <updated>2026-12-30T12:56:07Z</updated>
+    <link rel="alternate" href="https://kran365.ru/geo/podolsk/avtovyshki/" type="text/html" />
   </entry>
   <entry>
     <id>https://kran365.ru/geo/balashiha/</id>
@@ -526,8 +532,8 @@
   </entry>
   <entry>
     <id>https://kran365.ru/geo/mytishchi/</id>
-    <title>Аренда автокрана в Мытищах — 25 т за 23 880 ₽ на 8 часов</title>
-    <updated>2026-12-30T08:47:13Z</updated>
+    <title>Аренда автокрана 25 тонн в Мытищах — 23 880 ₽ за 8 часов</title>
+    <updated>2026-12-30T12:56:07Z</updated>
     <link rel="alternate" href="https://kran365.ru/geo/mytishchi/" type="text/html" />
   </entry>
   <entry>
