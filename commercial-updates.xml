@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
   <id>https://kran365.ru/commercial-updates.xml</id>
   <title>Обновления коммерческих страниц КРАН365</title>
-  <updated>2026-12-30T17:27:50Z</updated>
+  <updated>2026-12-30T17:38:41Z</updated>
   <link rel="self" href="https://kran365.ru/commercial-updates.xml" type="application/atom+xml" />
   <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
   <author>
@@ -257,7 +257,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/s-lyulkoy/</id>
     <title>Аренда автовышки с люлькой в Москве и МО | КРАН365</title>
-    <updated>2026-12-29T19:40:52Z</updated>
+    <updated>2026-12-30T17:38:41Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/s-lyulkoy/" type="text/html" />
   </entry>
   <entry>
@@ -305,7 +305,7 @@
   <entry>
     <id>https://kran365.ru/avtovyshki/40-metrov/</id>
     <title>Аренда автовышки 40 м в Москве — от 32 800 ₽ за смену | КРАН365</title>
-    <updated>2026-12-30T14:01:26Z</updated>
+    <updated>2026-12-30T17:38:41Z</updated>
     <link rel="alternate" href="https://kran365.ru/avtovyshki/40-metrov/" type="text/html" />
   </entry>
   <entry>
