@@ -574,6 +574,7 @@ def rss():
     for slug, title, lead, blocks in BLOG:
         url = "%s/blog/%s/" % (SITE, slug)
         content, cover = render_content(slug, blocks, url)
+        cover_bytes = os.path.getsize(os.path.join(ROOT, cover.removeprefix(SITE + "/")))
         description = ARTICLE_METADATA[slug].get("description") or lead
         items.append(
             "  <item>\n"
@@ -584,11 +585,11 @@ def rss():
             "    <category>native-yes</category>\n"
             "    <category>format-article</category>\n"
             "    <category>index</category>\n"
-            '    <enclosure url="%s" type="image/jpeg"/>\n'
+            '    <enclosure url="%s" length="%d" type="image/jpeg"/>\n'
             "    <description>%s</description>\n"
             "    <content:encoded><![CDATA[%s]]></content:encoded>\n"
             "  </item>\n"
-            % (esc(title), url, url, rfc822(PUB_DATE[slug]), cover, esc(description), content)
+            % (esc(title), url, url, rfc822(PUB_DATE[slug]), cover, cover_bytes, esc(description), content)
         )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
