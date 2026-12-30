@@ -25,15 +25,25 @@ def service_links(page):
     """Форма для кондиционеров принимает собственные данные по точкам на фасаде."""
     urls = page.locator('a[href^="/uslugi/avtovyshka-"]').evaluate_all('links => links.map(a => a.href)')
     paths = [urlsplit(url).path for url in urls]
-    if urlsplit(page.url).path in AC_SOURCES:
+    source = urlsplit(page.url).path
+    if source in AC_SOURCES | {'/geo/reutov/', '/geo/balashiha/'}:
         assert paths.count(AC_SERVICE) == 1, (page.url, urls)
     for path, url in zip(paths, urls):
         if path == AC_SERVICE:
-            # Ни параметры заказа, ни адрес, ни фрагмент в эту ссылку не передаются.
-            assert url == catalog.HOST + AC_SERVICE, unquote(url)
+            if source == '/geo/balashiha/':
+                assert url == catalog.HOST + AC_SERVICE + '#dve-steny', unquote(url)
+            elif source == '/geo/reutov/':
+                term = page.locator('#local-lift-shifts').input_value()
+                height = page.locator('#local-lift-class').input_value()
+                expected = {'place': ['Реутов'], 'height': [height]}
+                expected.update({'hours': ['0']} if term == 'short' else {'shifts': [term]})
+                assert url.startswith(catalog.HOST + AC_SERVICE + '#order?')
+                assert parse_qs(urlsplit(url).fragment[6:], keep_blank_values=True) == expected, unquote(url)
+            else:
+                assert url == catalog.HOST + AC_SERVICE, unquote(url)
         else:
             assert path in SERVICES, unquote(url)
-    return [url for url in urls if url != catalog.HOST + AC_SERVICE]
+    return [url for url in urls if urlsplit(url).path != AC_SERVICE]
 
 
 def run(browser, width):

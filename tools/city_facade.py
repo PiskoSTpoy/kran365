@@ -41,10 +41,15 @@ def apply(path, doc, shift, two_shifts):
         doc = insert(doc, '<h2 id="dve-steny">',
                      '<p><a href="/geo/reutov/#mini-dlya-kondicionera">Вызов мини-вышки в Реутове</a>. Если бригада работает с двух сторон дома, укажите для каждой стороны свой въезд и расстояние до креплений.</p>')
         doc = insert(doc, '<label for="ac-address">',
-                     '<label for="ac-mini">Класс мини-вышки, если указан в задании</label>'
-                     '<select class="input" id="ac-mini" data-lift-detail="Мини-автовышка">'
-                     '<option value="">Не указан</option><option value="15 м по заданию">15 м</option>'
-                     '<option value="16 м по заданию">16 м</option></select></div><div class="field" style="margin-top:10px">')
+                     '<label for="ac-mini">Класс автовышки, если указан в задании</label>'
+                     '<select class="input" id="ac-mini" data-lift-detail="Автовышка по заданию">'
+                     '<option value="">Не указан</option>' +
+                     ''.join(f'<option value="{n} м по заданию">{n} м</option>'
+                             for n in (15, 16, 18, 20, 21, 22, 24, 25, 28, 30, 32, 40, 45, 50)) +
+                     '</select></div><div class="field" style="margin-top:10px">'
+                     '<label for="ac-days">Число смен, если известно</label>'
+                     '<input type="number" min="1" max="60" class="input" id="ac-days" data-lift-detail="Число смен">'
+                     '</div><div class="field" style="margin-top:10px">')
         return doc.replace('/assets/ac-points.js?v=1', '/assets/ac-points.js?v=2')
     elif path == SIGN:
         return insert(doc, '<h2 id="kak-opisat-fasad-dlya-podbora-vyshki">',

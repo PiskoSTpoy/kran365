@@ -131,7 +131,7 @@ def check(browser, width, shots):
     page.goto(cat.HOST + '/geo/reutov/#dopusk-v-reutove')
     q('#local-mode').select_option('lift')
     q('#local-lift-shifts').select_option('2')
-    plan = q('a[data-lift-plan]')
+    plan = q('a[data-lift-plan][href^="/uslugi/avtovyshka-dlya-montazha-vyvesok/"]')
     q('#f-order-area').fill('Королёв')
     assert unquote(plan.get_attribute('href')).endswith('#order?place=Королёв&hours=2&two=1')
     q('#f-order-area').fill('Реутов')

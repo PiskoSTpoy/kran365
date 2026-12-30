@@ -17,7 +17,7 @@
       var craneOnly = machine.selectedIndex === 1;
       mini.closest('.field').hidden = craneOnly;
       if (craneOnly) mini.removeAttribute('data-lift-detail');
-      else mini.dataset.liftDetail = 'Мини-автовышка';
+      else mini.dataset.liftDetail = 'Автовышка по заданию';
     }
     machine.addEventListener('change', updateClass);
     updateClass();
@@ -29,11 +29,14 @@
       return /^\/geo\/[a-z-]+\/$/.test(link.getAttribute('href')) && link.textContent.trim() === town;
     });
     if (!address.value && town && served) address.value = town;
-    if (mini && !mini.value && /^exact-1[56]$/.test(params.get('spec'))) {
-      mini.value = params.get('spec').slice(-2) + ' м по заданию';
-    }
+    var days = document.getElementById('ac-days');
+    var size = (params.get('spec') || '').replace(/^exact-/, '') || params.get('height');
+    if (size && mini && !mini.value && /^\d{2}$/.test(size)) mini.value = size + ' м по заданию';
     if (billing && !billing.value && params.has('hours')) billing.selectedIndex = 1;
-    if (billing && !billing.value && params.get('shifts') === '1') billing.selectedIndex = 2;
+    if (days && !days.value && !params.has('hours') && /^(?:[1-9]|[1-5]\d|60)$/.test(params.get('shifts'))) {
+      days.value = params.get('shifts');
+      if (billing && !billing.value && days.value === '1') billing.selectedIndex = 2;
+    }
     document.getElementById('order').scrollIntoView();
   }
 
