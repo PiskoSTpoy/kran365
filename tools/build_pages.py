@@ -51,6 +51,8 @@ import city_lifts
 import platform_order
 import ruza
 import dolgoprudny
+import lobnya
+import lobnya_routes
 import zelenograd
 import troitsk
 import klin
@@ -1004,6 +1006,9 @@ def page(rel_path, title, desc, crumbs, hero_html, body_html, ld_objs, *, articl
     doc = ac_entry.enhance(doc, rel_path)
     doc = roof_scope.enhance(doc, rel_path)
     doc = boom56_pair.enhance(doc, rel_path)
+    if rel_path == lobnya.FILE:
+        doc = lobnya.enhance(doc)
+    doc = lobnya_routes.enhance(doc, rel_path)
     doc = order_privacy.protect(doc)
     if rel_path in {f"geo/{slug}/index.html" for slug in shifts.WITH_LOCAL}:
         doc = doc.replace('/assets/app.js?v=24', '/assets/app.js?v=26')
@@ -1147,6 +1152,7 @@ def pricing_md():
     lines.append(f"В [Клину](/geo/klin/) вышка 28 м стоит {local_rental.rub(shifts.PRICES[shifts.LIFT])} за 8 часов с оператором и топливом. Подача отдельно. [Сравнение графиков на 7 и 8 часов](/geo/klin/#grafik).")
     lines.append("В [Троицке, Новая Москва](/geo/troitsk/#grafik) можно рассчитать график крана и вышки у общих ворот. Одна смена дорожного автокрана 25 т и одна смена вышки 28 м вместе стоят 45 180 ₽ без подачи. В каждую смену входят 8 часов работы с оператором и топливо.\n")
     lines.append("В [Зеленограде](/geo/zelenograd/#ceny) одна смена дорожного автокрана 25 т и две смены автовышки 28 м стоят 66 480 ₽ без подачи. Каждая смена длится 8 часов, оператор и топливо включены.\n")
+    lines.append(f"В [Лобне]({lobnya.URL}#ceny) дорожный автокран 25 т стоит {lobnya.rub(lobnya.CRANE)}, вышка 28 м — {lobnya.rub(lobnya.LIFT)} за 8 часов с оператором и топливом без подачи. [План работы на двух фасадах]({lobnya.URL}#dva-fasada).\n")
     lines.append("В [Долгопрудном](/geo/dolgoprudny/#ceny) можно рассчитать две подачи для разгрузки и монтажа в разные дни. Ставку полноприводной автовышки 32 м уточняйте отдельно.\n")
     lines.append("Для [выезда в Рузский округ](/geo/ruza/#ceny) сравните стоимость одной и двух смен "
                  "вышек 18, 21 и 28 м. Стоимость подачи зависит от населённого пункта и конкретного въезда.\n")
@@ -3910,12 +3916,12 @@ def mo_delivery_prose():
     ], ["Объект", "Что указать диспетчеру"])
     directions = [
         ("Запад", ("odincovo", "krasnogorsk", "istra", "volokolamsk", "mozhaysk")),
-        ("Север и северо-восток", ("klin", "solnechnogorsk", "dmitrov", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
+        ("Север и северо-восток", ("klin", "solnechnogorsk", "dmitrov", "lobnya", "dolgoprudny", "himki", "mytishchi", "korolev", "pushkino", "sergiev-posad", "shchelkovo")),
         ("Восток", ("balashiha", "reutov", "noginsk", "elektrostal", "pavlovskiy-posad")),
         ("Юго-восток", ("kotelniki", "lyubercy", "ramenskoe", "zhukovskiy", "kolomna")),
         ("Юг", ("vidnoe", "podolsk", "domodedovo", "chekhov", "stupino", "serpuhov", "kashira")),
     ]
-    city_names = {slug: name for slug, _, name, *_ in GEO} | {"klin": klin.TOWN}
+    city_names = {slug: name for slug, _, name, *_ in GEO} | {"klin": klin.TOWN, "lobnya": lobnya.TOWN}
     city_rows = ''.join(
         f'<li><strong>{direction}</strong> — ' + ', '.join(
             '<a href="/geo/dolgoprudny/">Долгопрудный</a>' if slug == "dolgoprudny"
@@ -3923,7 +3929,7 @@ def mo_delivery_prose():
         ) + '</li>' for direction, slugs in directions
     )
     return (
-        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny", klin.TOWN: "klin"}).replace(
+        mo_locations.picker(dict(AVTOKRAN), dict(VYSHKI), {g[2]: g[0] for g in GEO} | {"Руза": "ruza", dolgoprudny.TOWN: "dolgoprudny", klin.TOWN: "klin", lobnya.TOWN: "lobnya"}).replace(
             '<h3 id="ceny-vyshek-mo">', brand_routes.menu() + '<h3 id="ceny-vyshek-mo">') +
         mo_lift_delivery.LINK.replace('<a href=', '<a id="mo-route-lift" href=') +
         '<h2>Из чего складывается смета</h2>'
@@ -7013,6 +7019,16 @@ def build():
          [breadcrumb_ld(crumbs), service, faq_ld(z.FAQ), local_business_ld()])
     pages += 1
 
+    crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (lobnya.TOWN, lobnya.URL)]
+    page(lobnya.FILE, lobnya.TITLE, lobnya.DESC, crumbs,
+         hero("Московская область", lobnya.H1, lobnya.LEAD, None, show_hour=False,
+              cta_label="Запросить подачу", comparison_link=("#dva-fasada", "Рассчитать время вышки")),
+         body(lobnya.prose(price_terms(estimate=True, confirmed=True)) + "<h2>Частые вопросы</h2>" + faq_html(lobnya.FAQ), ""),
+         [breadcrumb_ld(crumbs), {**service_ld(lobnya.H1, lobnya.LEAD, None, area=lobnya.TOWN),
+                                  "offers": [shifts.offer(path) for path in (shifts.CRANE, shifts.LIFT)]},
+          faq_ld(lobnya.FAQ), local_business_ld()])
+    pages += 1
+
     dp = dolgoprudny
     crumbs = [home, ("Московская область", MO_DELIVERY_PATH), (dp.TOWN, dp.URL)]
     prices_dp = (dict(AVTOKRAN)[25], rates[28])
@@ -7174,7 +7190,7 @@ def build():
                              "Включены 8 часов работы с оператором и топливо. Подача отдельно.")
         prose = geo_mo_prose(slug, prep, neigh, faqs)
         if slug == "himki":
-            prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, Лобня')
+            prose = prose.replace(", Долгопрудный, Лобня", ', <a href="/geo/dolgoprudny/">Долгопрудный</a>, <a href="/geo/lobnya/">Лобня</a>')
         rel = related_geo(slug) + related_tasks() + related_types()
         service = service_ld(service_name, hero_lead, None, area=nom)
         if slug in shifts.WITH_LOCAL or slug == "moskva":
@@ -7695,6 +7711,7 @@ def build():
     urls.append(MO_DELIVERY_PATH)
     urls.append(ruza.URL)
     urls.append(dolgoprudny.URL)
+    urls.append(lobnya.URL)
     urls.append(troitsk.URL)
     urls.append(zelenograd.URL)
     urls.append(klin.URL)
@@ -7722,6 +7739,7 @@ def build():
         MO_DELIVERY_PATH: "0.9",
         ruza.URL: "0.8",
         dolgoprudny.URL: "0.8",
+        lobnya.URL: "0.8",
         troitsk.URL: "0.8",
         zelenograd.URL: "0.8",
         klin.URL: "0.8",
